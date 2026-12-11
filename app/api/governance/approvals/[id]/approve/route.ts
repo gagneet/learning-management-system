@@ -14,7 +14,7 @@ import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
 import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
-import { applySuggestion, prepareSuggestion } from "@/lib/curriculum/lesson-suggestions";
+import { applySuggestion, canDecideSuggestion, notifySuggestionDecided, prepareSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 /**
  * POST /api/governance/approvals/[id]/approve
@@ -59,6 +59,11 @@ export async function POST(
 
     if (approval.type === "REFUND" && !hasPermission(session, Permissions.FINANCE_REFUND_APPROVE)) {
       return NextResponse.json({ error: "Forbidden - Missing refund approval permission" }, { status: 403 });
+    }
+
+    // LP-15: a lesson suggestion is decided only by someone who may edit that centre's lessons.
+    if (approval.type === "LESSON_SUGGESTION" && !canDecideSuggestion(session, approval.centreId)) {
+      return NextResponse.json({ error: "Only a supervisor or centre admin can decide a lesson suggestion" }, { status: 403 });
     }
 
     // R2-5b: a role change is decided by a centre admin (a move to centre admin by a super admin), never by its requester.
@@ -155,6 +160,8 @@ export async function POST(
       approval.centreId,
       clientIp(request)
     );
+    // LP-15: the tutor hears once (only this request flipped it from PENDING).
+    if (suggestion?.ok) await notifySuggestionDecided(approval, "accepted", session.user.name || session.user.email || "Your centre", body.comments);
 
     const updatedApproval = await prisma.approvalRequest.findUnique({
       where: { id },

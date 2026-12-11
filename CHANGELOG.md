@@ -11,8 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scheduled jobs as systemd timers (OPS-2): `deploy/systemd/` (`lms-job@.service` and five `lms-job-*.timer`, Sydney
   times), `scripts/jobs.sh` (install, start, stop, status, logs, run, uninstall); the server's `ubuntu-serverctl.sh`
   starts and stops them with the app.
+- Lesson suggestion follow-ups (LP-15 / NOT-9): supervisors and centre admins of the tutor's centre get a **Lesson change
+  suggested** notification that opens the suggestion in **Approvals**; the tutor gets **Lesson suggestion decided** with
+  the decision and reason. New tutor page **My suggestions** (`/dashboard/tutor/suggestions`), linked from the lesson's
+  **Plan**, lists the tutor's own suggestions and their status.
 
 ### Changed
+- A lesson suggestion is decided only by someone who can edit the centre's lessons (LP-15): a finance admin now sees it
+  as **Waiting for a supervisor or centre admin**, and the approve and reject routes refuse them (403).
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
   against the demo database and OPS-14 part 2 happens at the move to production (owner, 2026-12-11).
 

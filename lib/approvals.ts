@@ -14,6 +14,8 @@ export interface ApprovalViewer {
   role: Role | string;
   /** Holds `FINANCE_REFUND_APPROVE`. */
   canApproveRefunds: boolean;
+  /** LP-15: passes canDecideSuggestion (lib/curriculum/lesson-suggestions.ts) for the viewer's centre. */
+  canDecideSuggestions?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function approvalWaitingFor(
 ): string | null {
   if (approval.requestedById === viewer.id) return null;
   if (approval.type === "REFUND") return viewer.canApproveRefunds ? null : "a finance admin or centre admin";
+  if (approval.type === "LESSON_SUGGESTION") return viewer.canDecideSuggestions ? null : "a supervisor or centre admin";
   if (approval.type !== "ROLE_CHANGE") return null;
   const to = roleChangeOf(approval.metadata)?.to ?? "";
   if (roleChangeBlock(viewer, { requestedById: approval.requestedById, to }) === null) return null;
