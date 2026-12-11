@@ -73,6 +73,10 @@ describe("questionsError", () => {
   });
   it("refuses a multiple-choice answer that isn't an option", () =>
     expect(questionsError([{ ...Q[1], correctAnswer: "7" }])).toMatch(/one of its options/));
+  it("checks a number answer against the options as text", () => {
+    expect(questionsError([{ ...Q[1], correctAnswer: 7 }])).toMatch(/one of its options/);
+    expect(questionsError([{ ...Q[1], correctAnswer: 6 }])).toBeNull();
+  });
   it("edge: a paper-marked question may have no answer", () =>
     expect(questionsError([{ id: "q1", text: "Explain", type: "SHORT_ANSWER", correctAnswer: null }])).toBeNull());
 });

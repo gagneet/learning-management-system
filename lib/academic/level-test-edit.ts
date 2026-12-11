@@ -49,7 +49,8 @@ export function questionsError(questions: unknown): string | null {
     if (key !== undefined && key !== null && typeof key !== "string" && typeof key !== "number") {
       return `Question ${n}: the answer must be text or a number.`;
     }
-    if (Array.isArray(q.options) && nonEmpty(key) && !(q.options as string[]).includes(key)) {
+    // The marker compares text, so a number answer is checked as its text.
+    if (Array.isArray(q.options) && key !== undefined && key !== null && key !== "" && !(q.options as string[]).includes(String(key))) {
       return `Question ${n}: the answer must be one of its options.`;
     }
   }
