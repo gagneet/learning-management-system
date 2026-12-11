@@ -1,0 +1,158 @@
+{
+  "tag": "tutor-note-edit",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/api/v1/tutor-notes/[id]/route.ts",
+      "tag": "tutor-note-edit",
+      "layer": "router",
+      "description": "PATCH: the author edits; DELETE: the author or a centre leader; same centre, canReadStudent",
+      "data_flow": "Notes tab → PATCH / DELETE /api/v1/tutor-notes/[id] → canEditNote / canDeleteNote → TutorNote + AuditLog (centre-scoped)",
+      "related": [
+        "lib/tutor-notes.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-note-edit.test.ts"
+      ],
+      "line_no": 5
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "tag": "tutor-note-edit",
+      "layer": "frontend",
+      "description": "Notes tab: Edit (the author) and Delete (the author or a centre leader) on each note (AUD-ui-4).",
+      "data_flow": "canEditNote / canDeleteNote → PATCH / DELETE /api/v1/tutor-notes/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/page.tsx",
+        "components/tutoring/GiveStar.tsx",
+        "lib/tutor-students.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
+    },
+    {
+      "file": "lib/tutor-notes.ts",
+      "tag": "tutor-note-edit",
+      "layer": "domain",
+      "description": "AUD-ui-4: who may edit or delete a tutor note, and what an edit may carry. Pure, client-safe.",
+      "data_flow": "PATCH / DELETE /api/v1/tutor-notes/[id] and the student record's Notes tab → canEditNote / canDeleteNote / parseNoteEdit (centre-scoped)",
+      "related": [
+        "app/api/v1/tutor-notes/[id]/route.ts, app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-note-edit.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-note-edit.test.ts",
+      "tag": "tutor-note-edit",
+      "layer": "test",
+      "description": "AUD-ui-4: the author edits their note; the author or a centre leader deletes it; same centre,",
+      "data_flow": "tests → canEditNote / canDeleteNote / parseNoteEdit · PATCH / DELETE /api/v1/tutor-notes/[id] (centre-scoped)",
+      "related": [
+        "lib/tutor-notes.ts, app/api/v1/tutor-notes/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "PATCH / DELETE /api/v1/tutor-notes/[id]",
+      "type": "data_flow",
+      "label": "Notes tab → PATCH / DELETE /api/v1/tutor-notes/[id]"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "canEditNote / canDeleteNote",
+      "type": "data_flow",
+      "label": "PATCH / DELETE /api/v1/tutor-notes/[id] → canEditNote / canDeleteNote"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "TutorNote + AuditLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "canEditNote / canDeleteNote → TutorNote + AuditLog (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "lib/tutor-notes.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "PATCH / DELETE /api/v1/tutor-notes/[id]",
+      "type": "data_flow",
+      "label": "canEditNote / canDeleteNote → PATCH / DELETE /api/v1/tutor-notes/[id]"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH / DELETE /api/v1/tutor-notes/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "components/tutoring/GiveStar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-notes.ts",
+      "to": "canEditNote / canDeleteNote / parseNoteEdit (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH / DELETE /api/v1/tutor-notes/[id] and the student record's Notes tab → canEditNote / canDeleteNote / parseNoteEdit (centre-scoped)"
+    },
+    {
+      "from": "lib/tutor-notes.ts",
+      "to": "app/api/v1/tutor-notes/[id]/route.ts, app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-note-edit.test.ts",
+      "to": "canEditNote / canDeleteNote / parseNoteEdit · PATCH / DELETE /api/v1/tutor-notes/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → canEditNote / canDeleteNote / parseNoteEdit · PATCH / DELETE /api/v1/tutor-notes/[id] (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutor-note-edit.test.ts",
+      "to": "lib/tutor-notes.ts, app/api/v1/tutor-notes/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

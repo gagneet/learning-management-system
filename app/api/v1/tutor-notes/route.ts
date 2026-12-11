@@ -17,6 +17,7 @@ import { auditCreate } from "@/lib/audit";
 import { NoteVisibility, type Prisma, type Role } from "@prisma/client";
 import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 import { isOneOf } from "@/lib/academic/route-helpers";
+import { NOTE_MAX, NOTE_WRITERS } from "@/lib/tutor-notes";
 
 // GET /api/v1/tutor-notes - List tutor notes
 export async function GET(request: NextRequest) {
@@ -156,14 +157,7 @@ export async function POST(request: NextRequest) {
   const { user } = session;
 
   // Only teachers, supervisors, and admins can create notes
-  if (
-    ![
-      "SUPER_ADMIN",
-      "CENTER_ADMIN",
-      "CENTER_SUPERVISOR",
-      "TEACHER",
-    ].includes(user.role)
-  ) {
+  if (!NOTE_WRITERS.includes(user.role as Role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -178,7 +172,10 @@ export async function POST(request: NextRequest) {
     } = body;
 
     // Validation
-    if (!studentId || !content) {
+    if (typeof content === "string" && content.trim().length > NOTE_MAX) {
+      return NextResponse.json({ success: false, error: `A note can be at most ${NOTE_MAX} characters` }, { status: 400 });
+    }
+    if (!studentId || typeof content !== "string" || !content.trim()) {
       return NextResponse.json(
         {
           success: false,
