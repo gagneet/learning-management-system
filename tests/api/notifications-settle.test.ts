@@ -43,8 +43,8 @@ const db = prisma as unknown as {
 };
 const settleCalls = () => db.notification.updateMany.mock.calls.map((c) => c[0]);
 const helpSettle = (...ids: string[]) => ({
-  where: { type: "HELP_REQUEST", read: false, OR: ids.map((id) => ({ data: { path: ["helpRequestId"], equals: id } })) },
-  data: { read: true },
+  where: { type: "HELP_REQUEST", settledAt: null, OR: ids.map((id) => ({ data: { path: ["helpRequestId"], equals: id } })) },
+  data: { read: true, settledAt: expect.any(Date) },
 });
 
 beforeEach(() => {
@@ -129,7 +129,7 @@ describe("positive", () => {
 
   it("a lesson suggestion decided → its 'Lesson change suggested' notices are read for every decider; the tutor is told", async () => {
     await notifySuggestionDecided({ id: "ap1", requestedById: "t1", metadata: { lessonTitle: "Fractions" } }, "accepted", "Sue", null);
-    expect(settleCalls()).toEqual([{ where: { type: "LESSON_SUGGESTION_RECEIVED", read: false, OR: [{ data: { path: ["approvalId"], equals: "ap1" } }] }, data: { read: true } }]);
+    expect(settleCalls()).toEqual([{ where: { type: "LESSON_SUGGESTION_RECEIVED", settledAt: null, OR: [{ data: { path: ["approvalId"], equals: "ap1" } }] }, data: { read: true, settledAt: expect.any(Date) } }]);
     expect(db.notification.create.mock.calls[0][0].data).toMatchObject({ type: "LESSON_SUGGESTION_DECIDED", userId: "t1" });
   });
 

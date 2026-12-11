@@ -54,10 +54,11 @@ test("negative: a parent cannot open the staff detail page", async ({ page }) =>
   await expect(page).toHaveURL(/\/dashboard(\/parent)?$/);
 });
 
-test("negative: an unknown id (an old notification's link) opens the list, not a 404 (NOT-10)", async ({ page }) => {
+test("negative: an unknown id (an old notification's link) opens the list with a banner, not a 404 (NOT-10)", async ({ page }) => {
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/help/does-not-exist");
-  await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
+  await expect(page).toHaveURL(/\/dashboard\/tutor\/help\?gone=1$/);
+  await expect(page.getByTestId("help-gone")).toContainText("This help request no longer exists.");
 });
 
 test("positive: tutor opens the request from My Day, says 'On my way' and replies", async ({ page }) => {

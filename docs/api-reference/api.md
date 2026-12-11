@@ -897,7 +897,8 @@ A **student** now receives only their own `studentEnrollments` and `attendanceRe
 work-record event and one `HELP_REQUEST` notification for the session tutor (data `{ helpRequestId, sessionId }`). Every
 later change (`PATCH /api/v1/help-requests/[id]`, ending a session for one student or for all, the session-expiry check)
 goes through `moveHelpRequests`, which marks that request's unread `HELP_REQUEST` notifications read for every recipient
-in the same transaction once the status leaves `PENDING`. A reply alone does not. Responses are unchanged.
+in the same transaction once the status leaves `PENDING` (and sets their new `settledAt`, which `GET /api/notifications`
+now returns; the bell shows **Done**). A reply alone does not. Responses are otherwise unchanged.
 `PUT /api/academic/sessions/[sessionId]` moving a session off `SCHEDULED` marks its `SESSION_UNRESOLVED` notifications
 read; deciding a lesson suggestion marks its `LESSON_SUGGESTION_RECEIVED` notifications read for every decider.
 

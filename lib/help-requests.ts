@@ -6,6 +6,7 @@
 // Tests: tests/api/help-requests.test.ts
 import type { HelpRequestStatus, Prisma } from "@prisma/client";
 import type { StudentTier } from "@/lib/student-band";
+import { formatInZone } from "@/lib/academic/timezone";
 
 export const OPEN_HELP_STATUSES = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] as const satisfies readonly HelpRequestStatus[];
 
@@ -81,4 +82,19 @@ export function helpTimeline(
       return { status, at: e?.createdAt ?? fallback[status] ?? null, by: e?.userName ?? null };
     }),
   ];
+}
+
+/** NOT-10: shown on the help list when an old notification's request no longer exists. */
+export const HELP_GONE = "This help request no longer exists. It may have been completed or removed.";
+
+/**
+ * NOT-10: the banner on a request someone has already dealt with (Helped or Cancelled), from the timeline's last step;
+ * null while it is open. Time in the centre's zone.
+ */
+export function helpDealtWith(status: HelpRequestStatus, steps: HelpTimelineStep[], timeZone: string): string | null {
+  if (status !== "RESOLVED" && status !== "CANCELLED") return null;
+  const end = steps[steps.length - 1];
+  const by = end?.by ? ` by ${end.by}` : "";
+  const at = end?.at ? ` at ${formatInZone(end.at, timeZone, "dateTime")}` : "";
+  return `Already dealt with: ${status === "RESOLVED" ? "resolved" : "cancelled"}${by}${at}.`;
 }

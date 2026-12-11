@@ -94,7 +94,7 @@ describe("closeHelpForEndedSessions (WF-5: nobody can answer a help request once
     // Re-checks that each is still open, so a tutor's own Helped in between wins.
     expect(m(prisma.helpRequest.updateManyAndReturn).mock.calls[0][0]).toEqual({ where: { id: { in: ["done", "off", "never"] }, status: { in: open } }, data: { status: "CANCELLED", resolvedAt: now }, select: { id: true } });
     // NOT-10: and the tutor's notices about them are read.
-    expect(m(prisma.notification.updateMany).mock.calls[0][0].where).toMatchObject({ type: "HELP_REQUEST", read: false });
+    expect(m(prisma.notification.updateMany).mock.calls[0][0].where).toMatchObject({ type: "HELP_REQUEST", settledAt: null });
   });
   it("negative: a session due now but still inside its time (the tutor may yet start it) keeps its requests; nothing to close → no write", async () => {
     m(prisma.helpRequest.findMany).mockResolvedValue([h("due", { status: "SCHEDULED", startTime: ago(20) })]);

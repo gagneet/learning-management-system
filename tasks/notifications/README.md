@@ -50,6 +50,12 @@ everyone told (`settleNotifications` in `lib/notifications-db.ts`, matched on th
 stays until they open or clear it, and the app never marks it read for them. Notices are never created as data: the
 seed raises them through the same functions the app uses.
 
+Settling sets `read` and `settledAt`; the bell shows **Done** (icon and word) on a settled notice. Opening one: an item
+already dealt with shows a success `Banner` "Already dealt with: {resolved|approved|declined} by {name} at {time}"
+(`helpDealtWith`, `approvalDealtWith`, centre time) and no step buttons; an item that no longer exists lands on its list
+with an info `Banner` (`HELP_GONE` on Help Requests `?gone=1`, `APPROVAL_GONE` on Approvals, `SESSION_GONE` on My
+Sessions `?gone=1`).
+
 | Type | Kind | Settles when | Where |
 |---|---|---|---|
 | `HELP_REQUEST` | Actionable | The request leaves Waiting: on my way, helping, helped, cancelled, closed with its session | `moveHelpRequests` (`lib/help-requests-db.ts`), the only writer of help-request changes |

@@ -1,7 +1,7 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 19,
+  "node_count": 20,
   "nodes": [
     {
       "file": "app/api/notifications/route.ts",
@@ -300,6 +300,23 @@
       "related": [
         "components/NotificationBell.tsx",
         "lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notifications-dealt-with.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-10: opening a notice whose item is gone or already dealt with says so in the page; the bell shows \"Done\".",
+      "data_flow": "tests → lib/help-requests.ts helpDealtWith · lib/approvals.ts approvalDealtWith · HelpQueue (gone → list) · NotificationItem (global)",
+      "related": [
+        "components/help/HelpQueue.tsx",
+        "app/dashboard/supervisor/governance/approvals/page.tsx",
+        "components/NotificationBell.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -718,6 +735,36 @@
     {
       "from": "tests/api/notification-bell.test.ts",
       "to": "lib/notifications.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-dealt-with.test.ts",
+      "to": "lib/help-requests.ts helpDealtWith · lib/approvals.ts approvalDealtWith · HelpQueue (gone",
+      "type": "data_flow",
+      "label": "tests → lib/help-requests.ts helpDealtWith · lib/approvals.ts approvalDealtWith · HelpQueue (gone"
+    },
+    {
+      "from": "tests/api/notifications-dealt-with.test.ts",
+      "to": "list) · NotificationItem (global)",
+      "type": "data_flow",
+      "label": "lib/help-requests.ts helpDealtWith · lib/approvals.ts approvalDealtWith · HelpQueue (gone → list) · NotificationItem (global)"
+    },
+    {
+      "from": "tests/api/notifications-dealt-with.test.ts",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-dealt-with.test.ts",
+      "to": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-dealt-with.test.ts",
+      "to": "components/NotificationBell.tsx",
       "type": "related",
       "label": ""
     },

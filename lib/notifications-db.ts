@@ -44,15 +44,15 @@ export async function notifyAll(rows: NotificationRow[]): Promise<number> {
 export type SettleDb = { notification: Pick<Prisma.TransactionClient["notification"], "updateMany"> };
 
 /**
- * NOT-10: the item these notices asked about has been dealt with, so they are marked read for every person told (not
- * deleted: the bell keeps them as history). Matched on the type and the item's id kept in the row's data under `key`.
+ * NOT-10: the item these notices asked about has been dealt with, so they are marked read and settled (the bell shows
+ * "Done") for every person told, including any who had already read them. Not deleted: the bell keeps them as history. Matched on the type and the item's id kept in the row's data under `key`.
  * Only SETTLED_TYPES: information is never read for the reader. Throws (inside a transaction the change rolls back with it).
  */
 export async function settleNotifications(type: SettledType, key: string, ids: readonly string[], db: SettleDb = prisma): Promise<number> {
   if (ids.length === 0) return 0;
   const { count } = await db.notification.updateMany({
-    where: { type, read: false, OR: ids.map((id) => ({ data: { path: [key], equals: id } })) },
-    data: { read: true },
+    where: { type, settledAt: null, OR: ids.map((id) => ({ data: { path: [key], equals: id } })) },
+    data: { read: true, settledAt: new Date() },
   });
   return count;
 }

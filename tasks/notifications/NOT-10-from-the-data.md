@@ -37,11 +37,21 @@ live room showed 2 help requests. "The notifications and alerts should be genera
   `updateManyAndReturn` and settles the changed requests' `HELP_REQUEST` notices in the same transaction when the status
   leaves `PENDING`. A reply alone does not settle.
 - `settleNotifications(type, key, ids, db?)` in `lib/notifications-db.ts`; `type` is limited to `SETTLED_TYPES`
-  (`HELP_REQUEST`, `LESSON_SUGGESTION_RECEIVED`, `SESSION_UNRESOLVED`), so information can't be auto-read. No schema change:
-  every settled type already kept its item id in `data`.
+  (`HELP_REQUEST`, `LESSON_SUGGESTION_RECEIVED`, `SESSION_UNRESOLVED`), so information can't be auto-read. Matching needs
+  no schema change (every settled type already kept its item id in `data`); the "Done" label needs `settledAt` (below).
 - Lesson suggestions: `notifySuggestionDecided` settles the arrival notice for every decider. `SESSION_UNRESOLVED`
   settles when the session leaves Scheduled (session PUT).
-- Bell: a help notice whose request is gone (or another centre's) opens **Help Requests** instead of a 404.
+- Owner addition (2026-12-11), replacing scope 4: an item gone or already dealt with says so in the page.
+  - Gone: a help request (or another centre's) → **Help Requests** `?gone=1` with an info Banner `HELP_GONE`; an approval
+    → **Approvals** with `APPROVAL_GONE`; a session (`SESSION_UNRESOLVED`) → **My Sessions** `?gone=1` with `SESSION_GONE`.
+  - Dealt with: a Helped or Cancelled request shows a success Banner "Already dealt with: resolved by {name} at {time}"
+    (`helpDealtWith`, from the timeline, centre time) on the tutor queue and the supervisor detail page; status buttons
+    are already hidden for a closed request (the reply box stays: replies after Helped are a feature). A decided approval
+    opened from its notice is shown even outside the Waiting tab, with "Already dealt with: approved|declined by … at …"
+    (`approvalDealtWith`), and cannot be decided again. A session's page shows its own status, so no banner there.
+  - Bell: `Notification.settledAt` (new nullable column, additive migration) set by `settleNotifications`; a settled
+    notice shows **Done** (CheckCircle2 icon + word) instead of its severity word.
+  - Tests: tests/api/notifications-dealt-with.test.ts (negative: open items show no banner and no Done).
 - Seed: clears `Notification`; the live rooms raise help through `raiseHelpRequest`. The two old direct
   `helpRequest.createMany` blocks in `prisma/seed.ts` are gone (one never ran: no session was LIVE at that point; the other
   put an "SLA breached" request on today's 10:00 session, which the expiry check cancelled as soon as it ended).

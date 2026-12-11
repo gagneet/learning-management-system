@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `ActivityLog`, `HelpRequest`, `Notification` |
 | Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 19 |
+| Files in chain | 20 |
 
 ---
 
@@ -234,7 +234,20 @@
 
 ---
 
-**Step 18** — `tests/api/notifications-helper.test.ts`
+**Step 18** — `tests/api/notifications-dealt-with.test.ts`
+
+> NOT-10: opening a notice whose item is gone or already dealt with says so in the page; the bell shows "Done".
+
+**Data flow:** tests → lib/help-requests.ts helpDealtWith · lib/approvals.ts approvalDealtWith · HelpQueue (gone → list) · NotificationItem (global)
+
+**Related files:**
+- `components/help/HelpQueue.tsx`
+- `app/dashboard/supervisor/governance/approvals/page.tsx`
+- `components/NotificationBell.tsx`
+
+---
+
+**Step 19** — `tests/api/notifications-helper.test.ts`
 
 > NOT-1: every notification row is written by notify()/notifyAll(), each type links in-app.
 
@@ -246,7 +259,7 @@
 
 ---
 
-**Step 19** — `tests/api/notifications-settle.test.ts`
+**Step 20** — `tests/api/notifications-settle.test.ts`
 
 > NOT-10: notices follow the data. Raised by the app's own functions (also in the seed), read once the item is dealt with.
 

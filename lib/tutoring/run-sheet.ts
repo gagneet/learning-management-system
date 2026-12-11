@@ -184,3 +184,6 @@ export function sheetSummary(list: Pick<RunSheetSession, "status" | "studentEnro
   const running = list.filter((s) => s.status !== "CANCELLED");
   return { sessions: running.length, students: running.reduce((n, s) => n + s.studentEnrollments.length, 0) };
 }
+
+/** NOT-10: shown on My Sessions when an old notification's session no longer exists. */
+export const SESSION_GONE = "This session no longer exists. It may have been removed.";

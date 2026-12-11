@@ -11,7 +11,8 @@ import { auth } from "@/lib/auth";
 import { loadHelpRequest } from "@/lib/help-detail";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { canRunConsole } from "@/lib/tutoring/console";
-import { HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpTimeline } from "@/lib/help-requests";
+import { HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpDealtWith, helpTimeline } from "@/lib/help-requests";
+import { Banner } from "@/components/ui/Banner";
 import HelpRequestActions from "./HelpRequestActions";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
@@ -37,6 +38,7 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
   const timeZone = await centreTimezone(req.centreId);
   const when = (d: Date) => formatInZone(d, timeZone, "dateTime");
   const steps = helpTimeline(req, events);
+  const dealtWith = helpDealtWith(req.status, steps, timeZone);
   const staff = HELP_STAFF_ROLES.includes(user.role);
   const consoleHref =
     staff && req.enrollmentId && canRunConsole(user, req.session)
@@ -48,6 +50,7 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
       <PageCrumb label={staff ? `Help: ${req.student.name}` : "Help request"} />
       <main className="container mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-3">
         <section className="space-y-6 lg:col-span-2">
+          {dealtWith && <Banner tone="success" testId="help-dealt-with">{dealtWith}</Banner>}
           <div className={`${card} space-y-3`}>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               {staff ? `${req.student.name} asked for help` : "Your help request"}

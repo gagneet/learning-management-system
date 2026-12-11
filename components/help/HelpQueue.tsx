@@ -22,7 +22,8 @@ import ListToolbar, { field, fieldLabel, textLink } from "@/components/list/List
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import { canRunConsole } from "@/lib/tutoring/console";
-import { HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpTimeline } from "@/lib/help-requests";
+import { HELP_GONE, HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpDealtWith, helpTimeline } from "@/lib/help-requests";
+import { Banner } from "@/components/ui/Banner";
 import { HELP_LIST_SPEC, HELP_PRIORITIES, helpInboxOrderBy, helpInboxWhere } from "@/lib/help-inbox";
 import { loadHelpRequest } from "@/lib/help-detail";
 import HelpRequestActions from "./HelpRequestActions";
@@ -66,7 +67,7 @@ export default async function HelpQueue({
   const shownId = selectedId ?? rows[0]?.id ?? null;
   const loaded = shownId ? await loadHelpRequest(shownId) : null;
   const allowed = !!loaded && (user.role === "SUPER_ADMIN" || loaded.req.centreId === user.centerId);
-  if (selectedId && !allowed) redirect(basePath);
+  if (selectedId && !allowed) redirect(`${basePath}?gone=1`);
   const detail = allowed ? loaded : null;
 
   const header = (
@@ -75,6 +76,7 @@ export default async function HelpQueue({
         <h1 className="text-[22px] font-semibold text-ink dark:text-white">Help requests</h1>
         <p className="text-[13px] text-ink-2 dark:text-gray-300">Help requests from your sessions. Open ones first, longest wait at the top.</p>
       </div>
+      {!selectedId && searchParams.gone === "1" && <Banner tone="info" testId="help-gone">{HELP_GONE}</Banner>}
       <div className="flex flex-col gap-2 [&>form]:border-0 [&>form]:bg-transparent [&>form]:p-0 dark:[&>form]:bg-transparent">
         <ListToolbar
           id="help"
@@ -156,9 +158,11 @@ export default async function HelpQueue({
   const staff = HELP_STAFF_ROLES.includes(user.role);
   const consoleHref = staff && req.enrollmentId && canRunConsole(user, req.session) ? `/dashboard/tutor/sessions/${req.session.id}/live?focus=${req.enrollmentId}` : null;
   const when = (d: Date) => formatInZone(d, tz, "dateTime");
+  const dealtWith = helpDealtWith(req.status, steps, tz);
 
   const preview = (
     <>
+      {dealtWith && <Banner tone="success" testId="help-dealt-with">{dealtWith}</Banner>}
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="flex-1 text-lg font-semibold text-ink dark:text-white">{req.student.name} asked for help</h2>
         <span className="rounded-full bg-[var(--role-pill,#F3F1EC)] px-2.5 py-0.5 text-xs font-semibold text-[var(--role-ink,#1C2430)] dark:bg-gray-700 dark:text-white">{HELP_STATUS_LABEL[req.status]}</span>

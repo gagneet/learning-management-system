@@ -54,6 +54,8 @@ export interface Notification {
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   createdAt: Date;
   data?: NotificationData;
+  /** NOT-10: set when the item it asked about was dealt with (SETTLED_TYPES only). */
+  settledAt?: Date | string | null;
 }
 
 /** Values interpolated into notification text and links. */

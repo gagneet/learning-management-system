@@ -190,8 +190,8 @@ describe("End for all", () => {
       db.session.update.mockResolvedValue({ ...SESSION, status, title: "Maths" });
       expect((await put(status)).status).toBe(200);
       expect(db.notification.updateMany.mock.calls.map((c) => c[0])).toContainEqual({
-        where: { type: "SESSION_UNRESOLVED", read: false, OR: [{ data: { path: ["sessionId"], equals: "sess1" } }] },
-        data: { read: true },
+        where: { type: "SESSION_UNRESOLVED", settledAt: null, OR: [{ data: { path: ["sessionId"], equals: "sess1" } }] },
+        data: { read: true, settledAt: expect.any(Date) },
       });
     }
     vi.clearAllMocks();
