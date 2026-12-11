@@ -140,6 +140,47 @@ describe("POST /api/v1/homework", () => {
   });
 });
 
+
+describe("NOT-11: parents told when homework is set", () => {
+  type Row = { userId: string; type: string; link: string; message: string; priority: string };
+  const rows = () => m(notifyAll).mock.calls[0][0] as Row[];
+  const parentRows = () => rows().filter((r) => r.type === "CHILD_HOMEWORK_ASSIGNED");
+
+  it("negative: a student with no parent, or a deactivated parent → no parent notice and no error", async () => {
+    m(prisma.user.findMany).mockResolvedValue([
+      { id: "s1", name: "Ruby", parent: null },
+      { id: "s2", name: "Noah", parent: { id: "p2", deactivatedAt: new Date("2026-11-01") } },
+    ]);
+    expect((await POST(req(body()))).status).toBe(201);
+    expect(parentRows()).toEqual([]);
+    expect(rows().map((r) => r.userId)).toEqual(["s1", "s2"]);
+  });
+
+  it("positive: the parent is told once, naming the child, with the due day in centre time", async () => {
+    m(prisma.user.findMany).mockResolvedValue([{ id: "s1", name: "Ruby", parent: { id: "p1", deactivatedAt: null } }]);
+    expect((await POST(req(body({ studentIds: ["s1"] })))).status).toBe(201);
+    expect(parentRows()).toHaveLength(1);
+    expect(parentRows()[0]).toMatchObject({ userId: "p1", link: "/dashboard/parent", priority: "LOW" });
+    expect(parentRows()[0].message).toBe('Priya set "Fractions 1" and 1 more for Ruby. It\'s due Mon 14 Dec.');
+  });
+
+  it("edge: two children of one parent → one notice per child; ten exercises → \"and 9 more\"", async () => {
+    const ids = Array.from({ length: 10 }, (_, i) => `e${i}`);
+    m(prisma.exercise.findMany).mockResolvedValue(ids.map((id) => ({ id, title: `Ex ${id}`, maxScore: 1 })));
+    m(prisma.user.findMany).mockResolvedValue([
+      { id: "s1", name: "Ruby", parent: { id: "p1", deactivatedAt: null } },
+      { id: "s2", name: "Noah", parent: { id: "p1", deactivatedAt: null } },
+    ]);
+    expect((await POST(req(body({ exerciseIds: ids })))).status).toBe(201);
+    expect(notifyAll).toHaveBeenCalledTimes(1);
+    expect(parentRows().map((r) => r.userId)).toEqual(["p1", "p1"]);
+    expect(parentRows().map((r) => r.message)).toEqual([
+      'Priya set "Ex e0" and 9 more for Ruby. It\'s due Mon 14 Dec.',
+      'Priya set "Ex e0" and 9 more for Noah. It\'s due Mon 14 Dec.',
+    ]);
+  });
+});
+
 describe("tutorHomeworkWhere (the Homework list)", () => {
   const where = (sp: Record<string, string>) => tutorHomeworkWhere("t1", "c1", parseListParams(sp, TUTOR_HOMEWORK_SPEC));
   it("negative: always the tutor's own homework in their centre; an unknown status is ignored", () => {
