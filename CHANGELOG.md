@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Prize catalogue** (AUD-ui-3, `/dashboard/supervisor/rewards/catalogue`, menu card and a link on **Rewards to hand
+  out**): centre admins and supervisors add, edit, archive, put back and delete (only if never chosen) the prizes students
+  spend Mastery points on. Search, **Show** (on the shelf, archived, all), sort by points or name; dates in centre time; a note
+  when the centre's prize shop is off. New permission `REWARD_CATALOGUE_MANAGE`. No migration.
+
+### Changed
+- `/api/v1/awards` and `[id]` (AUD-ui-3): moved off `lib/api-middleware` / `api-utils` onto `lib/rbac`; tutors can no longer
+  create or change prizes (`403`); the centre comes from the session only; prizes are validated (name ≤ 80, whole points
+  1–100000, stock empty or ≥ 0, https picture link); `q` search is escaped; another centre's prize is `404`; students and
+  parents can't open an archived prize; `DELETE` on a prize students have chosen is now `409` instead of a silent archive.
+
 ## [2.10.0] - 2026-12-11
 
 The owner's decisions on 2.9.0. A centre switch lets centre admins and supervisors limit tutors to their own students (off by default: tutors see every student in the centre); one guard for every student read (AUD-logic-3). Parents are told when homework is set (NOT-11). Tutors hand out or turn down prizes too, and the student's own tutors are told when one is chosen (AUD-ui-2b). Assessors and finance admins no longer read prize requests. No migration. Re-seed: yes (fresh live rooms).

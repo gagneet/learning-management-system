@@ -269,6 +269,13 @@ export function getActionCardsForRole(
           href: "/dashboard/supervisor/rewards",
         },
         {
+          // AUD-ui-3: the prizes students can choose
+          title: "Prize catalogue",
+          description: "Add, edit and archive the prizes students choose",
+          icon: createElement(Gift, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/rewards/catalogue",
+        },
+        {
           title: "Manage Users",
           description: "Add and edit staff/students",
           icon: createElement(Users, { className: "w-6 h-6" }),

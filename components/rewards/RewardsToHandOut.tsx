@@ -1,11 +1,13 @@
 // @featuretrace:reward-redemptions — AUD-ui-2 (+2b): "Rewards to hand out": prizes students chose (Waiting) and the ones decided (Done).
 // Layer: frontend
 // Data flow: auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)
-// Related: app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)
+// Related: app/dashboard/supervisor/rewards/catalogue/page.tsx (Prize catalogue link, REWARD_CATALOGUE_MANAGE only)
+//          app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)
 //          components/rewards/RedemptionDecision.tsx
 //          app/api/v1/award-redemptions/[id]/route.ts
 //          lib/rewards/redemptions.ts
 // Tests: tests/api/award-redemptions.test.ts
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -15,6 +17,7 @@ import PageCrumb from "@/components/navigation/PageCrumb";
 import { PageBody } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
 import { Chip } from "@/components/ui/Chip";
+import { textLink } from "@/components/list/ListToolbar";
 import RedemptionDecision from "@/components/rewards/RedemptionDecision";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
@@ -65,6 +68,9 @@ export default async function RewardsToHandOut({ basePath, searchParams }: { bas
           <p className="text-sm text-ink-2 dark:text-gray-300">
             Prizes students chose with their Mastery points. Hand each one out, or turn it down and the points go back.
           </p>
+          {hasPermission(session, Permissions.REWARD_CATALOGUE_MANAGE) && (
+            <Link href="/dashboard/supervisor/rewards/catalogue" className={textLink}>Prize catalogue</Link>
+          )}
         </header>
 
         <Segmented

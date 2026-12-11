@@ -147,6 +147,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/supervisor/today": { label: "Today in the centre" },
   "/dashboard/supervisor/reports": { label: "Session reports" },
   "/dashboard/supervisor/rewards": { label: "Rewards to hand out" },
+  "/dashboard/supervisor/rewards/catalogue": { label: "Prize catalogue", parent: "/dashboard/supervisor/rewards" },
   "/dashboard/supervisor/fees": { label: "Fees & Invoices" },
   "/dashboard/supervisor/help": { label: "Help Requests" },
   "/dashboard/supervisor/help/[id]": { label: "Help Request", parent: "/dashboard/supervisor/help" },

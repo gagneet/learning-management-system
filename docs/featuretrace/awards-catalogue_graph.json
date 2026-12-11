@@ -1,0 +1,254 @@
+{
+  "tag": "awards-catalogue",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/v1/awards/[id]/route.ts",
+      "tag": "awards-catalogue",
+      "layer": "router",
+      "description": "AUD-ui-3: read, change, archive or delete one prize (rbac, centre from the session, audited).",
+      "data_flow": "GET → catalogueWhere (+ shelf only for students and parents) → Award (+ redemptions by redemptionWhere for deciders)",
+      "related": [
+        "lib/rewards/catalogue.ts, lib/rewards/redemptions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/awards-catalogue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/awards/route.ts",
+      "tag": "awards-catalogue",
+      "layer": "router",
+      "description": "AUD-ui-3: list (escaped search) and add prizes; rbac REWARD_CATALOGUE_MANAGE, centre from the session.",
+      "data_flow": "GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)",
+      "related": [
+        "lib/rewards/catalogue.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "tag": "awards-catalogue",
+      "layer": "frontend",
+      "description": "AUD-ui-3: \"Prize catalogue\": the centre's prizes, with add, edit, archive, put back, delete.",
+      "data_flow": "auth() → rbac REWARD_CATALOGUE_MANAGE → parseListParams(AWARDS_SPEC) → awardsWhere (the caller's centre) → Award rows",
+      "related": [
+        "components/rewards/AwardForm.tsx, lib/rewards/catalogue.ts, lib/list-specs.ts (AWARDS_SPEC)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/awards-catalogue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/rewards/AwardForm.tsx",
+      "tag": "awards-catalogue",
+      "layer": "frontend",
+      "description": "AUD-ui-3: add or edit a prize; archive, put back or delete one.",
+      "data_flow": "Prize catalogue → POST /api/v1/awards | PATCH, DELETE /api/v1/awards/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/dashboard/supervisor/rewards/catalogue/page.tsx, lib/rewards/catalogue.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/awards-catalogue.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/rewards/catalogue.ts",
+      "tag": "awards-catalogue",
+      "layer": "domain",
+      "description": "AUD-ui-3: the rules for a centre's prizes (what a valid prize is, whose catalogue a user sees).",
+      "data_flow": "POST/PATCH /api/v1/awards → parseAward → Award; routes and the catalogue page → catalogueWhere (centre-scoped)",
+      "related": [
+        "app/api/v1/awards/route.ts, app/api/v1/awards/[id]/route.ts",
+        "app/dashboard/supervisor/rewards/catalogue/page.tsx, components/rewards/AwardForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/awards-catalogue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/awards-catalogue.test.ts",
+      "tag": "awards-catalogue",
+      "layer": "test",
+      "description": "AUD-ui-3: the prize catalogue (who may manage it, validation, centre, archive, screen).",
+      "data_flow": "mocked session + Prisma → routes and pages → assertions on writes, audits and markup (centre-scoped)",
+      "related": [
+        "lib/rewards/catalogue.ts, app/api/v1/awards/route.ts, app/api/v1/awards/[id]/route.ts,",
+        "app/dashboard/supervisor/rewards/catalogue/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/awards/[id]/route.ts",
+      "to": "catalogueWhere (+ shelf only for students and parents)",
+      "type": "data_flow",
+      "label": "GET → catalogueWhere (+ shelf only for students and parents)"
+    },
+    {
+      "from": "app/api/v1/awards/[id]/route.ts",
+      "to": "Award (+ redemptions by redemptionWhere for deciders)",
+      "type": "data_flow",
+      "label": "catalogueWhere (+ shelf only for students and parents) → Award (+ redemptions by redemptionWhere for deciders)"
+    },
+    {
+      "from": "app/api/v1/awards/[id]/route.ts",
+      "to": "lib/rewards/catalogue.ts, lib/rewards/redemptions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "studentReadWhere",
+      "type": "data_flow",
+      "label": "GET /api/v1/awards?includeRedemptions=true → studentReadWhere"
+    },
+    {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "AwardRedemption (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere → AwardRedemption (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "lib/rewards/catalogue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "to": "rbac REWARD_CATALOGUE_MANAGE",
+      "type": "data_flow",
+      "label": "auth() → rbac REWARD_CATALOGUE_MANAGE"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "to": "parseListParams(AWARDS_SPEC)",
+      "type": "data_flow",
+      "label": "rbac REWARD_CATALOGUE_MANAGE → parseListParams(AWARDS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "to": "awardsWhere (the caller's centre)",
+      "type": "data_flow",
+      "label": "parseListParams(AWARDS_SPEC) → awardsWhere (the caller's centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "to": "Award rows",
+      "type": "data_flow",
+      "label": "awardsWhere (the caller's centre) → Award rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "to": "components/rewards/AwardForm.tsx, lib/rewards/catalogue.ts, lib/list-specs.ts (AWARDS_SPEC)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/AwardForm.tsx",
+      "to": "POST /api/v1/awards | PATCH, DELETE /api/v1/awards/[id]",
+      "type": "data_flow",
+      "label": "Prize catalogue → POST /api/v1/awards | PATCH, DELETE /api/v1/awards/[id]"
+    },
+    {
+      "from": "components/rewards/AwardForm.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/awards | PATCH, DELETE /api/v1/awards/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/rewards/AwardForm.tsx",
+      "to": "app/dashboard/supervisor/rewards/catalogue/page.tsx, lib/rewards/catalogue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/catalogue.ts",
+      "to": "parseAward",
+      "type": "data_flow",
+      "label": "POST/PATCH /api/v1/awards → parseAward"
+    },
+    {
+      "from": "lib/rewards/catalogue.ts",
+      "to": "Award; routes and the catalogue page",
+      "type": "data_flow",
+      "label": "parseAward → Award; routes and the catalogue page"
+    },
+    {
+      "from": "lib/rewards/catalogue.ts",
+      "to": "catalogueWhere (centre-scoped)",
+      "type": "data_flow",
+      "label": "Award; routes and the catalogue page → catalogueWhere (centre-scoped)"
+    },
+    {
+      "from": "lib/rewards/catalogue.ts",
+      "to": "app/api/v1/awards/route.ts, app/api/v1/awards/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/catalogue.ts",
+      "to": "app/dashboard/supervisor/rewards/catalogue/page.tsx, components/rewards/AwardForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/awards-catalogue.test.ts",
+      "to": "routes and pages",
+      "type": "data_flow",
+      "label": "mocked session + Prisma → routes and pages"
+    },
+    {
+      "from": "tests/api/awards-catalogue.test.ts",
+      "to": "assertions on writes, audits and markup (centre-scoped)",
+      "type": "data_flow",
+      "label": "routes and pages → assertions on writes, audits and markup (centre-scoped)"
+    },
+    {
+      "from": "tests/api/awards-catalogue.test.ts",
+      "to": "lib/rewards/catalogue.ts, app/api/v1/awards/route.ts, app/api/v1/awards/[id]/route.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/awards-catalogue.test.ts",
+      "to": "app/dashboard/supervisor/rewards/catalogue/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

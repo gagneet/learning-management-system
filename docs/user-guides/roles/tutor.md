@@ -229,6 +229,8 @@ students: in one of your courses, or booked into one of your sessions.)
 Each prize is decided once. If someone else (another tutor or the front desk) decided it first, the page says so; reload
 to see it under **Done**. The notice shows **Done** for everyone told.
 
+The prizes themselves (names, points, stock) are set by your centre admin or supervisor in the **Prize catalogue**.
+
 ### Upload paper work away from the console
 
 Open **Paper labels** for the session. Under **Photograph a sheet**, scan the sheet's QR code into
