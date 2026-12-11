@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 // The public header reads the session (client hook); stub it so the pages render on the server.
 vi.mock("@/components/Header", () => ({ default: () => h("header", { role: "banner" }, "header") }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "unauthenticated", data: null }) })); // WEB-9: pages rendered signed out
 
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 

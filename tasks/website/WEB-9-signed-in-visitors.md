@@ -1,6 +1,6 @@
 # WEB-9 Signed-in visitors on the public site
 
-**Status (2026-12-11):** Todo. Labels ux, accessibility; milestone 7.
+**Status (2026-12-11):** In review: PR #TBD. Labels ux, accessibility; milestone 7.
 
 ## Found (code at 2.7.0)
 - Signed-in people can open every public page. The pages are the same for everyone; only the header changes:
@@ -15,7 +15,10 @@
 
 ## Scope
 - Phones: **Go to dashboard** in the mobile menu and as the first item of the account menu.
-- Header rendered with the session from the server (pass `auth()` to `SessionProvider` in the root layout), so there is no flash.
+- No header flash. Done without `auth()` in the root layout: while `useSession()` is loading the header shows a same-size
+  placeholder (neither state), and the hero and demo band hold their space invisibly. Reason: `auth()` in the root layout
+  would run on every request (dashboards included) and tie every page to the cookie. Note: the marketing pages are already
+  dynamic (ƒ) at 2.7.0, most likely because the root `app/not-found.tsx` calls `auth()`; this slice does not change that.
 - `/login` when signed in: "You're signed in as {name}." with **Go to dashboard** and **Sign out**; no form.
 - Demo band and the hero buttons: signed in → **Go to dashboard** (staff, parents) instead of **Book a demo**.
 

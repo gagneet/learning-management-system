@@ -7,6 +7,8 @@ import { demoAccounts, demoLoginsEnabled } from "@/lib/demo-accounts";
 
 vi.mock("next-auth/react", () => ({ signIn: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("@/lib/auth", () => ({ auth: async () => null, signOut: vi.fn() })); // signed out (WEB-9: signed in → tests/api/signed-in-visitors.test.ts)
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 describe("demoLoginsEnabled", () => {
   it("positive: on in development by default, and in production only when DEMO_LOGINS=true", () => {
