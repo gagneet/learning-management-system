@@ -70,6 +70,7 @@ Sessions `?gone=1`).
 | `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED`, `HOMEWORK_ASSIGNED`, `CHILD_HOMEWORK_ASSIGNED` | Informational | — | |
 | `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
 | `REDEMPTION_DECIDED`, `CHILD_REDEMPTION_DECIDED` | Informational | — | |
+| `GROUP_GOAL_SET` (AUD-ui-6, each student once, not on an edit) | Informational | — | |
 
 Refunds and role changes send no notification today (they wait in **Approvals**), so there is nothing to settle; a
 "waiting for you" notice added for them must settle in the approve and reject routes the same way. An expired lesson

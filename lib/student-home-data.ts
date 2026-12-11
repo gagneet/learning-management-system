@@ -221,7 +221,7 @@ export async function loadStudentHome(
       now,
     ),
     stars: badgeCount + starCount,
-    groupGoal: await groupGoalForStudent(user.id, now),
+    groupGoal: await groupGoalForStudent(user.id, tz, now),
     nextSession: next
       ? {
           id: next.id,

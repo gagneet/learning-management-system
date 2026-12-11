@@ -11,7 +11,8 @@
 //
 // Birth dates are computed from the day the seed runs, so the three age-band students stay in their band.
 import type { prisma as Client } from '../lib/prisma';
-import { weekStart } from '../lib/rewards/weekly-run';
+import { centreWeek } from '../lib/rewards/weekly-run';
+import { DEFAULT_TIMEZONE } from '../lib/academic/timezone';
 import { loadWrapUp } from '../lib/tutoring/wrap-up-load';
 import { buildReportBody } from '../lib/tutoring/session-report';
 import { saveReports } from '../lib/tutoring/session-report-db';
@@ -258,7 +259,7 @@ export async function seedRecognition(db: Db, ctx: Ctx, studentIds: string[]) {
   );
   await db.tutorStar.createMany({ data });
   await db.groupGoal.create({
-    data: { centreId: ctx.centreId, classId: ctx.classId, title: 'Master 12 lessons together', target: 12, weekStart: weekStart(ctx.now), createdById: ctx.teacherId },
+    data: { centreId: ctx.centreId, classId: ctx.classId, title: 'Master 12 lessons together', target: 12, weekStart: centreWeek(ctx.now, DEFAULT_TIMEZONE).key, createdById: ctx.teacherId },
   });
   return data.length;
 }
