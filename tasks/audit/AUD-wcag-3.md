@@ -25,7 +25,9 @@ and never tab through controls hidden behind the drawer's backdrop.
 - `AccountMenu`: Escape closes the menu, cancels the key's default (so an enclosing dialog stays open) and puts focus
   back on the account button when it was inside the menu.
 - `BulkPlaceModal`: a native `<dialog>` with `showModal()`; Close and Cancel call `dialog.close()` (focus returns to
-  the button), Escape is ignored while submitting.
+  the button), Escape is ignored while submitting. After a placement the dialog stays open with the result (and any
+  errors, which used to vanish with it) and a **Done** button; the selection is kept, so focus has a button to return
+  to. Before, success unmounted the dialog, clearing the selection and dropping focus to `<body>` (found in review).
 - Edge test changed from the report: after following a drawer link, focus returns to "Open menu" (the native
   dialog's focus return), not to the new page's skip link. Next.js does not move focus on client navigation, and the
   button is the control the user last used.

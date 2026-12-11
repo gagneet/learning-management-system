@@ -100,6 +100,8 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  /** After a placement the dialog stays open with the result (and any errors) until the tutor closes it. */
+  const [placed, setPlaced] = useState(false);
 
   const subjectsToPlace = selectedSubject === ALL_SUBJECTS_VALUE ? subjects : [selectedSubject];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -142,7 +144,10 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
       if (errors && errors.length > 0) message += ` ${errors.length} error${errors.length !== 1 ? "s" : ""} occurred.`;
       setToast({ type: errors?.length > 0 ? "error" : "success", message });
       setIsSubmitting(false);
-      if (successCount > 0) onSuccess();
+      if (successCount > 0) {
+        setPlaced(true);
+        onSuccess();
+      }
     } catch {
       setToast({ type: "error", message: "Network error. Please try again." });
       setIsSubmitting(false);
@@ -222,10 +227,16 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4 dark:border-gray-700">
-          <button type="button" onClick={close} disabled={isSubmitting} className={secondaryButton}>Cancel</button>
-          <button type="button" onClick={handleSubmit} disabled={isSubmitting} className={primaryButton}>
-            {isSubmitting ? "Placing…" : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
-          </button>
+          {placed ? (
+            <button type="button" onClick={close} className={primaryButton}>Done</button>
+          ) : (
+            <>
+              <button type="button" onClick={close} disabled={isSubmitting} className={secondaryButton}>Cancel</button>
+              <button type="button" onClick={handleSubmit} disabled={isSubmitting} className={primaryButton}>
+                {isSubmitting ? "Placing…" : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </dialog>
@@ -306,11 +317,8 @@ export function AssessmentGridClient({ initialData, subjects }: Props) {
   const clearSelection = () => setSelectedIds(new Set());
   const selectedStudents = useMemo(() => initialData.filter((s) => selectedIds.has(s.id)), [initialData, selectedIds]);
 
-  const handleBulkSuccess = () => {
-    setShowBulkModal(false);
-    clearSelection();
-    setTimeout(() => router.refresh(), 1500);
-  };
+  // The dialog stays open with the result; closing it returns focus to "Bulk Place...", so the selection stays too.
+  const handleBulkSuccess = () => router.refresh();
 
   return (
     <section aria-labelledby="grid-title" className="flex flex-col gap-4">

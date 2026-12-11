@@ -76,4 +76,11 @@ describe("edge", () => {
     expect(src).toMatch(/<dialog[\s\S]{0,300}aria-labelledby="bulk-title"/);
     expect(src).toMatch(/\.showModal\(\)/);
   });
+
+  it("a successful placement never unmounts the open dialog: it shows the result, and Done closes it natively", () => {
+    const src = readFileSync("app/dashboard/tutor/assessment/AssessmentGridClient.tsx", "utf8");
+    const success = src.match(/const handleBulkSuccess = [^;]*;/)?.[0] ?? "";
+    expect(success).not.toContain("setShowBulkModal(false)");
+    expect(src).toMatch(/placed \? \(\s*<button type="button" onClick=\{close\}[^>]*>Done</);
+  });
 });
