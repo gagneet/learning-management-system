@@ -35,9 +35,9 @@ test.beforeAll(async () => {
   const teacherSession = { session: { tutor: { email: USERS.teacher[0] } } };
   // closeHelpForEndedSessions cancels open requests on ended sessions (proxy.ts, once a minute): open ones go on a session still to come.
   const comingSession = { session: { tutor: { email: USERS.teacher[0] }, status: { in: ["LIVE", "SCHEDULED"] }, endTime: { gt: new Date() } } } satisfies Prisma.StudentSessionEnrollmentWhereInput;
-  // student4/student6: other specs open requests for student, student2 and student3 in parallel (one open per session).
+  // student4/room4: other specs open requests for student, student2 and student3 in parallel (one open per session).
   ids.mine = await make({ ...comingSession, student: { email: "student4@lms.com" } }, { message: `${TAG} fractions` });
-  ids.silent = await make({ ...comingSession, student: { email: "student6@lms.com" } }, { message: null });
+  ids.silent = await make({ ...comingSession, student: { email: "room4@lms.com" } }, { message: null });
   const ago = (min: number) => new Date(Date.now() - min * 60_000);
   ids.resolved = await make(teacherSession, {
     message: `${TAG} resolved`, status: "RESOLVED", createdAt: ago(60), acknowledgedAt: ago(50), resolvedAt: ago(0),
@@ -110,7 +110,7 @@ test("positive: filter Helped + newest first, via the form", async ({ page }) =>
 });
 
 test("edge: a request with no message and no exercise still renders", async ({ page }) => {
-  test.skip(!ids.silent, "no enrolment for student6");
+  test.skip(!ids.silent, "no enrolment for room4 in a session still to come");
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/help?sort=created&dir=desc");
   await expect(page.getByRole("listitem").filter({ hasText: "No message — just asked for help." }).first().getByRole("link")).toBeVisible();
