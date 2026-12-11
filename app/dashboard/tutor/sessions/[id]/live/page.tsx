@@ -25,7 +25,7 @@ import {
   waitMinutes,
 } from "@/lib/tutoring/console";
 import type { AttendanceStatus } from "@prisma/client";
-import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { saysFinished } from "@/lib/tutoring/plan";
 import { centreHasAssessor } from "@/lib/marking/ownership-db";

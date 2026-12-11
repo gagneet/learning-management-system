@@ -1,12 +1,14 @@
 // @featuretrace:tutoring-capacity — List/add/remove students in a session; adds reserve a seat first.
+// @featuretrace:session-ended-edits — AUD-security-5 (B-L9): no adding a student once the session is Completed or Cancelled (409).
 // @featuretrace:booking-conflicts — Adding a student: a student already in an overlapping session needs allowOverlap (409 otherwise).
 // Layer: router
 // Data flow: tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
 // Related: lib/tutoring/session-capacity.ts
 //          lib/tutoring/booking-conflicts.ts
 //          lib/tutoring/capacity.ts
+//          lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)
 // Table: StudentSessionEnrollment
-// Tests: tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts
+// Tests: tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +20,7 @@ import { Role } from "@prisma/client";
 import { reserveSessionSeats, SessionFullError } from "@/lib/tutoring/session-capacity";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
+import { enrolmentAddBlock } from "@/lib/tutoring/session-end";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 
 // GET /api/sessions/[sessionId]/students - Get all students enrolled in a session
@@ -170,6 +173,10 @@ export async function POST(
         { status: 403 }
       );
     }
+
+    // AUD-security-5 (B-L9): no joining a session that has ended or was cancelled.
+    const addBlock = enrolmentAddBlock(liveSession.status);
+    if (addBlock) return NextResponse.json({ error: addBlock }, { status: 409 });
 
     // Verify student exists and is a student
     const student = await prisma.user.findUnique({

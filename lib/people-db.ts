@@ -8,6 +8,7 @@ import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import type { Session } from "next-auth";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { dayKey } from "@/lib/student-home";
@@ -50,3 +51,13 @@ export async function familyRequest(request: Request, managers: readonly Role[] 
  * link lets them set their own.
  */
 export const unusablePassword = (): Promise<string> => bcrypt.hash(randomBytes(32).toString("base64url"), 10);
+
+/**
+ * A-M1: has the person chosen their own password? Set from a link (passwordChangedAt, OPS-11), or from an invitation
+ * accepted before that field existed. Accounts made by staff start with an unusable password, so false = never signed in.
+ * ponytail: seeded demo accounts have known passwords but count as "not set"; their passwords are public on /login anyway.
+ */
+export async function ownPasswordSet(person: { id: string; passwordChangedAt: Date | null }): Promise<boolean> {
+  if (person.passwordChangedAt) return true;
+  return Boolean(await prisma.invitation.findFirst({ where: { userId: person.id, usedAt: { not: null } }, select: { id: true } }));
+}
