@@ -1,26 +1,8 @@
 {
   "tag": "rewards",
   "generated_by": "repolens featuretrace map",
-  "node_count": 10,
+  "node_count": 9,
   "nodes": [
-    {
-      "file": "app/api/v1/group-goals/route.ts",
-      "tag": "rewards",
-      "layer": "router",
-      "description": "Group goals: staff set this week's shared target for a class (one per class per week).",
-      "data_flow": "POST { classId, title, target } → GroupGoal (weekStart = this Monday) + audit (centre from session)",
-      "related": [
-        "lib/rewards/group-goal.ts",
-        "lib/rewards/load.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/tutor-stars.test.ts"
-      ],
-      "line_no": 1
-    },
     {
       "file": "app/api/v1/tutor-stars/route.ts",
       "tag": "rewards",
@@ -79,7 +61,7 @@
       "tag": "rewards",
       "layer": "domain",
       "description": "Read side for the screens: a student's tutor stars and their class's group goal this week.",
-      "data_flow": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this week) → student home, awards, parent dashboard",
+      "data_flow": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week) → student home, tutor session page (centre-scoped)",
       "related": [
         "lib/rewards/stars.ts",
         "lib/rewards/group-goal.ts"
@@ -130,7 +112,7 @@
       "tag": "rewards",
       "layer": "domain",
       "description": "Week boundaries shared by group goals (the student weekly run itself lives in lib/student-home.ts).",
-      "data_flow": "",
+      "data_flow": "an instant + the centre's IANA zone → that centre's Monday-to-Sunday week (centre-scoped)",
       "related": [
         "lib/rewards/load.ts",
         "app/api/v1/group-goals/route.ts"
@@ -139,7 +121,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/rewards-mastery.test.ts"
+        "tests/api/group-goals.test.ts"
       ],
       "line_no": 1
     },
@@ -167,11 +149,10 @@
       "file": "tests/api/tutor-stars.test.ts",
       "tag": "rewards",
       "layer": "test",
-      "description": "Tutor star and group goal routes: who may give/read, centre isolation, capped XP only when rewards are on.",
+      "description": "Tutor star routes: who may give/read, centre isolation, capped XP only when rewards are on (group goals: group-goals.test.ts).",
       "data_flow": "",
       "related": [
-        "app/api/v1/tutor-stars/route.ts",
-        "app/api/v1/group-goals/route.ts"
+        "app/api/v1/tutor-stars/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -181,24 +162,6 @@
     }
   ],
   "edges": [
-    {
-      "from": "app/api/v1/group-goals/route.ts",
-      "to": "GroupGoal (weekStart = this Monday) + audit (centre from session)",
-      "type": "data_flow",
-      "label": "POST { classId, title, target } → GroupGoal (weekStart = this Monday) + audit (centre from session)"
-    },
-    {
-      "from": "app/api/v1/group-goals/route.ts",
-      "to": "lib/rewards/group-goal.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/v1/group-goals/route.ts",
-      "to": "lib/rewards/load.ts",
-      "type": "related",
-      "label": ""
-    },
     {
       "from": "app/api/v1/tutor-stars/route.ts",
       "to": "validateStar",
@@ -279,9 +242,9 @@
     },
     {
       "from": "lib/rewards/load.ts",
-      "to": "student home, awards, parent dashboard",
+      "to": "student home, tutor session page (centre-scoped)",
       "type": "data_flow",
-      "label": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this week) → student home, awards, parent dashboard"
+      "label": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week) → student home, tutor session page (centre-scoped)"
     },
     {
       "from": "lib/rewards/load.ts",
@@ -357,6 +320,12 @@
     },
     {
       "from": "lib/rewards/weekly-run.ts",
+      "to": "that centre's Monday-to-Sunday week (centre-scoped)",
+      "type": "data_flow",
+      "label": "an instant + the centre's IANA zone → that centre's Monday-to-Sunday week (centre-scoped)"
+    },
+    {
+      "from": "lib/rewards/weekly-run.ts",
       "to": "lib/rewards/load.ts",
       "type": "related",
       "label": ""
@@ -406,12 +375,6 @@
     {
       "from": "tests/api/tutor-stars.test.ts",
       "to": "app/api/v1/tutor-stars/route.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "tests/api/tutor-stars.test.ts",
-      "to": "app/api/v1/group-goals/route.ts",
       "type": "related",
       "label": ""
     }

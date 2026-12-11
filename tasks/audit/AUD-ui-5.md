@@ -1,6 +1,6 @@
 # AUD-ui-5: Edit a Level Test (simplify M1, AUD-simplify-3)
 
-Status: In review: PR #242
+Status: Done (2.11.0, PR #242)
 
 ## Goal
 Centre leaders and the super admin can change a Level Test (`AgePromotionTest`) on screen, under the curriculum

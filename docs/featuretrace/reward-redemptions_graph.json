@@ -99,6 +99,7 @@
       "description": "AUD-ui-2 (+2b): \"Rewards to hand out\": prizes students chose (Waiting) and the ones decided (Done).",
       "data_flow": "auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)",
       "related": [
+        "app/dashboard/supervisor/rewards/catalogue/page.tsx (Prize catalogue link, REWARD_CATALOGUE_MANAGE only)",
         "app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)",
         "components/rewards/RedemptionDecision.tsx",
         "app/api/v1/award-redemptions/[id]/route.ts",
@@ -281,6 +282,12 @@
       "to": "RedemptionDecision (centre-scoped)",
       "type": "data_flow",
       "label": "AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)"
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "app/dashboard/supervisor/rewards/catalogue/page.tsx (Prize catalogue link, REWARD_CATALOGUE_MANAGE only)",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "components/rewards/RewardsToHandOut.tsx",

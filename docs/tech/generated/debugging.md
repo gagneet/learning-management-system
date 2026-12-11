@@ -30,7 +30,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | consents | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/consents.md#debugging-plan) | `repolens analyze --query consents` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
 | courses | 1 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
-| dashboard | 45 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
+| dashboard | 49 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
 | families | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/families.md#debugging-plan) | `repolens analyze --query families` |
@@ -39,7 +39,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | forgot-password | 1 | none found | [open](features/forgot-password.md#debugging-plan) | `repolens analyze --query forgot-password` |
 | gamification | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/gamification.md#debugging-plan) | `repolens analyze --query gamification` |
 | governance | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/governance.md#debugging-plan) | `repolens analyze --query governance` |
-| group-goals | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/group-goals.md#debugging-plan) | `repolens analyze --query group-goals` |
+| group-goals | 1 | none found | [open](features/group-goals.md#debugging-plan) | `repolens analyze --query group-goals` |
 | health | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/health.md#debugging-plan) | `repolens analyze --query health` |
 | help-requests | 1 | API_CALL_WITHOUT_HANDLER | [open](features/help-requests.md#debugging-plan) | `repolens analyze --query help-requests` |
 | home | 0 | none found | [open](features/home.md#debugging-plan) | `repolens analyze --query home` |
@@ -65,13 +65,13 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | student-goals | 5 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/student-goals.md#debugging-plan) | `repolens analyze --query student-goals` |
 | student-lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/student-lessons.md#debugging-plan) | `repolens analyze --query student-lessons` |
 | student-placements | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-placements.md#debugging-plan) | `repolens analyze --query student-placements` |
-| student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |
+| student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |
 | students | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/students.md#debugging-plan) | `repolens analyze --query students` |
 | supervisor-overview | 1 | none found | [open](features/supervisor-overview.md#debugging-plan) | `repolens analyze --query supervisor-overview` |
 | support | 0 | none found | [open](features/support.md#debugging-plan) | `repolens analyze --query support` |
 | terms | 0 | none found | [open](features/terms.md#debugging-plan) | `repolens analyze --query terms` |
 | tickets | 8 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tickets.md#debugging-plan) | `repolens analyze --query tickets` |
-| tutor-notes | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tutor-notes.md#debugging-plan) | `repolens analyze --query tutor-notes` |
+| tutor-notes | 5 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/tutor-notes.md#debugging-plan) | `repolens analyze --query tutor-notes` |
 | tutor-stars | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tutor-stars.md#debugging-plan) | `repolens analyze --query tutor-stars` |
 | users | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/users.md#debugging-plan) | `repolens analyze --query users` |
 

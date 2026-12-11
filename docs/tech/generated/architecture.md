@@ -19,18 +19,18 @@ flowchart LR
     f9["catchups: 0 pages, 2 files"]
     f10["consents: 0 pages, 1 file"]
     f11["courses: 3 pages, 4 files"]
-    f12["dashboard: 89 pages, 89 files"]
+    f12["dashboard: 90 pages, 90 files"]
     f13["docs: 2 pages, 2 files"]
     f14["exercises: 0 pages, 1 file"]
-    f16["features: 2 pages, 2 files"]
-    f19["governance: 0 pages, 1 file"]
+    f18["governance: 0 pages, 1 file"]
+    f19["group-goals: 0 pages, 1 file"]
     f20["homework: 0 pages, 2 files"]
     f21["lesson-plans: 0 pages, 1 file"]
     f22["lessons: 0 pages, 2 files"]
     f23["marking-queue: 0 pages, 2 files"]
     f24["notifications: 0 pages, 1 file"]
     f25["people: 0 pages, 1 file"]
-    f26["promotion-tests: 0 pages, 2 files"]
+    f26["promotion-tests: 0 pages, 3 files"]
     f28["skill-checks: 0 pages, 2 files"]
     f29["skill-steps: 0 pages, 1 file"]
     f30["student-goals: 0 pages, 2 files"]
@@ -57,9 +57,10 @@ flowchart LR
     a11["courses: 1 endpoint"]
     a14["exercises: 4 endpoints"]
     a15["families: 2 endpoints"]
-    a17["finance: 13 endpoints"]
-    a18["gamification: 2 endpoints"]
-    a19["governance: 3 endpoints"]
+    a16["finance: 13 endpoints"]
+    a17["gamification: 2 endpoints"]
+    a18["governance: 3 endpoints"]
+    a19["group-goals: 1 endpoint"]
     a20["homework: 4 endpoints"]
     a21["lesson-plans: 1 endpoint"]
     a22["lessons: 6 endpoints"]
@@ -98,10 +99,10 @@ flowchart LR
     c13["docs: 5 files"]
     c14["exercises: 15 files"]
     c15["families: 9 files"]
-    c16["features: 5 files"]
-    c17["finance: 18 files"]
-    c18["gamification: 11 files"]
-    c19["governance: 21 files"]
+    c16["finance: 18 files"]
+    c17["gamification: 11 files"]
+    c18["governance: 21 files"]
+    c19["group-goals: 14 files"]
     c20["homework: 17 files"]
     c21["lesson-plans: 8 files"]
     c22["lessons: 21 files"]
@@ -149,9 +150,9 @@ flowchart LR
     s22["SessionPlanItem (PostgreSQL table)"]
     s23["AcademicProfile (PostgreSQL table)"]
     s24["ApprovalRequest (PostgreSQL table)"]
-    s25["ExerciseAttempt (PostgreSQL table)"]
-    s26["AgePromotionTest (PostgreSQL table)"]
-    s27["ClassCohort (PostgreSQL table)"]
+    s25["ClassCohort (PostgreSQL table)"]
+    s26["ExerciseAttempt (PostgreSQL table)"]
+    s27["AgePromotionTest (PostgreSQL table)"]
     s28["GuardianConsent (PostgreSQL table)"]
     s29["Invoice (PostgreSQL table)"]
     s30["PaperWork (PostgreSQL table)"]
@@ -171,19 +172,19 @@ flowchart LR
     s44["AcademicProfileLog (PostgreSQL table)"]
     s45["AdminLoginLog (PostgreSQL table)"]
     s46["FeePlan (PostgreSQL table)"]
-    s47["Lesson (PostgreSQL table)"]
-    s48["SessionReport (PostgreSQL table)"]
-    s49["SkillCheckResult (PostgreSQL table)"]
-    s50["StudentGoal (PostgreSQL table)"]
-    s51["StudentStrengthWeakness (PostgreSQL table)"]
-    s52["Ticket (PostgreSQL table)"]
-    s53["TutorNote (PostgreSQL table)"]
-    s54["VideoParticipant (PostgreSQL table)"]
-    s55["AssessmentRubric (PostgreSQL table)"]
-    s56["ClassMembership (PostgreSQL table)"]
-    s57["ClassScheduleRule (PostgreSQL table)"]
-    s58["ContentUnit (PostgreSQL table)"]
-    s59["Enquiry (PostgreSQL table)"]
+    s47["GroupGoal (PostgreSQL table)"]
+    s48["Lesson (PostgreSQL table)"]
+    s49["SessionReport (PostgreSQL table)"]
+    s50["SkillCheckResult (PostgreSQL table)"]
+    s51["StudentGoal (PostgreSQL table)"]
+    s52["StudentStrengthWeakness (PostgreSQL table)"]
+    s53["Ticket (PostgreSQL table)"]
+    s54["TutorNote (PostgreSQL table)"]
+    s55["VideoParticipant (PostgreSQL table)"]
+    s56["AssessmentRubric (PostgreSQL table)"]
+    s57["ClassMembership (PostgreSQL table)"]
+    s58["ClassScheduleRule (PostgreSQL table)"]
+    s59["ContentUnit (PostgreSQL table)"]
   end
   a0 --> c0
   a1 --> c1
@@ -191,6 +192,7 @@ flowchart LR
   a11 --> c11
   a14 --> c14
   a15 --> c15
+  a16 --> c16
   a17 --> c17
   a18 --> c18
   a19 --> c19
@@ -232,6 +234,7 @@ flowchart LR
   f12 --> a1
   f12 --> a10
   f12 --> a14
+  f12 --> a18
   f12 --> a19
   f12 --> a20
   f12 --> a21
@@ -251,6 +254,7 @@ flowchart LR
   f12 --> a8
   f12 --> a9
   f14 --> a14
+  f18 --> a18
   f19 --> a19
   f2 --> a1
   f2 --> a11
@@ -323,7 +327,7 @@ flowchart LR
   c1 --> s22
   c1 --> s23
   c1 --> s25
-  c1 --> s27
+  c1 --> s26
   c1 --> s28
   c1 --> s3
   c1 --> s30
@@ -332,11 +336,11 @@ flowchart LR
   c1 --> s37
   c1 --> s4
   c1 --> s43
-  c1 --> s47
   c1 --> s48
+  c1 --> s49
   c1 --> s5
-  c1 --> s56
   c1 --> s57
+  c1 --> s58
   c1 --> s7
   c1 --> s8
   c10 --> s0
@@ -344,7 +348,7 @@ flowchart LR
   c10 --> s28
   c11 --> s1
   c11 --> s13
-  c11 --> s47
+  c11 --> s48
   c12 --> s0
   c12 --> s1
   c12 --> s10
@@ -384,7 +388,7 @@ flowchart LR
   c12 --> s43
   c12 --> s45
   c12 --> s46
-  c12 --> s48
+  c12 --> s47
   c12 --> s49
   c12 --> s5
   c12 --> s50
@@ -393,6 +397,7 @@ flowchart LR
   c12 --> s53
   c12 --> s54
   c12 --> s55
+  c12 --> s56
   c12 --> s6
   c12 --> s7
   c12 --> s8
@@ -401,37 +406,42 @@ flowchart LR
   c14 --> s16
   c14 --> s20
   c14 --> s22
-  c14 --> s25
+  c14 --> s26
   c14 --> s5
   c15 --> s0
   c15 --> s1
   c15 --> s2
   c16 --> s0
+  c16 --> s1
+  c16 --> s2
+  c16 --> s29
+  c16 --> s32
+  c16 --> s39
+  c16 --> s41
+  c16 --> s46
   c17 --> s0
   c17 --> s1
+  c17 --> s18
+  c17 --> s19
   c17 --> s2
-  c17 --> s29
-  c17 --> s32
-  c17 --> s39
-  c17 --> s41
-  c17 --> s46
+  c17 --> s6
+  c17 --> s9
   c18 --> s0
   c18 --> s1
-  c18 --> s18
-  c18 --> s19
-  c18 --> s2
-  c18 --> s6
-  c18 --> s9
+  c18 --> s14
+  c18 --> s22
+  c18 --> s24
+  c18 --> s29
+  c18 --> s3
+  c18 --> s32
+  c18 --> s4
+  c18 --> s41
   c19 --> s0
   c19 --> s1
-  c19 --> s14
-  c19 --> s22
-  c19 --> s24
-  c19 --> s29
+  c19 --> s2
+  c19 --> s25
   c19 --> s3
-  c19 --> s32
-  c19 --> s4
-  c19 --> s41
+  c19 --> s47
   c2 --> s0
   c2 --> s12
   c2 --> s13
@@ -440,14 +450,13 @@ flowchart LR
   c2 --> s2
   c2 --> s21
   c2 --> s24
-  c2 --> s27
+  c2 --> s25
   c2 --> s31
   c2 --> s38
   c2 --> s4
   c2 --> s40
   c2 --> s45
   c2 --> s5
-  c2 --> s59
   c2 --> s8
   c20 --> s0
   c20 --> s1
@@ -478,7 +487,7 @@ flowchart LR
   c23 --> s2
   c23 --> s20
   c23 --> s23
-  c23 --> s25
+  c23 --> s26
   c23 --> s3
   c23 --> s30
   c23 --> s33
@@ -503,7 +512,7 @@ flowchart LR
   c26 --> s11
   c26 --> s17
   c26 --> s2
-  c26 --> s26
+  c26 --> s27
   c26 --> s3
   c26 --> s34
   c26 --> s4
@@ -519,24 +528,24 @@ flowchart LR
   c27 --> s3
   c27 --> s37
   c27 --> s5
-  c27 --> s54
+  c27 --> s55
   c27 --> s8
   c28 --> s0
   c28 --> s1
   c28 --> s11
   c28 --> s17
-  c28 --> s49
+  c28 --> s50
   c28 --> s7
   c29 --> s1
   c29 --> s4
   c29 --> s40
   c3 --> s0
-  c3 --> s27
+  c3 --> s25
   c3 --> s7
   c30 --> s0
   c30 --> s1
   c30 --> s2
-  c30 --> s50
+  c30 --> s51
   c30 --> s6
   c30 --> s9
   c31 --> s14
@@ -556,7 +565,7 @@ flowchart LR
   c32 --> s19
   c32 --> s2
   c32 --> s23
-  c32 --> s26
+  c32 --> s27
   c32 --> s3
   c32 --> s31
   c32 --> s33
@@ -569,22 +578,22 @@ flowchart LR
   c33 --> s1
   c33 --> s13
   c33 --> s2
-  c33 --> s51
+  c33 --> s52
   c34 --> s0
   c34 --> s1
   c34 --> s13
   c34 --> s2
-  c34 --> s25
+  c34 --> s26
   c34 --> s42
   c34 --> s44
-  c34 --> s58
+  c34 --> s59
   c35 --> s0
   c35 --> s10
   c35 --> s12
   c35 --> s2
   c35 --> s20
   c35 --> s21
-  c35 --> s26
+  c35 --> s27
   c35 --> s29
   c35 --> s30
   c35 --> s32
@@ -597,13 +606,13 @@ flowchart LR
   c36 --> s2
   c36 --> s3
   c36 --> s5
-  c36 --> s52
+  c36 --> s53
   c37 --> s0
   c37 --> s1
   c37 --> s16
   c37 --> s2
   c37 --> s5
-  c37 --> s53
+  c37 --> s54
   c38 --> s0
   c38 --> s1
   c38 --> s2
@@ -627,15 +636,7 @@ flowchart LR
   c7 --> s0
   c7 --> s1
   c7 --> s2
-  c7 --> s3
-  c7 --> s35
-  c7 --> s36
-  c7 --> s6
-  c7 --> s9
-  c8 --> s0
-  c8 --> s1
-  c8 --> s2
-  %% 18 more edges not drawn (Mermaid draws at most 500)
+  %% 26 more edges not drawn (Mermaid draws at most 500)
   %% 20 more groups not drawn (--max-groups 40)
   %% 8 more stores not drawn
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-11
+
+A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).
+
 ### Added
 - **Prize catalogue** (AUD-ui-3, `/dashboard/supervisor/rewards/catalogue`, menu card and a link on **Rewards to hand
   out**): centre admins and supervisors add, edit, archive, put back and delete (only if never chosen) the prizes students
@@ -18,7 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   create or change prizes (`403`); the centre comes from the session only; prizes are validated (name ≤ 80, whole points
   1–100000, stock empty or ≥ 0, https picture link); `q` search is escaped; another centre's prize is `404`; students and
   parents can't open an archived prize; `DELETE` on a prize students have chosen is now `409` instead of a silent archive.
-
 - **Edit a Level Test** (AUD-ui-5, Assessment Levels → a level → **Promotion Tests** → **Edit**): super admin edits the
   platform test; a centre admin or supervisor editing it gets their centre's own copy (**Save as my centre's copy**),
   which then supersedes it for that centre. Title, description, pass and excellence marks, time limit, marking, active,
@@ -26,14 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   questions, refuses `hint`/`explanation` on them and any field it doesn't edit, keeps total marks equal to the
   questions' marks, won't change the questions or marks while an attempt waits to be marked (409), and returns 404 for
   another centre's test.
-
 - **Set a group goal** (AUD-ui-6): on a session of a running class, the tutor's session page shows **Group goal: [class]**
   with this week's progress and a form to set or change the goal. Each student is told once when it is set
   (`GROUP_GOAL_SET`); parents aren't told. `POST /api/v1/group-goals` now uses the `GROUP_GOAL_SET` permission, takes the
   centre from the session, lets a tutor set goals only for their own classes (leaders: any in the centre), refuses a
   finished class, an empty class and a class with a student the tutor may not read, and runs weeks Monday to Sunday in the
   centre's time (it was UTC, so Monday morning in Sydney still counted as last week). No migration.
-
 - **Edit or delete a tutor note** (AUD-ui-4): on a student's record, **Notes** tab, each note you wrote has **Edit** (text and
   **Visible to parent**) and **Delete** (asks first). Centre admins and supervisors can delete any note in their centre but
   never rewrite one. An edited note shows "edited". `PATCH`/`DELETE /api/v1/tutor-notes/[id]`: author only for edits (leaders
@@ -1499,7 +1500,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.10.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/gagneet/learning-management-system/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...v2.8.1

@@ -28,13 +28,16 @@
       "description": "Families never see a Level Test's answer key or per-question marking.",
       "data_flow": "GET test → publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)",
       "related": [
-        "lib/academic/promotion-attempt.ts"
+        "lib/academic/promotion-attempt.ts",
+        "lib/academic/level-test-edit.ts",
+        "lib/academic/curriculum.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/level-test-integrity.test.ts"
+        "tests/api/level-test-integrity.test.ts",
+        "tests/api/level-test-edit.test.ts"
       ],
       "line_no": 1
     },
@@ -118,6 +121,18 @@
     {
       "from": "app/api/v1/promotion-tests/[id]/route.ts",
       "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/route.ts",
+      "to": "lib/academic/level-test-edit.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/route.ts",
+      "to": "lib/academic/curriculum.ts",
       "type": "related",
       "label": ""
     },

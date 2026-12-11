@@ -57,6 +57,7 @@
 - `components/tutoring/SessionListParts.tsx`
 - `lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)`
 - `lib/tutoring/levels.ts`
+- `lib/rewards/load.ts (groupGoalForClass), components/rewards/GroupGoalForm.tsx`
 
 ---
 

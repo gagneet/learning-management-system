@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/level-test-integrity.test.ts`, `tests/api/tutor-student-scope.test.ts` |
+| Test files | `tests/api/level-test-edit.test.ts`, `tests/api/level-test-integrity.test.ts`, `tests/api/tutor-student-scope.test.ts` |
 | Files in chain | 5 |
 
 ---
@@ -37,6 +37,8 @@
 
 **Related files:**
 - `lib/academic/promotion-attempt.ts`
+- `lib/academic/level-test-edit.ts`
+- `lib/academic/curriculum.ts`
 
 ---
 

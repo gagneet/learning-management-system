@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/rewards-mastery.test.ts`, `tests/api/tutor-stars.test.ts`, `tests/api/tutor-student-scope.test.ts` |
-| Files in chain | 10 |
+| Test files | `tests/api/group-goals.test.ts`, `tests/api/rewards-mastery.test.ts`, `tests/api/tutor-stars.test.ts`, `tests/api/tutor-student-scope.test.ts` |
+| Files in chain | 9 |
 
 ---
 
@@ -33,19 +33,7 @@
 
 ### 🔌 Router Layer
 
-**Step 2** — `app/api/v1/group-goals/route.ts`
-
-> Group goals: staff set this week's shared target for a class (one per class per week).
-
-**Data flow:** POST { classId, title, target } → GroupGoal (weekStart = this Monday) + audit (centre from session)
-
-**Related files:**
-- `lib/rewards/group-goal.ts`
-- `lib/rewards/load.ts`
-
----
-
-**Step 3** — `app/api/v1/tutor-stars/route.ts`
+**Step 2** — `app/api/v1/tutor-stars/route.ts`
 
 > Tutor stars: staff give one (reason + optional note), students/parents/staff read them.
 
@@ -59,7 +47,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 4** — `lib/rewards/group-goal.ts`
+**Step 3** — `lib/rewards/group-goal.ts`
 
 > Group goal: one shared number for a class this week ("we mastered 8 of 12 lessons"); nobody is ranked.
 
@@ -70,11 +58,11 @@
 
 ---
 
-**Step 5** — `lib/rewards/load.ts`
+**Step 4** — `lib/rewards/load.ts`
 
 > Read side for the screens: a student's tutor stars and their class's group goal this week.
 
-**Data flow:** TutorStar · GroupGoal + AgeLessonCompletion (mastered this week) → student home, awards, parent dashboard
+**Data flow:** TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week) → student home, tutor session page (centre-scoped)
 
 **Related files:**
 - `lib/rewards/stars.ts`
@@ -82,7 +70,7 @@
 
 ---
 
-**Step 6** — `lib/rewards/mastery.ts`
+**Step 5** — `lib/rewards/mastery.ts`
 
 > Pay "lesson mastered" XP once per level lesson, only at or above the mastery threshold, only when rewards are on.
 
@@ -95,7 +83,7 @@
 
 ---
 
-**Step 7** — `lib/rewards/stars.ts`
+**Step 6** — `lib/rewards/stars.ts`
 
 > Tutor stars: specific recognition of effort and strategy, one tap from the console, with a reason.
 
@@ -107,9 +95,11 @@
 
 ---
 
-**Step 8** — `lib/rewards/weekly-run.ts`
+**Step 7** — `lib/rewards/weekly-run.ts`
 
 > Week boundaries shared by group goals (the student weekly run itself lives in lib/student-home.ts).
+
+**Data flow:** an instant + the centre's IANA zone → that centre's Monday-to-Sunday week (centre-scoped)
 
 **Related files:**
 - `lib/rewards/load.ts`
@@ -119,7 +109,7 @@
 
 ### 🧪 Test Layer
 
-**Step 9** — `tests/api/rewards-mastery.test.ts`
+**Step 8** — `tests/api/rewards-mastery.test.ts`
 
 > Phase 6 rewards: XP only for mastery, tutor stars with a reason, a cooperative group goal, a weekly run with repair.
 
@@ -133,12 +123,11 @@
 
 ---
 
-**Step 10** — `tests/api/tutor-stars.test.ts`
+**Step 9** — `tests/api/tutor-stars.test.ts`
 
-> Tutor star and group goal routes: who may give/read, centre isolation, capped XP only when rewards are on.
+> Tutor star routes: who may give/read, centre isolation, capped XP only when rewards are on (group goals: group-goals.test.ts).
 
 **Related files:**
 - `app/api/v1/tutor-stars/route.ts`
-- `app/api/v1/group-goals/route.ts`
 
 ---

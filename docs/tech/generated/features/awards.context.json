@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/awards/route.ts",
-          "line": 15
+          "line": 21
         }
       ],
       "callers": [],
@@ -34,7 +34,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 196
+          "line": 73
         }
       ],
       "callers": [],
@@ -55,7 +55,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/awards/route.ts",
-          "line": 136
+          "line": 131
         }
       ],
       "callers": [],
@@ -75,7 +75,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 88
+          "line": 49
         }
       ],
       "callers": [],
@@ -123,12 +123,13 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 18
+          "line": 23
         }
       ],
       "callers": [],
       "stores": [
-        "Award"
+        "Award",
+        "Center"
       ],
       "resolution": [
         "exact"
@@ -280,7 +281,7 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/awards",
-          "app/api/v1/awards/route.ts:15",
+          "app/api/v1/awards/route.ts:21",
           "Award",
           "Center",
           "GamificationProfile",
@@ -288,7 +289,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:15"
+          "app/api/v1/awards/route.ts:21"
         ],
         "stores": [
           "Award",
@@ -308,14 +309,14 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:196",
+          "app/api/v1/awards/[id]/route.ts:73",
           "AuditEvent",
           "Award",
           "AwardRedemption"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:196"
+          "app/api/v1/awards/[id]/route.ts:73"
         ],
         "stores": [
           "AuditEvent",
@@ -334,13 +335,13 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/awards",
-          "app/api/v1/awards/route.ts:136",
+          "app/api/v1/awards/route.ts:131",
           "AuditEvent",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:136"
+          "app/api/v1/awards/route.ts:131"
         ],
         "stores": [
           "AuditEvent",
@@ -358,13 +359,13 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:88",
+          "app/api/v1/awards/[id]/route.ts:49",
           "AuditEvent",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:88"
+          "app/api/v1/awards/[id]/route.ts:49"
         ],
         "stores": [
           "AuditEvent",
@@ -420,15 +421,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:18",
-          "Award"
+          "app/api/v1/awards/[id]/route.ts:23",
+          "Award",
+          "Center"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:18"
+          "app/api/v1/awards/[id]/route.ts:23"
         ],
         "stores": [
-          "Award"
+          "Award",
+          "Center"
         ],
         "resolution": [
           "exact"

@@ -1,0 +1,235 @@
+{
+  "tag": "group-goals",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/api/v1/group-goals/route.ts",
+      "tag": "group-goals",
+      "layer": "router",
+      "description": "AUD-ui-6: a tutor sets this week's shared goal for one of their classes (one per class per centre week).",
+      "data_flow": "POST { classId, title, target } → class in the session's centre (a tutor's own; not finished) → active members all",
+      "related": [
+        "lib/rewards/weekly-run.ts (centreWeek)",
+        "lib/rewards/load.ts",
+        "components/rewards/GroupGoalForm.tsx",
+        "app/dashboard/tutor/sessions/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/group-goals.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "tag": "group-goals",
+      "layer": "frontend",
+      "description": "AUD-ui-6: the session's class goal this week (progress) and \"Set a group goal\".",
+      "data_flow": "auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)",
+      "related": [
+        "components/tutoring/PlanEditor.tsx",
+        "components/tutoring/SessionListParts.tsx",
+        "lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)",
+        "lib/tutoring/levels.ts",
+        "lib/rewards/load.ts (groupGoalForClass), components/rewards/GroupGoalForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 4
+    },
+    {
+      "file": "components/rewards/GroupGoalForm.tsx",
+      "tag": "group-goals",
+      "layer": "frontend",
+      "description": "AUD-ui-6: \"Set a group goal\" / \"Change the goal\" for the session's class this week.",
+      "data_flow": "tutor session page → POST /api/v1/group-goals { classId, title, target } → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/v1/group-goals/route.ts",
+        "app/dashboard/tutor/sessions/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/group-goals.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/rewards/load.ts",
+      "tag": "group-goals",
+      "layer": "domain",
+      "description": "AUD-ui-6: groupGoalForClass (tutor session page) and groupGoalForStudent read the class goal this centre week.",
+      "data_flow": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week) → student home, tutor session page (centre-scoped)",
+      "related": [
+        "lib/rewards/stars.ts",
+        "lib/rewards/group-goal.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/group-goals.test.ts",
+      "tag": "group-goals",
+      "layer": "test",
+      "description": "AUD-ui-6: a tutor sets this week's shared goal for one of their classes; the students are told once.",
+      "data_flow": "tests → POST /api/v1/group-goals (centre-scoped) · centreWeek (pure)",
+      "related": [
+        "app/api/v1/group-goals/route.ts",
+        "lib/rewards/weekly-run.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "class in the session's centre (a tutor's own; not finished)",
+      "type": "data_flow",
+      "label": "POST { classId, title, target } → class in the session's centre (a tutor's own; not finished)"
+    },
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "active members all",
+      "type": "data_flow",
+      "label": "class in the session's centre (a tutor's own; not finished) → active members all"
+    },
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "lib/rewards/weekly-run.ts (centreWeek)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "lib/rewards/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "components/rewards/GroupGoalForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/group-goals/route.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)",
+      "type": "data_flow",
+      "label": "auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "components/tutoring/SessionListParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "lib/tutoring/levels.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "lib/rewards/load.ts (groupGoalForClass), components/rewards/GroupGoalForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/GroupGoalForm.tsx",
+      "to": "POST /api/v1/group-goals { classId, title, target }",
+      "type": "data_flow",
+      "label": "tutor session page → POST /api/v1/group-goals { classId, title, target }"
+    },
+    {
+      "from": "components/rewards/GroupGoalForm.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/group-goals { classId, title, target } → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/rewards/GroupGoalForm.tsx",
+      "to": "app/api/v1/group-goals/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/GroupGoalForm.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/load.ts",
+      "to": "student home, tutor session page (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week) → student home, tutor session page (centre-scoped)"
+    },
+    {
+      "from": "lib/rewards/load.ts",
+      "to": "lib/rewards/stars.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/load.ts",
+      "to": "lib/rewards/group-goal.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/group-goals.test.ts",
+      "to": "POST /api/v1/group-goals (centre-scoped) · centreWeek (pure)",
+      "type": "data_flow",
+      "label": "tests → POST /api/v1/group-goals (centre-scoped) · centreWeek (pure)"
+    },
+    {
+      "from": "tests/api/group-goals.test.ts",
+      "to": "app/api/v1/group-goals/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/group-goals.test.ts",
+      "to": "lib/rewards/weekly-run.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

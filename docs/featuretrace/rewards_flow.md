@@ -12,7 +12,6 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
-        n_app_api_v1_group_goals_route_ts["route.ts<br/><small>Group goals: staff set this week's shared target f…</small>"]
         n_app_api_v1_tutor_stars_route_ts["route.ts<br/><small>Tutor stars: staff give one (reason + optional not…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
@@ -28,14 +27,11 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_rewards_mastery_test_ts["rewards-mastery.test.ts<br/><small>Phase 6 rewards: XP only for mastery, tutor stars …</small>"]
-        n_tests_api_tutor_stars_test_ts["tutor-stars.test.ts<br/><small>Tutor star and group goal routes: who may give/rea…</small>"]
+        n_tests_api_tutor_stars_test_ts["tutor-stars.test.ts<br/><small>Tutor star routes: who may give/read, centre isola…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_api_v1_group_goals_route_ts_0["POST { classId, title, target }"]
-    n_flow_n_app_api_v1_group_goals_route_ts_1["GroupGoal (weekStart = this Monday) + audit (centre from session)"]
-    n_flow_n_app_api_v1_group_goals_route_ts_0 --> n_flow_n_app_api_v1_group_goals_route_ts_1
     n_flow_n_app_api_v1_tutor_stars_route_ts_0["POST"]
     n_flow_n_app_api_v1_tutor_stars_route_ts_1["validateStar"]
     n_flow_n_app_api_v1_tutor_stars_route_ts_0 --> n_flow_n_app_api_v1_tutor_stars_route_ts_1
@@ -53,8 +49,8 @@ flowchart LR
     n_flow_n_lib_rewards_group_goal_ts_0 --> n_flow_n_lib_rewards_group_goal_ts_1
     n_flow_n_lib_rewards_group_goal_ts_2["student home / tutor console"]
     n_flow_n_lib_rewards_group_goal_ts_1 --> n_flow_n_lib_rewards_group_goal_ts_2
-    n_flow_n_lib_rewards_load_ts_0["TutorStar · GroupGoal + AgeLessonCompletion (mastered this week)"]
-    n_flow_n_lib_rewards_load_ts_1["student home, awards, parent dashboard"]
+    n_flow_n_lib_rewards_load_ts_0["TutorStar · GroupGoal + AgeLessonCompletion (mastered this centre week)"]
+    n_flow_n_lib_rewards_load_ts_1["student home, tutor session page (centre-scoped)"]
     n_flow_n_lib_rewards_load_ts_0 --> n_flow_n_lib_rewards_load_ts_1
     n_flow_n_lib_rewards_mastery_ts_1["payLessonMastery"]
     n_lib_rewards_load_ts --> n_flow_n_lib_rewards_mastery_ts_1
@@ -67,10 +63,11 @@ flowchart LR
     n_flow_n_lib_rewards_stars_ts_1 --> n_flow_n_lib_rewards_stars_ts_2
     n_flow_n_lib_rewards_stars_ts_3["TutorStar + XP (TUTOR_RECOGNITION, capped)"]
     n_flow_n_lib_rewards_stars_ts_2 --> n_flow_n_lib_rewards_stars_ts_3
+    n_flow_n_lib_rewards_weekly_run_ts_0["an instant + the centre's IANA zone"]
+    n_flow_n_lib_rewards_weekly_run_ts_1["that centre's Monday-to-Sunday week (centre-scoped)"]
+    n_flow_n_lib_rewards_weekly_run_ts_0 --> n_flow_n_lib_rewards_weekly_run_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
-    n_app_api_v1_group_goals_route_ts -.- n_lib_rewards_group_goal_ts
-    n_app_api_v1_group_goals_route_ts -.- n_lib_rewards_load_ts
     n_app_api_v1_tutor_stars_route_ts -.- n_lib_rewards_stars_ts
     n_app_api_v1_tutor_stars_route_ts -.- n_lib_rewards_load_ts
     n_components_tutoring_GiveStar_tsx -.- n_lib_rewards_stars_ts
@@ -78,19 +75,17 @@ flowchart LR
     n_lib_rewards_group_goal_ts -.- n_lib_rewards_load_ts
     n_lib_rewards_load_ts -.- n_lib_rewards_stars_ts
     n_lib_rewards_weekly_run_ts -.- n_lib_rewards_load_ts
-    n_lib_rewards_weekly_run_ts -.- n_app_api_v1_group_goals_route_ts
     n_tests_api_rewards_mastery_test_ts -.- n_lib_rewards_stars_ts
     n_tests_api_rewards_mastery_test_ts -.- n_lib_rewards_weekly_run_ts
     n_tests_api_rewards_mastery_test_ts -.- n_lib_rewards_group_goal_ts
     n_tests_api_rewards_mastery_test_ts -.- n_app_api_v1_tutor_stars_route_ts
     n_tests_api_tutor_stars_test_ts -.- n_app_api_v1_tutor_stars_route_ts
-    n_tests_api_tutor_stars_test_ts -.- n_app_api_v1_group_goals_route_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_components_tutoring_GiveStar_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_v1_group_goals_route_ts,n_app_api_v1_tutor_stars_route_ts routerClass
+    class n_app_api_v1_tutor_stars_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_rewards_group_goal_ts,n_lib_rewards_load_ts,n_lib_rewards_mastery_ts,n_lib_rewards_stars_ts,n_lib_rewards_weekly_run_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
