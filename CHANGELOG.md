@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Notifications: parents get **Homework set** when a tutor sets homework for their child, one per child, naming the first
+  exercise, how many more and the due day (NOT-11). It opens the parent overview. No opt-out or overdue reminder yet.
+
 ## [2.9.0] - 2026-12-11
 
 Fixes from the 2.8.0 audit, and two new screens. Security: set-password links and email changes can't take over an account, and the super admin can issue a reset (AUD-security-2, -10); a finished session keeps its students and their work (AUD-security-5); the Level Test can't be gamed (AUD-security-6). Accessibility: a focus ring you can see, focus never hidden under the top bar, and the phone menu as a proper dialog (AUD-wcag-1, -3). Speed: the live screens no longer download the curriculum, and polls pause in background tabs (AUD-performance-1, -3). New screens: tutors assign homework (AUD-ui-1); centre staff hand out or turn down prizes (AUD-ui-2). No migration. Re-seed: yes (fresh live rooms).

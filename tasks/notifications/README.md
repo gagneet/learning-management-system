@@ -67,7 +67,7 @@ Sessions `?gone=1`).
 | `ASSESSMENT_READY_FOR_PROMOTION` | Actionable | Not settled yet (could settle when the promotion test is set or sat) | Follow-up |
 | `ASSESSMENT_LESSON_SUBMITTED` | Actionable | Not settled yet (could settle when the lesson is marked) | Follow-up |
 | `ABSENCE_REPORTED`, `ABSENCE_WITHDRAWN`, `ATTENDANCE_NOTICE` | Informational | — | |
-| `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED`, `HOMEWORK_ASSIGNED` | Informational | — | |
+| `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED`, `HOMEWORK_ASSIGNED`, `CHILD_HOMEWORK_ASSIGNED` | Informational | — | |
 | `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
 | `REDEMPTION_DECIDED`, `CHILD_REDEMPTION_DECIDED` | Informational | — | |
 
@@ -125,7 +125,7 @@ or icon with a text alternative, never colour alone.
 | [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
 | [NOT-9 = LP-15](../lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | Done (2.8.0, PR #211) |
 | [NOT-10](NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | Done (2.8.0, PR #215) |
-| [NOT-11](NOT-11-parent-homework-notice.md) | Tell parents when homework is set (template, who, opt-out or weekly summary) | Deferred (owner, 2026-12-11) |
+| [NOT-11](NOT-11-parent-homework-notice.md) | Tell parents when homework is set (`CHILD_HOMEWORK_ASSIGNED`, one per child) | In review (branch `not/11-parent-homework`) |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.
