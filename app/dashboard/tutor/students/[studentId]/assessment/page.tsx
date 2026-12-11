@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — A student's tuition assessment: 404 outside studentReadWhere (AUD-logic-3).
+// Layer: frontend
+// Data flow: canReadStudent → placements (centre-scoped)
 // @featuretrace:tutor-assessment — Tutor view of a student's tuition assessment (template C): header, level vs age chart, subject results.
 // Layer: frontend
 // Data flow: centre check → StudentAgeAssessment (+ lessons, attempts, history) → TutorAssessmentView
@@ -7,6 +10,7 @@ import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { ComponentProps } from "react";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import { canReadStudent } from "@/lib/tutor-student-access";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Printer } from "lucide-react";
@@ -60,6 +64,7 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
   if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
     redirect("/dashboard");
   }
+  if (!(await canReadStudent(user, studentId))) notFound();
   // The student's own centre (a super admin sees every centre).
   const timeZone = await centreTimezone(student.centerId);
 

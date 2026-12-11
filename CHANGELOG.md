@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Tutors see only their own students** (AUD-logic-3, Centre Settings → **Staff access**; centre admins and supervisors):
+  a centre switch, off by default. Off: a tutor can open any student in the centre (record, homework, goals, notes,
+  assessments); searching **My Students** now covers the whole centre, and the record page no longer sends a tutor away from a
+  student who isn't theirs. On: a tutor reads only students in their courses or booked into their sessions; anyone else's
+  record, homework, goals, notes, traits, stars, assessments, Level Test attempts, prize redemptions and sessions answer
+  404 or drop out of lists. Leaders and the assessor always see every student. One guard (`studentReadWhere` /
+  `canReadStudent`, `lib/tutor-student-access.ts`); the change is audited. No migration (`Center.settings`).
+
 ## [2.9.0] - 2026-12-11
 
 Fixes from the 2.8.0 audit, and two new screens. Security: set-password links and email changes can't take over an account, and the super admin can issue a reset (AUD-security-2, -10); a finished session keeps its students and their work (AUD-security-5); the Level Test can't be gamed (AUD-security-6). Accessibility: a focus ring you can see, focus never hidden under the top bar, and the phone menu as a proper dialog (AUD-wcag-1, -3). Speed: the live screens no longer download the curriculum, and polls pause in background tabs (AUD-performance-1, -3). New screens: tutors assign homework (AUD-ui-1); centre staff hand out or turn down prizes (AUD-ui-2). No migration. Re-seed: yes (fresh live rooms).

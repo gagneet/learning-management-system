@@ -1,8 +1,13 @@
+// @featuretrace:tutor-student-scope — Award redemptions in the catalogue: staff see the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { AwardType, type Role } from "@prisma/client";
+import { AwardType, type Prisma, type Role } from "@prisma/client";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 import { auditCreate } from "@/lib/audit";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
@@ -24,7 +29,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause
-    const where: any = {};
+    const where: Prisma.AwardWhereInput = {};
 
     // Filter by centre (except SUPER_ADMIN)
     if (user.role !== "SUPER_ADMIN") {
@@ -39,8 +44,9 @@ export async function GET(request: NextRequest) {
       where.awardType = awardType;
     }
 
-    // Redemption visibility: students see their own, parents their children's, staff any in-centre student.
-    let redemptionWhere: { studentId?: string | { in: string[] } } = {};
+    // Redemption visibility: students see their own, parents their children's, staff the students studentReadWhere
+    // allows (a tutor only their own while the centre has that switch on, AUD-logic-3).
+    let redemptionWhere: Prisma.AwardRedemptionWhereInput = {};
     if (user.role === "STUDENT") {
       redemptionWhere = { studentId: user.id };
     } else if (user.role === "PARENT") {
@@ -50,8 +56,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       redemptionWhere = { studentId: studentId ?? { in: childIds } };
-    } else if (studentId) {
-      redemptionWhere = { studentId };
+    } else if (includeRedemptions === "true") {
+      redemptionWhere = { student: await studentReadWhere(user), ...(studentId && { studentId }) };
     }
 
     if (isActive !== null && isActive !== undefined) {

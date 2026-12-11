@@ -30,6 +30,8 @@ export const Permissions = {
   CENTRE_SETTINGS_MANAGE: "centre:settings:manage",
   // WF-3: the centre's reopen window and wrap-up expiry (centre admins and supervisors; never above the organisation's)
   SESSION_CLOSE_SETTINGS_MANAGE: "centre:settings:session_close",
+  // AUD-logic-3: may tutors read every student in the centre, or only their own? (centre admins and supervisors)
+  TUTOR_STUDENT_SCOPE_MANAGE: "centre:settings:tutor_student_scope",
 
   // Academic - Classes
   CLASS_CREATE: "academic:class:create",
@@ -118,6 +120,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.MARK_MODERATE,
     Permissions.CENTRE_SETTINGS_MANAGE,
     Permissions.SESSION_CLOSE_SETTINGS_MANAGE,
+    Permissions.TUTOR_STUDENT_SCOPE_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,
@@ -174,6 +177,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.MARK_RELEASE,
     Permissions.MARK_MODERATE,
     Permissions.SESSION_CLOSE_SETTINGS_MANAGE,
+    Permissions.TUTOR_STUDENT_SCOPE_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,

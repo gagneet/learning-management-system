@@ -1,9 +1,14 @@
+// @featuretrace:tutor-student-scope — Subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/assessments → canReadStudent → SubjectAssessment (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Role } from "@prisma/client";
 import { auditCreate, auditUpdate } from "@/lib/audit";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // POST /api/v1/assessments - Record a new subject assessment
 export async function POST(request: NextRequest) {
@@ -45,6 +50,8 @@ export async function POST(request: NextRequest) {
       if (!student || student.centerId !== user.centerId) {
         return NextResponse.json({ error: "Forbidden: Student not in your center" }, { status: 403 });
       }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
+      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
 
     const [targetStudent, course] = await Promise.all([
@@ -164,6 +171,7 @@ export async function GET(request: NextRequest) {
       if (user.role === "PARENT" && student.parentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
+      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
 
     const assessments = await prisma.subjectAssessment.findMany({

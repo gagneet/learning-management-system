@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — Rewards to hand out: the students studentReadWhere allows (AUD-logic-3).
+// Layer: frontend
+// Data flow: studentReadWhere → AwardRedemption list (centre-scoped)
 // @featuretrace:reward-redemptions — AUD-ui-2: "Rewards to hand out": prizes students chose (Waiting) and the ones decided (Done).
 // Layer: frontend
 // Data flow: auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption of the caller's centre (by the student's centre) → RedemptionDecision (centre-scoped)
@@ -10,6 +13,7 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { PageBody } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
@@ -37,7 +41,10 @@ export default async function RewardsToHandOutPage({ searchParams }: { searchPar
   const { user } = session;
   const done = (await searchParams).tab === "done";
 
-  const centre: Prisma.AwardRedemptionWhereInput = user.role === "SUPER_ADMIN" && !user.centerId ? {} : { student: { centerId: user.centerId } };
+  // A super admin: their home centre (or every centre without one); everyone else the students studentReadWhere allows
+  // (a tutor only their own while the centre has that switch on, AUD-logic-3).
+  const centre: Prisma.AwardRedemptionWhereInput =
+    user.role === "SUPER_ADMIN" ? (user.centerId ? { student: { centerId: user.centerId } } : {}) : { student: await studentReadWhere(user) };
   const [tz, rows, waitingCount] = await Promise.all([
     centreTimezone(user.centerId),
     prisma.awardRedemption.findMany({

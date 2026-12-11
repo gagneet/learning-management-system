@@ -1,3 +1,7 @@
+// @featuretrace:tutor-student-scope — One goal: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/PATCH /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -19,6 +23,7 @@ import { studentTier } from "@/lib/student-band";
 import { dayKey } from "@/lib/student-home";
 import type { Role } from "@prisma/client";
 import { auditDelete, auditUpdate } from "@/lib/audit";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 
 // GET /api/v1/student-goals/:id - Get specific student goal
@@ -74,6 +79,7 @@ export async function GET(
         goal.student.centerId
       );
       if (accessError) return accessError;
+      if (!(await canReadStudent(user, goal.studentId))) return notFoundResponse("Goal");
     }
 
     return successResponse(goal);
@@ -126,6 +132,7 @@ export async function PATCH(
     if (user.role !== "SUPER_ADMIN" && user.role !== "STUDENT") {
       const accessError = checkCenterAccess(user.role, user.centerId, existingGoal.student.centerId);
       if (accessError) return accessError;
+      if (!(await canReadStudent(user, existingGoal.studentId))) return notFoundResponse("Goal");
     }
 
     if (isAchieved !== undefined && typeof isAchieved !== "boolean") {

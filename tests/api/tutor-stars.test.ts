@@ -12,6 +12,12 @@ import { createAuditLog } from "@/lib/audit";
 import { GET, POST } from "@/app/api/v1/tutor-stars/route";
 import { POST as setGoal } from "@/app/api/v1/group-goals/route";
 
+// AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
+vi.mock("@/lib/tutor-student-access", async (orig) => ({
+  ...(await orig<object>()),
+  canReadStudent: vi.fn(async () => true),
+  studentReadWhere: vi.fn(async (u: { centerId: string }) => ({ role: "STUDENT", centerId: u.centerId })),
+}));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
 vi.mock("@/lib/gamification-utils", () => ({ awardXP: vi.fn(async () => ({})) }));

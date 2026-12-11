@@ -299,6 +299,17 @@ Open **My Students** and click a student. The tabs are **Overview**, **Plan**, *
 **Assessments**, **Goals**, **Strengths** and **Activity**. Notes can be parent visible or private. **Give a star**
 is at the top of the page.
 
+### Which students you can see
+
+**My Students** lists your students: those in your courses or booked into one of your sessions (a cancelled session
+doesn't count). Searching it finds any student in the centre, and you can open their record, homework, goals, notes and
+assessments. **Checks**, **Set homework** and **Advance or repeat for this student** show only for your own students.
+
+Your centre admin or supervisor can turn on **Tutors see only their own students** (Centre Settings, **Staff
+access**). Then the search box says **Search name or email** and finds only your students, and another tutor's student,
+their homework, goals, notes and assessments, and another tutor's session are not found. Covering a session makes its
+students yours.
+
 ### Follow up a missed session
 
 Open **Catch-up Packages**. Each package is due 7 days after the missed session. Filter by **Open**, **Overdue** or

@@ -16,6 +16,12 @@ import { POST as redeem } from "@/app/api/v1/awards/[id]/redeem/route";
 import { renderToStaticMarkup } from "react-dom/server";
 import RewardsPage from "@/app/dashboard/supervisor/rewards/page";
 
+// AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
+vi.mock("@/lib/tutor-student-access", async (orig) => ({
+  ...(await orig<object>()),
+  canReadStudent: vi.fn(async () => true),
+  studentReadWhere: vi.fn(async (u: { centerId: string }) => ({ role: "STUDENT", centerId: u.centerId })),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/dashboard/supervisor/rewards", redirect: vi.fn((to: string) => { throw new Error(`redirect ${to}`); }) }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditApprove: vi.fn(), auditReject: vi.fn(), auditCreate: vi.fn() }));
@@ -217,7 +223,7 @@ describe("Rewards to hand out (page)", () => {
       { id: "r1", status: "PENDING", xpSpent: 40, redeemedAt: new Date("2026-12-10T23:30:00Z"), fulfilledAt: null, notes: null, award: { name: "Sticker pack", isActive: false }, student: { name: "Sam Student" } },
     ]);
     const html = await render();
-    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { centerId: "c1" }, status: "PENDING" });
+    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { role: "STUDENT", centerId: "c1" }, status: "PENDING" });
     expect(html).toContain("Sam Student · Sticker pack");
     expect(html).toContain("40 Mastery points");
     expect(html).toContain("11 Dec 2026"); // 10:30 am Sydney, the next day in UTC terms

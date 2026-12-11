@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — My Students: the list is the tutor's own; a search covers the whole centre unless the centre switch is on (AUD-logic-3).
+// Layer: frontend
+// Data flow: tutorsOwnOnlyFor + studentReadWhere → User search (centre-scoped)
 // @featuretrace:tutor-students — My Students (template B): server-side search, course filter, sort and pages; a table of year, levels, level gap, last session, flags.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (tutorStudentWhere: this tutor's courses or sessions, centre-scoped) + placements, last session, open items → DataTable
@@ -9,6 +12,7 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { studentReadWhere, tutorsOwnOnlyFor } from "@/lib/tutor-student-access";
 import { escapeLike, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { TUTOR_STUDENTS_SPEC } from "@/lib/list-specs";
 import ListToolbar from "@/components/list/ListToolbar";
@@ -40,9 +44,12 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
   const { current, filtered, stateKey } = listState(p, TUTOR_STUDENTS_SPEC);
   if (!user.centerId) redirect("/dashboard");
   const mine = tutorStudentWhere(user.id, user.centerId);
+  // AUD-logic-3: the list is "my students"; a search finds every student the tutor may open (the whole centre unless
+  // the centre keeps tutors to their own).
+  const [ownOnly, readable] = await Promise.all([tutorsOwnOnlyFor(user.centerId), studentReadWhere(user)]);
   const timeZone = await centreTimezone(user.centerId);
   const where: Prisma.UserWhereInput = {
-    AND: [mine, ...(p.filters.course ? [{ enrollments: { some: { courseId: p.filters.course } } }] : [])],
+    AND: [p.q ? readable : mine, ...(p.filters.course ? [{ enrollments: { some: { courseId: p.filters.course } } }] : [])],
     ...(p.q && {
       OR: [
         { name: { contains: escapeLike(p.q), mode: "insensitive" } },
@@ -101,7 +108,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
         <ListToolbar
           id="students"
           label="Students"
-          searchLabel="Search name or email"
+          searchLabel={ownOnly ? "Search name or email" : "Search name or email (whole centre)"}
           stateKey={stateKey}
           clearHref={BASE}
           filtered={filtered}

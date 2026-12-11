@@ -6,6 +6,10 @@
 //          lib/gamification-utils.ts
 //          app/dashboard/supervisor/rewards/page.tsx
 // Tests: tests/api/award-redemptions.test.ts
+// @featuretrace:tutor-student-scope — One redemption: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/PATCH /api/v1/award-redemptions/[id] → canReadStudent → AwardRedemption (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +20,7 @@ import { refundXP } from "@/lib/gamification-utils";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { settleNotifications } from "@/lib/notifications-db";
 import { parseDecision, tellFamily } from "@/lib/rewards/redemptions";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // GET /api/v1/award-redemptions/:id - Get specific redemption
 export async function GET(
@@ -78,7 +83,7 @@ export async function GET(
       user.role !== "SUPER_ADMIN" &&
       !["STUDENT", "PARENT"].includes(user.role)
     ) {
-      if (redemption.student.centerId !== user.centerId) {
+      if (redemption.student.centerId !== user.centerId || !(await canReadStudent(user, redemption.studentId))) {
         return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
       }
     }
@@ -122,7 +127,8 @@ export async function PATCH(
     },
   });
   // Another centre's redemption is "not found": its existence is not told.
-  if (!existing || (user.role !== "SUPER_ADMIN" && existing.student.centerId !== user.centerId)) {
+  // AUD-logic-3: nor one of a student the centre keeps from this tutor.
+  if (!existing || (user.role !== "SUPER_ADMIN" && existing.student.centerId !== user.centerId) || !(await canReadStudent(user, existing.studentId))) {
     return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
   }
   if (existing.status !== "PENDING") {

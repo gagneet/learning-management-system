@@ -1,3 +1,7 @@
+// @featuretrace:tutor-student-scope — Bulk placement: staff place only the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: POST /api/v1/student-placements/bulk → canReadStudent → StudentAgeAssessment (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -5,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { TuitionSubject, type Role } from "@prisma/client";
 import { auditCreate, auditUpdate } from "@/lib/audit";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 interface BulkPlacementItem {
   studentId: string;
@@ -121,6 +126,11 @@ export async function POST(request: NextRequest) {
           subject,
           error: "Student does not belong to this centre",
         });
+        continue;
+      }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
+      if (!(await canReadStudent(user, studentId))) {
+        errors.push({ studentId, subject, error: "Student not found" });
         continue;
       }
 

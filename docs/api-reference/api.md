@@ -475,6 +475,45 @@ Turns the switch on or off for the caller's centre (from the session). Audited.
 
 **Response (200):** the saved value. **Errors:** 400 (not a boolean, or `centreId` in the body), 401, 403
 
+### Centre settings: tutor student scope (AUD-logic-3)
+
+#### GET /api/academic/centre-settings/tutor-student-scope
+Whether tutors in the caller's centre see only their own students. Off by default: a tutor reads every student in the centre.
+
+**Authorization:** `TUTOR_STUDENT_SCOPE_MANAGE` permission (centre admin, supervisor, super admin)
+
+**Response (200):**
+```json
+{ "tutorsSeeOwnStudentsOnly": false }
+```
+
+#### PUT /api/academic/centre-settings/tutor-student-scope
+Turns the switch on or off for the caller's centre (from the session; a super admin may pass `?centreId=`). Stored in
+`Center.settings.tutorsSeeOwnStudentsOnly`. Audited (`UPDATE CenterSettings`, with the client IP).
+
+**Authorization:** `TUTOR_STUDENT_SCOPE_MANAGE` permission
+
+**Request Body:**
+```json
+{ "tutorsSeeOwnStudentsOnly": true }
+```
+
+**Response (200):** the saved value. **Errors:** 400 (not a boolean), 401, 403 (another role, or `centreId` in the body)
+
+**What the switch does.** One guard, `studentReadWhere(user)` / `canReadStudent(user, studentId)` in
+`lib/tutor-student-access.ts`. On: a `TEACHER` reads only their own students (`tutorStudentWhere`: in one of their courses
+or booked into one of their sessions that isn't cancelled; no time window, and a cover tutor's session counts). Centre
+admins, supervisors, the assessor and super admin are never narrowed. Lists return fewer rows; a single student, or a
+`studentId` filter, outside the scope answers 404. Routes: `GET /api/v1/homework` (list), `/api/v1/student-goals`
+(+`[id]` GET/PATCH), `/api/v1/tutor-notes` (+`[id]` GET), `/api/v1/student-traits`, `/api/v1/tutor-stars`,
+`/api/v1/assessments`, `/api/v1/students/[id]/assessments`, `/api/v1/awards?includeRedemptions=true`,
+`/api/v1/award-redemptions` (+`[id]` GET/PATCH), `/api/v1/promotion-tests/[id]/attempts`,
+`/api/v1/student-placements/bulk` (per-item "Student not found"), and `GET /api/academic/sessions/[sessionId]` (another
+tutor's session → 404). Pages: the student record, assessment, report and promote pages, the Assessment Grid and Rewards to
+hand out. Unchanged (already the tutor's own): session routes that check the session's tutor, `PATCH /api/catchups/[id]`,
+the marking queue, and the write routes that already use `isTutorsStudent` (homework assign, Starting Point checks, a
+student's pass mark).
+
 ### Centre settings: school terms (R2-4)
 
 #### GET /api/academic/centre-settings/terms
@@ -652,7 +691,9 @@ assignment; each student gets one `HOMEWORK_ASSIGNED` notification (link `/dashb
 notified. Response 201 `{ data: { count, ids } }`. Parent, student, assessor or finance admin → 403.
 
 #### GET /api/v1/homework · GET /api/v1/homework/[id] · PATCH /api/v1/homework/[id]
-Unchanged, apart from PATCH checking `HOMEWORK_MANAGE` (the same roles as before).
+Unchanged, apart from PATCH checking `HOMEWORK_MANAGE` (the same roles as before). AUD-logic-3: for staff, the list
+returns the students `studentReadWhere` allows (a tutor's own while the centre has "Tutors see only their own students"
+on); a `studentId` outside that (or in another centre) is 404, no longer 403.
 
 ## Notifications (NOT-1)
 

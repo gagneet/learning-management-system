@@ -97,7 +97,7 @@ export default function DocsPage() {
             items={[
               "Users: add and manage staff, students and parents.",
               "Classes and Courses: set up class groups and manage course content.",
-              "Settings: group size, lesson length, rewards and privacy options for your centre, and Staff access (whether supervisors can see fees and payments).",
+              "Settings: group size, lesson length, rewards and privacy options for your centre, and Staff access (whether supervisors can see fees and payments, and whether tutors see only their own students).",
             ]}
           />
           <SubHeading>Supervisors</SubHeading>

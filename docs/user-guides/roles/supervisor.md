@@ -19,7 +19,7 @@ What you can't do:
 
 - Add staff, change a staff member's role, or deactivate staff. A centre admin does that.
 - Decide role change requests. A centre admin does that.
-- Open **Classes**, **Admin Login Logs** or most of **Centre Settings**. You only see the **Ending sessions** part of Centre Settings.
+- Open **Classes**, **Admin Login Logs** or most of **Centre Settings**. You only see the **Ending sessions** and **Staff access** parts of Centre Settings.
 - See money, unless your centre admin has turned that on (see "Things to know"). Even then, you can read invoices and payments but can't create invoices, take payments or approve refunds.
 
 ## Your Home
@@ -132,7 +132,7 @@ They can't sign in and they leave the pickers. Nothing is deleted and their hist
 
 ### Change how sessions end, and the pass mark
 
-1. Open **Centre Settings**. You only see **Ending sessions**.
+1. Open **Centre Settings**. You see **Ending sessions** and **Staff access**.
 2. **Reopen window (minutes)**: how long a tutor can reopen a session they ended. **Wrap-up open for (days)**: how long a tutor has to finish the wrap-up. Leave a box blank to use the platform value shown in it. Your centre can shorten these but not lengthen them. Choose **Save centre values**.
 3. Under **Advance or repeat**, set **Pass mark (%)** and **Time allowed (× planned)**. The wrap-up suggests Advance when a student scores at least the pass mark and finishes computer work within the time allowed. Choose **Save**.
 
@@ -190,6 +190,7 @@ comment or reason. A suggestion on a lesson your centre has since switched off c
 
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.
 - Dates and times are shown in your centre's time zone, whatever device you use.
+- Tutors can open any student in the centre. To keep each tutor to their own students (their courses and sessions), open **Centre Settings**, go to **Staff access**, tick **Tutors see only their own students** and choose **Save tutor access**. You, the centre admin and the assessor always see every student. The change is recorded in the **Audit Log**.
 - You don't see the centre's money unless your centre admin turns on **Supervisors can see the centre's money** (Centre Settings, **Staff access**). When it is on, your Home shows revenue and **Outstanding** and the **Revenue & outstanding fees** chart. Those figures link to the invoice and payment pages, which you can read but not change.
 - **Approvals** shows requests waiting for a decision. You can read every request, but some aren't yours to decide. Those carry a grey **Waiting for a centre admin** label in the list (**Waiting for a super admin** for a move to centre admin, **Waiting for a finance admin or centre admin** for a refund), and the **Decision** panel has no buttons. Role changes are decided by a centre admin; refunds by a finance admin or centre admin.
 - Deactivating is never deleting. A deactivated person's history stays.
