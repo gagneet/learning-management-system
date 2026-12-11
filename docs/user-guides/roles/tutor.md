@@ -267,6 +267,10 @@ mark. Press **Review promotion**, choose the subject and the test, enter the ans
 marked it on paper) and press **Record Result**. On a pass the student moves up a level and is told. You can then send
 the family a note under **Notify family**.
 
+If the student doesn't pass, they can sit the test again after 24 hours. Use the time to go over what they missed. A
+test waiting to be marked has to be marked before you record another one. Students can't record a Level Test
+themselves, and they and their family see the score and the result, not which answers were right.
+
 ### Change the pass mark for one student
 
 On the student's page, under **Advance or repeat for this student**, set the **Pass mark (%)** and

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Level Test can't be brute-forced (audit C-M1, C-L1, C-L2, AUD-security-6). Only staff record a Level Test attempt
+  (`POST /api/v1/promotion-tests/[id]/attempts`); a student's own submit gets 403. Students and parents no longer see
+  which answers were right or the marks per question, and a student or parent reading a test gets no answer, hint or
+  explanation. A new attempt is refused (409) while one at the level waits to be marked, and for 24 hours after a fail
+  (`PROMOTION_RETRY_COOLDOWN_HOURS`). The attempt is written in the same transaction as the promotion, so a double
+  submit no longer leaves a waiting attempt in the marking queue. No migration, no re-seed.
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.

@@ -684,6 +684,25 @@ Now also a student aged 14+ for their own goal (was admins only). Another studen
 
 ---
 
+## Level Test integrity (AUD-security-6, audit C-M1, C-L1, C-L2)
+
+#### POST /api/v1/promotion-tests/[id]/attempts
+Staff only (`SUPER_ADMIN`, `CENTER_ADMIN`, `CENTER_SUPERVISOR`, `TEACHER`); `studentId` is required. A `STUDENT` now gets
+403 (it could resubmit until a pass). `409` when an earlier attempt for this placement and level is still waiting to be
+marked (`PENDING`, not graded), when the last `FAILED` attempt at this level is under `PROMOTION_RETRY_COOLDOWN_HOURS`
+(24) old, or when the placement was already promoted. The check, the attempt and the promotion are one transaction
+that locks the placement row, so a double submit leaves no `PENDING` orphan. Rules: `lib/academic/promotion-attempt.ts`.
+
+#### GET /api/v1/promotion-tests/[id]/attempts · GET /api/v1/student-placements/[id]
+For students and parents each answer is `{ questionId, answer }` only: no `isCorrect`, `marksAwarded` or
+`correctAnswer` (`publicAttempt`). Staff see the marking as before.
+
+#### GET /api/v1/promotion-tests/[id]
+Students and parents get the questions through `publicQuestions()` (no `correctAnswer`, `hint`, `explanation` or other
+answer-key field).
+
+---
+
 ## Review 2 changes (R2-1, promotion readiness)
 
 #### PATCH /api/v1/student-placements/[id]
