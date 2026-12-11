@@ -26,6 +26,7 @@
 
 **Related files:**
 - `lib/tutoring/my-day.ts (sessionEnd)`
+- `lib/help-requests-db.ts (NOT-10: moveHelpRequests)`
 - `proxy.ts`
 - `scripts/closeExpiredSessions.ts`
 

@@ -161,8 +161,10 @@ flowchart LR
     n_flow_n_components_marketing_MarketingShell_tsx_0["app/{page,features,about,contact,support,docs,privacy,terms}"]
     n_flow_n_components_marketing_MarketingShell_tsx_1["MarketingShell"]
     n_flow_n_components_marketing_MarketingShell_tsx_0 --> n_flow_n_components_marketing_MarketingShell_tsx_1
-    n_flow_n_components_marketing_MarketingShell_tsx_2["Header + page + Footer"]
+    n_flow_n_components_marketing_MarketingShell_tsx_2["MarketingSession (WEB-9: server session)"]
     n_flow_n_components_marketing_MarketingShell_tsx_1 --> n_flow_n_components_marketing_MarketingShell_tsx_2
+    n_flow_n_components_marketing_MarketingShell_tsx_3["Header + page + Footer"]
+    n_flow_n_components_marketing_MarketingShell_tsx_2 --> n_flow_n_components_marketing_MarketingShell_tsx_3
     n_flow_n_components_marketing_TryAQuestion_tsx_0["SAMPLE_QUESTIONS (props, no answer key)"]
     n_flow_n_components_marketing_TryAQuestion_tsx_1["answer"]
     n_flow_n_components_marketing_TryAQuestion_tsx_0 --> n_flow_n_components_marketing_TryAQuestion_tsx_1

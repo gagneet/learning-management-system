@@ -27,7 +27,7 @@
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
-| `demo-seed` | 12 | script, seed, test | — | — |
+| `demo-seed` | 14 | script, seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
 | `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
@@ -37,16 +37,16 @@
 | `governance` | 2 | frontend | — | — |
 | `help-inbox` | 6 | domain, frontend, test | — | — |
 | `help-queue` | 5 | frontend, test | — | — |
-| `help-request` | 15 | domain, frontend, router, test | — | — |
+| `help-request` | 16 | domain, frontend, router, service, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
-| `lesson-plans` | 63 | domain, frontend, router, seed, service, test | — | — |
+| `lesson-plans` | 65 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
-| `notifications` | 17 | domain, frontend, router, service, test | — | — |
+| `notifications` | 20 | domain, frontend, router, service, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
@@ -106,7 +106,7 @@
 | `ui-card` | 4 | frontend, test | — | — |
 | `ui-primitives` | 7 | frontend, test | — | — |
 | `user-guides` | 13 | domain, frontend, router, test | — | — |
-| `wayfinding` | 16 | domain, frontend, router, test | — | — |
+| `wayfinding` | 22 | domain, frontend, router, service, test | — | — |
 | `wcag-audit` | 1 | test | — | — |
 | `young-band` | 5 | domain, frontend, test | — | — |
 

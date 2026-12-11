@@ -177,7 +177,7 @@
 > Closing call to action on marketing pages: book a demo or read the docs.
 
 **Related files:**
-- `components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx`
+- `components/marketing/HomeContent.tsx, components/marketing/DashboardOr.tsx (WEB-9: signed in → Go to dashboard), components/marketing/FeatureIndex.tsx`
 
 ---
 
@@ -258,7 +258,7 @@
 
 > Public page frame: the public header and footer around a 1200 px content column.
 
-**Data flow:** app/{page,features,about,contact,support,docs,privacy,terms} → MarketingShell → Header + page + Footer
+**Data flow:** app/{page,features,about,contact,support,docs,privacy,terms} → MarketingShell → MarketingSession (WEB-9: server session) → Header + page + Footer
 
 **Related files:**
 - `components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx`

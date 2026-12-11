@@ -60,13 +60,14 @@
       "description": "Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a",
       "data_flow": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)",
       "related": [
-        "lib/tutoring/booking-conflicts.ts"
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts"
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts"
       ],
       "line_no": 1
     },
@@ -318,6 +319,12 @@
     {
       "from": "app/api/academic/sessions/[sessionId]/route.ts",
       "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
       "type": "related",
       "label": ""
     },

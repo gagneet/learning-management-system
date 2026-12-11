@@ -4,15 +4,21 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.7.0`** (released 2026-12-10). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.8.0`** (released 2026-12-11). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.8.0
+- **Notifications follow the data** (NOT-10): a help request, lesson suggestion or session reminder someone has dealt with shows **Done** in the bell; opening one already dealt with says who dealt with it and when, and a removed item opens its list with a note instead of a "not found" page.
+- **Lesson suggestions** (LP-15): leaders are told when a tutor suggests a change, the tutor is told the decision, and tutors have **My suggestions**.
+- **Signed in on the public site** (WEB-9): **Go to dashboard** on phones, no flash of **Sign In**, and `/login` says you are already signed in.
+- **Tested end to end** (OPS-3): the Playwright browser suite runs green against the demo (527 tests); **scheduled jobs** run as systemd timers (OPS-2, `sudo scripts/jobs.sh install`).
 
 ### New in 2.7.0
 - **Centres edit lessons** (LP-5): supervisors and centre admins copy a platform lesson, edit its plan, write new lessons or go back to the platform version; tutors suggest changes through Approvals.

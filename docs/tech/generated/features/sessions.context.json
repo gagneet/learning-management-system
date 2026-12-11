@@ -63,6 +63,7 @@
         "CatchUpPackage",
         "Center",
         "HelpRequest",
+        "Notification",
         "Session",
         "StudentSessionEnrollment"
       ],
@@ -143,6 +144,14 @@
       "layer": "service"
     },
     {
+      "path": "lib/help-requests-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
@@ -199,6 +208,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -221,7 +234,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "HelpRequest",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
       "kind": "postgres_table"
     },
     {
@@ -234,10 +255,6 @@
     },
     {
       "name": "StudentSessionEnrollment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "HelpRequest",
       "kind": "postgres_table"
     },
     {
@@ -351,6 +368,7 @@
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -364,6 +382,7 @@
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],

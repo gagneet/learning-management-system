@@ -25,30 +25,36 @@ mindmap
       m15["lib/curriculum/centre-lessons-db.ts"]
       m16["lib/curriculum/lesson-suggestions.ts"]
       m17["lib/exercises.ts"]
-    m18["Code: model"]
-      m19["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m20["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m21["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m22["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m23["prisma/migrations/20261201050000_session_plan/migration.sql"]
-      m24["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m25["prisma/migrations/20261208160000_plan_item_carry_over/migration.sql"]
-      m26["prisma/migrations/20261209150000_skill_map/migration.sql"]
-      m27["prisma/schema.prisma"]
-    m28["Code: frontend"]
-      m29["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
-      m30["components/curriculum/CentreLessonActions.tsx"]
-    m31["Stores"]
-      m32["AgeAssessmentLesson (PostgreSQL table)"]
-      m33["Exercise (PostgreSQL table)"]
-      m34["AuditEvent (PostgreSQL table)"]
-      m35["SessionPlanItem (PostgreSQL table)"]
-      m36["ApprovalRequest (PostgreSQL table)"]
-    m37["Gaps"]
-      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/plan/route.ts"]
-      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
-      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/suggestions/rout"]
-      m41["DYNAMIC_HTTP_REQUEST components/curriculum/CentreLessonActions.tsx:29"]
+      m18["lib/notifications-db.ts"]
+    m19["Code: model"]
+      m20["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m21["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m22["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m23["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m24["prisma/migrations/20261201050000_session_plan/migration.sql"]
+      m25["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m26["prisma/migrations/20261208160000_plan_item_carry_over/migration.sql"]
+      m27["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m28["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m29["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m30["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m31["prisma/schema.prisma"]
+    m32["Code: frontend"]
+      m33["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
+      m34["components/curriculum/CentreLessonActions.tsx"]
+    m35["Stores"]
+      m36["AgeAssessmentLesson (PostgreSQL table)"]
+      m37["Exercise (PostgreSQL table)"]
+      m38["AuditEvent (PostgreSQL table)"]
+      m39["SessionPlanItem (PostgreSQL table)"]
+      m40["User (PostgreSQL table)"]
+      m41["ApprovalRequest (PostgreSQL table)"]
+      m42["Notification (PostgreSQL table)"]
+    m43["Gaps"]
+      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/plan/route.ts"]
+      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
+      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/suggestions/rout"]
+      m47["DYNAMIC_HTTP_REQUEST components/curriculum/CentreLessonActions.tsx:29"]
 ```
 
 ## Endpoints
@@ -60,7 +66,7 @@ mindmap
 | GET | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:173 | none found | AgeAssessmentLesson | exact |
 | POST | `/api/v1/lessons/{lessonId}/centre-copy` | app/api/v1/lessons/[lessonId]/centre-copy/route.ts:17 | components/curriculum/CentreLessonActions.tsx:29 | AgeAssessmentLesson, AuditEvent, Exercise, SessionPlanItem | exact |
 | PUT | `/api/v1/lessons/{lessonId}/plan` | app/api/v1/lessons/[lessonId]/plan/route.ts:17 | none found | AgeAssessmentLesson, AuditEvent, Exercise | exact |
-| POST | `/api/v1/lessons/{lessonId}/suggestions` | app/api/v1/lessons/[lessonId]/suggestions/route.ts:17 | none found | AgeAssessmentLesson, ApprovalRequest, AuditEvent | exact |
+| POST | `/api/v1/lessons/{lessonId}/suggestions` | app/api/v1/lessons/[lessonId]/suggestions/route.ts:17 | none found | AgeAssessmentLesson, ApprovalRequest, AuditEvent, Notification, User | exact |
 
 ## Pages
 
@@ -80,6 +86,7 @@ None found.
 | lib/curriculum/centre-lessons-db.ts | service |
 | lib/curriculum/lesson-suggestions.ts | service |
 | lib/exercises.ts | service |
+| lib/notifications-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
@@ -88,6 +95,9 @@ None found.
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261208160000_plan_item_carry_over/migration.sql | model |
 | prisma/migrations/20261209150000_skill_map/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -112,7 +122,7 @@ Start with `repolens analyze --query lessons`. If you add runtime telemetry, car
 | `GET /api/v1/lessons/{lessonId}` | feature endpoint | no static caller found → GET /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:173 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/lessons/{lessonId}/centre-copy` | feature endpoint | components/curriculum/CentreLessonActions.tsx:29 → POST /api/v1/lessons/{lessonId}/centre-copy → app/api/v1/lessons/[lessonId]/centre-copy/route.ts:17 → AgeAssessmentLesson → AuditEvent → Exercise → SessionPlanItem | the client and handler locations, then each store boundary | exact |
 | `PUT /api/v1/lessons/{lessonId}/plan` | feature endpoint | no static caller found → PUT /api/v1/lessons/{lessonId}/plan → app/api/v1/lessons/[lessonId]/plan/route.ts:17 → AgeAssessmentLesson → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/lessons/{lessonId}/suggestions` | feature endpoint | no static caller found → POST /api/v1/lessons/{lessonId}/suggestions → app/api/v1/lessons/[lessonId]/suggestions/route.ts:17 → AgeAssessmentLesson → ApprovalRequest → AuditEvent | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/lessons/{lessonId}/suggestions` | feature endpoint | no static caller found → POST /api/v1/lessons/{lessonId}/suggestions → app/api/v1/lessons/[lessonId]/suggestions/route.ts:17 → AgeAssessmentLesson → ApprovalRequest → AuditEvent → Notification → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

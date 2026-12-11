@@ -33,27 +33,28 @@ mindmap
       m23["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m24["prisma/migrations/20261210100000_people_management/migration.sql"]
       m25["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m26["prisma/schema.prisma"]
-    m27["Code: frontend"]
-      m28["components/parent/AskAboutSession.tsx"]
-      m29["components/tickets/TicketCreateForm.tsx"]
-    m30["Stores"]
-      m31["AuditEvent (PostgreSQL table)"]
-      m32["Ticket (PostgreSQL table)"]
-      m33["TicketComment (PostgreSQL table)"]
-      m34["Notification (PostgreSQL table)"]
-      m35["User (PostgreSQL table)"]
-      m36["StudentSessionEnrollment (PostgreSQL table)"]
-      m37["SLAConfig (PostgreSQL table)"]
-      m38["Center (PostgreSQL table)"]
-    m39["Gaps"]
-      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m26["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m27["prisma/schema.prisma"]
+    m28["Code: frontend"]
+      m29["components/parent/AskAboutSession.tsx"]
+      m30["components/tickets/TicketCreateForm.tsx"]
+    m31["Stores"]
+      m32["AuditEvent (PostgreSQL table)"]
+      m33["Ticket (PostgreSQL table)"]
+      m34["TicketComment (PostgreSQL table)"]
+      m35["Notification (PostgreSQL table)"]
+      m36["User (PostgreSQL table)"]
+      m37["StudentSessionEnrollment (PostgreSQL table)"]
+      m38["SLAConfig (PostgreSQL table)"]
+      m39["Center (PostgreSQL table)"]
+    m40["Gaps"]
       m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
-      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
-      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
       m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
       m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
-      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
+      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
 ```
 
 ## Endpoints
@@ -92,6 +93,7 @@ None found.
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

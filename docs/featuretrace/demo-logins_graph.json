@@ -8,7 +8,7 @@
       "tag": "demo-logins",
       "layer": "frontend",
       "description": "/login: a server page so the demo credentials are rendered only when DEMO_LOGINS allows.",
-      "data_flow": "request → demoAccounts(process.env) → LoginForm (client) (global)",
+      "data_flow": "request → visitorSession() (WEB-9: signed in → SignedIn notice) · else demoAccounts(process.env) → LoginForm (client) (global)",
       "related": [
         "lib/demo-accounts.ts, app/login/LoginForm.tsx, lib/password-reset.ts (OPS-11: \"Forgot password?\" only when email is set up)"
       ],
@@ -56,15 +56,21 @@
   "edges": [
     {
       "from": "app/login/page.tsx",
-      "to": "demoAccounts(process.env)",
+      "to": "visitorSession() (WEB-9: signed in",
       "type": "data_flow",
-      "label": "request → demoAccounts(process.env)"
+      "label": "request → visitorSession() (WEB-9: signed in"
+    },
+    {
+      "from": "app/login/page.tsx",
+      "to": "SignedIn notice) · else demoAccounts(process.env)",
+      "type": "data_flow",
+      "label": "visitorSession() (WEB-9: signed in → SignedIn notice) · else demoAccounts(process.env)"
     },
     {
       "from": "app/login/page.tsx",
       "to": "LoginForm (client) (global)",
       "type": "data_flow",
-      "label": "demoAccounts(process.env) → LoginForm (client) (global)"
+      "label": "SignedIn notice) · else demoAccounts(process.env) → LoginForm (client) (global)"
     },
     {
       "from": "app/login/page.tsx",

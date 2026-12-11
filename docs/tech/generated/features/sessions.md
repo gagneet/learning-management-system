@@ -23,40 +23,44 @@ mindmap
       m13["lib/academic/route-helpers.ts"]
       m14["lib/audit.ts"]
       m15["lib/catchups.ts"]
-      m16["lib/tutoring/booking-conflicts.ts"]
-      m17["lib/tutoring/consent.ts"]
-      m18["lib/tutoring/session-end.ts"]
-    m19["Code: model"]
-      m20["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m21["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m22["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m23["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m24["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
-      m25["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m26["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m27["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m28["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
-      m29["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m30["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m31["prisma/schema.prisma"]
-    m32["Stores"]
-      m33["Session (PostgreSQL table)"]
-      m34["User (PostgreSQL table)"]
-      m35["AuditEvent (PostgreSQL table)"]
-      m36["GuardianConsent (PostgreSQL table)"]
-      m37["Center (PostgreSQL table)"]
-      m38["AttendanceRecord (PostgreSQL table)"]
-      m39["CatchUpPackage (PostgreSQL table)"]
-      m40["StudentSessionEnrollment (PostgreSQL table)"]
-      m41["HelpRequest (PostgreSQL table)"]
-      m42["VideoParticipant (PostgreSQL table)"]
-    m43["Gaps"]
-      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m49["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
+      m16["lib/help-requests-db.ts"]
+      m17["lib/notifications-db.ts"]
+      m18["lib/tutoring/booking-conflicts.ts"]
+      m19["lib/tutoring/consent.ts"]
+      m20["lib/tutoring/session-end.ts"]
+    m21["Code: model"]
+      m22["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m23["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m24["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m25["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m26["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
+      m27["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m28["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m29["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m30["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m31["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m32["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m33["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m34["prisma/schema.prisma"]
+    m35["Stores"]
+      m36["Session (PostgreSQL table)"]
+      m37["User (PostgreSQL table)"]
+      m38["AuditEvent (PostgreSQL table)"]
+      m39["GuardianConsent (PostgreSQL table)"]
+      m40["HelpRequest (PostgreSQL table)"]
+      m41["Center (PostgreSQL table)"]
+      m42["Notification (PostgreSQL table)"]
+      m43["AttendanceRecord (PostgreSQL table)"]
+      m44["CatchUpPackage (PostgreSQL table)"]
+      m45["StudentSessionEnrollment (PostgreSQL table)"]
+      m46["VideoParticipant (PostgreSQL table)"]
+    m47["Gaps"]
+      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
+      m49["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m50["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m51["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m52["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m53["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
 ```
 
 ## Endpoints
@@ -65,7 +69,7 @@ mindmap
 |---|---|---|---|---|---|
 | GET | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:7 | none found | Session, User | exact |
 | POST | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:16 | none found | AuditEvent, GuardianConsent, Session | exact |
-| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | none found | AttendanceRecord, AuditEvent, CatchUpPackage, Center, HelpRequest, Session, StudentSessionEnrollment | exact |
+| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | none found | AttendanceRecord, AuditEvent, CatchUpPackage, Center, HelpRequest, Notification, Session, StudentSessionEnrollment | exact |
 | DELETE | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:155 | none found | AuditEvent, Session | exact |
 | GET | `/api/sessions/{id}/video/token` | app/api/sessions/[id]/video/token/route.ts:13 | none found | GuardianConsent, Session, VideoParticipant | exact |
 
@@ -84,6 +88,8 @@ None found.
 | lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/catchups.ts | service |
+| lib/help-requests-db.ts | service |
+| lib/notifications-db.ts | service |
 | lib/tutoring/booking-conflicts.ts | service |
 | lib/tutoring/consent.ts | service |
 | lib/tutoring/session-end.ts | service |
@@ -98,6 +104,7 @@ None found.
 | prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -121,7 +128,7 @@ Start with `repolens analyze --query sessions`. If you add runtime telemetry, ca
 |---|---|---|---|---|
 | `GET /api/sessions/{id}` | feature endpoint | no static caller found → GET /api/sessions/{id} → app/api/sessions/[id]/route.ts:7 → Session → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/sessions/{id}/video/create` | feature endpoint | no static caller found → POST /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:16 → AuditEvent → GuardianConsent → Session | the client and handler locations, then each store boundary | exact |
-| `PUT /api/sessions/{id}` | feature endpoint | no static caller found → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → HelpRequest → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `PUT /api/sessions/{id}` | feature endpoint | no static caller found → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → HelpRequest → Notification → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/sessions/{id}/video/create` | feature endpoint | no static caller found → DELETE /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:155 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
 | `GET /api/sessions/{id}/video/token` | feature endpoint | no static caller found → GET /api/sessions/{id}/video/token → app/api/sessions/[id]/video/token/route.ts:13 → GuardianConsent → Session → VideoParticipant | the client and handler locations, then each store boundary | exact |
 

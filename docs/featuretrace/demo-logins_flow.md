@@ -23,10 +23,12 @@ flowchart LR
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_login_page_tsx_0["request"]
-    n_flow_n_app_login_page_tsx_1["demoAccounts(process.env)"]
+    n_flow_n_app_login_page_tsx_1["visitorSession() (WEB-9: signed in"]
     n_flow_n_app_login_page_tsx_0 --> n_flow_n_app_login_page_tsx_1
-    n_flow_n_app_login_page_tsx_2["LoginForm (client) (global)"]
+    n_flow_n_app_login_page_tsx_2["SignedIn notice) · else demoAccounts(process.env)"]
     n_flow_n_app_login_page_tsx_1 --> n_flow_n_app_login_page_tsx_2
+    n_flow_n_app_login_page_tsx_3["LoginForm (client) (global)"]
+    n_flow_n_app_login_page_tsx_2 --> n_flow_n_app_login_page_tsx_3
     n_flow_n_lib_demo_accounts_ts_1["demoAccounts(process.env)"]
     n_app_login_page_tsx --> n_flow_n_lib_demo_accounts_ts_1
     n_flow_n_lib_demo_accounts_ts_2["LoginForm 'Try a demo account' (global)"]

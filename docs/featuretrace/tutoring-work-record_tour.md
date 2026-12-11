@@ -23,10 +23,11 @@
 
 > Students raise help requests in a live session; each one is added to the work record.
 
-**Data flow:** student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
+**Data flow:** student help page → POST /api/academic/help-requests → raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/work-record.ts`
+- `lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)`
 - `lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)`
 
 **Tables:** `HelpRequest`, `ActivityLog`

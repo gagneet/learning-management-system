@@ -78,7 +78,7 @@ with a single gentle flutter that stops under reduced motion. No invented number
 
 | Slice | PR | Base | What |
 |---|---|---|---|
-| [WEB-9](WEB-9-signed-in-visitors.md) | #212 | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users |
+| [WEB-9](WEB-9-signed-in-visitors.md) | #212 | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users. Done (2.8.0) |
 | [WEB-10](WEB-10-feature-screenshots.md) | | after OPS-3 | Real screenshots on the feature pages (with GD-4) |
 | [WEB-11](WEB-11-sample-report.md) | | master | An example session report parents can open |
 

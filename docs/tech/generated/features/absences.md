@@ -27,18 +27,19 @@ mindmap
       m17["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
       m18["prisma/migrations/20261210100000_people_management/migration.sql"]
       m19["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m20["prisma/schema.prisma"]
-    m21["Code: frontend"]
-      m22["components/parent/ReportAbsenceButton.tsx"]
-      m23["components/parent/WithdrawAbsenceButton.tsx"]
-    m24["Stores"]
-      m25["AttendanceRecord (PostgreSQL table)"]
-      m26["CatchUpPackage (PostgreSQL table)"]
-      m27["Center (PostgreSQL table)"]
-      m28["Notification (PostgreSQL table)"]
-      m29["AuditEvent (PostgreSQL table)"]
-      m30["User (PostgreSQL table)"]
-      m31["StudentSessionEnrollment (PostgreSQL table)"]
+      m20["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m21["prisma/schema.prisma"]
+    m22["Code: frontend"]
+      m23["components/parent/ReportAbsenceButton.tsx"]
+      m24["components/parent/WithdrawAbsenceButton.tsx"]
+    m25["Stores"]
+      m26["AttendanceRecord (PostgreSQL table)"]
+      m27["CatchUpPackage (PostgreSQL table)"]
+      m28["Center (PostgreSQL table)"]
+      m29["Notification (PostgreSQL table)"]
+      m30["AuditEvent (PostgreSQL table)"]
+      m31["User (PostgreSQL table)"]
+      m32["StudentSessionEnrollment (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -71,6 +72,7 @@ None found.
 | prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

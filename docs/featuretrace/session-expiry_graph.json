@@ -11,6 +11,7 @@
       "data_flow": "proxy.ts (closeExpiredThrottled, before any page or API route; once a minute per process) + scripts/closeExpiredSessions.ts (cron)",
       "related": [
         "lib/tutoring/my-day.ts (sessionEnd)",
+        "lib/help-requests-db.ts (NOT-10: moveHelpRequests)",
         "proxy.ts",
         "scripts/closeExpiredSessions.ts"
       ],
@@ -59,6 +60,12 @@
     {
       "from": "lib/tutoring/session-expiry.ts",
       "to": "lib/tutoring/my-day.ts (sessionEnd)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-expiry.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: moveHelpRequests)",
       "type": "related",
       "label": ""
     },

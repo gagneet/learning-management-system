@@ -1,7 +1,7 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 12,
+  "node_count": 14,
   "nodes": [
     {
       "file": "prisma/seed-assessor-work.ts",
@@ -34,7 +34,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts"
+        "tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts, tests/api/notifications-settle.test.ts"
       ],
       "line_no": 1
     },
@@ -97,6 +97,21 @@
       "data_flow": "",
       "related": [
         "prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/e2e-guard.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "OPS-3: the Playwright guard refuses a database with a real (unmarked) centre.",
+      "data_flow": "fixtures → tests/helpers/demo-guard.ts → refusal or null (global)",
+      "related": [
+        "prisma/seed-guard.ts, playwright.config.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -190,6 +205,23 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/helpers/demo-guard.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "OPS-3: Playwright refuses to run against a database that holds a real (unmarked) centre.",
+      "data_flow": "center.findMany (slug, name, settings) → e2eRefusal → throw before any spec runs (global: every centre)",
+      "related": [
+        "prisma/seed-guard.ts, playwright.config.ts, scripts/seed-check.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/e2e-guard.test.ts"
+      ],
       "line_no": 1
     }
   ],
@@ -297,6 +329,24 @@
       "label": ""
     },
     {
+      "from": "tests/api/e2e-guard.test.ts",
+      "to": "tests/helpers/demo-guard.ts",
+      "type": "data_flow",
+      "label": "fixtures → tests/helpers/demo-guard.ts"
+    },
+    {
+      "from": "tests/api/e2e-guard.test.ts",
+      "to": "refusal or null (global)",
+      "type": "data_flow",
+      "label": "tests/helpers/demo-guard.ts → refusal or null (global)"
+    },
+    {
+      "from": "tests/api/e2e-guard.test.ts",
+      "to": "prisma/seed-guard.ts, playwright.config.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/seed-assessor-work.test.ts",
       "to": "counts; pure tables",
       "type": "data_flow",
@@ -389,6 +439,24 @@
     {
       "from": "tests/demo-seed.spec.ts",
       "to": "prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/helpers/demo-guard.ts",
+      "to": "e2eRefusal",
+      "type": "data_flow",
+      "label": "center.findMany (slug, name, settings) → e2eRefusal"
+    },
+    {
+      "from": "tests/helpers/demo-guard.ts",
+      "to": "throw before any spec runs (global: every centre)",
+      "type": "data_flow",
+      "label": "e2eRefusal → throw before any spec runs (global: every centre)"
+    },
+    {
+      "from": "tests/helpers/demo-guard.ts",
+      "to": "prisma/seed-guard.ts, playwright.config.ts, scripts/seed-check.ts",
       "type": "related",
       "label": ""
     }

@@ -1,6 +1,6 @@
 # OPS-3 Playwright E2E against the demo database
 
-**Status:** In review: PR #216. Owner, 2026-12-11: no separate database for now; experiments and the demo run on
+**Status:** Done (2.8.0, PR #216). Owner, 2026-12-11: no separate database for now; experiments and the demo run on
 this server's database (`lms_production`, demo data only). Every release since 2.0.0-beta.6 says "Playwright E2E not run".
 
 ## Scope

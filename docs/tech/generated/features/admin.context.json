@@ -333,8 +333,8 @@
   "calls_to_other_groups": [
     "PATCH /api/v1/assessment-levels/{dynamic}",
     "DELETE /api/academic/classes/{dynamic}/members",
-    "POST /api/academic/classes/{dynamic}/members",
     "PATCH /api/academic/classes/{dynamic}",
+    "POST /api/academic/classes/{dynamic}/members",
     "DELETE /api/v1/lessons/{dynamic}/centre-copy",
     "POST /api/v1/lessons/{dynamic}/centre-copy",
     "PATCH /api/v1/courses/{dynamic}",
@@ -342,22 +342,22 @@
     "POST /api/v1/people/{dynamic}/invite",
     "POST /api/academic/classes/{dynamic}/schedule",
     "POST /api/academic/classes",
-    "PUT /api/academic/centre-settings/terms",
-    "PUT /api/academic/centre-settings/gamification",
-    "PUT /api/academic/centre-settings/session-reports",
     "PUT /api/academic/centre-settings/privacy",
-    "PUT /api/academic/centre-settings/payment",
     "PUT /api/academic/centre-settings",
+    "PUT /api/academic/centre-settings/gamification",
     "PUT /api/academic/centre-settings/mastery-rules",
+    "PUT /api/academic/centre-settings/payment",
     "PUT /api/academic/centre-settings/session-close",
+    "PUT /api/academic/centre-settings/session-reports",
     "PUT /api/academic/centre-settings/supervisor-money",
+    "PUT /api/academic/centre-settings/terms",
     "PUT /api/academic/platform-settings/session-close",
     "PUT /api/academic/sessions/{dynamic}",
     "PUT /api/academic/students/{dynamic}/mastery-rules",
     "POST /api/v1/promotion-tests",
     "PATCH /api/v1/skill-steps/{dynamic}",
-    "POST /api/v1/people/{dynamic}/handover",
-    "PATCH /api/v1/people/{dynamic}"
+    "PATCH /api/v1/people/{dynamic}",
+    "POST /api/v1/people/{dynamic}/handover"
   ],
   "gaps": [],
   "debugging": {
@@ -415,34 +415,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/academic/classes/{id}/members",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/academic/classes/{id}/members",
-          "app/api/academic/classes/[id]/members/route.ts:12",
-          "AuditEvent",
-          "ClassCohort",
-          "ClassMembership",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/classes/[id]/members/route.ts:12"
-        ],
-        "stores": [
-          "AuditEvent",
-          "ClassCohort",
-          "ClassMembership",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "PATCH /api/academic/classes/{id}",
         "direction": "outbound request",
         "served": true,
@@ -463,6 +435,34 @@
           "AuditEvent",
           "Center",
           "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/members",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:12",
+          "AuditEvent",
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:12"
+        ],
+        "stores": [
+          "AuditEvent",
+          "ClassCohort",
+          "ClassMembership",
           "User"
         ],
         "resolution": [
@@ -667,78 +667,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "PUT /api/academic/centre-settings/terms",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "PUT /api/academic/centre-settings/terms",
-          "app/api/academic/centre-settings/terms/route.ts:34",
-          "AuditEvent",
-          "Center"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/centre-settings/terms/route.ts:34"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Center"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "PUT /api/academic/centre-settings/gamification",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "PUT /api/academic/centre-settings/gamification",
-          "app/api/academic/centre-settings/gamification/route.ts:32",
-          "AuditEvent",
-          "Center"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/centre-settings/gamification/route.ts:32"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Center"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "PUT /api/academic/centre-settings/session-reports",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "PUT /api/academic/centre-settings/session-reports",
-          "app/api/academic/centre-settings/session-reports/route.ts:23",
-          "AuditEvent",
-          "Center"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/centre-settings/session-reports/route.ts:23"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Center"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "PUT /api/academic/centre-settings/privacy",
         "direction": "outbound request",
         "served": true,
@@ -763,30 +691,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "PUT /api/academic/centre-settings/payment",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "PUT /api/academic/centre-settings/payment",
-          "app/api/academic/centre-settings/payment/route.ts:30",
-          "AuditEvent",
-          "Center"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/centre-settings/payment/route.ts:30"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Center"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "PUT /api/academic/centre-settings",
         "direction": "outbound request",
         "served": true,
@@ -800,6 +704,30 @@
         "caller_locations": [],
         "handler_locations": [
           "app/api/academic/centre-settings/route.ts:39"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/gamification",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings/gamification",
+          "app/api/academic/centre-settings/gamification/route.ts:32",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/gamification/route.ts:32"
         ],
         "stores": [
           "AuditEvent",
@@ -837,6 +765,30 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "PUT /api/academic/centre-settings/payment",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings/payment",
+          "app/api/academic/centre-settings/payment/route.ts:30",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/payment/route.ts:30"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "PUT /api/academic/centre-settings/session-close",
         "direction": "outbound request",
         "served": true,
@@ -863,6 +815,30 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "PUT /api/academic/centre-settings/session-reports",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings/session-reports",
+          "app/api/academic/centre-settings/session-reports/route.ts:23",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/session-reports/route.ts:23"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "PUT /api/academic/centre-settings/supervisor-money",
         "direction": "outbound request",
         "served": true,
@@ -876,6 +852,30 @@
         "caller_locations": [],
         "handler_locations": [
           "app/api/academic/centre-settings/supervisor-money/route.ts:32"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/terms",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings/terms",
+          "app/api/academic/centre-settings/terms/route.ts:34",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/terms/route.ts:34"
         ],
         "stores": [
           "AuditEvent",
@@ -917,18 +917,19 @@
         "static_chain": [
           "no static caller found",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:151",
+          "app/api/academic/sessions/[sessionId]/route.ts:153",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:151"
+          "app/api/academic/sessions/[sessionId]/route.ts:153"
         ],
         "stores": [
           "AttendanceRecord",
@@ -936,6 +937,7 @@
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -1027,36 +1029,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/v1/people/{id}/handover",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/people/{id}/handover",
-          "app/api/v1/people/[id]/handover/route.ts:22",
-          "AuditEvent",
-          "Center",
-          "Session",
-          "User",
-          "WorkMark"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/people/[id]/handover/route.ts:22"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Center",
-          "Session",
-          "User",
-          "WorkMark"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "PATCH /api/v1/people/{id}",
         "direction": "outbound request",
         "served": true,
@@ -1077,6 +1049,36 @@
         ],
         "stores": [
           "ApprovalRequest",
+          "AuditEvent",
+          "Center",
+          "Session",
+          "User",
+          "WorkMark"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/people/{id}/handover",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/people/{id}/handover",
+          "app/api/v1/people/[id]/handover/route.ts:22",
+          "AuditEvent",
+          "Center",
+          "Session",
+          "User",
+          "WorkMark"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/people/[id]/handover/route.ts:22"
+        ],
+        "stores": [
           "AuditEvent",
           "Center",
           "Session",

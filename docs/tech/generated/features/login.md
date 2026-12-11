@@ -10,8 +10,17 @@ mindmap
   root(("login"))
     m1["Pages"]
       m2["/login"]
-    m3["Code: frontend"]
-      m4["app/login/page.tsx"]
+    m3["Code: service"]
+      m4["lib/visitor-session.ts"]
+    m5["Code: model"]
+      m6["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m7["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m8["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m9["prisma/schema.prisma"]
+    m10["Code: frontend"]
+      m11["app/login/page.tsx"]
+    m12["Stores"]
+      m13["User (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -29,6 +38,11 @@ None found.
 | File | Layer |
 |---|---|
 | app/login/page.tsx | frontend |
+| lib/visitor-session.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/schema.prisma | model |
 
 ## Gaps
 

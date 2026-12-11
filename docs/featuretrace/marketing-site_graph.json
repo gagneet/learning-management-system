@@ -318,7 +318,7 @@
       "description": "Closing call to action on marketing pages: book a demo or read the docs.",
       "data_flow": "",
       "related": [
-        "components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx"
+        "components/marketing/HomeContent.tsx, components/marketing/DashboardOr.tsx (WEB-9: signed in → Go to dashboard), components/marketing/FeatureIndex.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -448,7 +448,7 @@
       "tag": "marketing-site",
       "layer": "frontend",
       "description": "Public page frame: the public header and footer around a 1200 px content column.",
-      "data_flow": "app/{page,features,about,contact,support,docs,privacy,terms} → MarketingShell → Header + page + Footer",
+      "data_flow": "app/{page,features,about,contact,support,docs,privacy,terms} → MarketingShell → MarketingSession (WEB-9: server session) → Header + page + Footer",
       "related": [
         "components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx"
       ],
@@ -1043,7 +1043,7 @@
     },
     {
       "from": "components/marketing/DemoBand.tsx",
-      "to": "components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx",
+      "to": "components/marketing/HomeContent.tsx, components/marketing/DashboardOr.tsx (WEB-9: signed in → Go to dashboard), components/marketing/FeatureIndex.tsx",
       "type": "related",
       "label": ""
     },
@@ -1133,9 +1133,15 @@
     },
     {
       "from": "components/marketing/MarketingShell.tsx",
+      "to": "MarketingSession (WEB-9: server session)",
+      "type": "data_flow",
+      "label": "MarketingShell → MarketingSession (WEB-9: server session)"
+    },
+    {
+      "from": "components/marketing/MarketingShell.tsx",
       "to": "Header + page + Footer",
       "type": "data_flow",
-      "label": "MarketingShell → Header + page + Footer"
+      "label": "MarketingSession (WEB-9: server session) → Header + page + Footer"
     },
     {
       "from": "components/marketing/MarketingShell.tsx",
