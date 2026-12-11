@@ -583,6 +583,14 @@ the suggestion still fits the lesson the centre uses (400 with the reason, nothi
 it to the centre's copy, copying the platform lesson first when the centre has none; the copy and the save are audited
 as the approver. `POST /api/governance/approvals/:id/reject` (with `comments`) declines it; the lesson is not touched.
 
+LP-15: both decision routes allow a `LESSON_SUGGESTION` only for someone who may decide it: `APPROVAL_APPROVE` and may
+edit that centre's lessons (`canDecideSuggestion`: centre admin, supervisor, super admin). Others, a finance admin
+included, get 403. Filing a suggestion notifies every active decider of the tutor's centre (`LESSON_SUGGESTION_RECEIVED`,
+link `/dashboard/supervisor/governance/approvals?type=LESSON_SUGGESTION&id=…`); a decision notifies the tutor once
+(`LESSON_SUGGESTION_DECIDED`, with the decision and `comments`, link `/dashboard/tutor/suggestions#<approvalId>`). A
+suggestion whose lesson was switched off is refused on approve (400) and can still be declined. Tutors list their own on
+`/dashboard/tutor/suggestions`.
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed
@@ -883,6 +891,16 @@ A **student** now receives only their own `studentEnrollments` and `attendanceRe
 
 #### Student routes once ended for that student
 `PATCH /api/academic/plan-items/[id]` (student), `POST /api/v1/help-requests` and `POST /api/academic/paper-work` (student) return **409** `"Your tutor has finished this session for you."`. Staff are unaffected.
+
+#### Help requests and their notifications (NOT-10)
+`POST /api/v1/help-requests` raises the request through `raiseHelpRequest` (`lib/help-requests-db.ts`): the request, its
+work-record event and one `HELP_REQUEST` notification for the session tutor (data `{ helpRequestId, sessionId }`). Every
+later change (`PATCH /api/v1/help-requests/[id]`, ending a session for one student or for all, the session-expiry check)
+goes through `moveHelpRequests`, which marks that request's unread `HELP_REQUEST` notifications read for every recipient
+in the same transaction once the status leaves `PENDING` (and sets their new `settledAt`, which `GET /api/notifications`
+now returns; the bell shows **Done**). A reply alone does not. Responses are otherwise unchanged.
+`PUT /api/academic/sessions/[sessionId]` moving a session off `SCHEDULED` marks its `SESSION_UNRESOLVED` notifications
+read; deciding a lesson suggestion marks its `LESSON_SUGGESTION_RECEIVED` notifications read for every decider.
 
 #### POST /api/v1/help-requests: one already open (R2-9)
 When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also

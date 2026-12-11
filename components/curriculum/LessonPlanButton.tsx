@@ -71,9 +71,15 @@ export default function LessonPlanButton({ lessonId, lessonTitle }: { lessonId: 
             <>
               <LessonPlanView plan={loaded.plan} passage={loaded.passage} />
               {/* LP-5c: tutors suggest a change; a leader opening it is taken to the editor instead. */}
-              <a href={`/dashboard/tutor/lessons/${loaded.lessonId}/suggest`} className="text-sm font-semibold underline underline-offset-4">
-                Suggest a change
-              </a>
+              <p className="flex flex-wrap gap-4 text-sm font-semibold">
+                <a href={`/dashboard/tutor/lessons/${loaded.lessonId}/suggest`} className="underline underline-offset-4">
+                  Suggest a change
+                </a>
+                {/* LP-15: the tutor's own suggestions and what was decided. */}
+                <a href="/dashboard/tutor/suggestions" className="underline underline-offset-4">
+                  My suggestions
+                </a>
+              </p>
             </>
           ) : (
             <p role="status" className="text-sm text-ink-2 dark:text-gray-300">{error ?? "Loading the plan…"}</p>

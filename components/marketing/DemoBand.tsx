@@ -1,8 +1,12 @@
 // @featuretrace:marketing-site — Closing call to action on marketing pages: book a demo or read the docs.
 // Layer: frontend
-// Related: components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx
+// Related: components/marketing/HomeContent.tsx, components/marketing/DashboardOr.tsx (WEB-9: signed in → Go to dashboard), components/marketing/FeatureIndex.tsx
 import Link from "next/link";
 import { Column } from "./MarketingShell";
+import { DashboardOr } from "./DashboardOr";
+
+const bandPill =
+  "inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-[#E8E4DC]";
 
 export function DemoBand({ title = "See it with your own centre in mind" }: { title?: string }) {
   return (
@@ -17,12 +21,11 @@ export function DemoBand({ title = "See it with your own centre in mind" }: { ti
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link
-            href="/contact#book"
-            className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-[#E8E4DC]"
-          >
-            Book a demo
-          </Link>
+          <DashboardOr className={bandPill}>
+            <Link href="/contact#book" className={bandPill}>
+              Book a demo
+            </Link>
+          </DashboardOr>
           <Link
             href="/docs"
             className="inline-flex min-h-11 items-center rounded-full border border-[#5A6474] px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:border-white"

@@ -1,8 +1,9 @@
 // @featuretrace:tutoring-work-record — Students raise help requests in a live session; each one is added to the work record.
 // @featuretrace:help-request — Creating a request notifies the session tutor with a link to its detail page.
 // Layer: router
-// Data flow: student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
+// Data flow: student help page → POST /api/academic/help-requests → raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)
 // Related: lib/tutoring/work-record.ts
+//          lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)
 //          lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)
 // Table: HelpRequest, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
@@ -10,13 +11,12 @@ import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { recordWork } from "@/lib/tutoring/work-record";
 import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/client";
 import { privacyFor } from "@/lib/centre-privacy";
-import { notify } from "@/lib/notifications-db";
+import { raiseHelpRequest } from "@/lib/help-requests-db";
 import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
 import { HELP_ALREADY_OPEN } from "@/lib/help-requests";
 
@@ -254,43 +254,19 @@ export async function POST(request: NextRequest) {
 
     let helpRequest;
     try {
-      helpRequest = await prisma.helpRequest.create({
-        data: {
-          studentId: user.role === "STUDENT" ? user.id : enrollment.studentId,
-          sessionId: enrollment.session.id,
-          enrollmentId: sessionEnrollmentId,
-          message: helpText,
-          // Exercise context only when it is part of this enrolment's plan; anything else is ignored.
-          exerciseId:
-            typeof body.exerciseId === "string" && (enrollment.planItems ?? []).some((p) => p.exerciseId === body.exerciseId)
-              ? body.exerciseId
-              : undefined,
-          priority,
-          status: "PENDING",
-          centreId: enrollment.centreId,
-        },
-        include: {
-          student: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
-          enrollment: {
-            select: {
-              id: true,
-              session: {
-                select: {
-                  id: true,
-                  title: true,
-                  startTime: true,
-                },
-              },
-            },
-          },
-        },
-      });
+      // NOT-10: the request, its work-record event and the tutor's notice, as the seed raises them too.
+      helpRequest = await raiseHelpRequest(prisma, {
+        studentId: user.role === "STUDENT" ? user.id : enrollment.studentId,
+        enrollmentId: sessionEnrollmentId,
+        centreId: enrollment.centreId,
+        message: helpText,
+        // Exercise context only when it is part of this enrolment's plan; anything else is ignored.
+        exerciseId:
+          typeof body.exerciseId === "string" && (enrollment.planItems ?? []).some((p) => p.exerciseId === body.exerciseId)
+            ? body.exerciseId
+            : undefined,
+        priority,
+      }, enrollment.session);
     } catch (error) {
       // DB partial unique index: one active request per student per session (race-safe)
       if (isUniqueViolation(error)) {
@@ -302,21 +278,8 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    await recordWork(prisma, {
-      enrollmentId: sessionEnrollmentId,
-      type: "HELP_REQUESTED",
-      activityId: helpRequest.id,
-      details: { priority },
-    });
     await auditCreate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequest.id,
       { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, clientIp(request));
-
-    // Tell the session tutor. The request already exists, so a failed notification must not fail it.
-    await notify("HELP_REQUEST", enrollment.session.tutorId, {
-      studentName: helpRequest.student.name,
-      sessionTitle: enrollment.session.title,
-      helpRequestId: helpRequest.id,
-    }, { helpRequestId: helpRequest.id, sessionId: enrollment.session.id });
 
     return NextResponse.json(
       {

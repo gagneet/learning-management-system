@@ -8,9 +8,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
-import { Accessibility, ChevronDown, ChevronsUpDown, CircleHelp, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
+import { Accessibility, ChevronDown, ChevronsUpDown, CircleHelp, LayoutDashboard, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { roleLabel } from "@/lib/navigation";
+import { roleHome, roleLabel } from "@/lib/navigation";
 import { guideHref } from "@/lib/guides";
 import { AWARDS_HREF } from "./nav-items";
 
@@ -79,8 +79,19 @@ export const MENU_PLACE: Record<"sidebar" | "compact" | "rail", string> = {
 /**
  * `sidebar`: full-width button with name and role (staff and teen sidebars); opens upwards.
  * `compact`: avatar only (top bars); opens downwards, right-aligned. `rail`: avatar in the young rail; opens upwards on a phone, to the right on a tablet.
+ * `home`: "Go to dashboard" as the first item (WEB-9: the public-site header, where the dashboard is not one tap away).
  */
-export default function AccountMenu({ user, variant = "compact", dark = false }: { user: ShellUser; variant?: "sidebar" | "compact" | "rail"; dark?: boolean }) {
+export default function AccountMenu({
+  user,
+  variant = "compact",
+  dark = false,
+  home = false,
+}: {
+  user: ShellUser;
+  variant?: "sidebar" | "compact" | "rail";
+  dark?: boolean;
+  home?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -146,6 +157,11 @@ export default function AccountMenu({ user, variant = "compact", dark = false }:
             <span className="truncate text-xs text-ink-3 dark:text-gray-400">{user.email}</span>
             {user.centreName && user.role !== "SUPER_ADMIN" && <span className="truncate text-xs text-ink-3 dark:text-gray-400">{user.centreName}</span>}
           </div>
+          {home && (
+            <Link href={roleHome(user.role)} className={item} onClick={close}>
+              <LayoutDashboard className="h-4 w-4" aria-hidden="true" /> Go to dashboard
+            </Link>
+          )}
           <Link href="/dashboard/profile" className={item} onClick={close}>
             <User className="h-4 w-4" aria-hidden="true" /> My profile
           </Link>

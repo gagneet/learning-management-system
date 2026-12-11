@@ -8,7 +8,7 @@
 // Tests: tests/api/notification-bell.test.ts
 import { createElement, useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Bell, Inbox } from 'lucide-react';
+import { Bell, CheckCircle2, Inbox } from 'lucide-react';
 import { useNotifications } from './NotificationProvider';
 import { iconFor } from './notification-icons';
 import { newArrivalsText, severityWord, type Notification } from '@/lib/notifications';
@@ -43,7 +43,15 @@ export function NotificationItem({ n, onOpen }: { n: Notification; onOpen: (n: N
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className={`truncate text-sm text-ink dark:text-white ${n.read ? 'font-medium' : 'font-semibold'}`}>{n.title}</span>
-          {severity && <span className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-wide text-ink-2 dark:text-gray-300">{severity}</span>}
+          {n.settledAt ? (
+            // NOT-10: the item was dealt with (by anyone): icon plus the word, never colour alone.
+            <span data-testid="notification-done" className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-medium uppercase tracking-wide text-notice-success-ink dark:text-green-300">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Done
+            </span>
+          ) : (
+            severity && <span className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-wide text-ink-2 dark:text-gray-300">{severity}</span>
+          )}
           {!n.read && (
             <span className="ml-auto h-2 w-2 shrink-0 rounded-full bg-[var(--role,#2F62B8)]">
               <span className="sr-only">Unread</span>

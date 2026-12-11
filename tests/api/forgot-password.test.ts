@@ -20,6 +20,7 @@ const pending: (() => unknown)[] = [];
 vi.mock("next/server", async (orig) => ({ ...(await orig<object>()), after: (fn: () => unknown) => void pending.push(fn) }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
 vi.mock("@/lib/email", () => ({ sendEmail: vi.fn(async () => true) }));
+vi.mock("@/lib/auth", () => ({ auth: async () => null, signOut: vi.fn() })); // WEB-9: /login rendered signed out
 vi.mock("@/lib/prisma", () => {
   const p = {
     user: { findUnique: vi.fn(), update: vi.fn() },

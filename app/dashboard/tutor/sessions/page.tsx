@@ -20,6 +20,8 @@ import ListToolbar from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { Banner } from "@/components/ui/Banner";
+import { SESSION_GONE } from "@/lib/tutoring/run-sheet";
 import { secondaryButton } from "@/components/templates/FormPage";
 import { Segmented } from "@/components/ui/Segmented";
 import { ModeChip, SessionCard, StatusChip, sessionMinutes, type SessionRow } from "@/components/tutoring/SessionListParts";
@@ -196,6 +198,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
 
   return (
     <ListPage {...header} toolbar={viewSwitch()}>
+      {sp.gone === "1" && <Banner tone="info" testId="session-gone">{SESSION_GONE}</Banner>}
       <section aria-labelledby="upcoming-sessions" className="flex flex-col gap-3">
         <h2 id="upcoming-sessions" className={H2}>Upcoming Sessions</h2>
         {upcoming.length === 0 ? (

@@ -6,7 +6,8 @@
 //            seedRecognition (after) → tutor console, student homes, awards, parent dashboard (centre-scoped)
 // OPS-19: seedReleasedReport (after plans and stars) leaves one released session report for a demo parent.
 // Related: lib/tutoring/session-report*.ts, lib/tutoring/wrap-up-load.ts, lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
-// Tests: tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts
+// NOT-10: the live rooms' help requests are raised through raiseHelpRequest (lib/help-requests-db.ts), which notifies the tutor.
+// Tests: tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts, tests/api/notifications-settle.test.ts
 //
 // Birth dates are computed from the day the seed runs, so the three age-band students stay in their band.
 import type { prisma as Client } from '../lib/prisma';
@@ -15,6 +16,7 @@ import { loadWrapUp } from '../lib/tutoring/wrap-up-load';
 import { buildReportBody } from '../lib/tutoring/session-report';
 import { saveReports } from '../lib/tutoring/session-report-db';
 import { starLabel } from '../lib/rewards/stars';
+import { raiseHelpRequest } from '../lib/help-requests-db';
 
 type Db = typeof Client;
 const MIN = 60_000;
@@ -197,6 +199,7 @@ export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string, he
     select: { id: true, studentId: true, planItems: { select: { id: true, order: true, kind: true, plannedMinutes: true }, orderBy: { order: 'asc' } } },
   });
   const ago = (m: number) => new Date(ctx.now.getTime() - m * MIN);
+  const session = await db.session.findUniqueOrThrow({ where: { id: sessionId }, select: { id: true, title: true, tutorId: true } });
   for (const [i, e] of enrolments.entries()) {
     const scenario = SCENARIOS[i % SCENARIOS.length];
     const items = e.planItems;
@@ -218,14 +221,13 @@ export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string, he
       where: { id: e.id },
       data: { lastActiveAt: scenario === 'idle' ? ago(6) : ago(0.5), activeMs: (scenario === 'idle' ? 12 : 22) * MIN },
     });
+    // NOT-10: raised as the student's Help button does, so the tutor's bell has one notice per open request.
     if (scenario === 'help') {
-      await db.helpRequest.create({
-        data: {
-          studentId: e.studentId, sessionId, enrollmentId: e.id, centreId: ctx.centreId,
-          priority: i === 0 ? 'HIGH' : 'URGENT', status: 'PENDING', createdAt: ago(i === 0 ? 4 : 2),
-          message: i === 0 ? helpMessages[0] : helpMessages[1],
-        },
-      });
+      await raiseHelpRequest(db, {
+        studentId: e.studentId, enrollmentId: e.id, centreId: ctx.centreId,
+        priority: i === 0 ? 'HIGH' : 'URGENT', createdAt: ago(i === 0 ? 4 : 2),
+        message: i === 0 ? helpMessages[0] : helpMessages[1],
+      }, session);
     }
     if (i % 3 === 1) {
       await db.activityLog.create({ data: { centreId: ctx.centreId, enrollmentId: e.id, studentId: e.studentId, activityType: 'TUTOR_VISIT', timestamp: ago(10) } });

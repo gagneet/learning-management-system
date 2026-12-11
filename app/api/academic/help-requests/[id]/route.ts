@@ -1,7 +1,7 @@
 // @featuretrace:help-request — Read one help request; staff move it along / reply, the student can cancel.
 // Layer: router
-// Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)
-// Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx
+// Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)
+// Related: lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx
 // Tests: tests/api/help-requests.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { privacyFor } from "@/lib/centre-privacy";
 import { ALLOWED_TRANSITIONS, HELP_STAFF_ROLES, MAX_HELP_REPLY } from "@/lib/help-requests";
+import { moveHelpRequests } from "@/lib/help-requests-db";
 
 // GET /api/v1/help-requests/:id - Get specific help request
 export async function GET(
@@ -188,9 +189,10 @@ export async function PATCH(
       return NextResponse.json({ success: true, data: existing });
     }
 
-    const helpRequest = await prisma.helpRequest.update({
+    // NOT-10: through moveHelpRequests, so a request leaving Waiting settles the tutor's notice in the same transaction.
+    await prisma.$transaction((tx) => moveHelpRequests(tx, { id: helpRequestId }, updateData));
+    const helpRequest = await prisma.helpRequest.findUnique({
       where: { id: helpRequestId },
-      data: updateData,
       include: {
         student: { select: { id: true, name: true, email: true } },
         enrollment: { select: { id: true, session: { select: { id: true, title: true, startTime: true } } } },

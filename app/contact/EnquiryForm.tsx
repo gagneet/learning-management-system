@@ -9,7 +9,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { YEAR_LEVELS, yearLabel } from "@/lib/curriculum/terms";
 import type { EnquiryField } from "@/lib/marketing/enquiry";
 import { inputClass, labelClass } from "@/components/templates";
-import { pillPrimary } from "@/components/marketing/MarketingShell";
+import { pillPrimary } from "@/components/marketing/styles";
 import { sendEnquiry, type EnquiryState } from "./actions";
 
 const box = "rounded-card border border-line bg-white p-5 dark:border-gray-700 dark:bg-gray-800";

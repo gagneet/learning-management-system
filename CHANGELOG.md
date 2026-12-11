@@ -19,10 +19,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Live console focus panel: choosing a paper-work photo no longer gets lost before Upload (a `<dialog>` inside a `<p>`
   made React re-render the panel).
 
+- Lesson suggestion follow-ups (LP-15 / NOT-9): supervisors and centre admins of the tutor's centre get a **Lesson change
+  suggested** notification that opens the suggestion in **Approvals**; the tutor gets **Lesson suggestion decided** with
+  the decision and reason. New tutor page **My suggestions** (`/dashboard/tutor/suggestions`), linked from the lesson's
+  **Plan**, lists the tutor's own suggestions and their status.
+
 ### Changed
+- Signed-in visitors on the public site (WEB-9): **Go to dashboard** in the phone menu and first in the header's
+  account menu; the public pages read the session on the server (`MarketingSession`, `lib/visitor-session.ts`), so the
+  header no longer flashes **Sign In** / **Book a demo** and is right without JavaScript; `/login` says
+  "You're signed in as {name}." with **Go to dashboard** and **Sign out** (a deactivated account still gets the form);
+  the home hero and demo band show **Go to dashboard** instead of **Book a demo** when signed in.
+
+- A lesson suggestion is decided only by someone who can edit the centre's lessons (LP-15): a finance admin now sees it
+  as **Waiting for a supervisor or centre admin**, and the approve and reject routes refuse them (403).
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
   against the demo database and OPS-14 part 2 happens at the move to production (owner, 2026-12-11).
 - E2E run (OPS-3): 527 passed, 0 failed, 0 skipped; specs follow the current screens; run steps in `tests/README.md`.
+
+### Fixed
+- Notifications follow the data (NOT-10). A **Help requested** notification is marked read for everyone told once its
+  request moves on (acknowledged, being helped, helped, cancelled, or closed with its session); a **Session not started**
+  reminder once the session is started or resolved; a **Lesson change suggested** notice once the suggestion is decided.
+  Information (badges, reports, replies) is never marked read for the reader. A settled notification shows **Done** in
+  the bell. Opening an item someone already dealt with shows "Already dealt with: … by … at …" (help requests,
+  approvals); an item that no longer exists opens its list (**Help Requests**, **Approvals**, **My Sessions**) with a note
+  saying so, not a 404. New column `Notification.settledAt` (migration `20261216090000_notification_settled_at`). The demo seed clears old notifications and raises the live rooms' help
+  requests through the app's own function, so each tutor's bell matches their room (re-seed after deploying).
 
 ## [2.7.0] - 2026-12-10
 

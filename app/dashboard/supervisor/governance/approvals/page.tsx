@@ -4,7 +4,8 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
 // Related: lib/approvals.ts, lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
-import { approvalWaitingFor } from "@/lib/approvals";
+import { APPROVAL_GONE, approvalDealtWith, approvalWaitingFor } from "@/lib/approvals";
+import { Banner } from "@/components/ui/Banner";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -25,6 +26,7 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import { parseLessonPlan, passageOf } from "@/lib/curriculum/lesson-plan";
 import LessonPlanView from "@/components/curriculum/LessonPlanView";
+import { canDecideSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] as const satisfies readonly ApprovalStatus[];
 const STATUS_BADGE: Record<ApprovalStatus, string> = {
@@ -63,7 +65,13 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
     prisma.approvalRequest.count({ where: { centreId: scope, status: "PENDING" } }),
   ]);
   const wanted = typeof sp.id === "string" ? sp.id : undefined;
-  const a = approvals.find((x) => x.id === wanted) ?? approvals[0] ?? null;
+  // NOT-10: a notification's link names one request. Outside this tab (already decided) it is still shown, with a banner;
+  // gone (or another centre's) → a banner over the list.
+  const linked = wanted && !approvals.some((x) => x.id === wanted)
+    ? await prisma.approvalRequest.findFirst({ where: { id: wanted, ...(scope && { centreId: scope }) } })
+    : null;
+  const a = linked ?? approvals.find((x) => x.id === wanted) ?? approvals[0] ?? null;
+  const gone = Boolean(wanted) && a?.id !== wanted;
 
   // Link the selected approval to its invoice (refunds via their payment) — only for viewers who can open invoices.
   const canViewInvoices = await canViewCentreMoney(session);
@@ -86,7 +94,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const expired = a ? a.status === "PENDING" && a.expiresAt < now : false;
   const own = a ? a.requestedById === user.id : false;
-  const viewer = { id: user.id, role: user.role, canApproveRefunds };
+  // LP-15: a lesson suggestion waits for a supervisor or centre admin (the routes ask the same rule).
+  const viewer = { id: user.id, role: user.role, canApproveRefunds, canDecideSuggestions: canDecideSuggestion(session, user.centerId ?? "") };
   const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
   const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
@@ -123,6 +132,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             </dl>
             <Link href="/dashboard/supervisor/governance/audit" className={textLink}>Audit log</Link>
           </div>
+          {gone && <Banner tone="info" testId="approval-gone">{APPROVAL_GONE}</Banner>}
+          {a && a.id === wanted && approvalDealtWith(a, timeZone) && <Banner tone="success" testId="approval-dealt-with">{approvalDealtWith(a, timeZone)}</Banner>}
           <nav aria-label="Approval status">
             <Segmented
               label="Approval status"

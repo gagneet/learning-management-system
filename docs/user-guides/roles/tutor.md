@@ -115,6 +115,13 @@ When a student asks for help, their tile moves to **Needs help** and the request
 **Help Requests**. Move it along with the buttons: **On my way**, **Helping now**, then **Helped**. You can also type
 in **Reply to the student** and press **Send reply**. The student sees each step.
 
+You also get a **Help requested** notification in the bell. Once the request moves on (**On my way**, **Helping now**,
+**Helped**, the student cancels it, or the session ends for them) the notification is marked read by itself, so the bell
+only counts students still waiting, and shows **Done** beside it. Opening a request someone has already helped or
+cancelled shows "Already dealt with: resolved by … at …" at the top. An old notification whose request is gone opens
+**Help Requests** with "This help request no longer exists. It may have been completed or removed." A **Session not
+started** notification whose session is gone opens **My Sessions** with a similar note.
+
 **Help Requests** keeps past requests too. Filter by status or priority, or search by student or message.
 
 ### End it: for one student or for everyone
@@ -231,6 +238,11 @@ yourself, but you can suggest a change:
 
 Your supervisor or centre admin accepts or declines it under **Approvals**. Nothing changes for your students until it
 is accepted.
+
+When it is decided you get a **Lesson suggestion decided** notification with the decision and the reason. **My
+suggestions** (a link in the lesson's **Plan** and on the suggestion page) lists every suggestion you sent at your centre:
+**Waiting**, **Accepted**, **Declined** or **Expired**, who decided it, when, and what they said. Only you see your
+suggestions.
 
 #### Print a lesson pack
 

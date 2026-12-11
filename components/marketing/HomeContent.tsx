@@ -15,6 +15,7 @@ import { TERMS } from "@/lib/curriculum/terms";
 import { Column, MarketingMain, pillPrimary, pillSecondary, textLink } from "./MarketingShell";
 import { FeatureIcon } from "./FeatureIcon";
 import { DemoBand } from "./DemoBand";
+import { DashboardOr } from "./DashboardOr";
 import { Pip } from "./Pip";
 import { HowItWorks } from "./HowItWorks";
 import { TryAQuestion } from "./TryAQuestion";
@@ -128,9 +129,11 @@ export function HomeContent() {
               own level, the tutor sees straight away when someone is stuck, and you can see how it is going.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href={DEMO} className={pillPrimary}>
-                Book a demo
-              </Link>
+              <DashboardOr className={pillPrimary}>
+                <Link href={DEMO} className={pillPrimary}>
+                  Book a demo
+                </Link>
+              </DashboardOr>
               <Link href="#try" className={pillSecondary}>
                 Try a question
               </Link>

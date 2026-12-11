@@ -1985,6 +1985,8 @@ model Notification {
   priority NotificationPriority @default(MEDIUM)
   read     Boolean              @default(false)
   data     Json? // Additional context
+  /// NOT-10: when the item it asked about was dealt with (settleNotifications); the bell shows "Done"
+  settledAt DateTime?
 
   userId String
   user   User   @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
@@ -1995,6 +1997,7 @@ model Notification {
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+  @@index([type, settledAt]) // NOT-10: settleNotifications (no user filter)
 }
 
 model SessionPresenceLog {

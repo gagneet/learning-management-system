@@ -78,7 +78,7 @@ with a single gentle flutter that stops under reduced motion. No invented number
 
 | Slice | PR | Base | What |
 |---|---|---|---|
-| [WEB-9](WEB-9-signed-in-visitors.md) | | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users |
+| [WEB-9](WEB-9-signed-in-visitors.md) | #212 | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users |
 | [WEB-10](WEB-10-feature-screenshots.md) | | after OPS-3 | Real screenshots on the feature pages (with GD-4) |
 | [WEB-11](WEB-11-sample-report.md) | | master | An example session report parents can open |
 
@@ -91,4 +91,4 @@ Signed-in pages: the rest of review 3 (finance and centre admin walkthroughs, gr
   `/gdpr` removed; `/privacy` "Your rights" (`#rights`) covers access (APP 12) and correction (APP 13) under the
   Privacy Act 1988 and how to ask; the footer's "Your privacy rights" links there. Audit logs: "kept for at least
   7 years" (financial records) on `/privacy` and `/terms`. `public/aether-learn.png` deleted.
-- Still open: `/privacy` section 8 says "We comply with COPPA" (a US law), a compliance claim left for the owner.
+- `/privacy` section 8 says "We comply with COPPA" (a US law). Owner, 2026-12-11: keep it on the demo; checked before production in [OPS-20](../ops/OPS-20-privacy-claims-before-production.md).

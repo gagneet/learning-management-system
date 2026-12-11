@@ -9,7 +9,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { inputClass } from "@/components/templates";
 import type { SampleQuestion } from "@/lib/marketing/sample-questions";
 import { checkTryQuestion } from "./try-question-action";
-import { pillPrimary, textLink } from "./MarketingShell";
+import { pillPrimary, textLink } from "./styles";
 
 const SUBJECTS = [
   ["MATHEMATICS", "Maths"],

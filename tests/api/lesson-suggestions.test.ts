@@ -16,11 +16,13 @@ import { PLAN } from "./lesson-plan.fixture";
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/curriculum/plans", () => ({ PLATFORM_PLANS: {} }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn(), auditApprove: vi.fn(), auditReject: vi.fn() }));
+vi.mock("@/lib/notifications-db", () => ({ notify: vi.fn(), notifyAll: vi.fn(), settleNotifications: vi.fn(async () => 0) }));
 vi.mock("@/lib/curriculum/centre-lessons-db", () => ({ copyLessonToCentre: vi.fn(), saveCentreLesson: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
   const p = {
     ageAssessmentLesson: { findFirst: vi.fn() },
     approvalRequest: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    user: { findMany: vi.fn(async () => []) },
     refund: { updateMany: vi.fn() },
     $transaction: vi.fn(),
   };

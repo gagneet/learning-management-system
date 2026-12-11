@@ -95,6 +95,8 @@ async function main() {
   // Clean up existing data in correct order (respecting foreign keys)
   console.log('🧹 Cleaning up existing data...');
 
+  // NOT-10: notices are made from the data by the app's own functions (help raised, badges earned), so old ones go with it.
+  await prisma.notification.deleteMany({});
   await prisma.workMark.deleteMany({}); // R2-11: marks point at items by id (no FK), so clear them first
   await prisma.paperWork.deleteMany({});
   await prisma.guardianConsent.deleteMany({});
@@ -2936,22 +2938,7 @@ async function main() {
   // 10. Session plans: generated at the end of the seed, once level placements exist
   const sessionEnrollments = await prisma.studentSessionEnrollment.findMany({ take: 3 });
 
-  // 11. Help Requests
-  const sessions = await prisma.session.findMany({ where: { status: 'LIVE' }, take: 1 });
-  if (sessions.length > 0 && student2) {
-    await prisma.helpRequest.createMany({
-      data: [
-        {
-          studentId: student2.id,
-          sessionId: sessions[0].id,
-          enrollmentId: sessionEnrollments[1]?.id,
-          message: 'I don\'t understand question 3',
-          status: 'PENDING',
-        },
-      ],
-    });
-    console.log('✅ Help requests created (1 pending help request)');
-  }
+  // 11. Help requests: only the live rooms have them (animateLiveSession raises them as a student would, NOT-10).
 
   // 12. Tutor Notes
   if (sessionEnrollments.length > 0 && student1 && englishCourse && teacher1) {
@@ -3229,33 +3216,6 @@ async function main() {
   // 1. A back-to-back session for Tutor 1: 11:00–12:00 starts as the 10:00 Q&A ends (WF-10: no double bookings in the demo).
   await createOneOff(oneOff.programmingWorkshop);
 
-
-  // 3. Escalated and SLA breached help requests
-  if (student2 && todaySession1) {
-    await prisma.helpRequest.createMany({
-      data: [
-        {
-          studentId: student2.id,
-          sessionId: todaySession1.id,
-          message: 'SLA BREACHED: I have been waiting for 2 hours!',
-          priority: 'URGENT',
-          status: 'PENDING',
-          createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000), // 3 hours ago
-          slaDueAt: new Date(Date.now() - 1 * 60 * 60 * 1000), // SLA was 1 hour ago
-          centreId: center1.id,
-        },
-        {
-          studentId: student1.id,
-          sessionId: todaySession1.id,
-          message: 'ESCALATED: Technical issue prevents me from submitting',
-          priority: 'HIGH',
-          status: 'ACKNOWLEDGED',
-          createdAt: new Date(Date.now() - 30 * 60 * 1000), // 30 mins ago
-          centreId: center1.id,
-        }
-      ]
-    });
-  }
 
   console.log('✅ Complex edge cases seeded');
 

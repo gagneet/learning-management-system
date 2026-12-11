@@ -13,7 +13,8 @@ vi.mock("@/lib/prisma", () => {
   const client = {
     session: { findMany: vi.fn(), updateMany: vi.fn() },
     studentSessionEnrollment: { updateMany: vi.fn() },
-    helpRequest: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() },
+    helpRequest: { findMany: vi.fn().mockResolvedValue([]), updateManyAndReturn: vi.fn().mockResolvedValue([]) },
+    notification: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
     $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
@@ -86,17 +87,19 @@ describe("closeHelpForEndedSessions (WF-5: nobody can answer a help request once
       h("off", { status: "CANCELLED", startTime: ago(30) }),
       h("never", { status: "SCHEDULED", startTime: ago(60 + SESSION_GRACE_MIN + 1) }),
     ]);
-    m(prisma.helpRequest.updateMany).mockResolvedValue({ count: 3 });
+    m(prisma.helpRequest.updateManyAndReturn).mockResolvedValue([{ id: "done" }, { id: "off" }, { id: "never" }]);
     expect(await closeHelpForEndedSessions(now, "c1")).toBe(3);
     const open = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"];
     expect(m(prisma.helpRequest.findMany).mock.calls[0][0].where).toEqual({ status: { in: open }, centreId: "c1", session: { status: { not: "LIVE" }, startTime: { lt: now } } });
     // Re-checks that each is still open, so a tutor's own Helped in between wins.
-    expect(m(prisma.helpRequest.updateMany).mock.calls[0][0]).toEqual({ where: { id: { in: ["done", "off", "never"] }, status: { in: open } }, data: { status: "CANCELLED", resolvedAt: now } });
+    expect(m(prisma.helpRequest.updateManyAndReturn).mock.calls[0][0]).toEqual({ where: { id: { in: ["done", "off", "never"] }, status: { in: open } }, data: { status: "CANCELLED", resolvedAt: now }, select: { id: true } });
+    // NOT-10: and the tutor's notices about them are read.
+    expect(m(prisma.notification.updateMany).mock.calls[0][0].where).toMatchObject({ type: "HELP_REQUEST", settledAt: null });
   });
   it("negative: a session due now but still inside its time (the tutor may yet start it) keeps its requests; nothing to close → no write", async () => {
     m(prisma.helpRequest.findMany).mockResolvedValue([h("due", { status: "SCHEDULED", startTime: ago(20) })]);
     expect(await closeHelpForEndedSessions(now)).toBe(0);
-    expect(prisma.helpRequest.updateMany).not.toHaveBeenCalled();
+    expect(prisma.helpRequest.updateManyAndReturn).not.toHaveBeenCalled();
     expect(m(prisma.helpRequest.findMany).mock.calls[0][0].where).not.toHaveProperty("centreId"); // the job: every centre
   });
   it("edge: within the grace after the end it stays open; an explicit end time wins over the duration", async () => {
@@ -104,9 +107,9 @@ describe("closeHelpForEndedSessions (WF-5: nobody can answer a help request once
       h("grace", { status: "SCHEDULED", startTime: ago(60 + SESSION_GRACE_MIN - 1) }),
       h("short", { status: "SCHEDULED", startTime: ago(50), endTime: ago(SESSION_GRACE_MIN + 1) }),
     ]);
-    m(prisma.helpRequest.updateMany).mockResolvedValue({ count: 1 });
+    m(prisma.helpRequest.updateManyAndReturn).mockResolvedValue([{ id: "short" }]);
     await closeHelpForEndedSessions(now);
-    expect(m(prisma.helpRequest.updateMany).mock.calls[0][0].where.id).toEqual({ in: ["short"] });
+    expect(m(prisma.helpRequest.updateManyAndReturn).mock.calls[0][0].where.id).toEqual({ in: ["short"] });
   });
 });
 

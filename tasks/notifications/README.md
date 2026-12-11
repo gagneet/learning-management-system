@@ -42,6 +42,37 @@ bands: students aged 5–13 never see the bell, so badge and promotion notificat
 
 No toasts. Everything the app says stays on screen until the person moves on.
 
+### Actionable or informational (NOT-10)
+
+An **actionable** notice asks the reader to do something. Once the item is dealt with, by anyone, the app marks it read for
+everyone told (`settleNotifications` in `lib/notifications-db.ts`, matched on the type and the item's id in the row's
+`data`; types in `SETTLED_TYPES`, `lib/notifications.ts`). An **informational** notice tells the reader something; it
+stays until they open or clear it, and the app never marks it read for them. Notices are never created as data: the
+seed raises them through the same functions the app uses.
+
+Settling sets `read` and `settledAt`; the bell shows **Done** (icon and word) on a settled notice. Opening one: an item
+already dealt with shows a success `Banner` "Already dealt with: {resolved|approved|declined} by {name} at {time}"
+(`helpDealtWith`, `approvalDealtWith`, centre time) and no step buttons; an item that no longer exists lands on its list
+with an info `Banner` (`HELP_GONE` on Help Requests `?gone=1`, `APPROVAL_GONE` on Approvals, `SESSION_GONE` on My
+Sessions `?gone=1`).
+
+| Type | Kind | Settles when | Where |
+|---|---|---|---|
+| `HELP_REQUEST` | Actionable | The request leaves Waiting: on my way, helping, helped, cancelled, closed with its session | `moveHelpRequests` (`lib/help-requests-db.ts`), the only writer of help-request changes |
+| `LESSON_SUGGESTION_RECEIVED` | Actionable | The suggestion is accepted or declined (read for every decider) | `notifySuggestionDecided` (`lib/curriculum/lesson-suggestions.ts`) |
+| `SESSION_UNRESOLVED` | Actionable | The session leaves Scheduled (started, or resolved as ran / did not run) | `PUT /api/academic/sessions/[sessionId]` |
+| `SESSIONS_UNRESOLVED_CENTRE` | Actionable | Not settled: it counts several sessions; the next day's run tells again only while some are left | Follow-up |
+| `TICKET_ASKED` | Actionable | Not settled yet (could settle on the first staff reply or on close) | Follow-up |
+| `ASSESSMENT_READY_FOR_PROMOTION` | Actionable | Not settled yet (could settle when the promotion test is set or sat) | Follow-up |
+| `ASSESSMENT_LESSON_SUBMITTED` | Actionable | Not settled yet (could settle when the lesson is marked) | Follow-up |
+| `ABSENCE_REPORTED`, `ABSENCE_WITHDRAWN`, `ATTENDANCE_NOTICE` | Informational | — | |
+| `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED` | Informational | — | |
+| `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
+
+Refunds and role changes send no notification today (they wait in **Approvals**), so there is nothing to settle; a
+"waiting for you" notice added for them must settle in the approve and reject routes the same way. An expired lesson
+suggestion is not settled (it is no longer decidable either).
+
 ### Severity → token
 
 One mapping, kept in `lib/design/tokens.ts` as `NOTICE_TONES` (NOT-3), used by Banner, FormMessage and the bell:
@@ -90,7 +121,8 @@ or icon with a text alternative, never colour alone.
 | [NOT-6](NOT-6-student-notices.md) | Students aged 5–13 see what is sent to them: News card | Done (2.6.0) |
 | [NOT-7](NOT-7-email.md) | Email goes through `notify()`; one plain-text layout | Todo (after OPS-1) |
 | [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
-| [NOT-9 = LP-15](../lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | Todo |
+| [NOT-9 = LP-15](../lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | In review: PR #211 |
+| [NOT-10](NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | In review: PR #215 |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.

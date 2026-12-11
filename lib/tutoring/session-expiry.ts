@@ -4,6 +4,7 @@
 // Data flow: proxy.ts (closeExpiredThrottled, before any page or API route; once a minute per process) + scripts/closeExpiredSessions.ts (cron)
 //            → Session LIVE → COMPLETED → ensureCatchUpsForSessions (absences marked while LIVE) (centre-scoped)
 // Related: lib/tutoring/my-day.ts (sessionEnd)
+//          lib/help-requests-db.ts (NOT-10: moveHelpRequests)
 //          proxy.ts
 //          scripts/closeExpiredSessions.ts
 // Tests: tests/api/session-expiry.test.ts
@@ -12,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
+import { moveHelpRequests } from "@/lib/help-requests-db";
 import { ensureCatchUpsForSessions } from "@/lib/catchups";
 
 export { sessionEnd };
@@ -64,11 +66,11 @@ export async function closeHelpForEndedSessions(now: Date = new Date(), centreId
     s.status === "COMPLETED" || s.status === "CANCELLED" || sessionEnd(s).getTime() + SESSION_GRACE_MIN * 60_000 <= now.getTime();
   const ids = open.filter((h) => over(h.session)).map((h) => h.id);
   if (ids.length === 0) return 0;
-  const { count } = await prisma.helpRequest.updateMany({
-    where: { id: { in: ids }, status: { in: [...OPEN_HELP_STATUSES] } },
-    data: { status: "CANCELLED", resolvedAt: now },
-  });
-  return count;
+  // NOT-10: moveHelpRequests settles the tutor's HELP_REQUEST notices in the same transaction.
+  const closed = await prisma.$transaction((tx) =>
+    moveHelpRequests(tx, { id: { in: ids }, status: { in: [...OPEN_HELP_STATUSES] } }, { status: "CANCELLED", resolvedAt: now }),
+  );
+  return closed.length;
 }
 
 let lastRun = 0;

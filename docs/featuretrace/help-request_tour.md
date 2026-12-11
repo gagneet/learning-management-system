@@ -9,9 +9,9 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Tables | `ActivityLog`, `HelpRequest` |
-| Test files | `tests/api/help-requests.test.ts`, `tests/api/student-pages-views.test.ts`, `tests/api/tutor-my-day.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/help-requests.spec.ts` |
-| Files in chain | 15 |
+| Tables | `ActivityLog`, `HelpRequest`, `Notification` |
+| Test files | `tests/api/help-requests.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/student-pages-views.test.ts`, `tests/api/tutor-my-day.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/help-requests.spec.ts` |
+| Files in chain | 16 |
 
 ---
 
@@ -129,10 +129,10 @@
 
 > Read one help request; staff move it along / reply, the student can cancel.
 
-**Data flow:** detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)
+**Data flow:** detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)
 
 **Related files:**
-- `lib/help-requests.ts, components/help/HelpRequestActions.tsx`
+- `lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx`
 
 ---
 
@@ -140,19 +140,37 @@
 
 > Creating a request notifies the session tutor with a link to its detail page.
 
-**Data flow:** student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
+**Data flow:** student help page → POST /api/academic/help-requests → raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/work-record.ts`
+- `lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)`
 - `lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)`
 
 **Tables:** `HelpRequest`, `ActivityLog`
 
 ---
 
+### ⚙️ Service Layer
+
+**Step 12** — `lib/help-requests-db.ts`
+
+> NOT-10: the one way a help request is raised or moves on, so the tutor's bell follows the request.
+
+**Data flow:** POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest → HelpRequest + recordWork + notify (tutor)
+
+**Related files:**
+- `lib/help-requests.ts (states and transitions, client-safe)`
+- `lib/notifications-db.ts (notify, settleNotifications)`
+- `lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts`
+
+**Tables:** `HelpRequest`, `ActivityLog`, `Notification`
+
+---
+
 ### 🏛 Domain Layer
 
-**Step 12** — `lib/help-detail.ts`
+**Step 13** — `lib/help-detail.ts`
 
 > Load one help request with its audit trail (who moved it, when). Callers check the centre.
 
@@ -165,7 +183,7 @@
 
 ---
 
-**Step 13** — `lib/help-requests.ts`
+**Step 14** — `lib/help-requests.ts`
 
 > One source for help-request states: allowed transitions, who may take which step, timeline.
 
@@ -179,7 +197,7 @@
 
 ### 🧪 Test Layer
 
-**Step 14** — `tests/api/help-requests.test.ts`
+**Step 15** — `tests/api/help-requests.test.ts`
 
 > Help-request lifecycle: create (tutor notified), staff transitions + reply, student cancel, timeline.
 
@@ -189,7 +207,7 @@
 
 ---
 
-**Step 15** — `tests/help-requests.spec.ts`
+**Step 16** — `tests/help-requests.spec.ts`
 
 > E2E: a help request opens from My Day / the student's list; staff act on it, the student sees it.
 

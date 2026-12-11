@@ -25,6 +25,11 @@ flowchart LR
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
+    subgraph n_service["⚙️ Service"]
+        n_lib_help_requests_db_ts("help-requests-db.ts<br/><small>NOT-10: the one way a help request is raised or mo…</small>")
+    end
+    style n_service fill:#fed7aa,color:#7c2d12
+
     subgraph n_domain["🏛 Domain"]
         n_lib_help_detail_ts{{"help-detail.ts<br/><small>Load one help request with its audit trail (who mo…</small>"}}
         n_lib_help_requests_ts{{"help-requests.ts<br/><small>One source for help-request states: allowed transi…</small>"}}
@@ -40,6 +45,7 @@ flowchart LR
     subgraph n_data["🗄 Data Stores"]
         n_tbl_HelpRequest[("HelpRequest<br/><small>Table</small>")]
         n_tbl_ActivityLog[("ActivityLog<br/><small>Table</small>")]
+        n_tbl_Notification[("Notification<br/><small>Table</small>")]
     end
     style n_data fill:#dbeafe,color:#1e3a5f
 
@@ -49,15 +55,19 @@ flowchart LR
     n_flow_n_app_api_academic_help_requests__id__route_ts_0 --> n_flow_n_app_api_academic_help_requests__id__route_ts_1
     n_flow_n_app_api_academic_help_requests__id__route_ts_2["ALLOWED_TRANSITIONS"]
     n_flow_n_app_api_academic_help_requests__id__route_ts_1 --> n_flow_n_app_api_academic_help_requests__id__route_ts_2
-    n_flow_n_app_api_academic_help_requests__id__route_ts_3["HelpRequest + AuditEvent (centre-scoped)"]
+    n_flow_n_app_api_academic_help_requests__id__route_ts_3["moveHelpRequests"]
     n_flow_n_app_api_academic_help_requests__id__route_ts_2 --> n_flow_n_app_api_academic_help_requests__id__route_ts_3
+    n_flow_n_app_api_academic_help_requests__id__route_ts_4["HelpRequest + settled notices + AuditEvent (centre-scoped)"]
+    n_flow_n_app_api_academic_help_requests__id__route_ts_3 --> n_flow_n_app_api_academic_help_requests__id__route_ts_4
     n_flow_n_app_api_academic_help_requests_route_ts_0["student help page"]
     n_flow_n_app_api_academic_help_requests_route_ts_1["POST /api/academic/help-requests"]
     n_flow_n_app_api_academic_help_requests_route_ts_0 --> n_flow_n_app_api_academic_help_requests_route_ts_1
-    n_flow_n_app_api_academic_help_requests_route_ts_2["HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)"]
+    n_flow_n_app_api_academic_help_requests_route_ts_2["raiseHelpRequest"]
     n_flow_n_app_api_academic_help_requests_route_ts_1 --> n_flow_n_app_api_academic_help_requests_route_ts_2
-    n_flow_n_app_api_academic_help_requests_route_ts_2 --> n_tbl_HelpRequest
-    n_flow_n_app_api_academic_help_requests_route_ts_2 --> n_tbl_ActivityLog
+    n_flow_n_app_api_academic_help_requests_route_ts_3["HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)"]
+    n_flow_n_app_api_academic_help_requests_route_ts_2 --> n_flow_n_app_api_academic_help_requests_route_ts_3
+    n_flow_n_app_api_academic_help_requests_route_ts_3 --> n_tbl_HelpRequest
+    n_flow_n_app_api_academic_help_requests_route_ts_3 --> n_tbl_ActivityLog
     n_flow_n_app_dashboard_student_help_StudentHelpClient_tsx_0["page props"]
     n_flow_n_app_dashboard_student_help_StudentHelpClient_tsx_1["POST /api/v1/help-requests (own live enrolment; exercise only if in its plan)"]
     n_flow_n_app_dashboard_student_help_StudentHelpClient_tsx_0 --> n_flow_n_app_dashboard_student_help_StudentHelpClient_tsx_1
@@ -100,6 +110,14 @@ flowchart LR
     n_flow_n_lib_help_detail_ts_0 --> n_flow_n_lib_help_detail_ts_1
     n_flow_n_lib_help_detail_ts_2["detail page / help queue"]
     n_flow_n_lib_help_detail_ts_1 --> n_flow_n_lib_help_detail_ts_2
+    n_flow_n_lib_help_requests_db_ts_0["POST /api/academic/help-requests, prisma/seed-demo-extras.ts"]
+    n_flow_n_lib_help_requests_db_ts_1["raiseHelpRequest"]
+    n_flow_n_lib_help_requests_db_ts_0 --> n_flow_n_lib_help_requests_db_ts_1
+    n_flow_n_lib_help_requests_db_ts_2["HelpRequest + recordWork + notify (tutor)"]
+    n_flow_n_lib_help_requests_db_ts_1 --> n_flow_n_lib_help_requests_db_ts_2
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_HelpRequest
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_ActivityLog
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_Notification
     n_flow_n_lib_help_requests_ts_0["HelpRequest row + AuditEvent rows"]
     n_flow_n_lib_help_requests_ts_1["helpActions / helpTimeline"]
     n_flow_n_lib_help_requests_ts_0 --> n_flow_n_lib_help_requests_ts_1
@@ -112,18 +130,22 @@ flowchart LR
     n_flow_n_tests_help_requests_spec_ts_1 --> n_flow_n_tests_help_requests_spec_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_api_academic_help_requests_route_ts -.- n_lib_help_requests_db_ts
     n_app_api_academic_help_requests_route_ts -.- n_lib_help_requests_ts
     n_app_dashboard_student_help__id__page_tsx -.- n_components_help_HelpRequestDetailPage_tsx
     n_app_dashboard_supervisor_help__id__page_tsx -.- n_components_help_HelpRequestDetailPage_tsx
     n_components_student_pages_HelpRequestRows_tsx -.- n_lib_help_requests_ts
     n_lib_help_detail_ts -.- n_components_help_HelpRequestDetailPage_tsx
     n_lib_help_detail_ts -.- n_lib_help_requests_ts
+    n_lib_help_requests_db_ts -.- n_lib_help_requests_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_student_help_StudentHelpClient_tsx,n_app_dashboard_student_help__id__page_tsx,n_app_dashboard_student_help_page_tsx,n_app_dashboard_supervisor_help__id__page_tsx,n_app_dashboard_tutor__home_MyDayView_tsx,n_components_help_HelpRequestActions_tsx,n_components_help_HelpRequestDetailPage_tsx,n_components_student_pages_HelpRequestRows_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_academic_help_requests__id__route_ts,n_app_api_academic_help_requests_route_ts routerClass
+    classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
+    class n_lib_help_requests_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_help_detail_ts,n_lib_help_requests_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151

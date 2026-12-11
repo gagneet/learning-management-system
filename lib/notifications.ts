@@ -3,6 +3,8 @@
 // Data flow: lib/notifications-db.ts notify / notifyAll → createNotification(type, userId, data) → prisma.notification rows (global templates)
 // Related: lib/notifications-db.ts (the only writer)
 //          scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)
+//          lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)
+//          lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)
 // Tests: tests/api/notifications-helper.test.ts
 //        tests/api/unresolved-sessions-job.test.ts
 /** Types with a sender. Add a type together with its first sender (NOT-1); write rows only through lib/notifications-db.ts. */
@@ -28,7 +30,18 @@ export type NotificationType =
   | 'SESSION_REPORT_READY'
   // WF-5: a session nobody started (daily: the tutor; after 24 h: the centre's admins and supervisors)
   | 'SESSION_UNRESOLVED'
-  | 'SESSIONS_UNRESOLVED_CENTRE';
+  | 'SESSIONS_UNRESOLVED_CENTRE'
+  // LP-15: a tutor suggests a lesson change (its deciders told); it is accepted or declined (the tutor told)
+  | 'LESSON_SUGGESTION_RECEIVED'
+  | 'LESSON_SUGGESTION_DECIDED';
+
+/**
+ * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
+ * (`settleNotifications` in lib/notifications-db.ts). Every other type is information: it stays until the reader opens or
+ * clears it. The full list, actionable or informational, is in tasks/notifications/README.md.
+ */
+export const SETTLED_TYPES = ['HELP_REQUEST', 'LESSON_SUGGESTION_RECEIVED', 'SESSION_UNRESOLVED'] as const satisfies readonly NotificationType[];
+export type SettledType = (typeof SETTLED_TYPES)[number];
 
 export interface Notification {
   id: string;
@@ -41,6 +54,8 @@ export interface Notification {
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   createdAt: Date;
   data?: NotificationData;
+  /** NOT-10: set when the item it asked about was dealt with (SETTLED_TYPES only). */
+  settledAt?: Date | string | null;
 }
 
 /** Values interpolated into notification text and links. */
@@ -168,6 +183,20 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
       `${data.count} session${data.count === 1 ? "" : "s"} ended more than a day ago without being started, and nobody has said whether ${data.count === 1 ? "it" : "they"} ran. They are listed on Today in the centre.`,
     getLink: () => "/dashboard/supervisor/today",
     priority: 'HIGH',
+  },
+  LESSON_SUGGESTION_RECEIVED: {
+    type: 'LESSON_SUGGESTION_RECEIVED',
+    title: 'Lesson change suggested',
+    getMessage: (data) => `${data.tutorName} suggested a change to "${data.lessonTitle}".`,
+    getLink: (data) => `/dashboard/supervisor/governance/approvals?type=LESSON_SUGGESTION&id=${data.approvalId}`,
+    priority: 'MEDIUM',
+  },
+  LESSON_SUGGESTION_DECIDED: {
+    type: 'LESSON_SUGGESTION_DECIDED',
+    title: 'Lesson suggestion decided',
+    getMessage: (data) => `${data.deciderName} ${data.decision} your change to "${data.lessonTitle}"${data.comment ? `: ${data.comment}` : "."}`,
+    getLink: (data) => `/dashboard/tutor/suggestions#${data.approvalId}`,
+    priority: 'MEDIUM',
   },
 };
 
