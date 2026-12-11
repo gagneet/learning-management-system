@@ -6,6 +6,10 @@
 // Data flow: tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)
 // Related: lib/academic/promotion-attempt.ts
 // Tests: tests/api/level-test-integrity.test.ts
+// @featuretrace:tutor-student-scope — Level Test attempts: staff see and record for the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/promotion-tests/[id]/attempts → studentReadWhere / canReadStudent → AgePromotionAttempt (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -18,6 +22,7 @@ import { notify } from "@/lib/notifications-db";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
 import { publicAttempt, retryBlock } from "@/lib/academic/promotion-attempt";
+import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -177,8 +182,11 @@ export async function GET(
       });
       const childIds = children.map((c: { id: string }) => c.id);
       where.studentId = { in: childIds };
+    } else {
+      // Staff with STUDENT_PLACEMENT_VIEW: the centre's attempts; a tutor only their own students' while the
+      // centre has that switch on (AUD-logic-3).
+      where.student = await studentReadWhere(user);
     }
-    // TEACHER / ADMIN with STUDENT_PLACEMENT_VIEW may see all attempts in centre
 
     const attempts = await prisma.agePromotionAttempt.findMany({
       where,
@@ -398,6 +406,10 @@ export async function POST(
           },
           { status: 403 }
         );
+      }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
+      if (!(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
       }
     }
 

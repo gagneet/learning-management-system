@@ -5,6 +5,12 @@ import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
+// AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
+vi.mock("@/lib/tutor-student-access", async (orig) => ({
+  ...(await orig<object>()),
+  canReadStudent: vi.fn(async () => true),
+  studentReadWhere: vi.fn(async (u: { centerId: string }) => ({ role: "STUDENT", centerId: u.centerId })),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     helpRequest: {

@@ -1,9 +1,14 @@
+// @featuretrace:tutor-student-scope — One note: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // GET /api/v1/tutor-notes/:id - Get specific tutor note
 export async function GET(
@@ -87,6 +92,10 @@ export async function GET(
       // Teachers, supervisors, admins - check center access
       if (note.student.centerId !== user.centerId) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own → as if there were no note.
+      if (!(await canReadStudent(user, note.studentId))) {
+        return NextResponse.json({ success: false, error: "Note not found" }, { status: 404 });
       }
     }
 
@@ -172,7 +181,7 @@ export async function PATCH(
     }
 
     // Build update data
-    const updateData: any = {
+    const updateData: Prisma.TutorNoteUpdateInput = {
       updatedAt: new Date(),
     };
 

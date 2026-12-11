@@ -104,7 +104,7 @@ From the **Classes** list, use **Edit** to change a class and **Schedule** to se
    - **Advance or repeat**: **Pass mark (%)** and **Time allowed (× planned)** (**Save**). A centre may go up to 20% below the platform standard, and never above the maximum.
    - **Review session reports before families see them** (**Save report review**). On: a supervisor reads each report and sends it. Off: the report goes to the family as soon as the tutor saves the wrap-up.
    - **Rewards**, **Payments** (how families pay), **Privacy** (what families can see) and **Devices** (this device only).
-   - **Staff access**: **Supervisors can see the centre's money** (**Save supervisor access**).
+   - **Staff access**: **Supervisors can see the centre's money** (**Save supervisor access**), and **Tutors see only their own students** (**Save tutor access**). Off (the default): a tutor can open any student in the centre. On: only students in their courses or booked into their sessions. You, supervisors and the assessor always see every student. Supervisors can change this one too.
 
 ### Review a session report and send it to the family
 

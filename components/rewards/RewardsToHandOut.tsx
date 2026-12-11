@@ -43,7 +43,7 @@ export default async function RewardsToHandOut({ basePath, searchParams }: { bas
 
   // A super admin attached to a centre sees that centre's list here (the API lets them decide any).
   const centre: Prisma.AwardRedemptionWhereInput =
-    user.role === "SUPER_ADMIN" && user.centerId ? { student: { centerId: user.centerId } } : redemptionWhere(user);
+    user.role === "SUPER_ADMIN" && user.centerId ? { student: { centerId: user.centerId } } : await redemptionWhere(user);
   const [tz, rows, waitingCount] = await Promise.all([
     centreTimezone(user.centerId),
     prisma.awardRedemption.findMany({

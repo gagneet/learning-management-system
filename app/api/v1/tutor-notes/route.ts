@@ -4,13 +4,18 @@
 // Related: lib/tutoring/work-record.ts
 // Table: TutorNote, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
+// @featuretrace:tutor-student-scope — Notes list and create: staff read the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/tutor-notes → studentReadWhere / canReadStudent → TutorNote (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { auditCreate } from "@/lib/audit";
-import { NoteVisibility, type Role } from "@prisma/client";
+import { NoteVisibility, type Prisma, type Role } from "@prisma/client";
+import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/tutor-notes - List tutor notes
@@ -31,7 +36,8 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause based on role and filters
-    const where: any = {};
+    const where: Prisma.TutorNoteWhereInput = {};
+    let childIds: string[] = [];
 
     // Authorization: Parents can only see EXTERNAL notes for their children
     if (user.role === "PARENT") {
@@ -41,9 +47,8 @@ export async function GET(request: NextRequest) {
         select: { id: true },
       });
 
-      where.studentId = {
-        in: children.map((child) => child.id),
-      };
+      childIds = children.map((child) => child.id);
+      where.studentId = { in: childIds };
       where.visibility = "EXTERNAL";
     } else if (user.role === "STUDENT") {
       // Students can only see EXTERNAL notes about themselves
@@ -52,8 +57,11 @@ export async function GET(request: NextRequest) {
     } else if (user.role === "FINANCE_ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     } else if (user.role !== "SUPER_ADMIN") {
-      // Staff: always confined to their own centre
-      where.student = { centerId: user.centerId };
+      // Staff: their centre; a tutor only their own students while the centre has that switch on (AUD-logic-3).
+      where.student = await studentReadWhere(user);
+      if (studentId && !(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ error: "Student not found" }, { status: 404 });
+      }
     }
 
     // Parents/students may narrow within what they're allowed to see
@@ -61,7 +69,7 @@ export async function GET(request: NextRequest) {
       if (user.role === "STUDENT" && studentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+      if (user.role === "PARENT" && !childIds.includes(studentId)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       where.studentId = studentId;
@@ -215,6 +223,9 @@ export async function POST(request: NextRequest) {
 
     if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (!(await canReadStudent(user, studentId))) {
+      return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
     }
 
     // Verify enrollment if provided

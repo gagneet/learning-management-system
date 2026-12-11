@@ -1,3 +1,7 @@
+// @featuretrace:tutor-student-scope — Goals list and create: staff read the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/student-goals → studentReadWhere / canReadStudent → StudentGoal (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +14,7 @@ import { achievedFilter } from "@/lib/goal-filters";
 import { goalFields } from "@/lib/student-pages";
 import { dayKey } from "@/lib/student-home";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 
 // GET /api/v1/student-goals - List student goals
 export async function GET(request: NextRequest) {
@@ -44,8 +49,11 @@ export async function GET(request: NextRequest) {
       childIds = children.map((child) => child.id);
       where.studentId = { in: childIds };
     } else if (user.role !== "SUPER_ADMIN") {
-      // Staff: always confined to their own centre
-      where.student = { centerId: user.centerId };
+      // Staff: their centre; a tutor only their own students while the centre has that switch on (AUD-logic-3).
+      where.student = await studentReadWhere(user);
+      if (studentId && !(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ error: "Student not found" }, { status: 404 });
+      }
     }
 
     if (studentId) {
@@ -168,6 +176,9 @@ export async function POST(request: NextRequest) {
       student.centerId !== user.centerId
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (user.role !== "STUDENT" && !(await canReadStudent(user, studentId))) {
+      return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
     }
 
     // R2-7: text required; a target date from today on in the student's centre zone.

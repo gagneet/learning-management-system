@@ -1,0 +1,839 @@
+{
+  "tag": "tutor-student-scope",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 25,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "\"Staff access\": tutors see only their own students (centre admins and supervisors, AUD-logic-3).",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Read/update the AUD-logic-3 switch: do tutors see only their own students?",
+      "data_flow": "Centre Settings → GET/PUT /api/academic/centre-settings/tutor-student-scope → Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)",
+      "related": [
+        "lib/tutor-student-access.ts, components/TutorStudentScopeForm.tsx, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "A session's roster: a tutor reads another tutor's session only while the centre switch is off (AUD-logic-3).",
+      "data_flow": "GET /api/academic/sessions/[sessionId] → tutorsOwnOnlyFor → Session + enrolments (centre-scoped)",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+        "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts",
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/assessments/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/assessments → canReadStudent → SubjectAssessment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/award-redemptions/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "One redemption (GET/PATCH) through redemptionWhere: a tutor only their own students' while the centre switch is on (AUD-logic-3).",
+      "data_flow": "GET/PATCH /api/v1/award-redemptions/[id] → redemptionWhere → studentReadWhere → AwardRedemption (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 9
+    },
+    {
+      "file": "app/api/v1/award-redemptions/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Redemptions list: staff see the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "GET /api/v1/award-redemptions → studentReadWhere / canReadStudent → AwardRedemption (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/awards/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Award redemptions in the catalogue: staff see the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Level Test attempts: staff see and record for the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/promotion-tests/[id]/attempts → studentReadWhere / canReadStudent → AgePromotionAttempt (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 9
+    },
+    {
+      "file": "app/api/v1/student-goals/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "One goal: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET/PATCH /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-goals/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Goals list and create: staff read the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/student-goals → studentReadWhere / canReadStudent → StudentGoal (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-placements/bulk/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Bulk placement: staff place only the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "POST /api/v1/student-placements/bulk → canReadStudent → StudentAgeAssessment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-traits/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Strengths and weaknesses: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/student-traits → canReadStudent → StudentStrengthWeakness (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/students/[id]/assessments/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "A student's subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent → SubjectAssessment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/tutor-notes/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "One note: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/tutor-notes/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Notes list and create: staff read the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/tutor-notes → studentReadWhere / canReadStudent → TutorNote (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 7
+    },
+    {
+      "file": "app/api/v1/tutor-stars/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Stars: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "data_flow": "GET/POST /api/v1/tutor-stars → canReadStudent → TutorStar (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 7
+    },
+    {
+      "file": "app/dashboard/tutor/assessment/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "Assessment Grid: the students studentReadWhere allows (AUD-logic-3).",
+      "data_flow": "studentReadWhere → User + placements (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+        "lib/assessment-grid.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "A student's tuition assessment: 404 outside studentReadWhere (AUD-logic-3).",
+      "data_flow": "canReadStudent → placements (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+        "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "Assessment report: 404 outside studentReadWhere (AUD-logic-3).",
+      "data_flow": "canReadStudent → placements + history (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "A tutor opens any student in the centre unless the centre switch keeps them to their own; the",
+      "data_flow": "canReadStudent (404 outside) + isTutorsStudent (actions) → the record (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+        "components/tutoring/GiveStar.tsx",
+        "lib/tutor-students.ts",
+        "lib/rewards/load.ts (starsForStudent)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "Promote a student: 404 outside studentReadWhere (AUD-logic-3).",
+      "data_flow": "canReadStudent → placements (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+        "lib/academic/curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/page.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "My Students: the list is the tutor's own; a search covers the whole centre unless the centre switch is on (AUD-logic-3).",
+      "data_flow": "tutorsOwnOnlyFor + studentReadWhere → User search (centre-scoped)",
+      "related": [
+        "lib/list-specs.ts, components/list/ListToolbar.tsx",
+        "lib/tutor-students.ts",
+        "components/tutoring/LevelGapBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/TutorStudentScopeForm.tsx",
+      "tag": "tutor-student-scope",
+      "layer": "frontend",
+      "description": "Centre switch (AUD-logic-3): tutors see every student in the centre, or only their own.",
+      "data_flow": "this form → PUT /api/academic/centre-settings/tutor-student-scope → Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/tutor-student-access.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutor-student-access.ts",
+      "tag": "tutor-student-scope",
+      "layer": "service",
+      "description": "AUD-logic-3: which students a staff member may read. Tutors read the whole centre",
+      "data_flow": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id);",
+      "related": [
+        "lib/tutor-students.ts (tutorStudentWhere)",
+        "app/api/academic/centre-settings/tutor-student-scope/route.ts, components/TutorStudentScopeForm.tsx",
+        "app/dashboard/tutor/students/[studentId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/tutor-student-scope.test.ts",
+      "tag": "tutor-student-scope",
+      "layer": "test",
+      "description": "AUD-logic-3: tutors read every student in the centre unless the centre switches on",
+      "data_flow": "tests → studentReadWhere / canReadStudent · PUT tutor-student-scope · GET homework / student-goals / tutor-notes (centre-scoped)",
+      "related": [
+        "lib/tutor-student-access.ts, app/api/academic/centre-settings/tutor-student-scope/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/tutor-student-scope",
+      "type": "data_flow",
+      "label": "Centre Settings → GET/PUT /api/academic/centre-settings/tutor-student-scope"
+    },
+    {
+      "from": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "to": "Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/tutor-student-scope → Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "to": "lib/tutor-student-access.ts, components/TutorStudentScopeForm.tsx, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "tutorsOwnOnlyFor",
+      "type": "data_flow",
+      "label": "GET /api/academic/sessions/[sessionId] → tutorsOwnOnlyFor"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "Session + enrolments (centre-scoped)",
+      "type": "data_flow",
+      "label": "tutorsOwnOnlyFor → Session + enrolments (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/assessments/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/assessments → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/assessments/route.ts",
+      "to": "SubjectAssessment (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → SubjectAssessment (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "redemptionWhere",
+      "type": "data_flow",
+      "label": "GET/PATCH /api/v1/award-redemptions/[id] → redemptionWhere"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "studentReadWhere",
+      "type": "data_flow",
+      "label": "redemptionWhere → studentReadWhere"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "AwardRedemption (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere → AwardRedemption (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/route.ts",
+      "to": "studentReadWhere / canReadStudent",
+      "type": "data_flow",
+      "label": "GET /api/v1/award-redemptions → studentReadWhere / canReadStudent"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/route.ts",
+      "to": "AwardRedemption (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere / canReadStudent → AwardRedemption (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "studentReadWhere",
+      "type": "data_flow",
+      "label": "GET /api/v1/awards?includeRedemptions=true → studentReadWhere"
+    },
+    {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "AwardRedemption (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere → AwardRedemption (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "studentReadWhere / canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/promotion-tests/[id]/attempts → studentReadWhere / canReadStudent"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "AgePromotionAttempt (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere / canReadStudent → AgePromotionAttempt (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-goals/[id]/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET/PATCH /api/v1/student-goals/[id] → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/student-goals/[id]/route.ts",
+      "to": "StudentGoal (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → StudentGoal (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-goals/route.ts",
+      "to": "studentReadWhere / canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/student-goals → studentReadWhere / canReadStudent"
+    },
+    {
+      "from": "app/api/v1/student-goals/route.ts",
+      "to": "StudentGoal (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere / canReadStudent → StudentGoal (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-placements/bulk/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "POST /api/v1/student-placements/bulk → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/student-placements/bulk/route.ts",
+      "to": "StudentAgeAssessment (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → StudentAgeAssessment (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-traits/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/student-traits → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/student-traits/route.ts",
+      "to": "StudentStrengthWeakness (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → StudentStrengthWeakness (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/students/[id]/assessments/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/students/[id]/assessments/route.ts",
+      "to": "SubjectAssessment (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → SubjectAssessment (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET /api/v1/tutor-notes/[id] → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "TutorNote (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → TutorNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/route.ts",
+      "to": "studentReadWhere / canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/tutor-notes → studentReadWhere / canReadStudent"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/route.ts",
+      "to": "TutorNote (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere / canReadStudent → TutorNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-stars/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/tutor-stars → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/tutor-stars/route.ts",
+      "to": "TutorStar (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → TutorStar (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "User + placements (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere → User + placements (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "lib/assessment-grid.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "placements (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → placements (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "to": "placements + history (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → placements + history (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "the record (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent (404 outside) + isTutorsStudent (actions) → the record (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "components/tutoring/GiveStar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/rewards/load.ts (starsForStudent)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "placements (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → placements (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "User search (centre-scoped)",
+      "type": "data_flow",
+      "label": "tutorsOwnOnlyFor + studentReadWhere → User search (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "lib/list-specs.ts, components/list/ListToolbar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "components/tutoring/LevelGapBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/TutorStudentScopeForm.tsx",
+      "to": "PUT /api/academic/centre-settings/tutor-student-scope",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/tutor-student-scope"
+    },
+    {
+      "from": "components/TutorStudentScopeForm.tsx",
+      "to": "Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/tutor-student-scope → Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)"
+    },
+    {
+      "from": "components/TutorStudentScopeForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/tutor-student-access.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "prisma.user.count(tutorStudentWhere ∧ id);",
+      "type": "data_flow",
+      "label": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id);"
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "lib/tutor-students.ts (tutorStudentWhere)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "app/api/academic/centre-settings/tutor-student-scope/route.ts, components/TutorStudentScopeForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-student-scope.test.ts",
+      "to": "studentReadWhere / canReadStudent · PUT tutor-student-scope · GET homework / student-goals / tutor-notes (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → studentReadWhere / canReadStudent · PUT tutor-student-scope · GET homework / student-goals / tutor-notes (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutor-student-scope.test.ts",
+      "to": "lib/tutor-student-access.ts, app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}

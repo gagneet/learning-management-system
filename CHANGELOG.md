@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Tutors see only their own students** (AUD-logic-3, Centre Settings → **Staff access**; centre admins and supervisors):
+  a centre switch, off by default. Off: a tutor can open any student in the centre (record, homework, goals, notes,
+  assessments); searching **My Students** now covers the whole centre, and the record page no longer sends a tutor away from a
+  student who isn't theirs. On: a tutor reads only students in their courses or booked into their sessions; anyone else's
+  record, homework, goals, notes, traits, stars, assessments, Level Test attempts, prize redemptions and sessions answer
+  404 or drop out of lists. Leaders and the assessor always see every student. One guard (`studentReadWhere` /
+  `canReadStudent`, `lib/tutor-student-access.ts`); the change is audited. No migration (`Center.settings`).
+  Rewards to hand out follows the switch (`redemptionWhere` is now async). `GET /api/v1/award-redemptions/[id]` is for
+  prize deciders and the student only: assessors, finance admins and parents get 403 (it carried the student's email).
 - Tutors hand out prizes too (AUD-ui-2b, owner 2026-12-11): **Rewards to hand out** at `/dashboard/tutor/rewards` (tutor
   menu), the same screen as the centre's, for any student in the centre. The student's own tutors (a course they teach, a
   session they run) get the **Prize to hand out** notice; other tutors don't. Same rules: one decision, a reason to turn

@@ -5,7 +5,10 @@
 // Related: lib/rewards/redemptions.ts
 //          lib/gamification-utils.ts
 //          components/rewards/RewardsToHandOut.tsx
-// Tests: tests/api/award-redemptions.test.ts
+// Tests: tests/api/award-redemptions.test.ts, tests/api/tutor-student-scope.test.ts
+// @featuretrace:tutor-student-scope — One redemption (GET/PATCH) through redemptionWhere: a tutor only their own students' while the centre switch is on (AUD-logic-3).
+// Layer: router
+// Data flow: GET/PATCH /api/v1/award-redemptions/[id] → redemptionWhere → studentReadWhere → AwardRedemption (centre-scoped)
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -17,82 +20,34 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { settleNotifications } from "@/lib/notifications-db";
 import { parseDecision, redemptionWhere, tellFamily } from "@/lib/rewards/redemptions";
 
-// GET /api/v1/award-redemptions/:id - Get specific redemption
+// GET /api/v1/award-redemptions/:id - One redemption: deciders (REWARD_REDEMPTION_DECIDE) and the student who chose it.
+// AUD-logic-3 / #236 review: assessors, finance admins and parents can no longer read it (nor the student's email); anything
+// outside redemptionWhere (another centre, or another tutor's student while the centre keeps tutors to their own) is 404.
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
-
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { user } = session;
+  if (user.role !== "STUDENT" && !hasPermission(session, Permissions.REWARD_REDEMPTION_DECIDE)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const { id: redemptionId } = await params;
 
   try {
-    const redemption = await prisma.awardRedemption.findUnique({
-      where: { id: redemptionId },
+    const redemption = await prisma.awardRedemption.findFirst({
+      where: { id: redemptionId, ...(await redemptionWhere(user)) },
       include: {
-        award: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            awardType: true,
-            xpCost: true,
-          },
-        },
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            centerId: true,
-            parentId: true,
-          },
-        },
+        award: { select: { id: true, name: true, description: true, awardType: true, xpCost: true } },
+        student: { select: { id: true, name: true, email: true, centerId: true } },
       },
     });
-
-    if (!redemption) {
-      return NextResponse.json(
-        { success: false, error: "Redemption not found" },
-        { status: 404 }
-      );
-    }
-
-    // Authorization
-    if (user.role === "STUDENT" && redemption.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    if (user.role === "PARENT") {
-      if (redemption.student.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    }
-
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      !["STUDENT", "PARENT"].includes(user.role)
-    ) {
-      if (redemption.student.centerId !== user.centerId) {
-        return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
-      }
-    }
-
-    return NextResponse.json({
-      success: true,
-      data: redemption,
-    });
+    if (!redemption) return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
+    return NextResponse.json({ success: true, data: redemption });
   } catch (error) {
     console.error("Error fetching redemption:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to fetch redemption" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to fetch redemption" }, { status: 500 });
   }
 }
 
@@ -115,7 +70,7 @@ export async function PATCH(
 
   // Outside the caller's reach (another centre) is "not found": its existence is not told.
   const existing = await prisma.awardRedemption.findFirst({
-    where: { id: redemptionId, ...redemptionWhere(user) },
+    where: { id: redemptionId, ...(await redemptionWhere(user)) },
     select: {
       id: true, status: true, studentId: true, awardId: true, xpSpent: true,
       award: { select: { name: true } },

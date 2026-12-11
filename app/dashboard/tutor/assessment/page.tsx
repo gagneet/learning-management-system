@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — Assessment Grid: the students studentReadWhere allows (AUD-logic-3).
+// Layer: frontend
+// Data flow: studentReadWhere → User + placements (centre-scoped)
 // @featuretrace:assessment-grid — Assessment Grid (template G): KPI strip, then the heat grid of students × subjects.
 // Layer: frontend
 // Data flow: auth() → prisma (centre students + non-archived placements, active classes) → ageGap/ageBand/gridKpis → AssessmentGridClient
@@ -6,6 +9,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 import { AssessmentGridClient } from "./AssessmentGridClient";
 import { AnalyticsPage } from "@/components/templates";
 import { ageBand as ageBandLabel, ageGap, gridKpis } from "@/lib/assessment-grid";
@@ -30,12 +34,10 @@ export default async function TutorAssessmentGridPage() {
 
   const centreId = user.role === "SUPER_ADMIN" ? undefined : user.centerId;
 
-  // Fetch students with their placements for the assessment grid
+  // Fetch students with their placements for the assessment grid: the centre's, or a tutor's own while the centre
+  // keeps tutors to their own students (AUD-logic-3).
   const students = await prisma.user.findMany({
-    where: {
-      role: "STUDENT",
-      ...(centreId ? { centerId: centreId } : {}),
-    },
+    where: await studentReadWhere(user),
     include: {
       studentAgeAssessments: {
         where: { status: { not: "ARCHIVED" } },

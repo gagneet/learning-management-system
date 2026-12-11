@@ -14,6 +14,7 @@ import { Permissions, rolesWith } from "@/lib/rbac";
 import { createNotification } from "@/lib/notifications";
 import { notifyAll } from "@/lib/notifications-db";
 import { studentTutorWhere } from "@/lib/tutor-students";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 
 export const REASON_MAX = 500;
 
@@ -31,13 +32,14 @@ export function parseDecision(body: unknown): { ok: true; value: Decision } | { 
 }
 
 /**
- * The redemptions a decider may see and decide. The ONE place the student filter lives: the screens and PATCH all use it.
- * TEACHER: every student in the centre for now (owner, AUD-ui-2b), as tutors see every student by default.
- * AUD-logic-3's per-centre switch plugs in here: `{ student: tutorStudentWhere(user.id, user.centerId) }` when it is on.
+ * The redemptions a user may see (and, with REWARD_REDEMPTION_DECIDE, decide). The ONE place the student filter lives: the
+ * screens, GET and PATCH all use it. Super admin: every centre. Everyone else: the students studentReadWhere allows, so a
+ * TEACHER sees the whole centre (owner, AUD-ui-2b) unless the centre keeps tutors to their own students (AUD-logic-3); a
+ * student sees their own.
  */
-export function redemptionWhere(user: { id: string; role: Role | string; centerId: string }): Prisma.AwardRedemptionWhereInput {
+export async function redemptionWhere(user: { id: string; role: Role | string; centerId: string }): Promise<Prisma.AwardRedemptionWhereInput> {
   if (user.role === "SUPER_ADMIN") return {};
-  return { student: { centerId: user.centerId } };
+  return { student: await studentReadWhere(user) };
 }
 
 /** The centre's desk roles told about every prize (SUPER_ADMIN belongs to no front desk; tutors are told only for their own students). */

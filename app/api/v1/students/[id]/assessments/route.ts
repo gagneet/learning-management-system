@@ -1,9 +1,14 @@
+// @featuretrace:tutor-student-scope — A student's subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent → SubjectAssessment (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Prisma, Role } from "@prisma/client";
 import { auditCreate, auditUpdate } from "@/lib/audit";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // GET /api/v1/students/:id/assessments - Get all subject assessments for a student
 export async function GET(
@@ -46,6 +51,10 @@ export async function GET(
 
       if (student?.centerId !== user.centerId) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
+      if (!(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ error: "Student not found" }, { status: 404 });
       }
     }
 
@@ -388,7 +397,7 @@ export async function PATCH(
 
 /** Staff may only assess STUDENTs (and courses) in their own centre. */
 async function assessmentAccessError(
-  user: { role: string; centerId: string },
+  user: { id: string; role: string; centerId: string },
   studentId: string,
   courseId: string
 ) {
@@ -407,6 +416,9 @@ async function assessmentAccessError(
   }
   if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  if (!(await canReadStudent(user, studentId))) {
+    return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
   }
   return null;
 }

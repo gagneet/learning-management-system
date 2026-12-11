@@ -4,6 +4,7 @@
 // @featuretrace:mastery-rules — "Ending sessions" → "Advance or repeat": the centre's pass mark and time factor; the organisation's band (super admin).
 // @featuretrace:school-terms — "School terms": the centre's term dates for this year and next (R2-4), pre-filled with NSW dates.
 // @featuretrace:session-close-settings — "Ending sessions": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).
+// @featuretrace:tutor-student-scope — "Staff access": tutors see only their own students (centre admins and supervisors, AUD-logic-3).
 // @featuretrace:super-admin-scope — OPS-12: a super admin picks the centre (home centre first); every centre section reads and
 // saves that centre (?centreId= on each form's request).
 // Layer: frontend
@@ -27,6 +28,8 @@ import SupervisorMoneyForm from "@/components/SupervisorMoneyForm";
 import PaymentInstructionsForm from "@/components/PaymentInstructionsForm";
 import { readPaymentInstructions } from "@/lib/payment-instructions";
 import { readSupervisorMoney } from "@/lib/supervisor-money";
+import TutorStudentScopeForm from "@/components/TutorStudentScopeForm";
+import { readTutorsOwnOnly } from "@/lib/tutor-student-access";
 import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { FormPage, FormSection } from "@/components/templates";
 import SessionCloseSettingsForm from "@/components/tutoring/SessionCloseSettingsForm";
@@ -48,6 +51,8 @@ export default async function CentreSettingsPage({ searchParams }: { searchParam
   // Supervisors manage only "Ending sessions" (WF-3); everything else needs the centre settings permission.
   const full = hasPermission(session, Permissions.CENTRE_SETTINGS_MANAGE);
   const closing = hasPermission(session, Permissions.SESSION_CLOSE_SETTINGS_MANAGE);
+  // AUD-logic-3: centre admins and supervisors decide whether tutors see only their own students.
+  const tutorScope = hasPermission(session, Permissions.TUTOR_STUDENT_SCOPE_MANAGE);
   if (!full && !closing) redirect("/dashboard");
 
   const { user } = session;
@@ -99,11 +104,19 @@ export default async function CentreSettingsPage({ searchParams }: { searchParam
       )}
     </FormSection>
   );
+  const tutorAccess = tutorScope && <TutorStudentScopeForm initial={readTutorsOwnOnly(settings)} centreId={formCentre} />;
   if (!full) {
     return (
-      <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Ending sessions: reopening, wrap-ups and the pass mark.">
+      <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Ending sessions: reopening, wrap-ups and the pass mark. Staff access: which students tutors see.">
         {picker}
-        <Fragment key={centreId}>{ending}</Fragment>
+        <Fragment key={centreId}>
+          {ending}
+          {tutorAccess && (
+            <FormSection as="section" id="staff-access" title="Staff access" description="Which students tutors see">
+              {tutorAccess}
+            </FormSection>
+          )}
+        </Fragment>
       </FormPage>
     );
   }
@@ -135,8 +148,9 @@ export default async function CentreSettingsPage({ searchParams }: { searchParam
       <FormSection as="section" id="payments" title="Payments" description="How families pay their invoices">
         <PaymentInstructionsForm initial={readPaymentInstructions(settings)} centreId={formCentre} />
       </FormSection>
-      <FormSection as="section" id="staff-access" title="Staff access" description="What centre supervisors can see">
+      <FormSection as="section" id="staff-access" title="Staff access" description="What centre supervisors and tutors can see">
         <SupervisorMoneyForm initial={readSupervisorMoney(settings)} centreId={formCentre} />
+        {tutorAccess && <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">{tutorAccess}</div>}
       </FormSection>
       <FormSection as="section" id="privacy" title="Privacy" description="What families can see">
         <PrivacySettingsForm initial={readPrivacySettings(settings)} centreId={formCentre} />

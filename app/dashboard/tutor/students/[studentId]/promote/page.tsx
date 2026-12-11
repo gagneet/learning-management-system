@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — Promote a student: 404 outside studentReadWhere (AUD-logic-3).
+// Layer: frontend
+// Data flow: canReadStudent → placements (centre-scoped)
 // @featuretrace:tutor-promotion — Promotion wizard page (template F): centre check, placements, the centre's promotion tests.
 // Layer: frontend
 // Data flow: centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient
@@ -7,7 +10,8 @@ import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { ComponentProps } from "react";
 import { TuitionSubject } from "@prisma/client";
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { canReadStudent } from "@/lib/tutor-student-access";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import { PromoteStudentClient } from "./PromoteStudentClient";
@@ -54,6 +58,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
   if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
     redirect("/dashboard/tutor/students");
   }
+  if (!(await canReadStudent(user, studentId))) notFound();
 
   // Load placements that are PROMOTION_PENDING or readyForPromotion
   const placements = await prisma.studentAgeAssessment.findMany({

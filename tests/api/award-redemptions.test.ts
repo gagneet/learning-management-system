@@ -20,6 +20,7 @@ import TutorRewardsPage from "@/app/dashboard/tutor/rewards/page";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { crumbsFor } from "@/lib/navigation";
 
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/dashboard/supervisor/rewards", redirect: vi.fn((to: string) => { throw new Error(`redirect ${to}`); }) }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditApprove: vi.fn(), auditReject: vi.fn(), auditCreate: vi.fn() }));
@@ -76,7 +77,7 @@ describe("PATCH /api/v1/award-redemptions/[id]: who may decide", () => {
   it("404 for another centre's redemption (not 403: its existence is not told), and nothing changes", async () => {
     m(prisma.awardRedemption.findFirst).mockResolvedValueOnce(null);
     expect((await decide({ status: "FULFILLED" })).status).toBe(404);
-    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r1", student: { centerId: "c1" } });
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r1", student: { role: "STUDENT", centerId: "c1" } });
     expect(prisma.awardRedemption.updateMany).not.toHaveBeenCalled();
     expect(notifyAll).not.toHaveBeenCalled();
   });
@@ -89,7 +90,7 @@ describe("PATCH /api/v1/award-redemptions/[id]: who may decide", () => {
   it("AUD-ui-2b: a tutor decides in their centre (audited, family told), and gets 404 for another centre's", async () => {
     m(auth).mockResolvedValue({ user: { id: "t1", name: "Tia Tutor", role: "TEACHER", centerId: "c1" } });
     expect((await decide({ status: "REJECTED", notes: "Out of stock" })).status).toBe(200);
-    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r1", student: { centerId: "c1" } });
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r1", student: { role: "STUDENT", centerId: "c1" } });
     expect(refundXP).toHaveBeenCalledTimes(1);
     expect(m(auditReject).mock.calls[0].slice(0, 3)).toEqual(["t1", "Tia Tutor", "TEACHER"]);
     expect(told().map((n) => n.userId)).toEqual(["s1", "p1"]);
@@ -97,7 +98,7 @@ describe("PATCH /api/v1/award-redemptions/[id]: who may decide", () => {
     m(auth).mockResolvedValue({ user: { id: "t2", name: "Other", role: "TEACHER", centerId: "c2" } });
     m(prisma.awardRedemption.findFirst).mockResolvedValueOnce(null);
     expect((await decide({ status: "FULFILLED" })).status).toBe(404);
-    expect(m(prisma.awardRedemption.findFirst).mock.calls[1][0].where).toEqual({ id: "r1", student: { centerId: "c2" } });
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[1][0].where).toEqual({ id: "r1", student: { role: "STUDENT", centerId: "c2" } });
     expect(prisma.awardRedemption.updateMany).toHaveBeenCalledTimes(1);
   });
 
@@ -108,10 +109,10 @@ describe("PATCH /api/v1/award-redemptions/[id]: who may decide", () => {
     expect(refundXP).not.toHaveBeenCalled();
   });
 
-  it("redemptionWhere: centre for staff and tutors, every centre for a super admin", () => {
-    expect(redemptionWhere({ id: "t1", role: "TEACHER", centerId: "c1" })).toEqual({ student: { centerId: "c1" } });
-    expect(redemptionWhere({ id: "a1", role: "CENTER_ADMIN", centerId: "c1" })).toEqual({ student: { centerId: "c1" } });
-    expect(redemptionWhere({ id: "x", role: "SUPER_ADMIN", centerId: "c1" })).toEqual({});
+  it("redemptionWhere: centre for staff and tutors (switch off), every centre for a super admin", async () => {
+    expect(await redemptionWhere({ id: "t1", role: "TEACHER", centerId: "c1" })).toEqual({ student: { role: "STUDENT", centerId: "c1" } });
+    expect(await redemptionWhere({ id: "a1", role: "CENTER_ADMIN", centerId: "c1" })).toEqual({ student: { role: "STUDENT", centerId: "c1" } });
+    expect(await redemptionWhere({ id: "x", role: "SUPER_ADMIN", centerId: "c1" })).toEqual({});
   });
 });
 
@@ -255,7 +256,7 @@ describe("Rewards to hand out (page)", () => {
       { id: "r1", status: "PENDING", xpSpent: 40, redeemedAt: new Date("2026-12-10T23:30:00Z"), fulfilledAt: null, notes: null, award: { name: "Sticker pack", isActive: false }, student: { name: "Sam Student" } },
     ]);
     const html = await render();
-    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { centerId: "c1" }, status: "PENDING" });
+    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { role: "STUDENT", centerId: "c1" }, status: "PENDING" });
     expect(html).toContain("Sam Student · Sticker pack");
     expect(html).toContain("40 Mastery points");
     expect(html).toContain("11 Dec 2026"); // 10:30 am Sydney, the next day in UTC terms
@@ -288,7 +289,7 @@ describe("Rewards to hand out (page)", () => {
       { id: "r1", status: "PENDING", xpSpent: 40, redeemedAt: new Date(), fulfilledAt: null, notes: null, award: { name: "Sticker pack", isActive: true }, student: { name: "Sam Student" } },
     ]);
     const html = renderToStaticMarkup(await TutorRewardsPage({ searchParams: Promise.resolve({}) }));
-    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { centerId: "c1" }, status: "PENDING" });
+    expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where).toEqual({ student: { role: "STUDENT", centerId: "c1" }, status: "PENDING" });
     expect(html).toContain("Rewards to hand out");
     expect(html).toContain("Hand out");
     expect(html).toContain('href="/dashboard/tutor/rewards?tab=done"');

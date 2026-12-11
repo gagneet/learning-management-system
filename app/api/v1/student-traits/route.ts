@@ -1,9 +1,14 @@
+// @featuretrace:tutor-student-scope — Strengths and weaknesses: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/student-traits → canReadStudent → StudentStrengthWeakness (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // POST /api/v1/student-traits - Create a new strength or weakness
 export async function POST(request: NextRequest) {
@@ -39,6 +44,7 @@ export async function POST(request: NextRequest) {
     if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
     if (courseId) {
       const course = await prisma.course.findUnique({ where: { id: courseId }, select: { centerId: true } });
       if (!course || course.centerId !== student.centerId) {
@@ -114,6 +120,8 @@ export async function GET(request: NextRequest) {
       if (user.role === "PARENT" && student.parentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
+      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
+      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
 
     const traits = await prisma.studentStrengthWeakness.findMany({

@@ -1,3 +1,7 @@
+// @featuretrace:tutor-student-scope — A session's roster: a tutor reads another tutor's session only while the centre switch is off (AUD-logic-3).
+// Layer: router
+// Data flow: GET /api/academic/sessions/[sessionId] → tutorsOwnOnlyFor → Session + enrolments (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 // @featuretrace:booking-conflicts — Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a
 //                                   student overlap needs allowOverlap. Status-only changes are not checked.
 // @featuretrace:session-ended-edits — AUD-security-5 (B-M4): a tutor can't change times or title once the session has ended; leaders can (audited).
@@ -19,6 +23,7 @@ import { Role, SessionStatus } from "@prisma/client";
 import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
 import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
 import { sessionEnd } from "@/lib/tutoring/my-day";
+import { tutorsOwnOnlyFor } from "@/lib/tutor-student-access";
 
 // Completed and cancelled sessions are terminal.
 const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
@@ -124,6 +129,11 @@ export async function GET(
     }
     if (user.role === "FINANCE_ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    // AUD-logic-3: while the centre keeps tutors to their own students, another tutor's session (its roster, notes
+    // and register) is as if it didn't exist.
+    if (user.role === "TEACHER" && liveSession.tutorId !== user.id && (await tutorsOwnOnlyFor(sessionCentreId))) {
+      return NextResponse.json({ error: "Session not found" }, { status: 404 });
     }
 
     // Students and parents see only their own (their child's) enrolment and register row, never classmates' tutor notes,

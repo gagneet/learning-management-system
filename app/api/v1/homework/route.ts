@@ -22,6 +22,7 @@ import { centreTimezone, isOneOf, tenancyErrorResponse } from "@/lib/academic/ro
 import { formatInZone } from "@/lib/academic/timezone";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { tutorStudentWhere } from "@/lib/tutor-students";
+import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 import { dayKey } from "@/lib/student-home";
 import { homeworkDueAt, homeworkFields } from "@/lib/homework";
 import { createNotification } from "@/lib/notifications";
@@ -64,17 +65,11 @@ export async function GET(request: NextRequest) {
       // ⚡ Bolt Optimization: Use direct centreId filter for multi-tenancy.
       // This ensures data isolation and avoids unnecessary joins or extra DB calls.
       where.centreId = user.centerId;
+      // AUD-logic-3: a tutor reads only their own students while the centre has that switch on.
+      where.student = await studentReadWhere(user);
 
-      if (studentId) {
-        // Still ensure the requested student belongs to the same center
-        const student = await prisma.user.findUnique({
-          where: { id: studentId },
-          select: { centerId: true },
-        });
-
-        if (!student || student.centerId !== user.centerId) {
-          return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-        }
+      if (studentId && !(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ error: "Student not found" }, { status: 404 });
       }
     }
 

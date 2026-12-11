@@ -4,6 +4,10 @@
 // Related: lib/rewards/stars.ts
 //          lib/rewards/load.ts
 // Tests: tests/api/tutor-stars.test.ts
+// @featuretrace:tutor-student-scope — Stars: staff outside studentReadWhere get 404 (AUD-logic-3).
+// Layer: router
+// Data flow: GET/POST /api/v1/tutor-stars → canReadStudent → TutorStar (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
@@ -15,6 +19,7 @@ import { gamificationFor } from "@/lib/gamification-settings";
 import { XP_AWARDS } from "@/lib/config/gamification";
 import { starLabel, validateStar } from "@/lib/rewards/stars";
 import { starsForStudent } from "@/lib/rewards/load";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 const GIVERS = ["TEACHER", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"];
 const STAFF = [...GIVERS, "ASSESSOR"];
@@ -36,6 +41,8 @@ export async function POST(request: NextRequest) {
   if (!student || student.role !== "STUDENT" || (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+  // AUD-logic-3: nor a student the centre keeps from this tutor.
+  if (!(await canReadStudent(user, student.id))) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const star = await prisma.tutorStar.create({
     data: { centreId: student.centerId, studentId: student.id, tutorId: user.id, sessionId: v.value.sessionId, reason: v.value.reason, note: v.value.note },
@@ -72,6 +79,6 @@ export async function GET(request: NextRequest) {
     ((user.role === "STUDENT" && user.id === studentId) ||
       (user.role === "PARENT" && student.parentId === user.id) ||
       (STAFF.includes(user.role) && (user.role === "SUPER_ADMIN" || student.centerId === user.centerId)));
-  if (!allowed) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!allowed || !(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(await starsForStudent(studentId, 20));
 }

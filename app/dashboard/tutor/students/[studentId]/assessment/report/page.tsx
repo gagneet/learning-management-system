@@ -1,3 +1,6 @@
+// @featuretrace:tutor-student-scope — Assessment report: 404 outside studentReadWhere (AUD-logic-3).
+// Layer: frontend
+// Data flow: canReadStudent → placements + history (centre-scoped)
 // @featuretrace:tutor-assessment — Printable assessment report (template H): staff in the student's centre, or the student's parent.
 // Layer: frontend
 // Data flow: RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient
@@ -6,6 +9,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import { canReadStudent } from "@/lib/tutor-student-access";
 import { prisma } from "@/lib/prisma";
 import { AssessmentReportClient } from "./AssessmentReportClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
@@ -54,6 +58,7 @@ export default async function AssessmentReportPage({ params }: Props) {
       redirect("/dashboard");
     }
   }
+  if (!(await canReadStudent(user, studentId))) notFound();
 
   const placements = await prisma.studentAgeAssessment.findMany({
     where: { studentId, status: { not: "ARCHIVED" } },

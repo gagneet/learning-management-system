@@ -1,7 +1,13 @@
+// @featuretrace:tutor-student-scope — Redemptions list: staff see the students studentReadWhere allows (AUD-logic-3).
+// Layer: router
+// Data flow: GET /api/v1/award-redemptions → studentReadWhere / canReadStudent → AwardRedemption (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Prisma } from "@prisma/client";
+import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
+import { hasPermission, Permissions } from "@/lib/rbac";
 
 // GET /api/v1/award-redemptions - List award redemptions
 export async function GET(request: NextRequest) {
@@ -35,11 +41,15 @@ export async function GET(request: NextRequest) {
 
       childIds = children.map((child) => child.id);
       where.studentId = { in: childIds };
+    } else if (!hasPermission(session, Permissions.REWARD_REDEMPTION_DECIDE)) {
+      // #237 review: like GET [id], only prize deciders read the centre's redemptions (not assessors or finance admins).
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     } else if (user.role !== "SUPER_ADMIN") {
-      // Teachers, supervisors, admins - filter by centre
-      where.student = {
-        centerId: user.centerId,
-      };
+      // Staff: their centre; a tutor only their own students while the centre has that switch on (AUD-logic-3).
+      where.student = await studentReadWhere(user);
+      if (studentId && !(await canReadStudent(user, studentId))) {
+        return NextResponse.json({ error: "Student not found" }, { status: 404 });
+      }
     }
 
     // Apply filters

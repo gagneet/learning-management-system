@@ -1,3 +1,7 @@
+// @featuretrace:tutor-student-scope — A tutor opens any student in the centre unless the centre switch keeps them to their own; the
+// own-student actions (Checks, Set homework, Advance or repeat) show only for the student's own tutors (AUD-logic-3).
+// Layer: frontend
+// Data flow: canReadStudent (404 outside) + isTutorsStudent (actions) → the record (centre-scoped)
 // @featuretrace:tutor-student-profile — A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.
 // @featuretrace:mastery-rules — "Advance or repeat for this student": the tutor's pass mark / time factor for one student (WF-3g).
 // Layer: frontend
@@ -11,7 +15,7 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { ClipboardCheck, NotebookPen } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { isTutorsStudent } from "@/lib/tutor-student-access";
+import { canReadStudent, isTutorsStudent } from "@/lib/tutor-student-access";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { starsForStudent } from "@/lib/rewards/load";
 import { chronoAge, levelCards, schoolYearLabel } from "@/lib/tutor-students";
@@ -55,6 +59,10 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
   if (!target || target.role !== "STUDENT" || target.centerId !== user.centerId) {
     notFound();
   }
+  // AUD-logic-3 (owner, 2026-12-11): a tutor opens any student in the centre, unless the centre keeps tutors to their own.
+  if (!(await canReadStudent(user, studentId))) notFound();
+  // Recording work (checks, homework, a student's pass mark) stays with the student's own tutors.
+  const teachesThem = user.role !== "TEACHER" || (await isTutorsStudent(user.id, user.centerId, studentId));
 
   // Fetch comprehensive student data
   const [
@@ -316,11 +324,6 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
     notFound();
   }
 
-  // Tutors see their own students: the My Students list (courses or sessions), not only course enrolments.
-  if (user.role === "TEACHER" && !(user.centerId && (await isTutorsStudent(user.id, user.centerId, studentId)))) {
-    redirect("/dashboard");
-  }
-
   // Calculate statistics
   const totalSessions = sessions.length;
   const attendanceRate =
@@ -359,11 +362,13 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Tuition Assessment
             </Link>
-            <Link href={`/dashboard/tutor/students/${student.id}/checks`} className={secondaryButton}>
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              Checks
-            </Link>
-            {user.role === "TEACHER" && (
+            {teachesThem && (
+              <Link href={`/dashboard/tutor/students/${student.id}/checks`} className={secondaryButton}>
+                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                Checks
+              </Link>
+            )}
+            {user.role === "TEACHER" && teachesThem && (
               <Link href={`/dashboard/tutor/homework/new?student=${student.id}`} className={secondaryButton}>
                 <NotebookPen className="h-4 w-4" aria-hidden="true" />
                 Set homework
@@ -397,6 +402,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
           completedHomework,
         }}
       />
+      {teachesThem && (
       <FormSection as="section" id="advance-or-repeat" title="Advance or repeat for this student" description="When the wrap-up suggests moving on">
         <MasteryRulesForm
           scope="student"
@@ -406,6 +412,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
           standard={mastery.rules}
         />
       </FormSection>
+      )}
     </PageBody>
   );
 }
