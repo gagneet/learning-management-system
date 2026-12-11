@@ -54,12 +54,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       subject: "Set your password for AetherLearn",
       text: `Hello ${person.name},\n\nYour centre has set up your AetherLearn account (${person.email}). Choose your password here:\n\n${link}\n\nThe link works once and expires in ${INVITE_DAYS} days. If it has expired, ask your centre for a new one.`,
     });
-  await auditCreate(user.id, user.name ?? "", user.role, "Invitation", invitation.id, { userId: person.id, expiresAt: invitation.expiresAt, emailed, passwordSet }, person.centerId, clientIp(request));
-  if (passwordSet && !emailed) {
-    // The email didn't go: cancel the link rather than hand it to staff.
-    await prisma.invitation.updateMany({ where: { id: invitation.id, usedAt: null }, data: { expiresAt: now } });
-    return NextResponse.json({ error: "The email didn't send. Try again later." }, { status: 502 });
-  }
+  // The email didn't go to someone with a password: cancel the link rather than hand it to staff.
+  const cancelled = passwordSet && !emailed;
+  if (cancelled) await prisma.invitation.updateMany({ where: { id: invitation.id, usedAt: null }, data: { expiresAt: now } });
+  await auditCreate(user.id, user.name ?? "", user.role, "Invitation", invitation.id, { userId: person.id, expiresAt: cancelled ? now : invitation.expiresAt, emailed, passwordSet, ...(cancelled && { cancelled }) }, person.centerId, clientIp(request));
+  if (cancelled) return NextResponse.json({ error: "The email didn't send. Try again later." }, { status: 502 });
   // The link is shown to staff only for a first password that wasn't emailed, so they can pass it on themselves.
   return NextResponse.json({ data: { id: invitation.id, expiresAt: invitation.expiresAt, emailed, ...(emailed ? {} : { link }) } }, { status: 201 });
 }

@@ -1,6 +1,6 @@
 # AUD-security-2: invite links can't take over an account that has a password (A-M1, A-L8)
 
-Status: In review (branch `aud/security-2-invite-links`)
+Status: In review: PR #221
 
 ## Goal
 No supervisor or centre admin can get a working set-password link for someone else's existing account. Staff still never

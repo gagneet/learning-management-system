@@ -161,6 +161,9 @@ describe("POST /api/v1/people/[id]/invite", () => {
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toContain("/invite/");
     expect(m(prisma.invitation.updateMany).mock.calls.at(-1)?.[0]).toMatchObject({ where: { id: "inv1", usedAt: null }, data: { expiresAt: NOW } });
+    // One audit entry, written after the cancellation, says so.
+    expect(auditCreate).toHaveBeenCalledOnce();
+    expect(auditCreate).toHaveBeenCalledWith("boss", "CENTER_ADMIN", "CENTER_ADMIN", "Invitation", "inv1", expect.objectContaining({ emailed: false, passwordSet: true, cancelled: true, expiresAt: NOW }), "c1", undefined);
   });
   it("edge: a deactivated person gets no invitation", async () => {
     as("CENTER_ADMIN");
