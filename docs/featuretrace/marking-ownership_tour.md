@@ -18,7 +18,7 @@
 
 ### 🔌 Router Layer
 
-**Step 1** — `app/api/academic/homework/[id]/route.ts`
+**Step 1** — `app/api/v1/homework/[id]/route.ts`
 
 > Homework grading by staff: refused when the assessor owns it (flagged) or someone else's draft holds it.
 
@@ -77,7 +77,7 @@
 - `lib/marking/ownership.ts`
 - `app/api/v1/marking-queue/claim/route.ts`
 - `app/api/academic/paper-work/[id]/route.ts`
-- `app/api/academic/homework/[id]/route.ts`
+- `app/api/v1/homework/[id]/route.ts`
 - `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
 
 ---

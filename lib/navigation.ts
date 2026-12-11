@@ -102,6 +102,8 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/tutor/students/[studentId]/promote": { label: "Promote" },
   "/dashboard/tutor/students/[studentId]/checks": { label: "Checks" },
   "/dashboard/tutor/marking": { label: "Marking Queue" },
+  "/dashboard/tutor/homework": { label: "Homework" },
+  "/dashboard/tutor/homework/new": { label: "Assign homework", parent: "/dashboard/tutor/homework" },
   "/dashboard/tutor/homework/[id]": { label: "Homework", parent: "/dashboard/tutor/marking" },
   "/dashboard/tutor/sessions": { label: "All Sessions" },
   "/dashboard/tutor/sessions/[id]": { label: "Session" },

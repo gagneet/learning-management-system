@@ -7,7 +7,7 @@
 flowchart LR
 
     subgraph n_router["🔌 Router"]
-        n_app_api_academic_homework__id__route_ts["route.ts<br/><small>Homework grading by staff: refused when the assess…</small>"]
+        n_app_api_v1_homework__id__route_ts["route.ts<br/><small>Homework grading by staff: refused when the assess…</small>"]
         n_app_api_v1_marking_queue_claim_route_ts["route.ts<br/><small>POST: opening an item to mark claims it (an empty …</small>"]
         n_app_api_v1_marking_queue_flag_route_ts["route.ts<br/><small>OPS-10 POST: a tutor sends their own lesson or hom…</small>"]
         n_app_api_v1_student_placements__id__lesson_completions_route_ts["route.ts<br/><small>Marking a submitted lesson (MARKED / NEEDS_REVISIO…</small>"]
@@ -26,15 +26,15 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_api_academic_homework__id__route_ts_0["TutorMarkingQueue"]
-    n_flow_n_app_api_academic_homework__id__route_ts_1["PATCH /api/v1/homework/[id]"]
-    n_flow_n_app_api_academic_homework__id__route_ts_0 --> n_flow_n_app_api_academic_homework__id__route_ts_1
-    n_flow_n_app_api_academic_homework__id__route_ts_2["markBlock"]
-    n_flow_n_app_api_academic_homework__id__route_ts_1 --> n_flow_n_app_api_academic_homework__id__route_ts_2
-    n_flow_n_app_api_academic_homework__id__route_ts_3["HomeworkAssignment GRADED"]
-    n_flow_n_app_api_academic_homework__id__route_ts_2 --> n_flow_n_app_api_academic_homework__id__route_ts_3
-    n_flow_n_app_api_academic_homework__id__route_ts_4["releaseClaim (centre-scoped)"]
-    n_flow_n_app_api_academic_homework__id__route_ts_3 --> n_flow_n_app_api_academic_homework__id__route_ts_4
+    n_flow_n_app_api_v1_homework__id__route_ts_0["TutorMarkingQueue"]
+    n_flow_n_app_api_v1_homework__id__route_ts_1["PATCH /api/v1/homework/[id]"]
+    n_flow_n_app_api_v1_homework__id__route_ts_0 --> n_flow_n_app_api_v1_homework__id__route_ts_1
+    n_flow_n_app_api_v1_homework__id__route_ts_2["markBlock"]
+    n_flow_n_app_api_v1_homework__id__route_ts_1 --> n_flow_n_app_api_v1_homework__id__route_ts_2
+    n_flow_n_app_api_v1_homework__id__route_ts_3["HomeworkAssignment GRADED"]
+    n_flow_n_app_api_v1_homework__id__route_ts_2 --> n_flow_n_app_api_v1_homework__id__route_ts_3
+    n_flow_n_app_api_v1_homework__id__route_ts_4["releaseClaim (centre-scoped)"]
+    n_flow_n_app_api_v1_homework__id__route_ts_3 --> n_flow_n_app_api_v1_homework__id__route_ts_4
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_0["TutorMarkingQueue / AssessorQueue (item opened)"]
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_1["POST /api/v1/marking-queue/claim"]
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_0 --> n_flow_n_app_api_v1_marking_queue_claim_route_ts_1
@@ -69,7 +69,7 @@ flowchart LR
     n_flow_n_lib_marking_ownership_ts_1 --> n_flow_n_lib_marking_ownership_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
-    n_app_api_academic_homework__id__route_ts -.- n_lib_marking_ownership_db_ts
+    n_app_api_v1_homework__id__route_ts -.- n_lib_marking_ownership_db_ts
     n_app_api_v1_marking_queue_claim_route_ts -.- n_lib_marking_ownership_db_ts
     n_app_api_v1_marking_queue_flag_route_ts -.- n_lib_marking_ownership_db_ts
     n_app_api_v1_marking_queue_flag_route_ts -.- n_app_api_v1_marking_queue_claim_route_ts
@@ -81,7 +81,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_homework__id__route_ts,n_app_api_v1_marking_queue_claim_route_ts,n_app_api_v1_marking_queue_flag_route_ts,n_app_api_v1_student_placements__id__lesson_completions_route_ts routerClass
+    class n_app_api_v1_homework__id__route_ts,n_app_api_v1_marking_queue_claim_route_ts,n_app_api_v1_marking_queue_flag_route_ts,n_app_api_v1_student_placements__id__lesson_completions_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marking_ownership_db_ts,n_lib_marking_ownership_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151

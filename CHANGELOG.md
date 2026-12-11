@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Assign homework (AUD-ui-1). Tutors get a **Homework** page (menu, and **Set homework** on a student's page): the
+  homework they set, filtered by Not handed in, To mark or Marked; handed-in rows open the marking detail
+  (`/dashboard/tutor/homework/[id]`, no longer an orphan). **Assign homework** picks students (or a whole group from one
+  of their sessions), up to 10 exercises in order and a due day in the centre's time. Each student is told once
+  (`HOMEWORK_ASSIGNED`) and sees it on Home and Homework.
+
+### Changed
+- `POST /api/v1/homework` takes `studentIds`, `exerciseIds` and a `dueDate` day; it writes the `HomeworkExercise` rows,
+  one audit row per assignment and the students' notifications. A tutor may set homework only for their own students;
+  switched-off or other centres' exercises and past days are refused. New permission `HOMEWORK_MANAGE` (`lib/rbac.ts`)
+  guards it and the grading PATCH.
+
+### Removed
+- `/api/academic/homework` (and `/[id]`, `/batch`) and `POST /api/v1/homework/batch`: `/api/v1/homework` is the one
+  prefix (audit simplify L12).
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.

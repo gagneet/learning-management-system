@@ -33,7 +33,9 @@ export type NotificationType =
   | 'SESSIONS_UNRESOLVED_CENTRE'
   // LP-15: a tutor suggests a lesson change (its deciders told); it is accepted or declined (the tutor told)
   | 'LESSON_SUGGESTION_RECEIVED'
-  | 'LESSON_SUGGESTION_DECIDED';
+  | 'LESSON_SUGGESTION_DECIDED'
+  // AUD-ui-1: a tutor sets homework (each student told once, however many exercises)
+  | 'HOMEWORK_ASSIGNED';
 
 /**
  * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
@@ -196,6 +198,14 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     title: 'Lesson suggestion decided',
     getMessage: (data) => `${data.deciderName} ${data.decision} your change to "${data.lessonTitle}"${data.comment ? `: ${data.comment}` : "."}`,
     getLink: (data) => `/dashboard/tutor/suggestions#${data.approvalId}`,
+    priority: 'MEDIUM',
+  },
+  HOMEWORK_ASSIGNED: {
+    type: 'HOMEWORK_ASSIGNED',
+    title: 'New homework',
+    getMessage: (data) =>
+      `${data.tutorName} set "${data.exerciseTitle}"${Number(data.more) > 0 ? ` and ${data.more} more` : ""}. It's due ${data.due}.`,
+    getLink: () => "/dashboard/student/homework",
     priority: 'MEDIUM',
   },
 };

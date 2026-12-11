@@ -58,19 +58,7 @@
 
 ---
 
-**Step 4** — `app/api/academic/homework/[id]/route.ts`
-
-> Homework grading pays XP via awardXP (idempotent per homework).
-
-**Data flow:** TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)
-
-**Related files:**
-- `lib/gamification-utils.ts`
-- `lib/marking/ownership-db.ts`
-
----
-
-**Step 5** — `app/api/gamification/award-badge/route.ts`
+**Step 4** — `app/api/gamification/award-badge/route.ts`
 
 > Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
 
@@ -79,7 +67,7 @@
 
 ---
 
-**Step 6** — `app/api/gamification/award-xp/route.ts`
+**Step 5** — `app/api/gamification/award-xp/route.ts`
 
 > Staff manual XP award (TUTOR_RECOGNITION), audited.
 
@@ -88,7 +76,7 @@
 
 ---
 
-**Step 7** — `app/api/v1/award-redemptions/[id]/route.ts`
+**Step 6** — `app/api/v1/award-redemptions/[id]/route.ts`
 
 > Rejected redemption refunds XP via refundXP (once per redemption).
 
@@ -97,12 +85,24 @@
 
 ---
 
-**Step 8** — `app/api/v1/awards/[id]/redeem/route.ts`
+**Step 7** — `app/api/v1/awards/[id]/redeem/route.ts`
 
 > Redeeming spends XP via deductXP, keyed by the redemption.
 
 **Related files:**
 - `lib/gamification-utils.ts`
+
+---
+
+**Step 8** — `app/api/v1/homework/[id]/route.ts`
+
+> Homework grading pays XP via awardXP (idempotent per homework).
+
+**Data flow:** TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)
+
+**Related files:**
+- `lib/gamification-utils.ts`
+- `lib/marking/ownership-db.ts`
 
 ---
 

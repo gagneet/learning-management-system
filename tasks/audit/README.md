@@ -55,7 +55,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-simplify-1 | Delete dead files and exports (~23k lines, mostly docs) | simplify | Todo |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
-| P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; uses `academic/homework` + `/batch` (one prefix: drop the `v1/homework` aliases) | simplify M1 | Todo |
+| P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; one prefix: `v1/homework` (the `academic/homework` routes and `/batch` are gone) ([slice](AUD-ui-1.md)) | simplify M1 | In review: PR #230 |
 | P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Todo |
 | P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
 | P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |

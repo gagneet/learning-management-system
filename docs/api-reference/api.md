@@ -596,6 +596,26 @@ link `/dashboard/supervisor/governance/approvals?type=LESSON_SUGGESTION&id=…`)
 suggestion whose lesson was switched off is refused on approve (400) and can still be declined. Tutors list their own on
 `/dashboard/tutor/suggestions`.
 
+## Homework (AUD-ui-1)
+
+One prefix: `/api/v1/homework`. The `/api/academic/homework` routes and `POST /api/v1/homework/batch` are removed (the
+POST below takes arrays). Both write routes need `HOMEWORK_MANAGE` (`lib/rbac.ts`: centre admin, supervisor, tutor,
+super admin).
+
+#### POST /api/v1/homework (changed)
+Body `{ studentIds: string[], exerciseIds: string[], dueDate: "YYYY-MM-DD", notes?: string }`. Up to 30 students and 10
+exercises (duplicates dropped, exercise order kept); a note up to 1,000 characters. The centre comes from the session (none
+→ 403; `centreId` in the body → 403). `dueDate` is a day in the centre's zone, today or later (400 "Pick today or a later
+day."); it is stored as 23:59 that day in the centre's zone. A `TEACHER` may set homework only for their own students
+(`tutorStudentWhere`); leaders for any active student of the centre. Any other student → 404. Every exercise must be active
+and usable by the centre (`usableExerciseWhere`), else 404. Creates one `HomeworkAssignment` per student (`exerciseId` = the
+first exercise, `totalMaxScore` = the sum) with one `HomeworkExercise` row per exercise (`order` 0, 1, …). One audit row per
+assignment; each student gets one `HOMEWORK_ASSIGNED` notification (link `/dashboard/student/homework`). Parents are not
+notified. Response 201 `{ data: { count, ids } }`. Parent, student, assessor or finance admin → 403.
+
+#### GET /api/v1/homework · GET /api/v1/homework/[id] · PATCH /api/v1/homework/[id]
+Unchanged, apart from PATCH checking `HOMEWORK_MANAGE` (the same roles as before).
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed
@@ -604,7 +624,7 @@ only on the server by `notify()` / `notifyAll()` (`lib/notifications-db.ts`), fr
 with `POST /api/notifications/[id]/read`, all with `POST /api/notifications/read-all`; `GET` and `DELETE` are unchanged.
 
 #### Notification `type`
-Every type has an in-app `link`. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
+Every type has an in-app `link`. `HOMEWORK_ASSIGNED` (AUD-ui-1): a tutor set homework. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
 `SESSION_CANCELLED`, `PARENT_MESSAGE`, `TUTOR_NOTE`, `GOAL_ACHIEVED`, `AWARD_REDEEMED`, `AWARD_FULFILLED`.
 
 ---

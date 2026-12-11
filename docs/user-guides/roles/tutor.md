@@ -197,6 +197,22 @@ haven't started.
 
 You can also mark paper work in the console, in focus under **Paper work**.
 
+### Set homework
+
+Open **Homework** (in the menu, or **Set homework** on a student's page). It lists the homework you set: filter by
+**Not handed in**, **To mark** or **Marked**, or search for a student or exercise. Handed-in homework opens for marking.
+
+1. Press **Assign homework**.
+2. Under **Students**, tick your students. **Add a group** ticks everyone booked into one of your sessions from the last
+   or next week. Only your own students are listed.
+3. Under **Exercises**, type part of a title or lesson in **Find an exercise** and choose one. Add up to 10. They are done
+   in the order shown; use the arrows to change it.
+4. Pick the day in **Due by the end of** (today or later, in your centre's time). Add a **Note for the student** if you
+   like.
+5. Press **Assign homework**. Each student gets one notice and sees the homework on their Home and **Homework** pages.
+
+Exercises that are switched off, or that belong to another centre, aren't offered.
+
 ### Upload paper work away from the console
 
 Open **Paper labels** for the session. Under **Photograph a sheet**, scan the sheet's QR code into
