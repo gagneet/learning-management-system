@@ -2,6 +2,7 @@
 // Layer: test
 // Data flow: every "use client" file → follow local imports (@/…, ./…) → fail if lib/prisma.ts, lib/auth.ts or next/headers is reached
 // Why: a client import of lib/prisma pulls the pg driver into the browser bundle and the dev server fails every page.
+// @featuretrace:client-boundary — AUD-performance-1 (P-M1): nor may it reach the Skill Map data (~500 KB raw, ~156 KB gzip).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -37,7 +38,7 @@ function imports(file: string): string[] {
   return out;
 }
 
-function chainToServer(start: string): string[] | null {
+function chainTo(start: string, forbiddenFiles: (f: string) => boolean, forbiddenModules: string[]): string[] | null {
   const seen = new Set<string>();
   const stack: { file: string; chain: string[] }[] = [{ file: start, chain: [start] }];
   while (stack.length) {
@@ -45,10 +46,10 @@ function chainToServer(start: string): string[] | null {
     if (seen.has(file)) continue;
     seen.add(file);
     for (const spec of imports(file)) {
-      if (FORBIDDEN_MODULES.includes(spec)) return [...chain, spec];
+      if (forbiddenModules.includes(spec)) return [...chain, spec];
       const next = resolve(file, spec);
       if (!next) continue;
-      if (FORBIDDEN_FILES.includes(next)) return [...chain, next];
+      if (forbiddenFiles(next)) return [...chain, next];
       // Server files (route handlers, server actions) are not followed into the client bundle.
       if (/^\s*["']use server["']/m.test(readFileSync(next, "utf8"))) continue;
       stack.push({ file: next, chain: [...chain, next] });
@@ -66,7 +67,24 @@ describe("client components never reach server-only code", () => {
     expect(clientFiles.length).toBeGreaterThan(20);
   });
   it.each(clientFiles.map((f) => [path.relative(ROOT, f), f]))("%s", (_rel, file) => {
-    const chain = chainToServer(file);
+    const chain = chainTo(file, (f) => FORBIDDEN_FILES.includes(f), FORBIDDEN_MODULES);
+    expect(chain?.map((c) => path.relative(ROOT, c)).join(" → ") ?? null).toBeNull();
+  });
+});
+
+// The curriculum tables, practice banks and platform lesson plans are server data: a client file that reaches them
+// ships all of them. Client code takes pure helpers from small modules (e.g. lib/tutoring/plan-item.ts).
+const CURRICULUM_DATA = ["index.ts", "maths.ts", "english.ts", "english-practice.ts", "bands.ts", "ac9.ts", "ac9-content.json"].map((f) =>
+  path.join(ROOT, "lib/curriculum", f),
+);
+const isCurriculumData = (f: string) => CURRICULUM_DATA.includes(f) || f.startsWith(path.join(ROOT, "lib/curriculum/plans") + path.sep);
+
+describe("client components never bundle the Skill Map data", () => {
+  it("lib/tutoring/plan-item.ts (currentPlanItem) imports nothing", () => {
+    expect(imports(path.join(ROOT, "lib/tutoring/plan-item.ts")).filter((s) => !s.startsWith("@prisma/client"))).toEqual([]);
+  });
+  it.each(clientFiles.map((f) => [path.relative(ROOT, f), f]))("%s", (_rel, file) => {
+    const chain = chainTo(file, isCurriculumData, []);
     expect(chain?.map((c) => path.relative(ROOT, c)).join(" → ") ?? null).toBeNull();
   });
 });

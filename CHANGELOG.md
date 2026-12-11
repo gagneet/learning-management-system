@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Assign homework (AUD-ui-1). Tutors get a **Homework** page (menu, and **Set homework** on a student's page): the
+  homework they set, filtered by Not handed in, To mark or Marked; handed-in rows open the marking detail
+  (`/dashboard/tutor/homework/[id]`, no longer an orphan). **Assign homework** picks students (or a whole group from one
+  of their sessions), up to 10 exercises in order and a due day in the centre's time. Each student is told once
+  (`HOMEWORK_ASSIGNED`) and sees it on Home and Homework.
+
+### Changed
+- `POST /api/v1/homework` takes `studentIds`, `exerciseIds` and a `dueDate` day; it writes the `HomeworkExercise` rows,
+  one audit row per assignment and the students' notifications. A tutor may set homework only for their own students;
+  switched-off or other centres' exercises and past days are refused. New permission `HOMEWORK_MANAGE` (`lib/rbac.ts`)
+  guards it and the grading PATCH.
+
+### Removed
+- `/api/academic/homework` (and `/[id]`, `/batch`) and `POST /api/v1/homework/batch`: `/api/v1/homework` is the one
+  prefix (audit simplify L12).
+
+### Fixed
+- Focus you can see and find (AUD-wcag-1, audit M1, M5, M7, Low 6). The focus ring is now solid: the role's ink colour
+  on light pages, and its light pill colour in Dark and in the teen sidebar, at least 3:1 in Light, Gray and Dark
+  (it was the role colour at 40 %, 1.3–1.9:1). Fifteen controls that drew their own faint ring now use it, as do
+  notification items in the bell, the auto-graded switch and "Jump to a page". Focus scrolled into view now clears the
+  sticky top bar, the parent and 9–13 headers, and the 5–8 rail (`scroll-padding`).
+- The phone and 200 % zoom menu is a proper dialog (AUD-wcag-3, audit M2, Low 4, Low 5). "Open menu" moves focus
+  into the menu, the page behind can't be reached with Tab, Escape or a tap outside closes it, and focus goes back to
+  "Open menu", which now says whether the menu is open. Bulk Placement on the assessment grid works the same way.
+  Escape in the account menu puts focus back on the account button.
+
+### Security
+- Level Test can't be brute-forced (audit C-M1, C-L1, C-L2, AUD-security-6). Only staff record a Level Test attempt
+  (`POST /api/v1/promotion-tests/[id]/attempts`); a student's own submit gets 403. Students and parents no longer see
+  which answers were right or the marks per question, and a student or parent reading a test gets no answer, hint or
+  explanation. A new attempt is refused (409) while one at the level waits to be marked, and for 24 hours after a fail
+  (`PROMOTION_RETRY_COOLDOWN_HOURS`). The attempt is written in the same transaction as the promotion, so a double
+  submit no longer leaves a waiting attempt in the marking queue. The "moved up" notification now names the level the
+  student was on, not the level they first started at. No migration, no re-seed.
+
+- A session that has ended keeps its students and its times (audit B-M2, B-M4, B-L9, AUD-security-5). Removing a student
+  (`DELETE /api/academic/sessions/[sessionId]/students/[studentId]`) deleted the enrolment with its outcomes, notes, work,
+  papers and the family's released report, even on a completed session. It now only undoes a booking: the session is
+  still Scheduled and the student has no work recorded; otherwise 409 with the reason. Adding a student to a Completed
+  or Cancelled session is refused (409). A tutor can no longer change the times or title of a Completed or Cancelled
+  session (that moved their own wrap-up deadline and changed the parent's report); a centre leader still can, audited.
+  Rules in `lib/tutoring/session-end.ts` (`enrolmentAddBlock`, `enrolmentRemoveBlock`, `endedSessionEditBlock`).
+
+### Performance
+- The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
+  browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
+  `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
+- Polls pause in a background tab (audit P-M4): the bell, Tutor Home, the live console, Supervisor Today, Today's
+  Sessions and the student session page skip their refresh while the tab is hidden, and refresh once when it is
+  shown again (`everyVisible` in `lib/visible-interval.ts`). A 401 still stops the bell.
+
 ### Security
 - Invitation links can't take over an account that has a password (audit A-M1). `POST /api/v1/people/[id]/invite`
   returned a working set-password link to the supervisor or centre admin whenever email wasn't sent, even for someone

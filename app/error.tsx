@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { PageBody } from "@/components/templates/PageBody";
 import { Banner } from "@/components/ui/Banner";
 
-const button = "inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 text-base font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400";
+const button = "inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 text-base font-semibold";
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   // The server already logged the full error; the digest lets support match this crash to that log line.

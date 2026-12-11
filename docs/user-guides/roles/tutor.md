@@ -13,7 +13,7 @@ and **Class Assessment**.
 
 ## Your Home
 
-Home is your workload at a glance. It refreshes itself every minute.
+Home is your workload at a glance. It refreshes itself every minute while its tab is showing. If you were away from the tab for longer than that, it refreshes as soon as you come back.
 
 - **Four tiles**: **Sessions today**, **Help requests** (with how long the longest has waited), **To mark** (and how
   many are past 48 hours) and **Need attention** (out of all your students). Each tile opens its list.
@@ -82,7 +82,7 @@ each worksheet.
    **Tutor console**. Press **Start session** again at the top of the console to go live.
 2. For an online or hybrid session, **Start video session** opens the video room. You still start and end the
    session in the console.
-3. The console updates itself every 15 seconds. At the top:
+3. The console updates itself every 15 seconds while its tab is showing. If you were away from the tab for longer than that, it updates as soon as you come back. At the top:
    - **Needs you now** lists students who need you, longest wait first, with **Go to seat** (or **Join video** for a
      student online).
    - **Room at a glance** counts students in each state.
@@ -197,6 +197,22 @@ haven't started.
 
 You can also mark paper work in the console, in focus under **Paper work**.
 
+### Set homework
+
+Open **Homework** (in the menu, or **Set homework** on a student's page). It lists the homework you set: filter by
+**Not handed in**, **To mark** or **Marked**, or search for a student or exercise. Handed-in homework opens for marking.
+
+1. Press **Assign homework**.
+2. Under **Students**, tick your students. **Add a group** ticks everyone booked into one of your sessions from the last
+   or next week. Only your own students are listed.
+3. Under **Exercises**, type part of a title or lesson in **Find an exercise** and choose one. Add up to 10. They are done
+   in the order shown; use the arrows to change it.
+4. Pick the day in **Due by the end of** (today or later, in your centre's time). Add a **Note for the student** if you
+   like.
+5. Press **Assign homework**. Each student gets one notice and sees the homework on their Home and **Homework** pages.
+
+Exercises that are switched off, or that belong to another centre, aren't offered.
+
 ### Upload paper work away from the console
 
 Open **Paper labels** for the session. Under **Photograph a sheet**, scan the sheet's QR code into
@@ -266,6 +282,10 @@ On the student's page, a level shows **Ready to promote** once every lesson in i
 mark. Press **Review promotion**, choose the subject and the test, enter the answers (or just the overall score if you
 marked it on paper) and press **Record Result**. On a pass the student moves up a level and is told. You can then send
 the family a note under **Notify family**.
+
+If the student doesn't pass, they can sit the test again after 24 hours. Use the time to go over what they missed. A
+test waiting to be marked has to be marked before you record another one. Students can't record a Level Test
+themselves, and they and their family see the score and the result, not which answers were right.
 
 ### Change the pass mark for one student
 

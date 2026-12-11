@@ -23,22 +23,6 @@
       "line_no": 1
     },
     {
-      "file": "app/api/academic/homework/[id]/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
-      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
-      "related": [
-        "lib/gamification-utils.ts",
-        "lib/marking/ownership-db.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
       "file": "app/api/gamification/award-badge/route.ts",
       "tag": "gamification",
       "layer": "router",
@@ -91,6 +75,22 @@
       "data_flow": "",
       "related": [
         "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/homework/[id]/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
+      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
+      "related": [
+        "lib/gamification-utils.ts",
+        "lib/marking/ownership-db.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -271,42 +271,6 @@
       "label": ""
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "PATCH /api/v1/homework/[id]",
-      "type": "data_flow",
-      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "markBlock",
-      "type": "data_flow",
-      "label": "PATCH /api/v1/homework/[id] → markBlock"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "HomeworkAssignment GRADED",
-      "type": "data_flow",
-      "label": "markBlock → HomeworkAssignment GRADED"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "releaseClaim (centre-scoped)",
-      "type": "data_flow",
-      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "lib/marking/ownership-db.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
       "from": "app/api/gamification/award-badge/route.ts",
       "to": "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx",
       "type": "related",
@@ -327,6 +291,42 @@
     {
       "from": "app/api/v1/awards/[id]/redeem/route.ts",
       "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "PATCH /api/v1/homework/[id]",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "markBlock",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/homework/[id] → markBlock"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "HomeworkAssignment GRADED",
+      "type": "data_flow",
+      "label": "markBlock → HomeworkAssignment GRADED"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "releaseClaim (centre-scoped)",
+      "type": "data_flow",
+      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "lib/marking/ownership-db.ts",
       "type": "related",
       "label": ""
     },

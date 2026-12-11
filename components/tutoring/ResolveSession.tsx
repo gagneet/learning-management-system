@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import { FormMessage } from "@/components/ui/Banner";
 
 const BTN =
-  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out disabled:opacity-50";
 const OUTLINE = `${BTN} border-line-hover bg-white text-ink hover:bg-subtle dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700`;
 const PRIMARY = `${BTN} border-transparent bg-role-tutor text-white hover:bg-[#2A58A6]`;
 const DANGER = `${BTN} border-transparent bg-[#C2362B] text-white hover:bg-[#9B2A20]`;

@@ -1,6 +1,6 @@
 import type { Mock } from "vitest";
 import { GET as getHelpRequests } from "@/app/api/academic/help-requests/route";
-import { GET as getHomework } from "@/app/api/academic/homework/route";
+import { GET as getHomework } from "@/app/api/v1/homework/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -64,7 +64,7 @@ describe("Bolt Optimizations Verification", () => {
 
       const { req } = createMocks({
         method: "GET",
-        url: "http://localhost/api/academic/homework",
+        url: "http://localhost/api/v1/homework",
       });
 
       await getHomework(req as never);
@@ -85,7 +85,7 @@ describe("Bolt Optimizations Verification", () => {
 
         const { req } = createMocks({
           method: "GET",
-          url: "http://localhost/api/academic/homework",
+          url: "http://localhost/api/v1/homework",
         });
 
         await getHomework(req as never);

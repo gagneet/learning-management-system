@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/exercise-ownership.test.ts` |
+| Test files | `tests/api/exercise-ownership.test.ts`, `tests/api/homework-assign.test.ts` |
 | Files in chain | 6 |
 
 ---
@@ -31,18 +31,7 @@
 
 ### 🔌 Router Layer
 
-**Step 2** — `app/api/academic/homework/route.ts`
-
-> Homework list/assign; assigned exercises must be usable by the student's centre (course optional).
-
-**Data flow:** tutor → POST /api/academic/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)
-
-**Related files:**
-- `lib/exercises.ts`
-
----
-
-**Step 3** — `app/api/v1/exercises/[id]/route.ts`
+**Step 2** — `app/api/v1/exercises/[id]/route.ts`
 
 > Exercise details, only for centres allowed to use the exercise; answer keys stripped for students/parents.
 
@@ -50,6 +39,18 @@
 
 **Related files:**
 - `lib/exercises.ts`
+
+---
+
+**Step 3** — `app/api/v1/homework/route.ts`
+
+> Homework list/assign; assigned exercises must be usable by the centre (course optional).
+
+**Data flow:** tutor → POST /api/v1/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)
+
+**Related files:**
+- `lib/exercises.ts`
+- `lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx`
 
 ---
 
@@ -75,7 +76,7 @@
 **Related files:**
 - `app/api/v1/exercises/[id]/route.ts`
 - `app/dashboard/student/exercises/[id]/page.tsx`
-- `app/api/academic/homework/route.ts`
+- `app/api/v1/homework/route.ts`
 - `app/api/v1/lessons/[lessonId]/route.ts`
 
 ---

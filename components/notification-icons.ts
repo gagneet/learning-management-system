@@ -5,8 +5,7 @@
 //          components/student-home/NewsCard.tsx
 // Tests: tests/api/notification-bell.test.ts
 import {
-  Award, Bell, KeyRound, CalendarCheck, CalendarClock, CalendarX, ClipboardCheck, Clock, FileText, LifeBuoy,
-  MessageCircleQuestion, MessageSquareReply, PencilLine, TrendingUp, type LucideIcon,
+  Award, Bell, CalendarCheck, CalendarClock, CalendarX, ClipboardCheck, Clock, FileText, KeyRound, LifeBuoy, MessageCircleQuestion, MessageSquareReply, NotebookPen, PencilLine, TrendingUp, type LucideIcon,
 } from 'lucide-react';
 import type { NotificationType } from '@/lib/notifications';
 
@@ -29,6 +28,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   LESSON_SUGGESTION_RECEIVED: PencilLine,
   LESSON_SUGGESTION_DECIDED: PencilLine,
   PASSWORD_RESET_ISSUED: KeyRound,
+  HOMEWORK_ASSIGNED: NotebookPen,
 };
 
 /** Older rows may carry a type that is no longer sent: they get the bell. */

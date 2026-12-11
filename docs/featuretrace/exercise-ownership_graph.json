@@ -4,23 +4,6 @@
   "node_count": 6,
   "nodes": [
     {
-      "file": "app/api/academic/homework/route.ts",
-      "tag": "exercise-ownership",
-      "layer": "router",
-      "description": "Homework list/assign; assigned exercises must be usable by the student's centre (course optional).",
-      "data_flow": "tutor → POST /api/academic/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)",
-      "related": [
-        "lib/exercises.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/exercise-ownership.test.ts"
-      ],
-      "line_no": 1
-    },
-    {
       "file": "app/api/v1/exercises/[id]/route.ts",
       "tag": "exercise-ownership",
       "layer": "router",
@@ -34,6 +17,25 @@
       "tables": [],
       "tests": [
         "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/homework/route.ts",
+      "tag": "exercise-ownership",
+      "layer": "router",
+      "description": "Homework list/assign; assigned exercises must be usable by the centre (course optional).",
+      "data_flow": "tutor → POST /api/v1/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)",
+      "related": [
+        "lib/exercises.ts",
+        "lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts",
+        "tests/api/homework-assign.test.ts"
       ],
       "line_no": 1
     },
@@ -80,7 +82,7 @@
       "related": [
         "app/api/v1/exercises/[id]/route.ts",
         "app/dashboard/student/exercises/[id]/page.tsx",
-        "app/api/academic/homework/route.ts",
+        "app/api/v1/homework/route.ts",
         "app/api/v1/lessons/[lessonId]/route.ts"
       ],
       "toggle": null,
@@ -110,30 +112,6 @@
   ],
   "edges": [
     {
-      "from": "app/api/academic/homework/route.ts",
-      "to": "POST /api/academic/homework",
-      "type": "data_flow",
-      "label": "tutor → POST /api/academic/homework"
-    },
-    {
-      "from": "app/api/academic/homework/route.ts",
-      "to": "usableExerciseWhere",
-      "type": "data_flow",
-      "label": "POST /api/academic/homework → usableExerciseWhere"
-    },
-    {
-      "from": "app/api/academic/homework/route.ts",
-      "to": "HomeworkAssignment (centre-scoped)",
-      "type": "data_flow",
-      "label": "usableExerciseWhere → HomeworkAssignment (centre-scoped)"
-    },
-    {
-      "from": "app/api/academic/homework/route.ts",
-      "to": "lib/exercises.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
       "from": "app/api/v1/exercises/[id]/route.ts",
       "to": "canUseExercise",
       "type": "data_flow",
@@ -148,6 +126,36 @@
     {
       "from": "app/api/v1/exercises/[id]/route.ts",
       "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "POST /api/v1/homework",
+      "type": "data_flow",
+      "label": "tutor → POST /api/v1/homework"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "usableExerciseWhere",
+      "type": "data_flow",
+      "label": "POST /api/v1/homework → usableExerciseWhere"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "HomeworkAssignment (centre-scoped)",
+      "type": "data_flow",
+      "label": "usableExerciseWhere → HomeworkAssignment (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
       "type": "related",
       "label": ""
     },
@@ -225,7 +233,7 @@
     },
     {
       "from": "lib/exercises.ts",
-      "to": "app/api/academic/homework/route.ts",
+      "to": "app/api/v1/homework/route.ts",
       "type": "related",
       "label": ""
     },
