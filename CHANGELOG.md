@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
   `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
 
+### Security
+- Invitation links can't take over an account that has a password (audit A-M1). `POST /api/v1/people/[id]/invite`
+  returned a working set-password link to the supervisor or centre admin whenever email wasn't sent, even for someone
+  who already signs in. Now the link comes back only for a person who has never set a password; once they have one, a new
+  link goes to their email only (409 while the site doesn't send email, 502 and the link cancelled if the send fails). The
+  person page says **Email a new link** for them.
+- The people import gives one message, "The parent's email is already in use." or "The student's email is already in
+  use.", for any address that belongs to someone of another role or centre, so a CSV can't probe where an address is used
+  (audit A-L8).
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.

@@ -352,9 +352,11 @@ The only way anyone sets a password. Staff never type or see one.
 Who: as for editing the person (families: centre admin or supervisor; staff: centre admin; another centre admin: super
 admin); own centre only (404 otherwise); a centre in the body is refused (400); a deactivated person is a 409. Creates a
 fresh invitation (7 days, single-use; only the sha256 of the 256-bit token is stored) and expires that person's older unused
-ones, so it is also the reset ("Send a new link"). Emails the link with `sendEmail()` when email is configured. 201
-`{ "data": { "id", "expiresAt", "emailed", "link"? } }`: `link` only when it wasn't emailed, for staff to pass on. Audited
-(`Invitation`, no token).
+ones ("Send a new link"). Emails the link with `sendEmail()` when email is configured. 201
+`{ "data": { "id", "expiresAt", "emailed", "link"? } }`: `link` only when it wasn't emailed and the person has never set a
+password (`ownPasswordSet` in `lib/people-db.ts`), for staff to pass on. Once they have their own password (audit A-M1), the
+link goes by email only: 409 `{ "error" }` while `EMAIL_SERVER_HOST` is unset (nothing is issued), 502 if the send fails (the
+new link is cancelled). Audited (`Invitation`, no token; `emailed`, `passwordSet`).
 
 #### POST /api/invitations/accept (no sign-in)
 Body `{ "token", "password" }`. Password: at least 10 characters and not the email (400). Unknown, used or expired tokens and
@@ -380,8 +382,9 @@ Centre admin, supervisor (and super admin, in their session's centre). Body `{ "
 (F or 0–12, optional)`, one row per student, at most 500 rows. 400 `{ "error" }` for an unknown or missing column, no rows or
 too many. Otherwise each row: `{ "line", "name", "parent": "create" | "reuse", "student": "create" | "update", "error"? }`;
 row errors: a field `personFields` refuses (missing, bad or future date), a bad school year, an email already in the file for
-someone else, an email used by someone of another role or centre, a student in another centre (never moved), a deactivated
-parent. A student already in this centre with that email is updated (name, date of birth, school year); a parent with that
+someone else, an email already used by someone of another role or centre ("The parent's email is already in use." /
+"The student's email is already in use.": one message whatever the match, audit A-L8; a student in another centre is
+never moved), a deactivated parent. A student already in this centre with that email is updated (name, date of birth, school year); a parent with that
 email is reused. `dry-run` → 200 `{ "results" }`, saves nothing. `apply` → 422 `{ "error", "results" }` if any row has an
 error, else 200 `{ "results", "newParents": [{ "id", "name" }] }`, all in one transaction, each create and update audited.
 No invitations are sent; the import page offers "Send invitations to the N new parents" (the invite route, one by one).
