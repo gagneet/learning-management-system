@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { HONEYPOT } from "@/lib/marketing/enquiry";
 
 vi.mock("@/components/Header", () => ({ default: () => h("header", null, "header") }));
+vi.mock("@/components/marketing/MarketingSession", () => ({ MarketingSession: ({ children }: { children: unknown }) => children })); // WEB-9: async server session; tested in marketing-session.test.ts
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 async function contactHtml(): Promise<string> {

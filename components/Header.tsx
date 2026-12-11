@@ -1,7 +1,7 @@
 "use client";
 // @featuretrace:wayfinding — Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 // Layer: frontend
-// Data flow: useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)
+// Data flow: useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)
 // Related: components/Footer.tsx
 //          components/shell/AccountMenu.tsx
 //          components/navigation/AppShell.tsx (signed-in pages use the app shell, not this header)
@@ -63,6 +63,14 @@ export default function Header() {
                   </Link>
                 </li>
               ))}
+              {user && (
+                <li>
+                  {/* WEB-9: the header link is hidden on phones, so the way back to the dashboard lives here too. */}
+                  <Link href={roleHome(user.role)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-subtle dark:text-white dark:hover:bg-gray-700">
+                    Go to dashboard
+                  </Link>
+                </li>
+              )}
               {!user && (
                 <li>
                   {/* WEB-2: the header pill is hidden on phones, so the demo link lives here too. */}
@@ -78,7 +86,7 @@ export default function Header() {
               <Link href={roleHome(user.role)} className="hidden min-h-11 items-center text-[15px] text-ink underline-offset-4 hover:underline sm:inline-flex dark:text-white">
                 Go to dashboard
               </Link>
-              <AccountMenu user={user} variant="compact" />
+              <AccountMenu user={user} variant="compact" home />
             </>
           ) : (
             <>

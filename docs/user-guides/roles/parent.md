@@ -29,6 +29,11 @@ Things to know about the link:
   for a link 3 times an hour.
 - If the sign-in page says "Forgot your password? Ask your centre for a new sign-in link.", the site doesn't send email yet:
   ask the centre to send you a new link, then choose a new password the same way.
+- Already signed in? The sign-in page says "You're signed in as {your name}." with **Go to dashboard** and **Sign out**.
+  To sign in as someone else, press **Sign out** first.
+- On the public pages (home, features, contact) the top bar shows **Go to dashboard** and your account menu instead of
+  **Sign In** and **Book a demo**. On a phone, **Go to dashboard** is in the menu button (three lines) and is the first
+  item in your account menu.
 
 ## Your overview
 

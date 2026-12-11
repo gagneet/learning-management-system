@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Plan**, lists the tutor's own suggestions and their status.
 
 ### Changed
+- Signed-in visitors on the public site (WEB-9): **Go to dashboard** in the phone menu and first in the header's
+  account menu; the public pages read the session on the server (`MarketingSession`, `lib/visitor-session.ts`), so the
+  header no longer flashes **Sign In** / **Book a demo** and is right without JavaScript; `/login` says
+  "You're signed in as {name}." with **Go to dashboard** and **Sign out** (a deactivated account still gets the form);
+  the home hero and demo band show **Go to dashboard** instead of **Book a demo** when signed in.
+
 - A lesson suggestion is decided only by someone who can edit the centre's lessons (LP-15): a finance admin now sees it
   as **Waiting for a supervisor or centre admin**, and the approve and reject routes refuse them (403).
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E

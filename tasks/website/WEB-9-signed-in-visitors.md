@@ -1,6 +1,6 @@
 # WEB-9 Signed-in visitors on the public site
 
-**Status (2026-12-11):** Todo. Labels ux, accessibility; milestone 7.
+**Status (2026-12-11):** In review: PR #212. Labels ux, accessibility; milestone 7.
 
 ## Found (code at 2.7.0)
 - Signed-in people can open every public page. The pages are the same for everyone; only the header changes:
@@ -15,7 +15,12 @@
 
 ## Scope
 - Phones: **Go to dashboard** in the mobile menu and as the first item of the account menu.
-- Header rendered with the session from the server (pass `auth()` to `SessionProvider` in the root layout), so there is no flash.
+- No header flash: the public pages (only `MarketingShell`, not the root layout) wrap their content in a
+  `SessionProvider` given the server session (`components/marketing/MarketingSession.tsx`, `lib/visitor-session.ts`),
+  so the first HTML is right with or without JavaScript. A deactivated user with an old cookie counts as signed out.
+  The marketing pages were already dynamic (ƒ) at 2.7.0 (most likely because `app/not-found.tsx` calls `auth()`), so
+  this costs no static rendering. Button classes moved to `components/marketing/styles.ts` so client components don't
+  import the server shell.
 - `/login` when signed in: "You're signed in as {name}." with **Go to dashboard** and **Sign out**; no form.
 - Demo band and the hero buttons: signed in → **Go to dashboard** (staff, parents) instead of **Book a demo**.
 
