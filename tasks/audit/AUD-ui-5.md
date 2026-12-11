@@ -47,3 +47,6 @@ ownership rules of `lib/academic/curriculum.ts`, without touching results alread
   where the route returns `{ data }`). Pre-existing; not fixed here.
 - Overlap with AUD-logic-2 (paper-marked tests): marking a waiting attempt will read the test's pass mark, which is
   why those fields are frozen while an attempt waits.
+
+## Owner decision (2026-12-11)
+Tutors keep the permission to edit and copy Level Tests through the API (`PATCH /api/v1/promotion-tests/[id]`, as for POST): confirmed. The edit screen stays for leaders and the super admin.

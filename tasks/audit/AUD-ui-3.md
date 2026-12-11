@@ -50,3 +50,6 @@ Centre admins and supervisors get **Prize catalogue** to add, edit, archive, put
 - `lib/api-middleware.ts` / `api-utils` still serve `student-goals/[id]`, refunds reject and approvals approve/reject
   (AUD-simplify-6).
 - No picture upload (a link only). No migration, no re-seed.
+
+## Owner decision (2026-12-11)
+Tutors don't create or reprice prizes: confirmed. They still hand them out (AUD-ui-2b).
