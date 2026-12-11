@@ -1,0 +1,10 @@
+[Unit]
+Description=LMS: close LIVE sessions past end + 15 min (every 5 min)
+
+[Timer]
+OnCalendar=*:0/5
+Unit=lms-job@closeExpiredSessions.service
+Persistent=false
+
+[Install]
+WantedBy=timers.target

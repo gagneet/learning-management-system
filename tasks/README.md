@@ -9,11 +9,11 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
 | [DECISIONS-2026-12-10](DECISIONS-2026-12-10.md) | The open decisions settled from research and the code | Settled; built in 2.6.0 and 2.7.0 except OPS-14 part 2 | |
-| [website](website/README.md) | WEB-1 to WEB-8: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO | WEB-1 to WEB-8 done (2.4.0); owner decisions in the README | |
+| [website](website/README.md) | WEB-1 to WEB-11: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO; signed-in visitors, screenshots, example report | WEB-1 to WEB-8 done (2.4.0); WEB-9 to WEB-11 todo | |
 | [lessons](lessons/README.md) | LP-1 to LP-16: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | LP-1 to LP-11, LP-14 done (2.3.0 to 2.7.0); LP-12, LP-13, LP-15, LP-16 todo; decisions settled | `docs/curriculum/README.md` |
-| [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1, GD-2, GD-3, GD-5 done (2.2.1 to 2.4.0); GD-4 (screenshots) todo, needs OPS-3 | |
-| [notifications](notifications/README.md) | NOT-1 to NOT-8: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | NOT-1 to NOT-6 and NOT-8 done (2.5.0 to 2.7.0); NOT-7 waits for email (OPS-4) | |
-| [ops](ops/README.md) | OPS-1 to OPS-19: nodemailer, cron, E2E, email, review 3, guide-gap fixes, forgot password, super-admin scope, refunds, demo data apart | OPS-1, OPS-6 to OPS-13, OPS-14 part 1 and OPS-15 to OPS-19 done; OPS-2, OPS-4, OPS-14 part 2 wait on the owner; OPS-3, OPS-5 todo | |
+| [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1, GD-2, GD-3, GD-5 done (2.2.1 to 2.4.0); GD-4 (screenshots) todo, with OPS-3 and WEB-10 | |
+| [notifications](notifications/README.md) | NOT-1 to NOT-9: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | NOT-1 to NOT-6 and NOT-8 done (2.5.0 to 2.7.0); NOT-7 waits for email (OPS-4); NOT-9 = LP-15 | |
+| [ops](ops/README.md) | OPS-1 to OPS-19: nodemailer, cron, E2E, email, review 3, guide-gap fixes, forgot password, super-admin scope, refunds, demo data apart | OPS-1, OPS-6 to OPS-13, OPS-14 part 1 and OPS-15 to OPS-19 done; OPS-2 built (owner installs the timers); OPS-4 and OPS-14 part 2 at the move to production; OPS-3, OPS-5 todo | |
 | [curriculum](curriculum/README.md) | CUR-1 to CUR-15: Skill Map and tutor instruments | Done except CUR-13b (centre-authored steps); CUR-12 done (2.4.0); CUR-14 moved to lessons | `docs/curriculum/README.md` |
 | [gamification](gamification/README.md) | GAM-3 to GAM-6 | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
 | [scheduling](scheduling/) | SCH-1 to SCH-6: staff availability (online/physical), templates, session generation | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
@@ -27,7 +27,7 @@ scan to file a paper upload (CUR-11), mobile path (`docs/research/mobile-app-opt
 
 ## Open operational items
 
-See [ops/](ops/README.md) (OPS-2 is the cron entries; OPS-4 the email account).
+See [ops/](ops/README.md) (OPS-2 is the scheduled jobs, `sudo scripts/jobs.sh install`; OPS-4 the email account).
 
 ## Archived (done)
 

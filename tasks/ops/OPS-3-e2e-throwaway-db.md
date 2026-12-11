@@ -1,22 +1,22 @@
-# OPS-3 Playwright E2E on a throwaway database
+# OPS-3 Playwright E2E against the demo database
 
-**Status (2026-12-10):** Todo. Every release since 2.0.0-beta.6 says "Playwright E2E not run".
-
-## Before
-`lms_user` has no CREATEDB. The owner creates the database as a superuser: `createdb -O lms_user lms_e2e`, and gives its URL
-in the session. It never goes into `.env` (which is production).
+**Status (2026-12-11):** Todo, unblocked. Owner, 2026-12-11: no separate database for now; experiments and the demo run on
+this server's database (`lms_production`, demo data only). Every release since 2.0.0-beta.6 says "Playwright E2E not run".
 
 ## Scope
-- In a worktree outside the repo with its own `npm ci` (a symlinked `node_modules` breaks `next dev`): `DATABASE_URL=<e2e>`,
-  `npx prisma migrate reset --force`, seed, dev server on port 3004 with `NEXTAUTH_URL=http://localhost:3004`.
-- `npx playwright test`; fix or update every failing spec (most were written before the redesign and review 2).
-- Add a guard to `playwright.config.ts`: refuse to start when `DATABASE_URL` contains `lms_production`.
-- Drop the database at the end, or keep it for GD-4 screenshots.
+- In a worktree outside the repo with its own `npm ci` (a symlinked `node_modules` breaks `next dev`, and the main
+  checkout's `.next` is the live build): source `.env.production`, dev server on port 3004 with
+  `NEXTAUTH_URL=http://localhost:3004`.
+- Re-seed first (live-session specs depend on seed time), `npx playwright test`, then re-seed again so the demo is clean.
+- Fix or update every failing spec (most were written before the redesign and review 2).
+- Guard in `playwright.config.ts`: refuse to start when the database has any centre that is not a demo centre
+  (reuse `seedGuard` from `prisma/seed-guard.ts`), so E2E can never run once real data is in.
+- GD-4 screenshots come from the same run.
 
 ## Acceptance
-- Whole suite green on the throwaway database; the release checklist says "E2E run" with the counts.
+- Whole suite green; the release checklist says "E2E run" with the counts.
 
 ## Tests
-- Negative: the guard stops a run pointed at production.
+- Negative: the guard stops a run when one centre has no `demo: true`.
 - Positive: the full suite passes.
-- Edge: live-session specs depend on seed time: they re-seed or create their own session.
+- Edge: login rate limit (nginx 20/min is not in front of :3004, but the app's own limits are); specs share one seeded room.

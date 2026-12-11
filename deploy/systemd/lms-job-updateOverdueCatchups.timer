@@ -1,0 +1,10 @@
+[Unit]
+Description=LMS: mark past-due catch-ups overdue (03:00 Sydney)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Australia/Sydney
+Unit=lms-job@updateOverdueCatchups.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,4 +1,4 @@
-# Public website: enquiries and demos (WEB-1 to WEB-8)
+# Public website: enquiries and demos (WEB-1 to WEB-11)
 
 **Status (2026-12-10):** Done in 2.4.0 (PRs #170, #173 to #179). Audit done against master `b1684ea` and the live site (2.3.0).
 
@@ -73,6 +73,16 @@ with a single gentle flutter that stops under reduced motion. No invented number
 | [WEB-6](WEB-6-explainer-videos.md) | #177 | WEB-5 | Explainer video slots from env URLs |
 | [WEB-7](WEB-7-seo.md) | #178 | master | robots, sitemap, Open Graph image, root metadata |
 | [WEB-8](WEB-8-legal-claims.md) | #179 | master | Remove FERPA and the 7-year retention claim |
+
+### Round 2 (planned 2026-12-11)
+
+| Slice | PR | Base | What |
+|---|---|---|---|
+| [WEB-9](WEB-9-signed-in-visitors.md) | | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users |
+| [WEB-10](WEB-10-feature-screenshots.md) | | after OPS-3 | Real screenshots on the feature pages (with GD-4) |
+| [WEB-11](WEB-11-sample-report.md) | | master | An example session report parents can open |
+
+Signed-in pages: the rest of review 3 (finance and centre admin walkthroughs, gray theme) is [OPS-5](../ops/OPS-5-review-3.md).
 
 ## Decisions for the owner
 - Where enquiry emails go: `ENQUIRY_NOTIFY_TO` (unset = no email; the list in the app is always there).
