@@ -81,7 +81,8 @@
         "ActivityLog"
       ],
       "tests": [
-        "tests/api/tutoring-work-record.test.ts"
+        "tests/api/tutoring-work-record.test.ts",
+        "tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
     },

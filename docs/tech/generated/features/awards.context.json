@@ -12,12 +12,13 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/awards/route.ts",
-          "line": 10
+          "line": 15
         }
       ],
       "callers": [],
       "stores": [
         "Award",
+        "Center",
         "GamificationProfile",
         "User"
       ],
@@ -54,7 +55,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/awards/route.ts",
-          "line": 130
+          "line": 136
         }
       ],
       "callers": [],
@@ -169,6 +170,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -211,15 +216,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AwardRedemption",
       "kind": "postgres_table"
     },
     {
       "name": "AuditEvent",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -275,17 +280,19 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/awards",
-          "app/api/v1/awards/route.ts:10",
+          "app/api/v1/awards/route.ts:15",
           "Award",
+          "Center",
           "GamificationProfile",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:10"
+          "app/api/v1/awards/route.ts:15"
         ],
         "stores": [
           "Award",
+          "Center",
           "GamificationProfile",
           "User"
         ],
@@ -327,13 +334,13 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/awards",
-          "app/api/v1/awards/route.ts:130",
+          "app/api/v1/awards/route.ts:136",
           "AuditEvent",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:130"
+          "app/api/v1/awards/route.ts:136"
         ],
         "stores": [
           "AuditEvent",

@@ -82,7 +82,8 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/level-test-integrity.test.ts"
+        "tests/api/level-test-integrity.test.ts",
+        "tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
     },

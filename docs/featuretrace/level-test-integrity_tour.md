@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/level-test-integrity.test.ts` |
+| Test files | `tests/api/level-test-integrity.test.ts`, `tests/api/tutor-student-scope.test.ts` |
 | Files in chain | 5 |
 
 ---

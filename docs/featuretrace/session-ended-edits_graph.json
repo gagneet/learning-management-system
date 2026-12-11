@@ -20,7 +20,7 @@
       "tests": [
         "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
       ],
-      "line_no": 3
+      "line_no": 7
     },
     {
       "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",

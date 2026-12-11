@@ -12,13 +12,14 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 124
+          "line": 129
         }
       ],
       "callers": [],
       "stores": [
         "AgePromotionAttempt",
         "AgePromotionTest",
+        "Center",
         "User"
       ],
       "resolution": [
@@ -33,7 +34,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 255
+          "line": 263
         }
       ],
       "callers": [
@@ -46,9 +47,11 @@
         "AgePromotionTest",
         "AssessmentAge",
         "AuditEvent",
+        "Center",
         "GamificationProfile",
         "Notification",
         "StudentAgeAssessment",
+        "User",
         "XPTransaction"
       ],
       "resolution": [
@@ -176,6 +179,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -231,6 +238,10 @@
     },
     {
       "name": "AgePromotionAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -304,18 +315,20 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:124",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:129",
           "AgePromotionAttempt",
           "AgePromotionTest",
+          "Center",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:124"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:129"
         ],
         "stores": [
           "AgePromotionAttempt",
           "AgePromotionTest",
+          "Center",
           "User"
         ],
         "resolution": [
@@ -330,23 +343,25 @@
         "static_chain": [
           "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146",
           "POST /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:255",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:263",
           "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgePromotionAttempt",
           "AgePromotionTest",
           "AssessmentAge",
           "AuditEvent",
+          "Center",
           "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
+          "User",
           "XPTransaction"
         ],
         "caller_locations": [
           "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146"
         ],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:255"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:263"
         ],
         "stores": [
           "AgeAssessmentHistory",
@@ -355,9 +370,11 @@
           "AgePromotionTest",
           "AssessmentAge",
           "AuditEvent",
+          "Center",
           "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
+          "User",
           "XPTransaction"
         ],
         "resolution": [

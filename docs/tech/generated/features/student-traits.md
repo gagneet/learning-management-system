@@ -15,28 +15,31 @@ mindmap
       m5["app/api/v1/student-traits/route.ts"]
     m6["Code: service"]
       m7["lib/audit.ts"]
-    m8["Code: model"]
-      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m11["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m12["prisma/schema.prisma"]
-    m13["Code: frontend"]
-      m14["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
-    m15["Stores"]
-      m16["User (PostgreSQL table)"]
-      m17["Course (PostgreSQL table)"]
-      m18["StudentStrengthWeakness (PostgreSQL table)"]
-      m19["AuditEvent (PostgreSQL table)"]
-    m20["Gaps"]
-      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-traits/route.ts"]
+      m8["lib/tutor-student-access.ts"]
+    m9["Code: model"]
+      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m12["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m13["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m14["prisma/schema.prisma"]
+    m15["Code: frontend"]
+      m16["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
+    m17["Stores"]
+      m18["User (PostgreSQL table)"]
+      m19["Course (PostgreSQL table)"]
+      m20["StudentStrengthWeakness (PostgreSQL table)"]
+      m21["AuditEvent (PostgreSQL table)"]
+      m22["Center (PostgreSQL table)"]
+    m23["Gaps"]
+      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-traits/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:9 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 | AuditEvent, Course, StudentStrengthWeakness, User | exact |
-| GET | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:86 | none found | StudentStrengthWeakness, User | exact |
+| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:14 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 | AuditEvent, Center, Course, StudentStrengthWeakness, User | exact |
+| GET | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:92 | none found | Center, StudentStrengthWeakness, User | exact |
 
 ## Pages
 
@@ -49,7 +52,9 @@ None found.
 | app/api/v1/student-traits/route.ts | router |
 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx | frontend |
 | lib/audit.ts | service |
+| lib/tutor-student-access.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
@@ -68,8 +73,8 @@ Start with `repolens analyze --query student-traits`. If you add runtime telemet
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:9 → AuditEvent → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/student-traits` | feature endpoint | no static caller found → GET /api/v1/student-traits → app/api/v1/student-traits/route.ts:86 → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:14 → AuditEvent → Center → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-traits` | feature endpoint | no static caller found → GET /api/v1/student-traits → app/api/v1/student-traits/route.ts:92 → Center → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

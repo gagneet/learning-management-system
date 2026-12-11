@@ -35,7 +35,8 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-stars.test.ts"
+        "tests/api/tutor-stars.test.ts",
+        "tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
     },

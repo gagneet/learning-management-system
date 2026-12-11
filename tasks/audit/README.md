@@ -32,7 +32,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
 | P0 | AUD-security-10 | Email change can't take over an account (owner, 2026-12-11): (a) staff can't change the email of anyone who already has a password: they change it themselves; plus a **super-admin reset**: the super admin can issue a set-password link for a person who has a password while email is off, shown once to the super admin, audited, and the person is told in the app | AUD-security-2 report (PR #221) | Done (2.9.0, PR #232) |
 | P1 | AUD-logic-2 | Paper-marked Level Test can't promote: the tutor's score is ignored (attempt stays PENDING) and releasing the mark saves only feedback; with AUD-security-6 an unmarked paper attempt also blocks a new one. Marking a paper Level Test sets the outcome and promotes on a pass | AUD-security-6 report (PR #226) | Todo |
-| Later | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | In review: PR #237 |
+| P1 | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | Done (2.10.0, PR #237) |
 | P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
 | P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
@@ -60,7 +60,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
 | P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; one prefix: `v1/homework` (the `academic/homework` routes and `/batch` are gone) ([slice](AUD-ui-1.md)) | simplify M1 | Done (2.9.0, PR #230) |
 | P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Done (2.9.0, PR #231) |
-| P1 | [AUD-ui-2b](AUD-ui-2b.md) | Tutors hand out prizes too (owner, 2026-12-11): `/dashboard/tutor/rewards`, centre-wide; the student's own tutors get the notice | AUD-ui-2 | In review: PR #236 |
+| P1 | [AUD-ui-2b](AUD-ui-2b.md) | Tutors hand out prizes too (owner, 2026-12-11): `/dashboard/tutor/rewards`, centre-wide; the student's own tutors get the notice | AUD-ui-2 | Done (2.10.0, PR #236) |
 | P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
 | P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |
 | P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |

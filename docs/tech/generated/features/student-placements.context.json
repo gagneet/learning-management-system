@@ -32,7 +32,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/bulk/route.ts",
-          "line": 25
+          "line": 30
         }
       ],
       "callers": [
@@ -42,6 +42,7 @@
         "AgeAssessmentHistory",
         "AssessmentAge",
         "AuditEvent",
+        "Center",
         "StudentAgeAssessment",
         "User"
       ],
@@ -241,6 +242,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
@@ -335,6 +340,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AgeLessonCompletion",
       "kind": "postgres_table"
     },
@@ -372,10 +381,6 @@
     },
     {
       "name": "PlatformSetting",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -457,10 +462,11 @@
         "static_chain": [
           "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:130",
           "POST /api/v1/student-placements/bulk",
-          "app/api/v1/student-placements/bulk/route.ts:25",
+          "app/api/v1/student-placements/bulk/route.ts:30",
           "AgeAssessmentHistory",
           "AssessmentAge",
           "AuditEvent",
+          "Center",
           "StudentAgeAssessment",
           "User"
         ],
@@ -468,12 +474,13 @@
           "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:130"
         ],
         "handler_locations": [
-          "app/api/v1/student-placements/bulk/route.ts:25"
+          "app/api/v1/student-placements/bulk/route.ts:30"
         ],
         "stores": [
           "AgeAssessmentHistory",
           "AssessmentAge",
           "AuditEvent",
+          "Center",
           "StudentAgeAssessment",
           "User"
         ],

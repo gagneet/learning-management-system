@@ -18,34 +18,35 @@ mindmap
       m8["lib/gamification-settings.ts"]
       m9["lib/gamification-utils.ts"]
       m10["lib/rewards/load.ts"]
-    m11["Code: model"]
-      m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m14["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m15["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
-      m16["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
-      m17["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m18["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m19["prisma/schema.prisma"]
-    m20["Code: frontend"]
-      m21["components/tutoring/GiveStar.tsx"]
-    m22["Stores"]
-      m23["TutorStar (PostgreSQL table)"]
+      m11["lib/tutor-student-access.ts"]
+    m12["Code: model"]
+      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m14["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m15["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m16["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
+      m17["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
+      m18["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m19["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m20["prisma/schema.prisma"]
+    m21["Code: frontend"]
+      m22["components/tutoring/GiveStar.tsx"]
+    m23["Stores"]
       m24["User (PostgreSQL table)"]
-      m25["XPTransaction (PostgreSQL table)"]
-      m26["GamificationProfile (PostgreSQL table)"]
-      m27["Center (PostgreSQL table)"]
-      m28["AuditEvent (PostgreSQL table)"]
-    m29["Gaps"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-stars/route.ts"]
+      m25["TutorStar (PostgreSQL table)"]
+      m26["Center (PostgreSQL table)"]
+      m27["XPTransaction (PostgreSQL table)"]
+      m28["GamificationProfile (PostgreSQL table)"]
+      m29["AuditEvent (PostgreSQL table)"]
+    m30["Gaps"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-stars/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:61 | none found | TutorStar, User | exact |
-| POST | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:22 | components/tutoring/GiveStar.tsx:28 | AuditEvent, Center, GamificationProfile, TutorStar, User, XPTransaction | exact |
+| GET | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:68 | none found | Center, TutorStar, User | exact |
+| POST | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:27 | components/tutoring/GiveStar.tsx:28 | AuditEvent, Center, GamificationProfile, TutorStar, User, XPTransaction | exact |
 
 ## Pages
 
@@ -61,6 +62,7 @@ None found.
 | lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
 | lib/rewards/load.ts | service |
+| lib/tutor-student-access.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
@@ -84,8 +86,8 @@ Start with `repolens analyze --query tutor-stars`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/tutor-stars` | feature endpoint | no static caller found → GET /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:61 → TutorStar → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/tutor-stars` | feature endpoint | components/tutoring/GiveStar.tsx:28 → POST /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:22 → AuditEvent → Center → GamificationProfile → TutorStar → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/tutor-stars` | feature endpoint | no static caller found → GET /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:68 → Center → TutorStar → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/tutor-stars` | feature endpoint | components/tutoring/GiveStar.tsx:28 → POST /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:27 → AuditEvent → Center → GamificationProfile → TutorStar → User → XPTransaction | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

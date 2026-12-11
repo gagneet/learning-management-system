@@ -12,7 +12,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 100
+          "line": 55
         }
       ],
       "callers": [
@@ -22,6 +22,7 @@
         "AuditEvent",
         "Award",
         "AwardRedemption",
+        "Center",
         "GamificationProfile",
         "Notification",
         "XPTransaction"
@@ -38,12 +39,13 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/route.ts",
-          "line": 7
+          "line": 13
         }
       ],
       "callers": [],
       "stores": [
         "AwardRedemption",
+        "Center",
         "User"
       ],
       "resolution": [
@@ -58,12 +60,13 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 21
+          "line": 26
         }
       ],
       "callers": [],
       "stores": [
-        "AwardRedemption"
+        "AwardRedemption",
+        "Center"
       ],
       "resolution": [
         "exact"
@@ -97,7 +100,15 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
       "layer": "model"
     },
     {
@@ -131,11 +142,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "AuditEvent",
+      "name": "AwardRedemption",
       "kind": "postgres_table"
     },
     {
-      "name": "AwardRedemption",
+      "name": "Award",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     },
     {
@@ -143,7 +158,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Award",
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -177,10 +192,11 @@
         "static_chain": [
           "components/rewards/RedemptionDecision.tsx:31",
           "PATCH /api/v1/award-redemptions/{id}",
-          "app/api/v1/award-redemptions/[id]/route.ts:100",
+          "app/api/v1/award-redemptions/[id]/route.ts:55",
           "AuditEvent",
           "Award",
           "AwardRedemption",
+          "Center",
           "GamificationProfile",
           "Notification",
           "XPTransaction"
@@ -189,12 +205,13 @@
           "components/rewards/RedemptionDecision.tsx:31"
         ],
         "handler_locations": [
-          "app/api/v1/award-redemptions/[id]/route.ts:100"
+          "app/api/v1/award-redemptions/[id]/route.ts:55"
         ],
         "stores": [
           "AuditEvent",
           "Award",
           "AwardRedemption",
+          "Center",
           "GamificationProfile",
           "Notification",
           "XPTransaction"
@@ -211,16 +228,18 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/award-redemptions",
-          "app/api/v1/award-redemptions/route.ts:7",
+          "app/api/v1/award-redemptions/route.ts:13",
           "AwardRedemption",
+          "Center",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/award-redemptions/route.ts:7"
+          "app/api/v1/award-redemptions/route.ts:13"
         ],
         "stores": [
           "AwardRedemption",
+          "Center",
           "User"
         ],
         "resolution": [
@@ -235,15 +254,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/award-redemptions/{id}",
-          "app/api/v1/award-redemptions/[id]/route.ts:21",
-          "AwardRedemption"
+          "app/api/v1/award-redemptions/[id]/route.ts:26",
+          "AwardRedemption",
+          "Center"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/award-redemptions/[id]/route.ts:21"
+          "app/api/v1/award-redemptions/[id]/route.ts:26"
         ],
         "stores": [
-          "AwardRedemption"
+          "AwardRedemption",
+          "Center"
         ],
         "resolution": [
           "exact"

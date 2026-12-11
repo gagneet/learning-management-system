@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/rewards-mastery.test.ts`, `tests/api/tutor-stars.test.ts` |
+| Test files | `tests/api/rewards-mastery.test.ts`, `tests/api/tutor-stars.test.ts`, `tests/api/tutor-student-scope.test.ts` |
 | Files in chain | 10 |
 
 ---

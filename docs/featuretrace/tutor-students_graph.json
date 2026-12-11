@@ -18,7 +18,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 1
+      "line_no": 4
     },
     {
       "file": "components/tutoring/LevelGapBar.tsx",
@@ -42,16 +42,17 @@
       "tag": "tutor-students",
       "layer": "service",
       "description": "Server check: is this one of the tutor's students (the same list as My Students)?",
-      "data_flow": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "data_flow": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id);",
       "related": [
         "lib/tutor-students.ts (tutorStudentWhere)",
+        "app/api/academic/centre-settings/tutor-student-scope/route.ts, components/TutorStudentScopeForm.tsx",
         "app/dashboard/tutor/students/[studentId]/page.tsx"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-access.test.ts"
+        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
     },
@@ -151,13 +152,19 @@
     },
     {
       "from": "lib/tutor-student-access.ts",
-      "to": "prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "to": "prisma.user.count(tutorStudentWhere ∧ id);",
       "type": "data_flow",
-      "label": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"
+      "label": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id);"
     },
     {
       "from": "lib/tutor-student-access.ts",
       "to": "lib/tutor-students.ts (tutorStudentWhere)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "app/api/academic/centre-settings/tutor-student-scope/route.ts, components/TutorStudentScopeForm.tsx",
       "type": "related",
       "label": ""
     },
