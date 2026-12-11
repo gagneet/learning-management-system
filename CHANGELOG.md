@@ -16,6 +16,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   submit no longer leaves a waiting attempt in the marking queue. The "moved up" notification now names the level the
   student was on, not the level they first started at. No migration, no re-seed.
 
+- A session that has ended keeps its students and its times (audit B-M2, B-M4, B-L9, AUD-security-5). Removing a student
+  (`DELETE /api/academic/sessions/[sessionId]/students/[studentId]`) deleted the enrolment with its outcomes, notes, work,
+  papers and the family's released report, even on a completed session. It now only undoes a booking: the session is
+  still Scheduled and the student has no work recorded; otherwise 409 with the reason. Adding a student to a Completed
+  or Cancelled session is refused (409). A tutor can no longer change the times or title of a Completed or Cancelled
+  session (that moved their own wrap-up deadline and changed the parent's report); a centre leader still can, audited.
+  Rules in `lib/tutoring/session-end.ts` (`enrolmentAddBlock`, `enrolmentRemoveBlock`, `endedSessionEditBlock`).
+
+### Performance
+- The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
+  browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
+  `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
+- Polls pause in a background tab (audit P-M4): the bell, Tutor Home, the live console, Supervisor Today, Today's
+  Sessions and the student session page skip their refresh while the tab is hidden, and refresh once when it is
+  shown again (`everyVisible` in `lib/visible-interval.ts`). A 401 still stops the bell.
+
+### Security
+- Invitation links can't take over an account that has a password (audit A-M1). `POST /api/v1/people/[id]/invite`
+  returned a working set-password link to the supervisor or centre admin whenever email wasn't sent, even for someone
+  who already signs in. Now the link comes back only for a person who has never set a password; once they have one, a new
+  link goes to their email only (409 while the site doesn't send email, 502 and the link cancelled if the send fails). The
+  person page says **Email a new link** for them.
+- The people import gives one message, "The parent's email is already in use." or "The student's email is already in
+  use.", for any address that belongs to someone of another role or centre, so a CSV can't probe where an address is used
+  (audit A-L8).
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.

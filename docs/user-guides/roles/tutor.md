@@ -13,7 +13,7 @@ and **Class Assessment**.
 
 ## Your Home
 
-Home is your workload at a glance. It refreshes itself every minute.
+Home is your workload at a glance. It refreshes itself every minute while its tab is showing. If you were away from the tab for longer than that, it refreshes as soon as you come back.
 
 - **Four tiles**: **Sessions today**, **Help requests** (with how long the longest has waited), **To mark** (and how
   many are past 48 hours) and **Need attention** (out of all your students). Each tile opens its list.
@@ -82,7 +82,7 @@ each worksheet.
    **Tutor console**. Press **Start session** again at the top of the console to go live.
 2. For an online or hybrid session, **Start video session** opens the video room. You still start and end the
    session in the console.
-3. The console updates itself every 15 seconds. At the top:
+3. The console updates itself every 15 seconds while its tab is showing. If you were away from the tab for longer than that, it updates as soon as you come back. At the top:
    - **Needs you now** lists students who need you, longest wait first, with **Go to seat** (or **Join video** for a
      student online).
    - **Room at a glance** counts students in each state.
