@@ -190,6 +190,7 @@ html.theme-gray:not(.dark) .text-red-600 { color: #b91c1c; }
 html.theme-gray:not(.dark) .text-yellow-600 { color: #854d0e; }
 html.theme-gray:not(.dark) .text-purple-600 { color: #6b21a8; }
 html.theme-gray:not(.dark) .text-indigo-600 { color: #4338ca; }
+html.theme-gray:not(.dark) .text-role-student { color: #0a6a73; }   /* role teal is 4.25:1 on Gray surfaces; this is ≥ 4.5:1 */
 
 /*
  * UX-5 touch baseline (WCAG 2.5.5 / Apple HIG 44pt): on touch screens every button, field and
