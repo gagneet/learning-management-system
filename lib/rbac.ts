@@ -265,6 +265,8 @@ const RolePermissions: Record<Role, string[]> = {
     // Operations
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_OWN,
+    // AUD-ui-2b (owner, 2026-12-11): tutors hand prizes out or turn them down too (any student in the centre, see redemptionWhere)
+    Permissions.REWARD_REDEMPTION_DECIDE,
   ],
 
   // Marks queued work against rubrics; no classes, sessions, money or user admin.

@@ -56,18 +56,29 @@ never taken back when a mark is moderated. Archived (course-era) badges are no l
 
 #### POST /api/v1/awards/[id]/redeem
 Spend points on a centre prize. Takes one from stock, writes a PENDING `AwardRedemption` and deducts the points in one
-transaction; audited. Tells the centre's active admins and supervisors (`REDEMPTION_WAITING`, settled on the decision).
+transaction; audited. Tells the centre's active admins and supervisors, and the student's own tutors (a course they teach or
+a session they run; AUD-ui-2b) (`REDEMPTION_WAITING`, settled for everyone told on the decision).
 `404` while the centre's prize shop is closed; `400` for an archived prize, too few points or no stock.
 
 **Authorization:** permission `REWARD_REDEEM`: STUDENT (themselves), CENTER_ADMIN (body `{ "studentId": "…" }`, same centre), SUPER_ADMIN.
 
-#### GET /api/v1/award-redemptions, GET /api/v1/award-redemptions/[id]
-Students see their own, parents their children's, staff their centre's (another centre's id: `404`). List filters: `studentId`, `awardId`, `fulfilled`.
+#### GET /api/v1/award-redemptions
+Students see their own, parents their children's, staff the students `studentReadWhere` allows (their centre; a tutor only
+their own while the centre has "Tutors see only their own students" on, AUD-logic-3). A `studentId` outside that: `404`.
+List filters: `studentId`, `awardId`, `fulfilled`.
+
+#### GET /api/v1/award-redemptions/[id] (changed, AUD-logic-3)
+Only `REWARD_REDEMPTION_DECIDE` holders and the student who chose it; assessors, finance admins and parents get `403` (it
+carries the student's email). Read through `redemptionWhere`: another centre's, or another tutor's student's while the switch
+is on, is `404`.
 
 #### PATCH /api/v1/award-redemptions/[id]
-Decide a PENDING redemption (AUD-ui-2, screen **Rewards to hand out** at `/dashboard/supervisor/rewards`).
+Decide a PENDING redemption (AUD-ui-2, screen **Rewards to hand out** at `/dashboard/supervisor/rewards`, and for tutors at
+`/dashboard/tutor/rewards`, AUD-ui-2b).
 
-**Authorization:** permission `REWARD_REDEMPTION_DECIDE`: CENTER_ADMIN, CENTER_SUPERVISOR (own centre), SUPER_ADMIN.
+**Authorization:** permission `REWARD_REDEMPTION_DECIDE`: CENTER_ADMIN, CENTER_SUPERVISOR, TEACHER (any student in their
+centre, or only their own while the centre has "Tutors see only their own students" on; `redemptionWhere` in
+`lib/rewards/redemptions.ts`), SUPER_ADMIN.
 
 **Request Body:** `{ "status": "FULFILLED", "notes": "optional" }` or `{ "status": "REJECTED", "notes": "reason (required, ≤ 500)" }`
 
@@ -687,8 +698,9 @@ day."); it is stored as 23:59 that day in the centre's zone. A `TEACHER` may set
 (`tutorStudentWhere`); leaders for any active student of the centre. Any other student → 404. Every exercise must be active
 and usable by the centre (`usableExerciseWhere`), else 404. Creates one `HomeworkAssignment` per student (`exerciseId` = the
 first exercise, `totalMaxScore` = the sum) with one `HomeworkExercise` row per exercise (`order` 0, 1, …). One audit row per
-assignment; each student gets one `HOMEWORK_ASSIGNED` notification (link `/dashboard/student/homework`). Parents are not
-notified. Response 201 `{ data: { count, ids } }`. Parent, student, assessor or finance admin → 403.
+assignment; each student gets one `HOMEWORK_ASSIGNED` notification (link `/dashboard/student/homework`), and each student's
+parent (`User.parentId`, not deactivated) one `CHILD_HOMEWORK_ASSIGNED` per child (link `/dashboard/parent`; NOT-11). No parent,
+or a deactivated one → no parent notice. The notices never fail the request. Response 201 `{ data: { count, ids } }`. Parent, student, assessor or finance admin → 403.
 
 #### GET /api/v1/homework · GET /api/v1/homework/[id] · PATCH /api/v1/homework/[id]
 Unchanged, apart from PATCH checking `HOMEWORK_MANAGE` (the same roles as before). AUD-logic-3: for staff, the list
@@ -703,7 +715,7 @@ only on the server by `notify()` / `notifyAll()` (`lib/notifications-db.ts`), fr
 with `POST /api/notifications/[id]/read`, all with `POST /api/notifications/read-all`; `GET` and `DELETE` are unchanged.
 
 #### Notification `type`
-Every type has an in-app `link`. `HOMEWORK_ASSIGNED` (AUD-ui-1): a tutor set homework. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
+Every type has an in-app `link`. `HOMEWORK_ASSIGNED` (AUD-ui-1): a tutor set homework. `CHILD_HOMEWORK_ASSIGNED` (NOT-11): the same, to the child's parent. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
 `SESSION_CANCELLED`, `PARENT_MESSAGE`, `TUTOR_NOTE`, `GOAL_ACHIEVED`, `AWARD_REDEEMED`, `AWARD_FULFILLED`.
 
 ---

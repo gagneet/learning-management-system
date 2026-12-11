@@ -32,6 +32,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
   CHILD_REDEMPTION_DECIDED: Gift,
   PASSWORD_RESET_ISSUED: KeyRound,
   HOMEWORK_ASSIGNED: NotebookPen,
+  CHILD_HOMEWORK_ASSIGNED: NotebookPen,
 };
 
 /** Older rows may carry a type that is no longer sent: they get the bell. */

@@ -8,6 +8,7 @@
 // Data flow: AssignHomeworkForm → POST /api/v1/homework → homeworkFields → tutorStudentWhere + usableExerciseWhere → HomeworkAssignment + HomeworkExercise → auditCreate → notifyAll (centre-scoped)
 // Related: lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx
 // Tests: tests/api/homework-assign.test.ts
+// NOT-11: each student's active parent is told too (CHILD_HOMEWORK_ASSIGNED, one per child), in the same notifyAll.
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
@@ -187,7 +188,7 @@ export async function POST(request: NextRequest) {
   // A tutor sets homework for their own students (My Students); centre leaders for any active student of the centre.
   const scope: Prisma.UserWhereInput = user.role === "TEACHER" ? tutorStudentWhere(user.id, centreId) : { role: "STUDENT", centerId: centreId };
   const [students, exercises] = await Promise.all([
-    prisma.user.findMany({ where: { AND: [scope, { id: { in: studentIds }, deactivatedAt: null }] }, select: { id: true, name: true } }),
+    prisma.user.findMany({ where: { AND: [scope, { id: { in: studentIds }, deactivatedAt: null }] }, select: { id: true, name: true, parent: { select: { id: true, deactivatedAt: true } } } }),
     prisma.exercise.findMany({
       where: { id: { in: exerciseIds }, isActive: true, AND: [usableExerciseWhere(centreId)] },
       select: { id: true, title: true, maxScore: true },
@@ -225,7 +226,15 @@ export async function POST(request: NextRequest) {
   );
   const first = byId.get(exerciseIds[0])!;
   const message = { tutorName: user.name ?? "Your tutor", exerciseTitle: first.title, more: exerciseIds.length - 1, due: formatInZone(dueDate, tz, "dayDate") };
-  await notifyAll(created.map((h) => createNotification("HOMEWORK_ASSIGNED", h.studentId, { ...message, homeworkId: h.id })));
+  const studentById = new Map(students.map((s) => [s.id, s]));
+  await notifyAll(created.flatMap((h) => {
+    const student = studentById.get(h.studentId);
+    const parent = student?.parent?.deactivatedAt === null ? student.parent : null;
+    return [
+      createNotification("HOMEWORK_ASSIGNED", h.studentId, { ...message, homeworkId: h.id }),
+      ...(parent ? [createNotification("CHILD_HOMEWORK_ASSIGNED", parent.id, { ...message, studentName: student?.name ?? "your child", homeworkId: h.id })] : []),
+    ];
+  }));
 
   return NextResponse.json({ data: { count: created.length, ids: created.map((h) => h.id) } }, { status: 201 });
 }

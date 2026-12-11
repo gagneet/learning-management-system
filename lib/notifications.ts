@@ -42,7 +42,9 @@ export type NotificationType =
   // AUD-security-10: the super admin issued a set-password link for this person (they are told in the app)
   | 'PASSWORD_RESET_ISSUED'
   // AUD-ui-1: a tutor sets homework (each student told once, however many exercises)
-  | 'HOMEWORK_ASSIGNED';
+  | 'HOMEWORK_ASSIGNED'
+  // NOT-11: the same homework, one notice per child to the child's parent (informational)
+  | 'CHILD_HOMEWORK_ASSIGNED';
 
 /**
  * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
@@ -211,7 +213,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     type: 'REDEMPTION_WAITING',
     title: 'Prize to hand out',
     getMessage: (data) => `${data.studentName} chose "${data.awardName}" for ${data.points} Mastery points.`,
-    getLink: () => '/dashboard/supervisor/rewards',
+    getLink: (data) => (data.tutor ? '/dashboard/tutor/rewards' : '/dashboard/supervisor/rewards'),
     priority: 'MEDIUM',
   },
   REDEMPTION_DECIDED: {
@@ -249,6 +251,15 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
       `${data.tutorName} set "${data.exerciseTitle}"${Number(data.more) > 0 ? ` and ${data.more} more` : ""}. It's due ${data.due}.`,
     getLink: () => "/dashboard/student/homework",
     priority: 'MEDIUM',
+  },
+  // Parents have no homework page yet: the dashboard shows the term's homework count for the chosen child.
+  CHILD_HOMEWORK_ASSIGNED: {
+    type: 'CHILD_HOMEWORK_ASSIGNED',
+    title: 'Homework set',
+    getMessage: (data) =>
+      `${data.tutorName} set "${data.exerciseTitle}"${Number(data.more) > 0 ? ` and ${data.more} more` : ""} for ${data.studentName}. It's due ${data.due}.`,
+    getLink: () => "/dashboard/parent",
+    priority: 'LOW',
   },
 };
 

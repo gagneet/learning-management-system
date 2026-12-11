@@ -3,7 +3,7 @@
 // Layer: frontend
 // Data flow: Rewards to hand out → PATCH /api/v1/award-redemptions/[id] → router.refresh (centre-scoped)
 // Related: app/api/v1/award-redemptions/[id]/route.ts
-//          app/dashboard/supervisor/rewards/page.tsx
+//          components/rewards/RewardsToHandOut.tsx
 // Tests: tests/api/award-redemptions.test.ts
 import { useState } from "react";
 import { useRouter } from "next/navigation";

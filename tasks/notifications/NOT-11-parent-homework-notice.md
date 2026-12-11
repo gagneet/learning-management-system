@@ -1,7 +1,8 @@
-# NOT-11 Tell parents when homework is set (deferred)
+# NOT-11 Tell parents when homework is set
 
-**Status (2026-12-11):** Deferred by the owner: "no parent notice for now". Raised by AUD-ui-1 (PR #230), which tells
-each student once with `HOMEWORK_ASSIGNED` (`app/api/v1/homework/route.ts`).
+**Status (2026-12-11):** In review: PR #235. Deferred earlier the same day; the owner then decided: "Yes, for Parents, they
+should get a notification for the homework." Raised by AUD-ui-1 (PR #230), which tells each student once with
+`HOMEWORK_ASSIGNED` (`app/api/v1/homework/route.ts`).
 
 ## Why
 - Parents of younger students run homework at home: the child may not read the bell, and the parent finds out at
@@ -9,21 +10,26 @@ each student once with `HOMEWORK_ASSIGNED` (`app/api/v1/homework/route.ts`).
 - Parents already pay for the tutoring and see reports; knowing what was set (and when it's due) is the most
   frequent useful thing a parent could be told.
 
-## Why not now
+## Why it was deferred at first
 - Parents are told about reports, badges and prizes, not each piece of work. One notice per homework could be
   noisy for a family with several children and weekly homework.
 - It is worth deciding together with a parent notification setting (on/off, or a weekly summary), which doesn't
   exist yet, and with email (NOT-7, after SMTP at go-live).
 
-## Decide before building
-1. Every homework, only for students under an age band (e.g. 5–8 and 9–13), or a weekly summary instead?
-2. Should parents be told when homework is overdue (not handed in by the due day)? That needs a job (OPS-2 timers).
-3. Per-parent opt-out?
+## Decided (owner, 2026-12-11)
+1. Every homework, all ages, one notice per child per assignment. No weekly summary.
+2. Overdue reminder: later (needs a job, OPS-2 timers).
+3. Per-parent opt-out: later (no parent notification settings exist yet).
+
+## Later
+- Overdue reminder to the parent when homework isn't handed in by the due day (a timer job).
+- A parent setting to turn homework notices off, or get a weekly summary instead.
+- A parent homework view: today the link is `/dashboard/parent` (the overview shows the term's homework count for the
+  chosen child); there is no parent homework page, and the child shown is the one picked in the header, not the one named.
 
 ## What and how
 - New template `CHILD_HOMEWORK_ASSIGNED` in `lib/notifications.ts` (informational, LOW): "<tutor> set <title> (and
-  N more) for <child>. It's due <day>." Link: the parent's child view (`/dashboard/parent`; a homework section if
-  one is built). Icon `NotebookPen` in `components/notification-icons.ts`. Classify it in this folder's README
+  N more) for <child>. It's due <day>." Link: `/dashboard/parent` (no parent homework page exists yet). Icon `NotebookPen` in `components/notification-icons.ts`. Classify it in this folder's README
   (informational, never settles).
 - Sent from the same place as the student notice in `POST /api/v1/homework`, with `notifyAll()` from
   `lib/notifications-db.ts`, once per parent per assignment batch (a parent with two children in the same batch gets

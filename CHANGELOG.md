@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   record, homework, goals, notes, traits, stars, assessments, Level Test attempts, prize redemptions and sessions answer
   404 or drop out of lists. Leaders and the assessor always see every student. One guard (`studentReadWhere` /
   `canReadStudent`, `lib/tutor-student-access.ts`); the change is audited. No migration (`Center.settings`).
+- Tutors hand out prizes too (AUD-ui-2b, owner 2026-12-11): **Rewards to hand out** at `/dashboard/tutor/rewards` (tutor
+  menu), the same screen as the centre's, for any student in the centre. The student's own tutors (a course they teach, a
+  session they run) get the **Prize to hand out** notice; other tutors don't. Same rules: one decision, a reason to turn
+  down, points back once, audited, student and parent told.
+- Notifications: parents get **Homework set** when a tutor sets homework for their child, one per child, naming the first
+  exercise, how many more and the due day (NOT-11). It opens the parent overview. No opt-out or overdue reminder yet.
 
 ## [2.9.0] - 2026-12-11
 

@@ -17,6 +17,8 @@ import { GET as listGoals } from "@/app/api/v1/student-goals/route";
 import { GET as readNote } from "@/app/api/v1/tutor-notes/[id]/route";
 import { GET as readTraits } from "@/app/api/v1/student-traits/route";
 import { GET as listRedemptions } from "@/app/api/v1/award-redemptions/route";
+import { GET as readRedemption, PATCH as decideRedemption } from "@/app/api/v1/award-redemptions/[id]/route";
+import { redemptionWhere } from "@/lib/rewards/redemptions";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -26,7 +28,7 @@ vi.mock("@/lib/prisma", () => ({
     studentGoal: { findMany: vi.fn(), count: vi.fn() },
     tutorNote: { findUnique: vi.fn() },
     studentStrengthWeakness: { findMany: vi.fn() },
-    awardRedemption: { findMany: vi.fn() },
+    awardRedemption: { findMany: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
   },
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -193,5 +195,39 @@ describe("routes use the guard", () => {
     expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where.student).toEqual(tutorStudentWhere("t1", "c1"));
     m(prisma.user.count).mockResolvedValue(0);
     expect((await listRedemptions(get("/api/v1/award-redemptions?studentId=s9"))).status).toBe(404);
+  });
+
+  it("rewards to hand out: switch on → a tutor's redemption filter is their own students; leaders keep the centre", async () => {
+    switchOn(true);
+    expect(await redemptionWhere(user("TEACHER"))).toEqual({ student: tutorStudentWhere("t1", "c1") });
+    expect(await redemptionWhere(user("CENTER_SUPERVISOR"))).toEqual({ student: { role: "STUDENT", centerId: "c1" } });
+  });
+
+  it("deciding another tutor's student's prize with the switch on → 404, nothing changes", async () => {
+    switchOn(true);
+    as("TEACHER");
+    m(prisma.awardRedemption.findFirst).mockResolvedValue(null);
+    const res = await decideRedemption(new NextRequest("http://x/api", { method: "PATCH", body: JSON.stringify({ status: "FULFILLED" }) }), { params: Promise.resolve({ id: "r9" }) });
+    expect(res.status).toBe(404);
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r9", student: tutorStudentWhere("t1", "c1") });
+    expect(prisma.awardRedemption.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("GET one redemption: assessors, finance admins and parents → 403; a tutor reads through redemptionWhere; a student their own", async () => {
+    const params = { params: Promise.resolve({ id: "r1" }) };
+    for (const role of ["ASSESSOR", "FINANCE_ADMIN", "PARENT"]) {
+      as(role);
+      expect((await readRedemption(get("/api/v1/award-redemptions/r1"), params)).status, role).toBe(403);
+    }
+    expect(prisma.awardRedemption.findFirst).not.toHaveBeenCalled();
+    switchOn(true);
+    as("TEACHER");
+    m(prisma.awardRedemption.findFirst).mockResolvedValueOnce(null);
+    expect((await readRedemption(get("/api/v1/award-redemptions/r1"), params)).status).toBe(404);
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[0][0].where).toEqual({ id: "r1", student: tutorStudentWhere("t1", "c1") });
+    as("STUDENT");
+    m(prisma.awardRedemption.findFirst).mockResolvedValueOnce({ id: "r1" });
+    expect((await readRedemption(get("/api/v1/award-redemptions/r1"), params)).status).toBe(200);
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[1][0].where).toEqual({ id: "r1", student: { role: "STUDENT", id: "t1" } });
   });
 });
