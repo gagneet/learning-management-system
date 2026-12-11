@@ -25,6 +25,7 @@ domain and production:
 - First organisation and centres created by the super admin (needs a create-centre screen writing `settings.demo: false`);
   the super admin password set by the owner.
 - Email (OPS-4) set up with the new domain.
+- Legal claims on `/privacy` and `/terms` checked ([OPS-20](OPS-20-privacy-claims-before-production.md)).
 Until then no real organisation's data goes in: the demo logins, including the super admin, are public.
 
 ## Follow-up after the 2.6.0 re-seed

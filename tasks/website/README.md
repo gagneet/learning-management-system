@@ -91,4 +91,4 @@ Signed-in pages: the rest of review 3 (finance and centre admin walkthroughs, gr
   `/gdpr` removed; `/privacy` "Your rights" (`#rights`) covers access (APP 12) and correction (APP 13) under the
   Privacy Act 1988 and how to ask; the footer's "Your privacy rights" links there. Audit logs: "kept for at least
   7 years" (financial records) on `/privacy` and `/terms`. `public/aether-learn.png` deleted.
-- Still open: `/privacy` section 8 says "We comply with COPPA" (a US law), a compliance claim left for the owner.
+- `/privacy` section 8 says "We comply with COPPA" (a US law). Owner, 2026-12-11: keep it on the demo; checked before production in [OPS-20](../ops/OPS-20-privacy-claims-before-production.md).
