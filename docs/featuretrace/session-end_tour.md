@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/session-end.test.ts`, `tests/api/session-end.test.ts, tests/api/session-reopen.test.ts` |
+| Test files | `tests/api/session-end.test.ts`, `tests/api/session-end.test.ts, tests/api/session-reopen.test.ts, tests/api/session-ended-edits.test.ts` |
 | Files in chain | 4 |
 
 ---

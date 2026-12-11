@@ -42,7 +42,7 @@
       "tag": "todays-sessions",
       "layer": "frontend",
       "description": "Re-renders a server page on an interval (router.refresh keeps scroll and open <details>).",
-      "data_flow": "",
+      "data_flow": "everyVisible → router.refresh() of the page's own server render (scope = the page's)",
       "related": [],
       "toggle": null,
       "collections": [],
@@ -249,6 +249,12 @@
       "to": "app/dashboard/tutor/page.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "components/AutoRefresh.tsx",
+      "to": "router.refresh() of the page's own server render (scope = the page's)",
+      "type": "data_flow",
+      "label": "everyVisible → router.refresh() of the page's own server render (scope = the page's)"
     },
     {
       "from": "components/tutoring/ResolveSession.tsx",

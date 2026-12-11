@@ -54,7 +54,7 @@
 
 **Related files:**
 - `lib/tutoring/console.ts (studentState, sortByNeed, studentLocation, waitMinutes — the console's own rules)`
-- `lib/tutoring/workspace.ts (currentPlanItem)`
+- `lib/tutoring/plan-item.ts (currentPlanItem)`
 - `app/dashboard/tutor/sessions/[id]/video/page.tsx`
 - `components/session/MultiStudentSessionPage.tsx`
 

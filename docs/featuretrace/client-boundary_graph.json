@@ -1,7 +1,7 @@
 {
   "tag": "client-boundary",
   "generated_by": "repolens featuretrace map",
-  "node_count": 1,
+  "node_count": 2,
   "nodes": [
     {
       "file": "tests/api/client-boundary.test.ts",
@@ -15,6 +15,19 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/client-boundary.test.ts",
+      "tag": "client-boundary",
+      "layer": "unknown",
+      "description": "AUD-performance-1 (P-M1): nor may it reach the Skill Map data (~500 KB raw, ~156 KB gzip).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
     }
   ],
   "edges": [

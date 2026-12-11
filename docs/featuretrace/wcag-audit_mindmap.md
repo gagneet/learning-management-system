@@ -7,6 +7,10 @@
 mindmap
   root((wcag-audit))
     m1["🧪 Test"]
-      m2["a11y.spec.ts"]
-        m3["E2E: axe-core WCAG 2.2 AA checks on each role's main pages, …"]
+      m2["a11y-focus.spec.ts"]
+        m3["E2E (AUD-wcag-1): the focus ring reads at 3:1 in Light, Gray…"]
+      m4["a11y.spec.ts"]
+        m5["E2E: axe-core WCAG 2.2 AA checks on each role's main pages, …"]
+      m6["focus-visible.test.ts"]
+        m7["AUD-wcag-1: one solid focus ring (role ink; role pill on dar…"]
 ```

@@ -176,15 +176,16 @@
       "tag": "notifications",
       "layer": "service",
       "description": "R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.",
-      "data_flow": "GET /api/notifications every `every` ms → onData; 401 → stop + onUnauthorised (global)",
+      "data_flow": "GET /api/notifications every `every` ms while visible → onData; 401 → stop + onUnauthorised (global)",
       "related": [
-        "components/NotificationProvider.tsx"
+        "components/NotificationProvider.tsx",
+        "lib/visible-interval.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/consistency.test.ts"
+        "tests/api/consistency.test.ts, tests/api/visible-interval.test.ts"
       ],
       "line_no": 1
     },
@@ -217,7 +218,8 @@
         "lib/notifications-db.ts (the only writer)",
         "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
         "lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)",
-        "lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)"
+        "lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)",
+        "lib/rewards/redemptions.ts (AUD-ui-2: REDEMPTION_WAITING, REDEMPTION_DECIDED, CHILD_REDEMPTION_DECIDED)"
       ],
       "toggle": null,
       "collections": [],
@@ -580,7 +582,7 @@
       "from": "lib/notification-poll.ts",
       "to": "onData; 401",
       "type": "data_flow",
-      "label": "GET /api/notifications every `every` ms → onData; 401"
+      "label": "GET /api/notifications every `every` ms while visible → onData; 401"
     },
     {
       "from": "lib/notification-poll.ts",
@@ -591,6 +593,12 @@
     {
       "from": "lib/notification-poll.ts",
       "to": "components/NotificationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "lib/visible-interval.ts",
       "type": "related",
       "label": ""
     },
@@ -651,6 +659,12 @@
     {
       "from": "lib/notifications.ts",
       "to": "lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "lib/rewards/redemptions.ts (AUD-ui-2: REDEMPTION_WAITING, REDEMPTION_DECIDED, CHILD_REDEMPTION_DECIDED)",
       "type": "related",
       "label": ""
     },

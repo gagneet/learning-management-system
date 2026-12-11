@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 118
+          "line": 124
         }
       ],
       "callers": [],
@@ -33,7 +33,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 248
+          "line": 255
         }
       ],
       "callers": [
@@ -86,7 +86,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 120
+          "line": 117
         }
       ],
       "callers": [],
@@ -125,7 +125,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 30
+          "line": 36
         }
       ],
       "callers": [],
@@ -304,14 +304,14 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:118",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:124",
           "AgePromotionAttempt",
           "AgePromotionTest",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:118"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:124"
         ],
         "stores": [
           "AgePromotionAttempt",
@@ -330,7 +330,7 @@
         "static_chain": [
           "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146",
           "POST /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:248",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:255",
           "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgePromotionAttempt",
@@ -346,7 +346,7 @@
           "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146"
         ],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:248"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:255"
         ],
         "stores": [
           "AgeAssessmentHistory",
@@ -400,13 +400,13 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:120",
+          "app/api/v1/promotion-tests/[id]/route.ts:117",
           "AgePromotionTest",
           "AuditEvent"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:120"
+          "app/api/v1/promotion-tests/[id]/route.ts:117"
         ],
         "stores": [
           "AgePromotionTest",
@@ -446,12 +446,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:30",
+          "app/api/v1/promotion-tests/[id]/route.ts:36",
           "AgePromotionTest"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:30"
+          "app/api/v1/promotion-tests/[id]/route.ts:36"
         ],
         "stores": [
           "AgePromotionTest"

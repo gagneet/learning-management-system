@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/tutoring-workspace.test.ts` |
-| Files in chain | 5 |
+| Files in chain | 6 |
 
 ---
 
@@ -58,12 +58,27 @@
 - `app/dashboard/student/session/[sessionId]/page.tsx`
 - `components/tutoring/StudentWorkspace.tsx`
 - `lib/tutoring/plan.ts`
+- `lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)`
+
+---
+
+### 🏛 Domain Layer
+
+**Step 4** — `lib/tutoring/plan-item.ts`
+
+> AUD-performance-1 (P-M1): the plan's "now" item, pure and import-free so client code can use it.
+
+**Data flow:** a session plan's items (already loaded, centre-scoped) → currentPlanItem → console checklist, student home, video tiles
+
+**Related files:**
+- `lib/tutoring/workspace.ts (server loader; keeps lessonPlanOf and the curriculum out of the browser)`
+- `tests/api/client-boundary.test.ts (no client file reaches the Skill Map data)`
 
 ---
 
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/tutoring-workspace.test.ts`
+**Step 5** — `tests/api/tutoring-workspace.test.ts`
 
 > TC-6: a student sees only their own session plan, with the item to work on now.
 
@@ -75,7 +90,7 @@
 
 ---
 
-**Step 5** — `tests/tutoring-workspace.spec.ts`
+**Step 6** — `tests/tutoring-workspace.spec.ts`
 
 > E2E: a student works through their own plan, asks for help, and can't open another's.
 

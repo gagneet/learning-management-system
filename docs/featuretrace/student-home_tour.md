@@ -110,7 +110,7 @@
 **Related files:**
 - `lib/student-home-data.ts`
 - `app/dashboard/student/page.tsx`
-- `lib/tutoring/workspace.ts (currentPlanItem)`
+- `lib/tutoring/plan-item.ts (currentPlanItem)`
 - `lib/tutoring/levels.ts (students see Year levels only)`
 
 ---

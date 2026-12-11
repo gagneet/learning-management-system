@@ -8,7 +8,7 @@ mindmap
   root((tutor-my-day))
     m1["🖥 Frontend"]
       m2["MyDayClient.tsx"]
-        m3["Keeps My Day live: re-reads the day every 60 s and loads the…"]
+        m3["Keeps My Day live: re-reads the day every 60 s (not while th…"]
       m4["MyDayView.tsx"]
         m5["Tutor Home layout (no hooks): header, four stat tiles, up ne…"]
     m6["🔌 Router"]

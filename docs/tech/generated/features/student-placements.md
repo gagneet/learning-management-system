@@ -87,12 +87,12 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:13 | none found | StudentAgeAssessment, User | exact |
-| POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:25 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:122 | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
+| POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:25 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:130 | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
 | GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:21 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
 | POST | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:128 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
-| GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:10 | none found | StudentAgeAssessment | exact |
+| GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:16 | none found | StudentAgeAssessment | exact |
 | POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273 | AcademicProfile, AgeAssessmentHistory, AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, AttendanceRecord, AuditEvent, BadgeAward, BadgeDefinition, CatchUpPackage, Center, GamificationProfile, Notification, PlatformSetting, SessionOutcome, StudentAgeAssessment, User, WorkMark, XPTransaction | exact |
-| PATCH | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:193 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment | exact |
+| PATCH | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:201 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment | exact |
 
 ## Pages
 
@@ -155,12 +155,12 @@ Start with `repolens analyze --query student-placements`. If you add runtime tel
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/v1/student-placements` | feature endpoint | no static caller found → GET /api/v1/student-placements → app/api/v1/student-placements/route.ts:13 → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:122 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:25 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:130 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:25 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:21 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements` | feature endpoint | no static caller found → POST /api/v1/student-placements → app/api/v1/student-placements/route.ts:128 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:10 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:16 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 → AcademicProfile → AgeAssessmentHistory → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → AuditEvent → BadgeAward → BadgeDefinition → CatchUpPackage → Center → GamificationProfile → Notification → PlatformSetting → SessionOutcome → StudentAgeAssessment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/student-placements/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:193 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/student-placements/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:201 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

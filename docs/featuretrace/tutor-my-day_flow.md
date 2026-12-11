@@ -7,7 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_tutor__home_MyDayClient_tsx["MyDayClient.tsx<br/><small>Keeps My Day live: re-reads the day every 60 s and…</small>"]
+        n_app_dashboard_tutor__home_MyDayClient_tsx["MyDayClient.tsx<br/><small>Keeps My Day live: re-reads the day every 60 s (no…</small>"]
         n_app_dashboard_tutor__home_MyDayView_tsx["MyDayView.tsx<br/><small>Tutor Home layout (no hooks): header, four stat ti…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d

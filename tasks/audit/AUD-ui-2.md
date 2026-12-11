@@ -1,6 +1,6 @@
 # AUD-ui-2: Rewards to hand out (reward redemptions)
 
-Status: In review: PR #231
+Status: Done (2.9.0, PR #231)
 
 ## Goal
 Centre staff hand out, or turn down, the prizes students choose with their Mastery points. Owner decision (AUD-simplify-3):

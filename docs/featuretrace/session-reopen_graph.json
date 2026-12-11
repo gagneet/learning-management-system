@@ -40,7 +40,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/session-end.test.ts, tests/api/session-reopen.test.ts"
+        "tests/api/session-end.test.ts, tests/api/session-reopen.test.ts, tests/api/session-ended-edits.test.ts"
       ],
       "line_no": 2
     },

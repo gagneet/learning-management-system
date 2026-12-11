@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.8.1",
+    "version": "2.9.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -1350,271 +1350,6 @@
         ]
       }
     },
-    "/api/academic/homework": {
-      "get": {
-        "operationId": "get_api_academic_homework",
-        "summary": "Handled by GET (app/api/academic/homework/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/academic/homework/route.ts",
-          "line": 18
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "HomeworkAssignment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "response schema"
-        ]
-      },
-      "post": {
-        "operationId": "post_api_academic_homework",
-        "summary": "Handled by POST (app/api/academic/homework/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/academic/homework/route.ts",
-          "line": 158
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Course",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Exercise",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "HomeworkAssignment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentSessionEnrollment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/academic/homework/batch": {
-      "post": {
-        "operationId": "post_api_academic_homework_batch",
-        "summary": "Handled by POST (app/api/academic/homework/batch/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/academic/homework/batch/route.ts",
-          "line": 24
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Course",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Exercise",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "HomeworkAssignment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentSessionEnrollment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/academic/homework/{id}": {
-      "get": {
-        "operationId": "get_api_academic_homework_id",
-        "summary": "Handled by GET (app/api/academic/homework/[id]/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 21
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "HomeworkAssignment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "response schema"
-        ]
-      },
-      "patch": {
-        "operationId": "patch_api_academic_homework_id",
-        "summary": "Handled by PATCH (app/api/academic/homework/[id]/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "PATCH",
-          "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 146
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "GamificationProfile",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "HomeworkAssignment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "WorkMark",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "XPTransaction",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
     "/api/academic/paper-work": {
       "post": {
         "operationId": "post_api_academic_paper_work",
@@ -2246,7 +1981,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 30
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
@@ -2293,7 +2028,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 153
+          "line": 155
         },
         "x-repolens-resolution": [
           "exact"
@@ -2584,7 +2319,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 24
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -2631,7 +2366,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 116
+          "line": 119
         },
         "x-repolens-resolution": [
           "exact"
@@ -2708,7 +2443,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 187
+          "line": 193
         },
         "x-repolens-resolution": [
           "exact"
@@ -2766,7 +2501,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 11
+          "line": 17
         },
         "x-repolens-resolution": [
           "exact"
@@ -3196,7 +2931,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/_home/MyDayClient.tsx:42"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:44"
         ],
         "x-repolens-stores": [
           {
@@ -6168,7 +5903,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/route.ts",
-          "line": 6
+          "line": 7
         },
         "x-repolens-resolution": [
           "exact"
@@ -6216,7 +5951,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 13
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
@@ -6259,12 +5994,14 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 92
+          "line": 100
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/rewards/RedemptionDecision.tsx:31"
+        ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
@@ -6280,6 +6017,10 @@
           },
           {
             "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
             "kind": "postgres_table"
           },
           {
@@ -6548,7 +6289,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/awards/[id]/redeem/route.ts",
-          "line": 23
+          "line": 20
         },
         "x-repolens-resolution": [
           "exact"
@@ -6575,6 +6316,10 @@
           },
           {
             "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
             "kind": "postgres_table"
           },
           {
@@ -7110,6 +6855,218 @@
         ]
       }
     },
+    "/api/v1/homework": {
+      "get": {
+        "operationId": "get_api_v1_homework",
+        "summary": "Handled by GET (app/api/v1/homework/route.ts)",
+        "tags": [
+          "homework"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/homework/route.ts",
+          "line": 30
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "homework",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_homework",
+        "summary": "Handled by POST (app/api/v1/homework/route.ts)",
+        "tags": [
+          "homework"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/homework/route.ts",
+          "line": 170
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx:57"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "homework",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/homework/{id}": {
+      "get": {
+        "operationId": "get_api_v1_homework_id",
+        "summary": "Handled by GET (app/api/v1/homework/[id]/route.ts)",
+        "tags": [
+          "homework"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/homework/[id]/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "homework",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_homework_id",
+        "summary": "Handled by PATCH (app/api/v1/homework/[id]/route.ts)",
+        "tags": [
+          "homework"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/homework/[id]/route.ts",
+          "line": 147
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "homework",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/lesson-marking-queue": {
       "get": {
         "operationId": "get_api_v1_lesson_marking_queue",
@@ -7132,7 +7089,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/_home/MyDayClient.tsx:31"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:33"
         ],
         "x-repolens-stores": [
           {
@@ -7855,7 +7812,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:398"
+          "app/admin/users/PeopleForms.tsx:429"
         ],
         "x-repolens-stores": [
           {
@@ -7904,13 +7861,13 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/people/[id]/route.ts",
-          "line": 21
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:244"
+          "app/admin/users/PeopleForms.tsx:245"
         ],
         "x-repolens-stores": [
           {
@@ -7923,6 +7880,10 @@
           },
           {
             "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invitation",
             "kind": "postgres_table"
           },
           {
@@ -7978,7 +7939,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:286"
+          "app/admin/users/PeopleForms.tsx:287"
         ],
         "x-repolens-stores": [
           {
@@ -8036,13 +7997,13 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/people/[id]/invite/route.ts",
-          "line": 15
+          "line": 17
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:331"
+          "app/admin/users/PeopleForms.tsx:334"
         ],
         "x-repolens-stores": [
           {
@@ -8055,6 +8016,66 @@
           },
           {
             "name": "Invitation",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "people",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/people/{id}/reset": {
+      "post": {
+        "operationId": "post_api_v1_people_id_reset",
+        "summary": "Handled by POST (app/api/v1/people/[id]/reset/route.ts)",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/people/[id]/reset/route.ts",
+          "line": 20
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/users/PeopleForms.tsx:390"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invitation",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
             "kind": "postgres_table"
           },
           {
@@ -8177,7 +8198,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 30
+          "line": 36
         },
         "x-repolens-resolution": [
           "exact"
@@ -8220,7 +8241,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 120
+          "line": 117
         },
         "x-repolens-resolution": [
           "exact"
@@ -8270,7 +8291,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 118
+          "line": 124
         },
         "x-repolens-resolution": [
           "exact"
@@ -8321,7 +8342,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 248
+          "line": 255
         },
         "x-repolens-resolution": [
           "exact"
@@ -9026,7 +9047,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:122"
+          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:130"
         ],
         "x-repolens-stores": [
           {
@@ -9083,7 +9104,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 10
+          "line": 16
         },
         "x-repolens-resolution": [
           "exact"
@@ -9126,7 +9147,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 193
+          "line": 201
         },
         "x-repolens-resolution": [
           "exact"
@@ -10127,6 +10148,9 @@
       "name": "health"
     },
     {
+      "name": "homework"
+    },
+    {
       "name": "invitations"
     },
     {
@@ -10221,16 +10245,6 @@
       ],
       "issues": [
         "No matching backend handler was found for DELETE /rooms/{dynamic}."
-      ]
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/homework/{param1}",
-      "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
-      ],
-      "issues": [
-        "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}."
       ]
     },
     {

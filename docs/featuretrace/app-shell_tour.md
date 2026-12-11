@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/supervisor-money.test.ts` |
-| Files in chain | 17 |
+| Files in chain | 19 |
 
 ---
 
@@ -176,7 +176,20 @@
 
 ### 🧪 Test Layer
 
-**Step 15** — `tests/api/app-shell.test.ts`
+**Step 15** — `tests/a11y-nav-drawer.spec.ts`
+
+> E2E (AUD-wcag-3): the phone / 200 % zoom nav drawer is a modal dialog: focus moves in and stays, Escape closes it, focus returns to "Open menu".
+
+**Data flow:** teacher login at 390 px → "Open menu" → <dialog aria-label="Menu"> → Tab / Escape / link (global)
+
+**Related files:**
+- `components/shell/SideNav.tsx`
+- `components/shell/TopBar.tsx`
+- `tests/api/nav-drawer.test.ts`
+
+---
+
+**Step 16** — `tests/api/app-shell.test.ts`
 
 > Which shell each role/age gets, the nav it lists, and how the trail collapses.
 
@@ -189,7 +202,21 @@
 
 ---
 
-**Step 16** — `tests/api/student-tabs-mobile.test.ts`
+**Step 17** — `tests/api/nav-drawer.test.ts`
+
+> AUD-wcag-3: the phone / 200 % zoom nav drawer is a native modal <dialog> (focus in, background inert, Escape closes, focus back on "Open menu"); account menu and bulk placement return focus.
+
+**Data flow:** tests → components/shell/SideNav.tsx (drawer) · TopBar.tsx ("Open menu") · AccountMenu.tsx (Escape) · app/dashboard/tutor/assessment/AssessmentGridClient.tsx (BulkPlaceModal) (global)
+
+**Related files:**
+- `components/shell/SideNav.tsx`
+- `components/shell/TopBar.tsx`
+- `components/shell/ShellUI.tsx`
+- `tests/a11y-nav-drawer.spec.ts`
+
+---
+
+**Step 18** — `tests/api/student-tabs-mobile.test.ts`
 
 > Review 3 (M-8): the ages 9–13 top bar on a phone: tabs under Menu, Help always shown.
 
@@ -200,7 +227,7 @@
 
 ---
 
-**Step 17** — `tests/helpers/shell.ts`
+**Step 19** — `tests/helpers/shell.ts`
 
 > E2E helper: the theme switch and sign-out live in the account menu (sidebar, top bar or rail).
 

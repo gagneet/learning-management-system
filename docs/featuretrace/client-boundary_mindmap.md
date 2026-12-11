@@ -9,4 +9,7 @@ mindmap
     m1["🧪 Test"]
       m2["client-boundary.test.ts"]
         m3["No client component may import server-only code (Prisma, aut…"]
+    m4["📦 Unknown"]
+      m5["client-boundary.test.ts"]
+        m6["AUD-performance-1 (P-M1): nor may it reach the Skill Map dat…"]
 ```

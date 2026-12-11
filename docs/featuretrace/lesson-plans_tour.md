@@ -421,6 +421,7 @@
 - `app/dashboard/student/session/[sessionId]/page.tsx`
 - `components/tutoring/StudentWorkspace.tsx`
 - `lib/tutoring/plan.ts`
+- `lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)`
 
 ---
 

@@ -7,11 +7,20 @@
 flowchart LR
 
     subgraph n_test["🧪 Test"]
+        n_tests_a11y_focus_spec_ts["a11y-focus.spec.ts<br/><small>E2E (AUD-wcag-1): the focus ring reads at 3:1 in L…</small>"]
         n_tests_a11y_spec_ts["a11y.spec.ts<br/><small>E2E: axe-core WCAG 2.2 AA checks on each role's ma…</small>"]
+        n_tests_api_focus_visible_test_ts["focus-visible.test.ts<br/><small>AUD-wcag-1: one solid focus ring (role ink; role p…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_tests_a11y_focus_spec_ts_0["role login"]
+    n_flow_n_tests_a11y_focus_spec_ts_1["page"]
+    n_flow_n_tests_a11y_focus_spec_ts_0 --> n_flow_n_tests_a11y_focus_spec_ts_1
+    n_flow_n_tests_a11y_focus_spec_ts_2["Tab / Shift+Tab"]
+    n_flow_n_tests_a11y_focus_spec_ts_1 --> n_flow_n_tests_a11y_focus_spec_ts_2
+    n_flow_n_tests_a11y_focus_spec_ts_3["computed outline vs the ground behind it, focus rect vs header (global)"]
+    n_flow_n_tests_a11y_focus_spec_ts_2 --> n_flow_n_tests_a11y_focus_spec_ts_3
     n_flow_n_tests_a11y_spec_ts_0["role login"]
     n_flow_n_tests_a11y_spec_ts_1["page"]
     n_flow_n_tests_a11y_spec_ts_0 --> n_flow_n_tests_a11y_spec_ts_1
@@ -19,10 +28,14 @@ flowchart LR
     n_flow_n_tests_a11y_spec_ts_1 --> n_flow_n_tests_a11y_spec_ts_2
     n_flow_n_tests_a11y_spec_ts_3["violations"]
     n_flow_n_tests_a11y_spec_ts_2 --> n_flow_n_tests_a11y_spec_ts_3
+    n_flow_n_tests_api_focus_visible_test_ts_0["tests"]
+    n_flow_n_tests_api_focus_visible_test_ts_1["app/globals.css (:focus-visible, scroll-padding) · lib/design/tokens.ts (ROLE_TINTS, TIER_SURFACES) · components/NotificationBell.tsx · static scan of app/, components/ (global)"]
+    n_flow_n_tests_api_focus_visible_test_ts_0 --> n_flow_n_tests_api_focus_visible_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
+    n_tests_a11y_focus_spec_ts -.- n_tests_api_focus_visible_test_ts
 
     %% ── Node style classes ───────────────────────────
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_a11y_spec_ts testClass
+    class n_tests_a11y_focus_spec_ts,n_tests_a11y_spec_ts,n_tests_api_focus_visible_test_ts testClass
 ```

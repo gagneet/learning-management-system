@@ -1,6 +1,6 @@
 # AUD-security-5: ended sessions keep their students and times
 
-Status: In review: PR #224
+Status: Done (2.9.0, PR #224)
 
 Findings: B-M2, B-M4, B-L9 ([reports/security-part-B.md](reports/security-part-B.md), [reports/security.md](reports/security.md)). All three checked against master at 2.8.1 and confirmed.
 

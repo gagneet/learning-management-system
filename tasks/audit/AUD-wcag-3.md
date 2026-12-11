@@ -1,6 +1,6 @@
 # AUD-wcag-3: Phone and zoom nav drawer as a modal dialog (wcag M2, Low 4, Low 5)
 
-Status: In review: PR #229 (chained on AUD-wcag-1, PR #223)
+Status: Done (2.9.0, PR #229) (chained on AUD-wcag-1, PR #223)
 
 ## Goal
 Below 1024 px (phones, and a desktop at 200 % zoom) keyboard and switch users reach the navigation in a natural order,

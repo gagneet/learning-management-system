@@ -99,7 +99,7 @@ flowchart LR
     n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_HelpRequest
     n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_ActivityLog
     n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_Notification
-    n_flow_n_lib_notification_poll_ts_0["GET /api/notifications every `every` ms"]
+    n_flow_n_lib_notification_poll_ts_0["GET /api/notifications every `every` ms while visible"]
     n_flow_n_lib_notification_poll_ts_1["onData; 401"]
     n_flow_n_lib_notification_poll_ts_0 --> n_flow_n_lib_notification_poll_ts_1
     n_flow_n_lib_notification_poll_ts_2["stop + onUnauthorised (global)"]

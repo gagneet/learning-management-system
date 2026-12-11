@@ -94,7 +94,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/awards/[id]/redeem/route.ts",
-          "line": 23
+          "line": 20
         }
       ],
       "callers": [
@@ -106,6 +106,7 @@
         "AwardRedemption",
         "Center",
         "GamificationProfile",
+        "Notification",
         "User",
         "XPTransaction"
       ],
@@ -164,6 +165,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -181,6 +186,10 @@
     },
     {
       "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
       "layer": "model"
     },
     {
@@ -211,6 +220,10 @@
     },
     {
       "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
       "kind": "postgres_table"
     },
     {
@@ -362,12 +375,13 @@
         "static_chain": [
           "components/student-awards/ChoosePrizeButton.tsx:18",
           "POST /api/v1/awards/{id}/redeem",
-          "app/api/v1/awards/[id]/redeem/route.ts:23",
+          "app/api/v1/awards/[id]/redeem/route.ts:20",
           "AuditEvent",
           "Award",
           "AwardRedemption",
           "Center",
           "GamificationProfile",
+          "Notification",
           "User",
           "XPTransaction"
         ],
@@ -375,7 +389,7 @@
           "components/student-awards/ChoosePrizeButton.tsx:18"
         ],
         "handler_locations": [
-          "app/api/v1/awards/[id]/redeem/route.ts:23"
+          "app/api/v1/awards/[id]/redeem/route.ts:20"
         ],
         "stores": [
           "AuditEvent",
@@ -383,6 +397,7 @@
           "AwardRedemption",
           "Center",
           "GamificationProfile",
+          "Notification",
           "User",
           "XPTransaction"
         ],

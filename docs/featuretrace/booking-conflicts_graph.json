@@ -61,13 +61,14 @@
       "data_flow": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)",
       "related": [
         "lib/tutoring/booking-conflicts.ts",
-        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)"
+        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+        "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts"
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
       ],
       "line_no": 1
     },
@@ -80,7 +81,8 @@
       "related": [
         "lib/tutoring/session-capacity.ts",
         "lib/tutoring/booking-conflicts.ts",
-        "lib/tutoring/capacity.ts"
+        "lib/tutoring/capacity.ts",
+        "lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)"
       ],
       "toggle": null,
       "collections": [],
@@ -88,9 +90,9 @@
         "StudentSessionEnrollment"
       ],
       "tests": [
-        "tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts"
+        "tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts"
       ],
-      "line_no": 2
+      "line_no": 3
     },
     {
       "file": "app/api/academic/sessions/manage/route.ts",
@@ -329,6 +331,12 @@
       "label": ""
     },
     {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
       "to": "POST /api/academic/sessions/[sessionId]/students",
       "type": "data_flow",
@@ -367,6 +375,12 @@
     {
       "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
       "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)",
       "type": "related",
       "label": ""
     },

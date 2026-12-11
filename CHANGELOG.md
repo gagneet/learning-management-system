@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-11
+
+Fixes from the 2.8.0 audit, and two new screens. Security: set-password links and email changes can't take over an account, and the super admin can issue a reset (AUD-security-2, -10); a finished session keeps its students and their work (AUD-security-5); the Level Test can't be gamed (AUD-security-6). Accessibility: a focus ring you can see, focus never hidden under the top bar, and the phone menu as a proper dialog (AUD-wcag-1, -3). Speed: the live screens no longer download the curriculum, and polls pause in background tabs (AUD-performance-1, -3). New screens: tutors assign homework (AUD-ui-1); centre staff hand out or turn down prizes (AUD-ui-2). No migration. Re-seed: yes (fresh live rooms).
+
 ### Added
 - **Rewards to hand out** (AUD-ui-2, `/dashboard/supervisor/rewards`, card on the centre admin and supervisor Home): the prizes
   students chose, with **Hand out** or **Turn down** (with a reason; the points go back). A **Done** tab shows the latest decisions.
@@ -17,22 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PATCH /api/v1/award-redemptions/[id]` and `POST /api/v1/awards/[id]/redeem` use `lib/rbac` (`REWARD_REDEMPTION_DECIDE`,
   `REWARD_REDEEM`) instead of `lib/api-middleware`. Tutors can no longer decide redemptions (the front desk does). Another
   centre's redemption is `404`, not `403`. A rejection needs a reason; the "add notes only" update is gone.
-
 - Assign homework (AUD-ui-1). Tutors get a **Homework** page (menu, and **Set homework** on a student's page): the
   homework they set, filtered by Not handed in, To mark or Marked; handed-in rows open the marking detail
   (`/dashboard/tutor/homework/[id]`, no longer an orphan). **Assign homework** picks students (or a whole group from one
   of their sessions), up to 10 exercises in order and a due day in the centre's time. Each student is told once
   (`HOMEWORK_ASSIGNED`) and sees it on Home and Homework.
-
-### Changed
 - `POST /api/v1/homework` takes `studentIds`, `exerciseIds` and a `dueDate` day; it writes the `HomeworkExercise` rows,
   one audit row per assignment and the students' notifications. A tutor may set homework only for their own students;
   switched-off or other centres' exercises and past days are refused. New permission `HOMEWORK_MANAGE` (`lib/rbac.ts`)
   guards it and the grading PATCH.
-
-### Removed
-- `/api/academic/homework` (and `/[id]`, `/batch`) and `POST /api/v1/homework/batch`: `/api/v1/homework` is the one
-  prefix (audit simplify L12).
 
 ### Fixed
 - Focus you can see and find (AUD-wcag-1, audit M1, M5, M7, Low 6). The focus ring is now solid: the role's ink colour
@@ -53,7 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`PROMOTION_RETRY_COOLDOWN_HOURS`). The attempt is written in the same transaction as the promotion, so a double
   submit no longer leaves a waiting attempt in the marking queue. The "moved up" notification now names the level the
   student was on, not the level they first started at. No migration, no re-seed.
-
 - A session that has ended keeps its students and its times (audit B-M2, B-M4, B-L9, AUD-security-5). Removing a student
   (`DELETE /api/academic/sessions/[sessionId]/students/[studentId]`) deleted the enrolment with its outcomes, notes, work,
   papers and the family's released report, even on a completed session. It now only undoes a booking: the session is
@@ -61,16 +57,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or Cancelled session is refused (409). A tutor can no longer change the times or title of a Completed or Cancelled
   session (that moved their own wrap-up deadline and changed the parent's report); a centre leader still can, audited.
   Rules in `lib/tutoring/session-end.ts` (`enrolmentAddBlock`, `enrolmentRemoveBlock`, `endedSessionEditBlock`).
-
-### Performance
-- The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
-  browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
-  `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
-- Polls pause in a background tab (audit P-M4): the bell, Tutor Home, the live console, Supervisor Today, Today's
-  Sessions and the student session page skip their refresh while the tab is hidden, and refresh once when it is
-  shown again (`everyVisible` in `lib/visible-interval.ts`). A 401 still stops the bell.
-
-### Security
 - Invitation links can't take over an account that has a password (audit A-M1). `POST /api/v1/people/[id]/invite`
   returned a working set-password link to the supervisor or centre admin whenever email wasn't sent, even for someone
   who already signs in. Now the link comes back only for a person who has never set a password; once they have one, a new
@@ -86,6 +72,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Super-admin password reset (AUD-security-10). `POST /api/v1/people/[id]/reset`: a super admin can create a set-password
   link for someone who has a password, even while the site doesn't send email. **Password reset** on the person page shows
   it once, cancels older links, is audited, and tells the person in the app ("Password reset issued").
+
+### Removed
+- `/api/academic/homework` (and `/[id]`, `/batch`) and `POST /api/v1/homework/batch`: `/api/v1/homework` is the one
+  prefix (audit simplify L12).
+
+### Performance
+- The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
+  browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
+  `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
+- Polls pause in a background tab (audit P-M4): the bell, Tutor Home, the live console, Supervisor Today, Today's
+  Sessions and the student session page skip their refresh while the tab is hidden, and refresh once when it is
+  shown again (`everyVisible` in `lib/visible-interval.ts`). A 401 still stops the bell.
 
 ## [2.8.1] - 2026-12-11
 
@@ -1446,7 +1444,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...HEAD
+[2.9.0]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...v2.7.0

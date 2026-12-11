@@ -1,7 +1,7 @@
 {
   "tag": "app-shell",
   "generated_by": "repolens featuretrace map",
-  "node_count": 17,
+  "node_count": 19,
   "nodes": [
     {
       "file": "components/dashboard/config/dashboardActions.ts",
@@ -14,7 +14,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 606
+      "line_no": 622
     },
     {
       "file": "components/navigation/AppShell.tsx",
@@ -213,7 +213,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 265
+      "line_no": 268
     },
     {
       "file": "lib/student-band.ts",
@@ -229,6 +229,23 @@
       "line_no": 15
     },
     {
+      "file": "tests/a11y-nav-drawer.spec.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "E2E (AUD-wcag-3): the phone / 200 % zoom nav drawer is a modal dialog: focus moves in and stays, Escape closes it, focus returns to \"Open menu\".",
+      "data_flow": "teacher login at 390 px → \"Open menu\" → <dialog aria-label=\"Menu\"> → Tab / Escape / link (global)",
+      "related": [
+        "components/shell/SideNav.tsx",
+        "components/shell/TopBar.tsx",
+        "tests/api/nav-drawer.test.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/app-shell.test.ts",
       "tag": "app-shell",
       "layer": "test",
@@ -240,6 +257,24 @@
         "components/dashboard/config/dashboardActions.ts",
         "components/shell/Breadcrumbs.tsx",
         "components/Footer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/nav-drawer.test.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "AUD-wcag-3: the phone / 200 % zoom nav drawer is a native modal <dialog> (focus in, background inert, Escape closes, focus back on \"Open menu\"); account menu and bulk placement return focus.",
+      "data_flow": "tests → components/shell/SideNav.tsx (drawer) · TopBar.tsx (\"Open menu\") · AccountMenu.tsx (Escape) · app/dashboard/tutor/assessment/AssessmentGridClient.tsx (BulkPlaceModal) (global)",
+      "related": [
+        "components/shell/SideNav.tsx",
+        "components/shell/TopBar.tsx",
+        "components/shell/ShellUI.tsx",
+        "tests/a11y-nav-drawer.spec.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -592,6 +627,42 @@
       "label": ""
     },
     {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "\"Open menu\"",
+      "type": "data_flow",
+      "label": "teacher login at 390 px → \"Open menu\""
+    },
+    {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "<dialog aria-label=\"Menu\">",
+      "type": "data_flow",
+      "label": "\"Open menu\" → <dialog aria-label=\"Menu\">"
+    },
+    {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "Tab / Escape / link (global)",
+      "type": "data_flow",
+      "label": "<dialog aria-label=\"Menu\"> → Tab / Escape / link (global)"
+    },
+    {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-nav-drawer.spec.ts",
+      "to": "tests/api/nav-drawer.test.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/app-shell.test.ts",
       "to": "lib/navigation.ts",
       "type": "related",
@@ -618,6 +689,36 @@
     {
       "from": "tests/api/app-shell.test.ts",
       "to": "components/Footer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/nav-drawer.test.ts",
+      "to": "components/shell/SideNav.tsx (drawer) · TopBar.tsx (\"Open menu\") · AccountMenu.tsx (Escape) · app/dashboard/tutor/assessment/AssessmentGridClient.tsx (BulkPlaceModal) (global)",
+      "type": "data_flow",
+      "label": "tests → components/shell/SideNav.tsx (drawer) · TopBar.tsx (\"Open menu\") · AccountMenu.tsx (Escape) · app/dashboard/tutor/assessment/AssessmentGridClient.tsx (BulkPlaceModal) (global)"
+    },
+    {
+      "from": "tests/api/nav-drawer.test.ts",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/nav-drawer.test.ts",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/nav-drawer.test.ts",
+      "to": "components/shell/ShellUI.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/nav-drawer.test.ts",
+      "to": "tests/a11y-nav-drawer.spec.ts",
       "type": "related",
       "label": ""
     },

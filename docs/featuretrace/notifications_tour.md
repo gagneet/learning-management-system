@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ActivityLog`, `HelpRequest`, `Notification` |
-| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
+| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts, tests/api/visible-interval.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
 | Files in chain | 20 |
 
 ---
@@ -138,10 +138,11 @@
 
 > R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.
 
-**Data flow:** GET /api/notifications every `every` ms → onData; 401 → stop + onUnauthorised (global)
+**Data flow:** GET /api/notifications every `every` ms while visible → onData; 401 → stop + onUnauthorised (global)
 
 **Related files:**
 - `components/NotificationProvider.tsx`
+- `lib/visible-interval.ts`
 
 ---
 
@@ -170,6 +171,7 @@
 - `scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)`
 - `lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)`
 - `lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)`
+- `lib/rewards/redemptions.ts (AUD-ui-2: REDEMPTION_WAITING, REDEMPTION_DECIDED, CHILD_REDEMPTION_DECIDED)`
 
 ---
 

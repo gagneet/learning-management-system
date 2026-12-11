@@ -11,7 +11,7 @@ import { ConfirmButton } from "@/components/ui/ConfirmButton";
 import { FormMessage } from "@/components/ui/Banner";
 
 const BTN =
-  "inline-flex min-h-9 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
+  "inline-flex min-h-9 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold disabled:opacity-50 [@media(pointer:coarse)]:min-h-11";
 const PRIMARY = `${BTN} bg-role-tutor text-white hover:bg-[#2A58A6]`;
 const QUIET = `${BTN} border border-line-hover bg-white text-ink hover:bg-subtle dark:border-gray-600 dark:bg-gray-900 dark:text-white`;
 

@@ -8,7 +8,7 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
-| [audit](audit/README.md) | Audit of 2.8.0: security, performance, WCAG 2.2 AA, simplification; 37 slices in priority order | C-H1 fixed (2.8.1); P0 and first P1 slices in progress | `audit/reports/` |
+| [audit](audit/README.md) | Audit of 2.8.0: security, performance, WCAG 2.2 AA, simplification; slices in priority order | C-H1 fixed (2.8.1); all P0 and 7 P1 slices done (2.9.0); the rest todo | `audit/reports/` |
 | [DECISIONS-2026-12-10](DECISIONS-2026-12-10.md) | The open decisions settled from research and the code | Settled; built in 2.6.0 and 2.7.0 except OPS-14 part 2 | |
 | [website](website/README.md) | WEB-1 to WEB-11: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO; signed-in visitors, screenshots, example report | WEB-1 to WEB-8 done (2.4.0), WEB-9 done (2.8.0); WEB-10, WEB-11 todo | |
 | [lessons](lessons/README.md) | LP-1 to LP-16: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | LP-1 to LP-11, LP-14, LP-15 done (2.3.0 to 2.8.0); LP-12, LP-13, LP-16 todo; decisions settled | `docs/curriculum/README.md` |

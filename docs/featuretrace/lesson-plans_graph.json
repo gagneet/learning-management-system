@@ -896,7 +896,8 @@
       "related": [
         "app/dashboard/student/session/[sessionId]/page.tsx",
         "components/tutoring/StudentWorkspace.tsx",
-        "lib/tutoring/plan.ts"
+        "lib/tutoring/plan.ts",
+        "lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)"
       ],
       "toggle": null,
       "collections": [],
@@ -2705,6 +2706,12 @@
     {
       "from": "lib/tutoring/workspace.ts",
       "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)",
       "type": "related",
       "label": ""
     },

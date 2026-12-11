@@ -1,8 +1,26 @@
 {
   "tag": "wcag-audit",
   "generated_by": "repolens featuretrace map",
-  "node_count": 1,
+  "node_count": 3,
   "nodes": [
+    {
+      "file": "tests/a11y-focus.spec.ts",
+      "tag": "wcag-audit",
+      "layer": "test",
+      "description": "E2E (AUD-wcag-1): the focus ring reads at 3:1 in Light, Gray and Dark; bell items show focus; focus never sits under the sticky top bar.",
+      "data_flow": "role login → page → Tab / Shift+Tab → computed outline vs the ground behind it, focus rect vs header (global)",
+      "related": [
+        "app/globals.css",
+        "components/NotificationBell.tsx",
+        "components/shell/TopBar.tsx",
+        "tests/api/focus-visible.test.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
     {
       "file": "tests/a11y.spec.ts",
       "tag": "wcag-audit",
@@ -19,9 +37,69 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/focus-visible.test.ts",
+      "tag": "wcag-audit",
+      "layer": "test",
+      "description": "AUD-wcag-1: one solid focus ring (role ink; role pill on dark grounds) that reads at 3:1 in Light, Gray and Dark, and never sits under a sticky bar.",
+      "data_flow": "tests → app/globals.css (:focus-visible, scroll-padding) · lib/design/tokens.ts (ROLE_TINTS, TIER_SURFACES) · components/NotificationBell.tsx · static scan of app/, components/ (global)",
+      "related": [
+        "app/globals.css",
+        "lib/design/tokens.ts",
+        "components/navigation/roleTint.ts",
+        "components/shell/SideNav.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "page",
+      "type": "data_flow",
+      "label": "role login → page"
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "Tab / Shift+Tab",
+      "type": "data_flow",
+      "label": "page → Tab / Shift+Tab"
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "computed outline vs the ground behind it, focus rect vs header (global)",
+      "type": "data_flow",
+      "label": "Tab / Shift+Tab → computed outline vs the ground behind it, focus rect vs header (global)"
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "components/NotificationBell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-focus.spec.ts",
+      "to": "tests/api/focus-visible.test.ts",
+      "type": "related",
+      "label": ""
+    },
     {
       "from": "tests/a11y.spec.ts",
       "to": "page",
@@ -55,6 +133,36 @@
     {
       "from": "tests/a11y.spec.ts",
       "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/focus-visible.test.ts",
+      "to": "app/globals.css (:focus-visible, scroll-padding) · lib/design/tokens.ts (ROLE_TINTS, TIER_SURFACES) · components/NotificationBell.tsx · static scan of app/, components/ (global)",
+      "type": "data_flow",
+      "label": "tests → app/globals.css (:focus-visible, scroll-padding) · lib/design/tokens.ts (ROLE_TINTS, TIER_SURFACES) · components/NotificationBell.tsx · static scan of app/, components/ (global)"
+    },
+    {
+      "from": "tests/api/focus-visible.test.ts",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/focus-visible.test.ts",
+      "to": "lib/design/tokens.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/focus-visible.test.ts",
+      "to": "components/navigation/roleTint.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/focus-visible.test.ts",
+      "to": "components/shell/SideNav.tsx",
       "type": "related",
       "label": ""
     }

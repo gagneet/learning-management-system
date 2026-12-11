@@ -1,6 +1,6 @@
 # AUD-security-10: an email change can't take over an account; super-admin password reset
 
-Status: In review: PR #232
+Status: Done (2.9.0, PR #232)
 
 ## Goal
 No one below super admin can take over someone's account by changing its email (owner decision 2026-12-11, (a)). A person

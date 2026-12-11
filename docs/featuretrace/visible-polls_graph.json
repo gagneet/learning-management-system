@@ -1,0 +1,254 @@
+{
+  "tag": "visible-polls",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "tag": "visible-polls",
+      "layer": "frontend",
+      "description": "AUD-performance-3: the 60 s re-read goes through everyVisible.",
+      "data_flow": "initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView",
+      "related": [
+        "app/dashboard/tutor/_home/MyDayView.tsx",
+        "app/dashboard/tutor/_home/MyDayPage.tsx",
+        "lib/academic/tutor-actions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "components/AutoRefresh.tsx",
+      "tag": "visible-polls",
+      "layer": "frontend",
+      "description": "AUD-performance-3: no refresh while the tab is hidden; one on return.",
+      "data_flow": "everyVisible → router.refresh() of the page's own server render (scope = the page's)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "components/tutoring/TutorConsole.tsx",
+      "tag": "visible-polls",
+      "layer": "frontend",
+      "description": "AUD-performance-3: the 15 s live refresh skips while the tab is hidden (everyVisible).",
+      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/ConsoleParts.tsx",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+        "components/tutoring/PlanEditor.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
+    },
+    {
+      "file": "lib/notification-poll.ts",
+      "tag": "visible-polls",
+      "layer": "service",
+      "description": "AUD-performance-3: no poll while the tab is hidden; one on return (lib/visible-interval.ts).",
+      "data_flow": "GET /api/notifications every `every` ms while visible → onData; 401 → stop + onUnauthorised (global)",
+      "related": [
+        "components/NotificationProvider.tsx",
+        "lib/visible-interval.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/consistency.test.ts, tests/api/visible-interval.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/visible-interval.ts",
+      "tag": "visible-polls",
+      "layer": "domain",
+      "description": "AUD-performance-3 (P-M4): one timer rule for every poll: no ticks while the tab is hidden.",
+      "data_flow": "setInterval + document visibilitychange → tick (the caller's fetch or router.refresh) (global)",
+      "related": [
+        "lib/notification-poll.ts (bell, 30 s)",
+        "components/AutoRefresh.tsx (Supervisor Today, Today's Sessions, student session page)",
+        "components/tutoring/TutorConsole.tsx (live console, 15 s)",
+        "app/dashboard/tutor/_home/MyDayClient.tsx (Tutor Home, 60 s)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/visible-interval.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/visible-interval.test.ts",
+      "tag": "visible-polls",
+      "layer": "test",
+      "description": "AUD-performance-3 (P-M4): polls skip their ticks while the tab is hidden and catch up once on return.",
+      "data_flow": "tests → lib/visible-interval.ts, lib/notification-poll.ts; source scan of every poller (global)",
+      "related": [
+        "lib/visible-interval.ts",
+        "lib/notification-poll.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue",
+      "type": "data_flow",
+      "label": "initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue"
+    },
+    {
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "MyDayView",
+      "type": "data_flow",
+      "label": "GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView"
+    },
+    {
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "lib/academic/tutor-actions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/AutoRefresh.tsx",
+      "to": "router.refresh() of the page's own server render (scope = the page's)",
+      "type": "data_flow",
+      "label": "everyVisible → router.refresh() of the page's own server render (scope = the page's)"
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
+      "type": "data_flow",
+      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,"
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/ConsoleParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "onData; 401",
+      "type": "data_flow",
+      "label": "GET /api/notifications every `every` ms while visible → onData; 401"
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "stop + onUnauthorised (global)",
+      "type": "data_flow",
+      "label": "onData; 401 → stop + onUnauthorised (global)"
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "components/NotificationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "lib/visible-interval.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/visible-interval.ts",
+      "to": "tick (the caller's fetch or router.refresh) (global)",
+      "type": "data_flow",
+      "label": "setInterval + document visibilitychange → tick (the caller's fetch or router.refresh) (global)"
+    },
+    {
+      "from": "lib/visible-interval.ts",
+      "to": "lib/notification-poll.ts (bell, 30 s)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/visible-interval.ts",
+      "to": "components/AutoRefresh.tsx (Supervisor Today, Today's Sessions, student session page)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/visible-interval.ts",
+      "to": "components/tutoring/TutorConsole.tsx (live console, 15 s)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/visible-interval.ts",
+      "to": "app/dashboard/tutor/_home/MyDayClient.tsx (Tutor Home, 60 s)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/visible-interval.test.ts",
+      "to": "lib/visible-interval.ts, lib/notification-poll.ts; source scan of every poller (global)",
+      "type": "data_flow",
+      "label": "tests → lib/visible-interval.ts, lib/notification-poll.ts; source scan of every poller (global)"
+    },
+    {
+      "from": "tests/api/visible-interval.test.ts",
+      "to": "lib/visible-interval.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/visible-interval.test.ts",
+      "to": "lib/notification-poll.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
