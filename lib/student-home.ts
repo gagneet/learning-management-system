@@ -3,13 +3,13 @@
 // Data flow: lib/student-home-data.ts (Prisma rows) → these functions → StudentHomeView → components/student-home/*
 // Related: lib/student-home-data.ts
 //          app/dashboard/student/page.tsx
-//          lib/tutoring/workspace.ts (currentPlanItem)
+//          lib/tutoring/plan-item.ts (currentPlanItem)
 //          lib/tutoring/levels.ts (students see Year levels only)
 // Tests: tests/api/student-home.test.ts
 import { formatInZone } from "@/lib/academic/timezone";
 import { SUBJECT_LABEL } from "@/lib/subjects";
 import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, PlanItemStatus, SessionStatus, TuitionSubject } from "@prisma/client";
-import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 import { YEAR_LEVEL_PENDING } from "@/lib/tutoring/levels";
 import { levelProgress } from "@/lib/academic/promotion-readiness";
 import { TERMS } from "@/lib/curriculum/terms";

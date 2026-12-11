@@ -2,12 +2,12 @@
 // Layer: frontend
 // Data flow: auth() → studentContext (tier) + own HelpRequests + own LIVE enrolment (current plan item) → StudentHelpClient (centre-scoped)
 // R2-9: helpOpen = a request still open in the live session; the button then says the tutor knows (helpOpenText by band).
-// Related: app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/workspace.ts (currentPlanItem)
+// Related: app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { studentContext } from "@/lib/student-context";
-import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 import { relativeDay, timeText } from "@/lib/student-home";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import StudentHelpClient from "./StudentHelpClient";
