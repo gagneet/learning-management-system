@@ -22,7 +22,7 @@
 
 > /login: a server page so the demo credentials are rendered only when DEMO_LOGINS allows.
 
-**Data flow:** request → demoAccounts(process.env) → LoginForm (client) (global)
+**Data flow:** request → visitorSession() (WEB-9: signed in → SignedIn notice) · else demoAccounts(process.env) → LoginForm (client) (global)
 
 **Related files:**
 - `lib/demo-accounts.ts, app/login/LoginForm.tsx, lib/password-reset.ts (OPS-11: "Forgot password?" only when email is set up)`

@@ -264,7 +264,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/approval-waiting-for.test.ts"
+        "tests/api/approval-waiting-for.test.ts, tests/api/notifications-settle.test.ts"
       ],
       "line_no": 1
     },

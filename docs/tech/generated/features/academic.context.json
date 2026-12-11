@@ -218,6 +218,7 @@
       "stores": [
         "AuditEvent",
         "HelpRequest",
+        "Notification",
         "Session",
         "StudentSessionEnrollment"
       ],
@@ -277,7 +278,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 28
+          "line": 30
         }
       ],
       "callers": [],
@@ -320,7 +321,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 16
+          "line": 17
         }
       ],
       "callers": [],
@@ -832,7 +833,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 151
+          "line": 153
         }
       ],
       "callers": [
@@ -845,6 +846,7 @@
         "CatchUpPackage",
         "Center",
         "HelpRequest",
+        "Notification",
         "Session",
         "StudentSessionEnrollment"
       ],
@@ -1234,7 +1236,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 111
+          "line": 112
         }
       ],
       "callers": [
@@ -1242,7 +1244,8 @@
       ],
       "stores": [
         "AuditEvent",
-        "HelpRequest"
+        "HelpRequest",
+        "Notification"
       ],
       "resolution": [
         "exact"
@@ -1702,6 +1705,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/help-requests-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/marking/ownership-db.ts",
       "layer": "service"
     },
@@ -1875,6 +1882,10 @@
     },
     {
       "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
       "layer": "model"
     },
     {
@@ -2491,6 +2502,7 @@
           "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts:20",
           "AuditEvent",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -2501,6 +2513,7 @@
         "stores": [
           "AuditEvent",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -2570,13 +2583,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:28",
+          "app/api/academic/sessions/[sessionId]/route.ts:30",
           "Session",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:28"
+          "app/api/academic/sessions/[sessionId]/route.ts:30"
         ],
         "stores": [
           "Session",
@@ -2622,13 +2635,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/help-requests/{id}",
-          "app/api/academic/help-requests/[id]/route.ts:16",
+          "app/api/academic/help-requests/[id]/route.ts:17",
           "Center",
           "HelpRequest"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/help-requests/[id]/route.ts:16"
+          "app/api/academic/help-requests/[id]/route.ts:17"
         ],
         "stores": [
           "Center",
@@ -3271,12 +3284,13 @@
           "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:36",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:151",
+          "app/api/academic/sessions/[sessionId]/route.ts:153",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -3285,7 +3299,7 @@
           "components/tutoring/SessionCloseSettingsForm.tsx:36"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:151"
+          "app/api/academic/sessions/[sessionId]/route.ts:153"
         ],
         "stores": [
           "AttendanceRecord",
@@ -3293,6 +3307,7 @@
           "CatchUpPackage",
           "Center",
           "HelpRequest",
+          "Notification",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -3786,19 +3801,21 @@
         "static_chain": [
           "components/help/HelpRequestActions.tsx:40",
           "PATCH /api/academic/help-requests/{id}",
-          "app/api/academic/help-requests/[id]/route.ts:111",
+          "app/api/academic/help-requests/[id]/route.ts:112",
           "AuditEvent",
-          "HelpRequest"
+          "HelpRequest",
+          "Notification"
         ],
         "caller_locations": [
           "components/help/HelpRequestActions.tsx:40"
         ],
         "handler_locations": [
-          "app/api/academic/help-requests/[id]/route.ts:111"
+          "app/api/academic/help-requests/[id]/route.ts:112"
         ],
         "stores": [
           "AuditEvent",
-          "HelpRequest"
+          "HelpRequest",
+          "Notification"
         ],
         "resolution": [
           "exact"

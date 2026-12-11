@@ -32,7 +32,8 @@
         "app/api/academic/sessions/[sessionId]/route.ts",
         "lib/tutoring/session-expiry.ts",
         "components/tutoring/TutorConsole.tsx",
-        "app/api/academic/sessions/[sessionId]/reopen/route.ts"
+        "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+        "lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)"
       ],
       "toggle": null,
       "collections": [],
@@ -134,6 +135,12 @@
     {
       "from": "lib/tutoring/session-end.ts",
       "to": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)",
       "type": "related",
       "label": ""
     },

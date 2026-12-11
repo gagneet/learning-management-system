@@ -1,6 +1,6 @@
 # LP-15 Lesson suggestions: tell people, and list a tutor's own
 
-**Status (2026-12-11):** In review: PR #211. Follow-up from LP-5c (2.7.0). Also listed as NOT-9 in `tasks/notifications/`.
+**Status (2026-12-11):** Done (2.8.0, PR #211). Follow-up from LP-5c (2.7.0). Also listed as NOT-9 in `tasks/notifications/`.
 
 ## Decisions (2026-12-11, built)
 - Who decides = `canDecideSuggestion` (`lib/curriculum/lesson-suggestions.ts`): `APPROVAL_APPROVE` and may edit the

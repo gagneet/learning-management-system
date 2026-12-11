@@ -625,6 +625,7 @@ erDiagram
     text userId FK
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    timestamp_3 settledAt
   }
   e46["PaperWork"] {
     text id PK
@@ -1377,7 +1378,7 @@ erDiagram
 | `Lesson` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `LessonPlan` | PostgreSQL table | 17 | prisma/migrations/20260412233000_add_lesson_plans/migration.sql | yes |
 | `Module` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `Notification` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `Notification` | PostgreSQL table | 12 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261216090000_notification_settled_at/migration.sql | yes |
 | `PaperWork` | PostgreSQL table | 16 | prisma/migrations/20261201090000_paper_work/migration.sql | yes |
 | `PasswordResetRequest` | PostgreSQL table | 4 | prisma/migrations/20261214090000_forgot_password/migration.sql | yes |
 | `Payment` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |

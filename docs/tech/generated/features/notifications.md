@@ -21,11 +21,12 @@ mindmap
       m11["app/api/notifications/route.ts"]
     m12["Code: model"]
       m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Code: frontend"]
-      m16["components/NotificationProvider.tsx"]
-    m17["Stores"]
-      m18["Notification (PostgreSQL table)"]
+      m14["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Code: frontend"]
+      m17["components/NotificationProvider.tsx"]
+    m18["Stores"]
+      m19["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -52,6 +53,7 @@ None found.
 | app/api/notifications/route.ts | router |
 | components/NotificationProvider.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

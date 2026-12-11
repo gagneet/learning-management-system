@@ -8,9 +8,10 @@
       "tag": "tutoring-work-record",
       "layer": "router",
       "description": "Students raise help requests in a live session; each one is added to the work record.",
-      "data_flow": "student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "data_flow": "student help page → POST /api/academic/help-requests → raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)",
       "related": [
         "lib/tutoring/work-record.ts",
+        "lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)",
         "lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)"
       ],
       "toggle": null,
@@ -152,13 +153,25 @@
     },
     {
       "from": "app/api/academic/help-requests/route.ts",
-      "to": "HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "to": "raiseHelpRequest",
       "type": "data_flow",
-      "label": "POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)"
+      "label": "POST /api/academic/help-requests → raiseHelpRequest"
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)",
+      "type": "data_flow",
+      "label": "raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)"
     },
     {
       "from": "app/api/academic/help-requests/route.ts",
       "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)",
       "type": "related",
       "label": ""
     },

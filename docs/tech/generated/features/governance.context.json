@@ -12,7 +12,7 @@
         {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/reject/route.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "callers": [
@@ -21,6 +21,7 @@
       "stores": [
         "ApprovalRequest",
         "AuditEvent",
+        "Notification",
         "Refund"
       ],
       "resolution": [
@@ -66,6 +67,7 @@
         "AuditEvent",
         "Exercise",
         "Invoice",
+        "Notification",
         "Refund",
         "SessionPlanItem",
         "StudentAccount",
@@ -108,6 +110,10 @@
     },
     {
       "path": "lib/curriculum/lesson-suggestions.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -155,11 +161,19 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
     {
       "name": "ApprovalRequest",
       "kind": "postgres_table"
@@ -181,15 +195,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "User",
-      "kind": "postgres_table"
-    },
-    {
       "name": "StudentAccount",
       "kind": "postgres_table"
     },
     {
       "name": "Invoice",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -217,20 +231,22 @@
         "static_chain": [
           "components/governance/ApprovalActions.tsx:25",
           "POST /api/governance/approvals/{id}/reject",
-          "app/api/governance/approvals/[id]/reject/route.ts:25",
+          "app/api/governance/approvals/[id]/reject/route.ts:26",
           "ApprovalRequest",
           "AuditEvent",
+          "Notification",
           "Refund"
         ],
         "caller_locations": [
           "components/governance/ApprovalActions.tsx:25"
         ],
         "handler_locations": [
-          "app/api/governance/approvals/[id]/reject/route.ts:25"
+          "app/api/governance/approvals/[id]/reject/route.ts:26"
         ],
         "stores": [
           "ApprovalRequest",
           "AuditEvent",
+          "Notification",
           "Refund"
         ],
         "resolution": [
@@ -273,6 +289,7 @@
           "AuditEvent",
           "Exercise",
           "Invoice",
+          "Notification",
           "Refund",
           "SessionPlanItem",
           "StudentAccount",
@@ -290,6 +307,7 @@
           "AuditEvent",
           "Exercise",
           "Invoice",
+          "Notification",
           "Refund",
           "SessionPlanItem",
           "StudentAccount",

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
-| Files in chain | 16 |
+| Files in chain | 22 |
 
 ---
 
@@ -18,7 +18,18 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `components/Footer.tsx`
+**Step 1** — `app/login/SignedIn.tsx`
+
+> WEB-9: /login for someone already signed in: who they are, the way to their dashboard, and Sign out. No form.
+
+**Data flow:** app/login/page.tsx (visitorSession()) → this notice → roleHome · signOut server action (global)
+
+**Related files:**
+- `app/login/page.tsx, components/marketing/LoginAside.tsx, lib/navigation.ts (roleHome)`
+
+---
+
+**Step 2** — `components/Footer.tsx`
 
 > Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.
 
@@ -31,11 +42,11 @@
 
 ---
 
-**Step 2** — `components/Header.tsx`
+**Step 3** — `components/Header.tsx`
 
 > Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 
-**Data flow:** useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)
+**Data flow:** useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)
 
 **Related files:**
 - `components/Footer.tsx`
@@ -44,7 +55,7 @@
 
 ---
 
-**Step 3** — `components/dashboard/config/dashboardActions.ts`
+**Step 4** — `components/dashboard/config/dashboardActions.ts`
 
 > Role action cards; getShortcutsForRole picks the header shortcuts from them (same titles).
 
@@ -55,7 +66,29 @@
 
 ---
 
-**Step 4** — `components/navigation/AppShell.tsx`
+**Step 5** — `components/marketing/DashboardOr.tsx`
+
+> WEB-9: a public-site call to action that becomes "Go to dashboard" for a signed-in visitor.
+
+**Data flow:** useSession → signed out: children (Book a demo) · signed in: roleHome link · loading or signed out: children; MarketingSession supplies the session on the server (global)
+
+**Related files:**
+- `components/Header.tsx, components/marketing/DemoBand.tsx, components/marketing/HomeContent.tsx`
+
+---
+
+**Step 6** — `components/marketing/MarketingSession.tsx`
+
+> WEB-9: the public site renders the visitor's state on the server (no flash, works without JS).
+
+**Data flow:** visitorSession() → SessionProvider(session) → Header, DashboardOr (useSession has data on first render) (global)
+
+**Related files:**
+- `components/marketing/MarketingShell.tsx, lib/visitor-session.ts, components/Header.tsx`
+
+---
+
+**Step 7** — `components/navigation/AppShell.tsx`
 
 > Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.
 
@@ -74,7 +107,7 @@
 
 ---
 
-**Step 5** — `components/navigation/NavigationProvider.tsx`
+**Step 8** — `components/navigation/NavigationProvider.tsx`
 
 > Holds record names pages supply (<PageCrumb>) so the header trail can show them.
 
@@ -87,7 +120,7 @@
 
 ---
 
-**Step 6** — `components/navigation/PageCrumb.tsx`
+**Step 9** — `components/navigation/PageCrumb.tsx`
 
 > A page names its record in the header trail ("Ava Smith" instead of "Student").
 
@@ -99,7 +132,7 @@
 
 ---
 
-**Step 7** — `components/navigation/Wayfinding.tsx`
+**Step 10** — `components/navigation/Wayfinding.tsx`
 
 > Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.
 
@@ -108,7 +141,7 @@
 
 ---
 
-**Step 8** — `components/navigation/roleTint.ts`
+**Step 11** — `components/navigation/roleTint.ts`
 
 > One colour per role (bar, pill, ink), set once on the shell as CSS variables.
 
@@ -121,7 +154,7 @@
 
 ---
 
-**Step 9** — `components/shell/Breadcrumbs.tsx`
+**Step 12** — `components/shell/Breadcrumbs.tsx`
 
 > Back pill + breadcrumb trail in three sizes: full (staff, teen, parent), short (9–13), young (5–8: one big Back).
 
@@ -136,7 +169,7 @@
 
 ### 🔌 Router Layer
 
-**Step 10** — `app/admin/layout.tsx`
+**Step 13** — `app/admin/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -147,7 +180,7 @@
 
 ---
 
-**Step 11** — `app/courses/layout.tsx`
+**Step 14** — `app/courses/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -158,7 +191,7 @@
 
 ---
 
-**Step 12** — `app/dashboard/layout.tsx`
+**Step 15** — `app/dashboard/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -166,12 +199,25 @@
 
 **Related files:**
 - `components/navigation/AppShell.tsx`
+
+---
+
+### ⚙️ Service Layer
+
+**Step 16** — `lib/visitor-session.ts`
+
+> WEB-9: the session of a visitor to the public site, or null when signed out or deactivated.
+
+**Data flow:** auth() cookie → User row (deactivatedAt) → session | null (global)
+
+**Related files:**
+- `components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)`
 
 ---
 
 ### 🏛 Domain Layer
 
-**Step 13** — `lib/navigation.ts`
+**Step 17** — `lib/navigation.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -186,7 +232,18 @@
 
 ### 🧪 Test Layer
 
-**Step 14** — `tests/api/navigation.test.ts`
+**Step 18** — `tests/api/marketing-session.test.ts`
+
+> WEB-9: the public header's server HTML already shows the visitor's state (no flash, works without JS).
+
+**Data flow:** auth() + User row → MarketingSession → SessionProvider → Header HTML (global)
+
+**Related files:**
+- `components/marketing/MarketingSession.tsx, lib/visitor-session.ts, components/Header.tsx`
+
+---
+
+**Step 19** — `tests/api/navigation.test.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -198,7 +255,18 @@
 
 ---
 
-**Step 15** — `tests/dead-ends.spec.ts`
+**Step 20** — `tests/api/signed-in-visitors.test.ts`
+
+> WEB-9: signed-in visitors on the public site (header, account menu, /login, demo buttons).
+
+**Data flow:** session (useSession / auth()) → Header, AccountMenu, DashboardOr, /login (global)
+
+**Related files:**
+- `components/Header.tsx, components/shell/AccountMenu.tsx, components/marketing/DashboardOr.tsx, app/login/page.tsx`
+
+---
+
+**Step 21** — `tests/dead-ends.spec.ts`
 
 > UX-8: nothing on a dashboard links somewhere the role can't go.
 
@@ -209,7 +277,7 @@
 
 ---
 
-**Step 16** — `tests/navigation-wayfinding.spec.ts`
+**Step 22** — `tests/navigation-wayfinding.spec.ts`
 
 > Every signed-in page, every role: one header, a Home-first trail, a named back pill.
 

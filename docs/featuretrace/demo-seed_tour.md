@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/api/seed-guard.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
-| Files in chain | 12 |
+| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/e2e-guard.test.ts`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/api/seed-guard.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts, tests/api/notifications-settle.test.ts` |
+| Files in chain | 14 |
 
 ---
 
@@ -87,7 +87,18 @@
 
 ---
 
-**Step 7** — `tests/api/seed-assessor-work.test.ts`
+**Step 7** — `tests/api/e2e-guard.test.ts`
+
+> OPS-3: the Playwright guard refuses a database with a real (unmarked) centre.
+
+**Data flow:** fixtures → tests/helpers/demo-guard.ts → refusal or null (global)
+
+**Related files:**
+- `prisma/seed-guard.ts, playwright.config.ts`
+
+---
+
+**Step 8** — `tests/api/seed-assessor-work.test.ts`
 
 > R2-11: the assessor's seeded work: one scan past the SLA, a point on the turnaround chart every week,
 
@@ -98,7 +109,7 @@
 
 ---
 
-**Step 8** — `tests/api/seed-check.test.ts`
+**Step 9** — `tests/api/seed-check.test.ts`
 
 > R2-13: the pure checks behind `npm run seed:check`, on fixtures (never a database).
 
@@ -109,7 +120,7 @@
 
 ---
 
-**Step 9** — `tests/api/seed-english-live.test.ts`
+**Step 10** — `tests/api/seed-english-live.test.ts`
 
 > A second live room: Teacher English (Daniel Wright) with three of his youngest students.
 
@@ -117,7 +128,7 @@
 
 ---
 
-**Step 10** — `tests/api/seed-guard.test.ts`
+**Step 11** — `tests/api/seed-guard.test.ts`
 
 > OPS-14: the seed refuses to wipe a database that holds a real (unmarked) centre.
 
@@ -128,7 +139,7 @@
 
 ---
 
-**Step 11** — `tests/api/seed-released-report.test.ts`
+**Step 12** — `tests/api/seed-released-report.test.ts`
 
 > OPS-19: the seed leaves one released session report for parent1's child.
 
@@ -139,7 +150,7 @@
 
 ---
 
-**Step 12** — `tests/demo-seed.spec.ts`
+**Step 13** — `tests/demo-seed.spec.ts`
 
 > The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 
@@ -147,5 +158,16 @@
 
 **Related files:**
 - `prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts`
+
+---
+
+**Step 14** — `tests/helpers/demo-guard.ts`
+
+> OPS-3: Playwright refuses to run against a database that holds a real (unmarked) centre.
+
+**Data flow:** center.findMany (slug, name, settings) → e2eRefusal → throw before any spec runs (global: every centre)
+
+**Related files:**
+- `prisma/seed-guard.ts, playwright.config.ts, scripts/seed-check.ts`
 
 ---

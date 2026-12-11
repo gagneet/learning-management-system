@@ -44,6 +44,7 @@
 - `lib/tutoring/session-expiry.ts`
 - `components/tutoring/TutorConsole.tsx`
 - `app/api/academic/sessions/[sessionId]/reopen/route.ts`
+- `lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)`
 
 ---
 

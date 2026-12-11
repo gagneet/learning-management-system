@@ -21,12 +21,14 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_demo_term_seed_test_ts["demo-term-seed.test.ts<br/><small>The demo term: a weekly after-school timetable in …</small>"]
+        n_tests_api_e2e_guard_test_ts["e2e-guard.test.ts<br/><small>OPS-3: the Playwright guard refuses a database wit…</small>"]
         n_tests_api_seed_assessor_work_test_ts["seed-assessor-work.test.ts<br/><small>R2-11: the assessor's seeded work: one scan past t…</small>"]
         n_tests_api_seed_check_test_ts["seed-check.test.ts<br/><small>R2-13: the pure checks behind `npm run seed:check`…</small>"]
         n_tests_api_seed_english_live_test_ts["seed-english-live.test.ts<br/><small>A second live room: Teacher English (Daniel Wright…</small>"]
         n_tests_api_seed_guard_test_ts["seed-guard.test.ts<br/><small>OPS-14: the seed refuses to wipe a database that h…</small>"]
         n_tests_api_seed_released_report_test_ts["seed-released-report.test.ts<br/><small>OPS-19: the seed leaves one released session repor…</small>"]
         n_tests_demo_seed_spec_ts["demo-seed.spec.ts<br/><small>The demo data reaches the designed screens: a live…</small>"]
+        n_tests_helpers_demo_guard_ts["demo-guard.ts<br/><small>OPS-3: Playwright refuses to run against a databas…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
@@ -56,6 +58,10 @@ flowchart LR
     n_flow_n_scripts_seed_check_ts_1 --> n_flow_n_scripts_seed_check_ts_2
     n_flow_n_scripts_seed_check_ts_3["report,"]
     n_flow_n_scripts_seed_check_ts_2 --> n_flow_n_scripts_seed_check_ts_3
+    n_flow_n_tests_api_e2e_guard_test_ts_0["fixtures"]
+    n_flow_n_tests_api_e2e_guard_test_ts_0 --> n_tests_helpers_demo_guard_ts
+    n_flow_n_tests_api_e2e_guard_test_ts_2["refusal or null (global)"]
+    n_tests_helpers_demo_guard_ts --> n_flow_n_tests_api_e2e_guard_test_ts_2
     n_flow_n_tests_api_seed_assessor_work_test_ts_1["counts; pure tables"]
     n_prisma_seed_assessor_work_ts --> n_flow_n_tests_api_seed_assessor_work_test_ts_1
     n_flow_n_tests_api_seed_assessor_work_test_ts_2["markOwner / turnaroundSummary (centre-scoped)"]
@@ -81,13 +87,18 @@ flowchart LR
     n_flow_n_tests_demo_seed_spec_ts_0 --> n_flow_n_tests_demo_seed_spec_ts_1
     n_flow_n_tests_demo_seed_spec_ts_2["live room, age-band homes, stars, parent card (centre-scoped)"]
     n_flow_n_tests_demo_seed_spec_ts_1 --> n_flow_n_tests_demo_seed_spec_ts_2
+    n_flow_n_tests_helpers_demo_guard_ts_0["center.findMany (slug, name, settings)"]
+    n_flow_n_tests_helpers_demo_guard_ts_1["e2eRefusal"]
+    n_flow_n_tests_helpers_demo_guard_ts_0 --> n_flow_n_tests_helpers_demo_guard_ts_1
+    n_flow_n_tests_helpers_demo_guard_ts_2["throw before any spec runs (global: every centre)"]
+    n_flow_n_tests_helpers_demo_guard_ts_1 --> n_flow_n_tests_helpers_demo_guard_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
     n_tests_api_demo_term_seed_test_ts -.- n_prisma_seed_demo_term_ts
 
     %% ── Node style classes ───────────────────────────
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_demo_term_seed_test_ts,n_tests_api_seed_assessor_work_test_ts,n_tests_api_seed_check_test_ts,n_tests_api_seed_english_live_test_ts,n_tests_api_seed_guard_test_ts,n_tests_api_seed_released_report_test_ts,n_tests_demo_seed_spec_ts testClass
+    class n_tests_api_demo_term_seed_test_ts,n_tests_api_e2e_guard_test_ts,n_tests_api_seed_assessor_work_test_ts,n_tests_api_seed_check_test_ts,n_tests_api_seed_english_live_test_ts,n_tests_api_seed_guard_test_ts,n_tests_api_seed_released_report_test_ts,n_tests_demo_seed_spec_ts,n_tests_helpers_demo_guard_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_assessor_work_ts,n_prisma_seed_demo_extras_ts,n_prisma_seed_demo_term_ts,n_prisma_seed_guard_ts seedClass
     classDef scriptClass fill:#ddd6fe,stroke:#9ca3af,color:#3730a3

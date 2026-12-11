@@ -42,7 +42,7 @@ Practice Sheet.
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
 | [LP-14](LP-14-english-practice-bank.md) | English practice bank apart from the Quick Check, for the lesson pack and Practice Sheet | Content + UI | LP-4 | Done (2.7.0) |
-| [LP-15](LP-15-suggestion-follow-ups.md) | Lesson suggestions: notify leaders and the tutor; a tutor lists their own | UI | LP-5 | Todo |
+| [LP-15](LP-15-suggestion-follow-ups.md) | Lesson suggestions: notify leaders and the tutor; a tutor lists their own | UI | LP-5 | Done (2.8.0) |
 | [LP-16](LP-16-english-check-papers.md) | English Starting Point and Level Test questions apart from the Quick Check | Content | LP-14 | Todo |
 
 LP-7 to LP-11 follow LP-6's file exactly, with the year changed; they get their own file when started.

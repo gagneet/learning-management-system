@@ -1,7 +1,7 @@
 {
   "tag": "wayfinding",
   "generated_by": "repolens featuretrace map",
-  "node_count": 16,
+  "node_count": 22,
   "nodes": [
     {
       "file": "app/admin/layout.tsx",
@@ -49,6 +49,21 @@
       "line_no": 1
     },
     {
+      "file": "app/login/SignedIn.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "WEB-9: /login for someone already signed in: who they are, the way to their dashboard, and Sign out. No form.",
+      "data_flow": "app/login/page.tsx (visitorSession()) → this notice → roleHome · signOut server action (global)",
+      "related": [
+        "app/login/page.tsx, components/marketing/LoginAside.tsx, lib/navigation.ts (roleHome)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "components/Footer.tsx",
       "tag": "wayfinding",
       "layer": "frontend",
@@ -70,7 +85,7 @@
       "tag": "wayfinding",
       "layer": "frontend",
       "description": "Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.",
-      "data_flow": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)",
+      "data_flow": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)",
       "related": [
         "components/Footer.tsx",
         "components/shell/AccountMenu.tsx",
@@ -97,6 +112,36 @@
       "tests": [
         "tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/DashboardOr.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "WEB-9: a public-site call to action that becomes \"Go to dashboard\" for a signed-in visitor.",
+      "data_flow": "useSession → signed out: children (Book a demo) · signed in: roleHome link · loading or signed out: children; MarketingSession supplies the session on the server (global)",
+      "related": [
+        "components/Header.tsx, components/marketing/DemoBand.tsx, components/marketing/HomeContent.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/marketing/MarketingSession.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "WEB-9: the public site renders the visitor's state on the server (no flash, works without JS).",
+      "data_flow": "visitorSession() → SessionProvider(session) → Header, DashboardOr (useSession has data on first render) (global)",
+      "related": [
+        "components/marketing/MarketingShell.tsx, lib/visitor-session.ts, components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -226,6 +271,36 @@
       "line_no": 1
     },
     {
+      "file": "lib/visitor-session.ts",
+      "tag": "wayfinding",
+      "layer": "service",
+      "description": "WEB-9: the session of a visitor to the public site, or null when signed out or deactivated.",
+      "data_flow": "auth() cookie → User row (deactivatedAt) → session | null (global)",
+      "related": [
+        "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marketing-session.test.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "WEB-9: the public header's server HTML already shows the visitor's state (no flash, works without JS).",
+      "data_flow": "auth() + User row → MarketingSession → SessionProvider → Header HTML (global)",
+      "related": [
+        "components/marketing/MarketingSession.tsx, lib/visitor-session.ts, components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/navigation.test.ts",
       "tag": "wayfinding",
       "layer": "test",
@@ -234,6 +309,21 @@
       "related": [
         "lib/navigation.ts",
         "components/navigation/Wayfinding.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/signed-in-visitors.test.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "WEB-9: signed-in visitors on the public site (header, account menu, /login, demo buttons).",
+      "data_flow": "session (useSession / auth()) → Header, AccountMenu, DashboardOr, /login (global)",
+      "related": [
+        "components/Header.tsx, components/shell/AccountMenu.tsx, components/marketing/DashboardOr.tsx, app/login/page.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -329,6 +419,24 @@
       "label": ""
     },
     {
+      "from": "app/login/SignedIn.tsx",
+      "to": "this notice",
+      "type": "data_flow",
+      "label": "app/login/page.tsx (visitorSession()) → this notice"
+    },
+    {
+      "from": "app/login/SignedIn.tsx",
+      "to": "roleHome · signOut server action (global)",
+      "type": "data_flow",
+      "label": "this notice → roleHome · signOut server action (global)"
+    },
+    {
+      "from": "app/login/SignedIn.tsx",
+      "to": "app/login/page.tsx, components/marketing/LoginAside.tsx, lib/navigation.ts (roleHome)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "components/Footer.tsx",
       "to": "<Footer variant=\"app\">; public pages",
       "type": "data_flow",
@@ -360,9 +468,9 @@
     },
     {
       "from": "components/Header.tsx",
-      "to": "signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)",
+      "to": "signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)",
       "type": "data_flow",
-      "label": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)"
+      "label": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)"
     },
     {
       "from": "components/Header.tsx",
@@ -391,6 +499,36 @@
     {
       "from": "components/dashboard/config/dashboardActions.ts",
       "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/DashboardOr.tsx",
+      "to": "signed out: children (Book a demo) · signed in: roleHome link · loading or signed out: children; MarketingSession supplies the session on the server (global)",
+      "type": "data_flow",
+      "label": "useSession → signed out: children (Book a demo) · signed in: roleHome link · loading or signed out: children; MarketingSession supplies the session on the server (global)"
+    },
+    {
+      "from": "components/marketing/DashboardOr.tsx",
+      "to": "components/Header.tsx, components/marketing/DemoBand.tsx, components/marketing/HomeContent.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/MarketingSession.tsx",
+      "to": "SessionProvider(session)",
+      "type": "data_flow",
+      "label": "visitorSession() → SessionProvider(session)"
+    },
+    {
+      "from": "components/marketing/MarketingSession.tsx",
+      "to": "Header, DashboardOr (useSession has data on first render) (global)",
+      "type": "data_flow",
+      "label": "SessionProvider(session) → Header, DashboardOr (useSession has data on first render) (global)"
+    },
+    {
+      "from": "components/marketing/MarketingSession.tsx",
+      "to": "components/marketing/MarketingShell.tsx, lib/visitor-session.ts, components/Header.tsx",
       "type": "related",
       "label": ""
     },
@@ -647,6 +785,48 @@
       "label": ""
     },
     {
+      "from": "lib/visitor-session.ts",
+      "to": "User row (deactivatedAt)",
+      "type": "data_flow",
+      "label": "auth() cookie → User row (deactivatedAt)"
+    },
+    {
+      "from": "lib/visitor-session.ts",
+      "to": "session | null (global)",
+      "type": "data_flow",
+      "label": "User row (deactivatedAt) → session | null (global)"
+    },
+    {
+      "from": "lib/visitor-session.ts",
+      "to": "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marketing-session.test.ts",
+      "to": "MarketingSession",
+      "type": "data_flow",
+      "label": "auth() + User row → MarketingSession"
+    },
+    {
+      "from": "tests/api/marketing-session.test.ts",
+      "to": "SessionProvider",
+      "type": "data_flow",
+      "label": "MarketingSession → SessionProvider"
+    },
+    {
+      "from": "tests/api/marketing-session.test.ts",
+      "to": "Header HTML (global)",
+      "type": "data_flow",
+      "label": "SessionProvider → Header HTML (global)"
+    },
+    {
+      "from": "tests/api/marketing-session.test.ts",
+      "to": "components/marketing/MarketingSession.tsx, lib/visitor-session.ts, components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/navigation.test.ts",
       "to": "lib/navigation.ts (roleHome, crumbsFor, backFor) (global)",
       "type": "data_flow",
@@ -661,6 +841,18 @@
     {
       "from": "tests/api/navigation.test.ts",
       "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/signed-in-visitors.test.ts",
+      "to": "Header, AccountMenu, DashboardOr, /login (global)",
+      "type": "data_flow",
+      "label": "session (useSession / auth()) → Header, AccountMenu, DashboardOr, /login (global)"
+    },
+    {
+      "from": "tests/api/signed-in-visitors.test.ts",
+      "to": "components/Header.tsx, components/shell/AccountMenu.tsx, components/marketing/DashboardOr.tsx, app/login/page.tsx",
       "type": "related",
       "label": ""
     },

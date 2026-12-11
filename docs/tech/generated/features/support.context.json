@@ -14,9 +14,34 @@
     {
       "path": "app/support/page.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/visitor-session.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
     }
   ],
-  "stores": [],
+  "stores": [
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    }
+  ],
   "calls_to_other_groups": [],
   "gaps": [],
   "debugging": {

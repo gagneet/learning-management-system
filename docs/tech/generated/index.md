@@ -4,7 +4,7 @@
 Drafted from static evidence by `repolens docs generate`. Review before publishing; regenerate after the code changes.
 
 Analysis complete: **no**
-- JAVASCRIPT_PARSE_ERROR x5 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:95)
+- JAVASCRIPT_PARSE_ERROR x1 (e.g. tests/api/student-tabs-mobile.test.ts:40)
 - SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)
 
 | Output | What it holds | Limit |
@@ -17,7 +17,7 @@ Analysis complete: **no**
 
 ## Feature groups
 
-- [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
+- [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 1 store
 - [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 2 endpoints, 7 stores
 - [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 61 endpoints, 36 stores
 - [admin](features/admin.md) ([context](features/admin.context.json)): 19 pages, 0 endpoints, 17 stores
@@ -31,37 +31,37 @@ Analysis complete: **no**
 - [awards](features/awards.md) ([context](features/awards.context.json)): 0 pages, 6 endpoints, 7 stores
 - [catchups](features/catchups.md) ([context](features/catchups.context.json)): 0 pages, 1 endpoint, 13 stores
 - [consents](features/consents.md) ([context](features/consents.context.json)): 0 pages, 2 endpoints, 3 stores
-- [contact](features/contact.md) ([context](features/contact.context.json)): 1 page, 0 endpoints, 0 stores
+- [contact](features/contact.md) ([context](features/contact.context.json)): 1 page, 0 endpoints, 1 store
 - [courses](features/courses.md) ([context](features/courses.context.json)): 3 pages, 1 endpoint, 3 stores
-- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 84 pages, 0 endpoints, 54 stores
-- [docs](features/docs.md) ([context](features/docs.context.json)): 2 pages, 0 endpoints, 0 stores
+- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 85 pages, 0 endpoints, 54 stores
+- [docs](features/docs.md) ([context](features/docs.context.json)): 2 pages, 0 endpoints, 1 store
 - [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 4 endpoints, 7 stores
 - [families](features/families.md) ([context](features/families.context.json)): 0 pages, 2 endpoints, 3 stores
-- [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 0 stores
+- [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 1 store
 - [finance](features/finance.md) ([context](features/finance.context.json)): 0 pages, 13 endpoints, 8 stores
 - [forgot-password](features/forgot-password.md) ([context](features/forgot-password.context.json)): 1 page, 0 endpoints, 0 stores
 - [gamification](features/gamification.md) ([context](features/gamification.context.json)): 0 pages, 2 endpoints, 7 stores
-- [governance](features/governance.md) ([context](features/governance.context.json)): 0 pages, 3 endpoints, 9 stores
+- [governance](features/governance.md) ([context](features/governance.context.json)): 0 pages, 3 endpoints, 10 stores
 - [group-goals](features/group-goals.md) ([context](features/group-goals.context.json)): 0 pages, 1 endpoint, 3 stores
 - [health](features/health.md) ([context](features/health.context.json)): 0 pages, 1 endpoint, 0 stores
 - [help-requests](features/help-requests.md) ([context](features/help-requests.context.json)): 0 pages, 1 endpoint, 0 stores
-- [home](features/home.md) ([context](features/home.context.json)): 1 page, 0 endpoints, 0 stores
+- [home](features/home.md) ([context](features/home.context.json)): 1 page, 0 endpoints, 1 store
 - [homework](features/homework.md) ([context](features/homework.context.json)): 0 pages, 1 endpoint, 0 stores
 - [invitations](features/invitations.md) ([context](features/invitations.context.json)): 0 pages, 1 endpoint, 3 stores
 - [invite](features/invite.md) ([context](features/invite.context.json)): 1 page, 0 endpoints, 1 store
 - [lesson-builder](features/lesson-builder.md) ([context](features/lesson-builder.context.json)): 0 pages, 1 endpoint, 4 stores
 - [lesson-marking-queue](features/lesson-marking-queue.md) ([context](features/lesson-marking-queue.context.json)): 0 pages, 1 endpoint, 1 store
 - [lesson-plans](features/lesson-plans.md) ([context](features/lesson-plans.context.json)): 0 pages, 1 endpoint, 1 store
-- [lessons](features/lessons.md) ([context](features/lessons.context.json)): 0 pages, 6 endpoints, 5 stores
-- [login](features/login.md) ([context](features/login.context.json)): 1 page, 0 endpoints, 0 stores
+- [lessons](features/lessons.md) ([context](features/lessons.context.json)): 0 pages, 6 endpoints, 7 stores
+- [login](features/login.md) ([context](features/login.context.json)): 1 page, 0 endpoints, 1 store
 - [marking-queue](features/marking-queue.md) ([context](features/marking-queue.context.json)): 0 pages, 4 endpoints, 23 stores
 - [notifications](features/notifications.md) ([context](features/notifications.context.json)): 0 pages, 5 endpoints, 1 store
 - [people](features/people.md) ([context](features/people.context.json)): 0 pages, 4 endpoints, 7 stores
-- [privacy](features/privacy.md) ([context](features/privacy.context.json)): 1 page, 0 endpoints, 0 stores
+- [privacy](features/privacy.md) ([context](features/privacy.context.json)): 1 page, 0 endpoints, 1 store
 - [promotion-tests](features/promotion-tests.md) ([context](features/promotion-tests.context.json)): 0 pages, 6 endpoints, 11 stores
 - [recordings](features/recordings.md) ([context](features/recordings.context.json)): 0 pages, 1 endpoint, 0 stores
 - [rooms](features/rooms.md) ([context](features/rooms.context.json)): 0 pages, 1 endpoint, 0 stores
-- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 10 stores
+- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 11 stores
 - [skill-checks](features/skill-checks.md) ([context](features/skill-checks.context.json)): 0 pages, 1 endpoint, 6 stores
 - [skill-steps](features/skill-steps.md) ([context](features/skill-steps.context.json)): 0 pages, 1 endpoint, 3 stores
 - [staff](features/staff.md) ([context](features/staff.context.json)): 0 pages, 1 endpoint, 3 stores
@@ -71,8 +71,8 @@ Analysis complete: **no**
 - [student-traits](features/student-traits.md) ([context](features/student-traits.context.json)): 0 pages, 2 endpoints, 4 stores
 - [students](features/students.md) ([context](features/students.context.json)): 0 pages, 4 endpoints, 7 stores
 - [supervisor-overview](features/supervisor-overview.md) ([context](features/supervisor-overview.context.json)): 0 pages, 1 endpoint, 14 stores
-- [support](features/support.md) ([context](features/support.context.json)): 1 page, 0 endpoints, 0 stores
-- [terms](features/terms.md) ([context](features/terms.context.json)): 1 page, 0 endpoints, 0 stores
+- [support](features/support.md) ([context](features/support.context.json)): 1 page, 0 endpoints, 1 store
+- [terms](features/terms.md) ([context](features/terms.context.json)): 1 page, 0 endpoints, 1 store
 - [tickets](features/tickets.md) ([context](features/tickets.context.json)): 0 pages, 8 endpoints, 8 stores
 - [tutor-notes](features/tutor-notes.md) ([context](features/tutor-notes.context.json)): 0 pages, 5 endpoints, 5 stores
 - [tutor-stars](features/tutor-stars.md) ([context](features/tutor-stars.context.json)): 0 pages, 2 endpoints, 6 stores

@@ -7,22 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-11
+
+Notifications follow the data: dealt-with items show Done, and opening one already dealt with or removed explains why (NOT-10); lesson suggestion notifications and a tutor's My suggestions page (LP-15); the public site knows a signed-in visitor (WEB-9); the Playwright E2E suite green against the demo database, 527 passed (OPS-3), with three fixes it found; scheduled jobs as systemd timers (OPS-2). Migration: `20261216090000_notification_settled_at` (column and index). Re-seed: yes (the seed clears old notifications and raises the live rooms' help requests through the app).
+
 ### Added
 - Scheduled jobs as systemd timers (OPS-2): `deploy/systemd/` (`lms-job@.service` and five `lms-job-*.timer`, Sydney
   times), `scripts/jobs.sh` (install, start, stop, status, logs, run, uninstall); the server's `ubuntu-serverctl.sh`
   starts and stops them with the app.
 - Playwright refuses to run when the database holds a centre without `settings.demo: true` (OPS-3, `globalSetup`).
-
-### Fixed
-- Gray theme: the student teal on the home page's "How it works" meets 4.5:1 contrast.
-- Parent Sessions: each session link is a 44 px tap target on a tablet.
-- Live console focus panel: choosing a paper-work photo no longer gets lost before Upload (a `<dialog>` inside a `<p>`
-  made React re-render the panel).
-
-- Lesson suggestion follow-ups (LP-15 / NOT-9): supervisors and centre admins of the tutor's centre get a **Lesson change
-  suggested** notification that opens the suggestion in **Approvals**; the tutor gets **Lesson suggestion decided** with
-  the decision and reason. New tutor page **My suggestions** (`/dashboard/tutor/suggestions`), linked from the lesson's
-  **Plan**, lists the tutor's own suggestions and their status.
 
 ### Changed
 - Signed-in visitors on the public site (WEB-9): **Go to dashboard** in the phone menu and first in the header's
@@ -30,7 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   header no longer flashes **Sign In** / **Book a demo** and is right without JavaScript; `/login` says
   "You're signed in as {name}." with **Go to dashboard** and **Sign out** (a deactivated account still gets the form);
   the home hero and demo band show **Go to dashboard** instead of **Book a demo** when signed in.
-
 - A lesson suggestion is decided only by someone who can edit the centre's lessons (LP-15): a finance admin now sees it
   as **Waiting for a supervisor or centre admin**, and the approve and reject routes refuse them (403).
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
@@ -38,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - E2E run (OPS-3): 527 passed, 0 failed, 0 skipped; specs follow the current screens; run steps in `tests/README.md`.
 
 ### Fixed
+- Gray theme: the student teal on the home page's "How it works" meets 4.5:1 contrast.
+- Parent Sessions: each session link is a 44 px tap target on a tablet.
+- Live console focus panel: choosing a paper-work photo no longer gets lost before Upload (a `<dialog>` inside a `<p>`
+  made React re-render the panel).
+- Lesson suggestion follow-ups (LP-15 / NOT-9): supervisors and centre admins of the tutor's centre get a **Lesson change
+  suggested** notification that opens the suggestion in **Approvals**; the tutor gets **Lesson suggestion decided** with
+  the decision and reason. New tutor page **My suggestions** (`/dashboard/tutor/suggestions`), linked from the lesson's
+  **Plan**, lists the tutor's own suggestions and their status.
 - Notifications follow the data (NOT-10). A **Help requested** notification is marked read for everyone told once its
   request moves on (acknowledged, being helped, helped, cancelled, or closed with its session); a **Session not started**
   reminder once the session is started or resolved; a **Lesson change suggested** notice once the suggestion is decided.
@@ -1355,7 +1355,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...v2.5.0

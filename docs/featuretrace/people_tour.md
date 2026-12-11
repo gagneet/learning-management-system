@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/approval-waiting-for.test.ts`, `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
+| Test files | `tests/api/approval-waiting-for.test.ts, tests/api/notifications-settle.test.ts`, `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
 | Files in chain | 27 |
 
 ---
