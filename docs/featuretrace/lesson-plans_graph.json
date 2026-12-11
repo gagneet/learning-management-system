@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 63,
+  "node_count": 65,
   "nodes": [
     {
       "file": "app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx",
@@ -102,7 +102,7 @@
       "tag": "lesson-plans",
       "layer": "router",
       "description": "LP-5c: a tutor sends a suggested change to a lesson; it waits in Approvals for a leader.",
-      "data_flow": "auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)",
+      "data_flow": "auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit → notifySuggestionArrived (deciders in the same centre) (centre-scoped)",
       "related": [
         "lib/curriculum/lesson-suggestions.ts",
         "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx"
@@ -285,6 +285,24 @@
         "tests/api/skill-map.test.ts"
       ],
       "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/suggestions/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-15: a tutor's own lesson suggestions in their centre, with status and the leader's reason.",
+      "data_flow": "auth() (tutor) → ApprovalRequest LESSON_SUGGESTION (requestedById = the tutor, centreId from the session) → list (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-suggestions.ts",
+        "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-suggestion-follow-ups.test.ts"
+      ],
+      "line_no": 1
     },
     {
       "file": "components/curriculum/CentreLessonActions.tsx",
@@ -538,7 +556,7 @@
       "tag": "lesson-plans",
       "layer": "service",
       "description": "LP-5c: a tutor suggests a change to a level lesson; a leader accepts it (written to the centre's copy) or declines it.",
-      "data_flow": "POST /api/v1/lessons/[lessonId]/suggestions → ApprovalRequest LESSON_SUGGESTION (centre from the session) → approve route → prepareSuggestion / applySuggestion → centre copy (centre-scoped)",
+      "data_flow": "POST /api/v1/lessons/[lessonId]/suggestions → ApprovalRequest LESSON_SUGGESTION (centre from the session) → notifyAll (deciders in that centre) → approve route → prepareSuggestion / applySuggestion → centre copy → notify (the tutor) (centre-scoped)",
       "related": [
         "lib/curriculum/centre-lessons.ts",
         "lib/curriculum/centre-lessons-db.ts",
@@ -549,7 +567,8 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/lesson-suggestions.test.ts"
+        "tests/api/lesson-suggestions.test.ts",
+        "tests/api/lesson-suggestion-follow-ups.test.ts"
       ],
       "line_no": 1
     },
@@ -1045,6 +1064,21 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/lesson-suggestion-follow-ups.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-15: leaders who can decide a lesson suggestion are told it arrived; the tutor is told the decision; tutors list their own.",
+      "data_flow": "tests → POST suggestions · approve / reject (LESSON_SUGGESTION) → notifyAll / notify · /dashboard/tutor/suggestions (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-suggestions.ts, lib/notifications.ts, app/dashboard/tutor/suggestions/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/lesson-suggestions.test.ts",
       "tag": "lesson-plans",
       "layer": "test",
@@ -1331,9 +1365,15 @@
     },
     {
       "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
-      "to": "audit (centre-scoped)",
+      "to": "audit",
       "type": "data_flow",
-      "label": "ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)"
+      "label": "ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "notifySuggestionArrived (deciders in the same centre) (centre-scoped)",
+      "type": "data_flow",
+      "label": "audit → notifySuggestionArrived (deciders in the same centre) (centre-scoped)"
     },
     {
       "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
@@ -1668,6 +1708,30 @@
     {
       "from": "app/dashboard/tutor/skill-map/page.tsx",
       "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/suggestions/page.tsx",
+      "to": "ApprovalRequest LESSON_SUGGESTION (requestedById = the tutor, centreId from the session)",
+      "type": "data_flow",
+      "label": "auth() (tutor) → ApprovalRequest LESSON_SUGGESTION (requestedById = the tutor, centreId from the session)"
+    },
+    {
+      "from": "app/dashboard/tutor/suggestions/page.tsx",
+      "to": "list (centre-scoped)",
+      "type": "data_flow",
+      "label": "ApprovalRequest LESSON_SUGGESTION (requestedById = the tutor, centreId from the session) → list (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/suggestions/page.tsx",
+      "to": "lib/curriculum/lesson-suggestions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/suggestions/page.tsx",
+      "to": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -2093,9 +2157,15 @@
     },
     {
       "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "notifyAll (deciders in that centre)",
+      "type": "data_flow",
+      "label": "ApprovalRequest LESSON_SUGGESTION (centre from the session) → notifyAll (deciders in that centre)"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
       "to": "approve route",
       "type": "data_flow",
-      "label": "ApprovalRequest LESSON_SUGGESTION (centre from the session) → approve route"
+      "label": "notifyAll (deciders in that centre) → approve route"
     },
     {
       "from": "lib/curriculum/lesson-suggestions.ts",
@@ -2105,9 +2175,15 @@
     },
     {
       "from": "lib/curriculum/lesson-suggestions.ts",
-      "to": "centre copy (centre-scoped)",
+      "to": "centre copy",
       "type": "data_flow",
-      "label": "prepareSuggestion / applySuggestion → centre copy (centre-scoped)"
+      "label": "prepareSuggestion / applySuggestion → centre copy"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "notify (the tutor) (centre-scoped)",
+      "type": "data_flow",
+      "label": "centre copy → notify (the tutor) (centre-scoped)"
     },
     {
       "from": "lib/curriculum/lesson-suggestions.ts",
@@ -2756,6 +2832,24 @@
       "to": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)",
       "type": "data_flow",
       "label": "tests → app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-suggestion-follow-ups.test.ts",
+      "to": "POST suggestions · approve / reject (LESSON_SUGGESTION)",
+      "type": "data_flow",
+      "label": "tests → POST suggestions · approve / reject (LESSON_SUGGESTION)"
+    },
+    {
+      "from": "tests/api/lesson-suggestion-follow-ups.test.ts",
+      "to": "notifyAll / notify · /dashboard/tutor/suggestions (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST suggestions · approve / reject (LESSON_SUGGESTION) → notifyAll / notify · /dashboard/tutor/suggestions (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-suggestion-follow-ups.test.ts",
+      "to": "lib/curriculum/lesson-suggestions.ts, lib/notifications.ts, app/dashboard/tutor/suggestions/page.tsx",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "tests/api/lesson-suggestions.test.ts",

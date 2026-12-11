@@ -583,6 +583,14 @@ the suggestion still fits the lesson the centre uses (400 with the reason, nothi
 it to the centre's copy, copying the platform lesson first when the centre has none; the copy and the save are audited
 as the approver. `POST /api/governance/approvals/:id/reject` (with `comments`) declines it; the lesson is not touched.
 
+LP-15: both decision routes allow a `LESSON_SUGGESTION` only for someone who may decide it: `APPROVAL_APPROVE` and may
+edit that centre's lessons (`canDecideSuggestion`: centre admin, supervisor, super admin). Others, a finance admin
+included, get 403. Filing a suggestion notifies every active decider of the tutor's centre (`LESSON_SUGGESTION_RECEIVED`,
+link `/dashboard/supervisor/governance/approvals?type=LESSON_SUGGESTION&id=…`); a decision notifies the tutor once
+(`LESSON_SUGGESTION_DECIDED`, with the decision and `comments`, link `/dashboard/tutor/suggestions#<approvalId>`). A
+suggestion whose lesson was switched off is refused on approve (400) and can still be declined. Tutors list their own on
+`/dashboard/tutor/suggestions`.
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed

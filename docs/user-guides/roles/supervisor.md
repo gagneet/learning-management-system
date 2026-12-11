@@ -165,6 +165,10 @@ open it and choose **Remove this lesson**. A new lesson has no Quick Check of it
    centre has none). If the lesson changed since and the suggestion no longer fits, you are told why and nothing changes.
 4. To decline, choose **Reject** and give a reason. The lesson stays as it is.
 
+When a tutor sends a suggestion, every supervisor and centre admin of your centre gets a **Lesson change suggested**
+notification; it opens the suggestion in **Approvals**. The tutor is told when it is accepted or declined, with your
+comment or reason. A suggestion on a lesson your centre has since switched off can't be accepted: decline it and say why.
+
 ## Things to know
 
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.
