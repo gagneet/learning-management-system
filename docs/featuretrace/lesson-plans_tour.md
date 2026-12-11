@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `ActivityLog` |
 | Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/centre-lesson-page.test.ts`, `tests/api/centre-lessons-routes.test.ts`, `tests/api/centre-lessons.test.ts`, `tests/api/centre-lessons.test.ts, tests/api/lesson-plan-editor.test.ts`, `tests/api/centre-new-lesson.test.ts`, `tests/api/english-practice.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/lesson-suggest-page.test.ts`, `tests/api/lesson-suggestion-follow-ups.test.ts`, `tests/api/lesson-suggestions.test.ts`, `tests/api/paper-pack.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
-| Files in chain | 65 |
+| Files in chain | 66 |
 
 ---
 
@@ -730,7 +730,15 @@
 
 ---
 
-**Step 57** — `tests/api/lesson-plan-view.test.ts`
+**Step 57** — `tests/api/lesson-plan-not-leaked.test.ts`
+
+> 2.8.1 (audit C-H1): the lesson and level GETs never return a lesson plan (answers, support note).
+
+**Data flow:** GET /api/v1/lessons/[id], /assessment-levels/[id], /assessment-levels/[id]/lessons → withoutPlan (global)
+
+---
+
+**Step 58** — `tests/api/lesson-plan-view.test.ts`
 
 > LP-2: the lesson plan for the tutor (route, centre copy, view).
 
@@ -738,7 +746,7 @@
 
 ---
 
-**Step 58** — `tests/api/lesson-plan.test.ts`
+**Step 59** — `tests/api/lesson-plan.test.ts`
 
 > LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.
 
@@ -746,7 +754,7 @@
 
 ---
 
-**Step 59** — `tests/api/lesson-suggest-page.test.ts`
+**Step 60** — `tests/api/lesson-suggest-page.test.ts`
 
 > LP-5c: the tutor's Suggest a change page (the lesson the centre uses, in the editor with a note).
 
@@ -754,7 +762,7 @@
 
 ---
 
-**Step 60** — `tests/api/lesson-suggestion-follow-ups.test.ts`
+**Step 61** — `tests/api/lesson-suggestion-follow-ups.test.ts`
 
 > LP-15: leaders who can decide a lesson suggestion are told it arrived; the tutor is told the decision; tutors list their own.
 
@@ -765,7 +773,7 @@
 
 ---
 
-**Step 61** — `tests/api/lesson-suggestions.test.ts`
+**Step 62** — `tests/api/lesson-suggestions.test.ts`
 
 > LP-5c: a tutor suggests a change to a lesson; a leader accepts (written to the centre copy) or declines.
 
@@ -776,7 +784,7 @@
 
 ---
 
-**Step 62** — `tests/api/paper-pack.test.ts`
+**Step 63** — `tests/api/paper-pack.test.ts`
 
 > LP-4: the paper lesson pack (worksheet in three tiers, answer key, tutor plan) and who may print the answers.
 
@@ -789,7 +797,7 @@
 
 ---
 
-**Step 63** — `tests/api/student-lesson-page.test.ts`
+**Step 64** — `tests/api/student-lesson-page.test.ts`
 
 > LP-3: the student lesson page's payload (studentView only), its way in and its edges.
 
@@ -801,7 +809,7 @@
 
 ---
 
-**Step 64** — `tests/api/student-lesson-route.test.ts`
+**Step 65** — `tests/api/student-lesson-route.test.ts`
 
 > LP-3: who reaches a student lesson, what its payload holds, and what is recorded on the plan item.
 
@@ -813,7 +821,7 @@
 
 ---
 
-**Step 65** — `tests/api/student-lesson.test.ts`
+**Step 66** — `tests/api/student-lesson.test.ts`
 
 > LP-3: the online lesson for the student (screens by age band, Try one check).
 

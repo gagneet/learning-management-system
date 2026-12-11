@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { setLessonExercises } from "@/lib/exercises";
 import type { Prisma, Role } from "@prisma/client";
-import { parseLessonPlan, withPlan } from "@/lib/curriculum/lesson-plan";
+import { parseLessonPlan, withPlan, withoutPlan } from "@/lib/curriculum/lesson-plan";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 
 class ExerciseLinkError extends Error {}
@@ -78,7 +78,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: lessons,
+      data: lessons.map(withoutPlan),
       total: lessons.length,
     });
   } catch (error) {

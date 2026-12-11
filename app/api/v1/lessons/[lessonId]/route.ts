@@ -12,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
+import { withoutPlan } from "@/lib/curriculum/lesson-plan";
 
 // ---------------------------------------------------------------------------
 // PATCH /api/v1/lessons/:lessonId
@@ -194,7 +195,7 @@ export async function GET(
       return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, data: lesson });
+    return NextResponse.json({ success: true, data: withoutPlan(lesson) });
   } catch (error) {
     console.error("Error fetching lesson:", error);
     return NextResponse.json({ error: "Failed to fetch lesson" }, { status: 500 });

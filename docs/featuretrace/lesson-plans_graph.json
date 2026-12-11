@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 65,
+  "node_count": 66,
   "nodes": [
     {
       "file": "app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx",
@@ -1017,6 +1017,19 @@
       "layer": "test",
       "description": "LP-5: the lesson plan editor shows every LessonPlan field, and the Quick Check wording only when there is one.",
       "data_flow": "tests → components/curriculum/LessonPlanEditor.tsx (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/lesson-plan-not-leaked.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "2.8.1 (audit C-H1): the lesson and level GETs never return a lesson plan (answers, support note).",
+      "data_flow": "GET /api/v1/lessons/[id], /assessment-levels/[id], /assessment-levels/[id]/lessons → withoutPlan (global)",
       "related": [],
       "toggle": null,
       "collections": [],
@@ -2814,6 +2827,12 @@
       "to": "components/curriculum/LessonPlanEditor.tsx (centre-scoped)",
       "type": "data_flow",
       "label": "tests → components/curriculum/LessonPlanEditor.tsx (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-plan-not-leaked.test.ts",
+      "to": "withoutPlan (global)",
+      "type": "data_flow",
+      "label": "GET /api/v1/lessons/[id], /assessment-levels/[id], /assessment-levels/[id]/lessons → withoutPlan (global)"
     },
     {
       "from": "tests/api/lesson-plan-view.test.ts",

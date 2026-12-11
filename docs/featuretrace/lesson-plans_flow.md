@@ -83,6 +83,7 @@ flowchart LR
         n_tests_api_english_practice_test_ts["english-practice.test.ts<br/><small>LP-14: every English step has a practice bank apar…</small>"]
         n_tests_api_lesson_plan_content_test_ts["lesson-plan-content.test.ts<br/><small>LP-6: checks on platform lesson plan content. The …</small>"]
         n_tests_api_lesson_plan_editor_test_ts["lesson-plan-editor.test.ts<br/><small>LP-5: the lesson plan editor shows every LessonPla…</small>"]
+        n_tests_api_lesson_plan_not_leaked_test_ts["lesson-plan-not-leaked.test.ts<br/><small>2.8.1 (audit C-H1): the lesson and level GETs neve…</small>"]
         n_tests_api_lesson_plan_view_test_ts["lesson-plan-view.test.ts<br/><small>LP-2: the lesson plan for the tutor (route, centre…</small>"]
         n_tests_api_lesson_plan_test_ts["lesson-plan.test.ts<br/><small>LP-1: one LessonPlan shape, validated, stored in A…</small>"]
         n_tests_api_lesson_suggest_page_test_ts["lesson-suggest-page.test.ts<br/><small>LP-5c: the tutor's Suggest a change page (the less…</small>"]
@@ -409,6 +410,9 @@ flowchart LR
     n_flow_n_tests_api_lesson_plan_content_test_ts_0 --> n_flow_n_tests_api_lesson_plan_content_test_ts_1
     n_flow_n_tests_api_lesson_plan_editor_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_editor_test_ts_0 --> n_components_curriculum_LessonPlanEditor_tsx
+    n_flow_n_tests_api_lesson_plan_not_leaked_test_ts_0["GET /api/v1/lessons/[id], /assessment-levels/[id], /assessment-levels/[id]/lessons"]
+    n_flow_n_tests_api_lesson_plan_not_leaked_test_ts_1["withoutPlan (global)"]
+    n_flow_n_tests_api_lesson_plan_not_leaked_test_ts_0 --> n_flow_n_tests_api_lesson_plan_not_leaked_test_ts_1
     n_flow_n_tests_api_lesson_plan_view_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_view_test_ts_1["GET /api/v1/lesson-plans/[lessonId] · effectivePlanLessons · LessonPlanView (centre-scoped)"]
     n_flow_n_tests_api_lesson_plan_view_test_ts_0 --> n_flow_n_tests_api_lesson_plan_view_test_ts_1
@@ -528,7 +532,7 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_curriculum_centre_lessons_ts,n_lib_curriculum_english_practice_ts,n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_paper_pack_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_english_2_ts,n_lib_curriculum_plans_english_3_ts,n_lib_curriculum_plans_english_4_ts,n_lib_curriculum_plans_english_5_ts,n_lib_curriculum_plans_english_6_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts,n_lib_curriculum_plans_maths_2_ts,n_lib_curriculum_plans_maths_3_ts,n_lib_curriculum_plans_maths_4_ts,n_lib_curriculum_plans_maths_5_ts,n_lib_curriculum_plans_maths_6_ts,n_lib_curriculum_student_lesson_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_centre_lesson_page_test_ts,n_tests_api_centre_lessons_routes_test_ts,n_tests_api_centre_lessons_test_ts,n_tests_api_centre_new_lesson_test_ts,n_tests_api_english_practice_test_ts,n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_editor_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_lesson_suggest_page_test_ts,n_tests_api_lesson_suggestion_follow_ups_test_ts,n_tests_api_lesson_suggestions_test_ts,n_tests_api_paper_pack_test_ts,n_tests_api_student_lesson_page_test_ts,n_tests_api_student_lesson_route_test_ts,n_tests_api_student_lesson_test_ts testClass
+    class n_tests_api_centre_lesson_page_test_ts,n_tests_api_centre_lessons_routes_test_ts,n_tests_api_centre_lessons_test_ts,n_tests_api_centre_new_lesson_test_ts,n_tests_api_english_practice_test_ts,n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_editor_test_ts,n_tests_api_lesson_plan_not_leaked_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_lesson_suggest_page_test_ts,n_tests_api_lesson_suggestion_follow_ups_test_ts,n_tests_api_lesson_suggestions_test_ts,n_tests_api_paper_pack_test_ts,n_tests_api_student_lesson_page_test_ts,n_tests_api_student_lesson_route_test_ts,n_tests_api_student_lesson_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_curriculum_ts seedClass
 ```
