@@ -11,10 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scheduled jobs as systemd timers (OPS-2): `deploy/systemd/` (`lms-job@.service` and five `lms-job-*.timer`, Sydney
   times), `scripts/jobs.sh` (install, start, stop, status, logs, run, uninstall); the server's `ubuntu-serverctl.sh`
   starts and stops them with the app.
+- Playwright refuses to run when the database holds a centre without `settings.demo: true` (OPS-3, `globalSetup`).
+
+### Fixed
+- Gray theme: the student teal on the home page's "How it works" meets 4.5:1 contrast.
+- Parent Sessions: each session link is a 44 px tap target on a tablet.
+- Live console focus panel: choosing a paper-work photo no longer gets lost before Upload (a `<dialog>` inside a `<p>`
+  made React re-render the panel).
 
 ### Changed
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
   against the demo database and OPS-14 part 2 happens at the move to production (owner, 2026-12-11).
+- E2E run (OPS-3): 527 passed, 0 failed, 0 skipped; specs follow the current screens; run steps in `tests/README.md`.
 
 ## [2.7.0] - 2026-12-10
 

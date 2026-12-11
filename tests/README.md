@@ -10,17 +10,33 @@ End-to-end tests using [Playwright](https://playwright.dev/) for the AetherLearn
    npx playwright install chromium
    ```
 
-2. **Start the application** (the test runner auto-starts it):
+2. **Start the application** (the test runner starts it for you on port 3004):
    ```bash
-   npm run dev          # development mode
-   # OR
-   npm start            # production mode (port 3001)
+   PORT=3004 npm run dev
    ```
 
 3. **Seed the database** with demo data (required before running tests):
    ```bash
    npm run db:seed
    ```
+
+## Running the E2E suite on this server (OPS-3)
+
+There is no separate test database: E2E runs against `lms_production`, which holds demo data only and backs the
+live demo. Run it from a worktree with its own `npm ci`, never from the main checkout (its `.next` is the live build).
+
+```bash
+cd /home/gagneet/lms-worktrees/<branch>
+set -a; . /home/gagneet/lms/.env.production; set +a   # never copy the file into the worktree
+export NEXTAUTH_URL=http://localhost:3004               # or logins redirect to the live site
+npx prisma db seed                                      # live-session specs need a seed less than about an hour old
+nice -n 10 npx playwright test --workers=2              # 2 workers leave CPU for production
+npx prisma db seed                                      # leave the demo clean
+SEED_CHECK_ALLOW_PROD=1 npm run seed:check
+```
+
+The seeded live rooms end 90 and 60 minutes after the seed runs, and a full run takes about 25 minutes, so seed just
+before the run. Last full run: see `tasks/ops/OPS-3-e2e-throwaway-db.md`.
 
 ## Running Tests
 
@@ -139,11 +155,12 @@ All tests use these seeded demo accounts:
 ## Configuration
 
 Test configuration is in `playwright.config.ts`:
-- **Base URL**: `http://localhost:3000` (dev) or `http://localhost:3001` (prod)
-- **Browser**: Chromium (default)
+- **Base URL**: `http://localhost:3004` (`next dev` on port 3004; started for you if nothing is listening)
+- **Browser**: Chromium. The `centre-settings` project (`*.centre.spec.ts`) runs after the rest: it switches
+  centre-wide settings
 - **Retries**: 0 (dev), 2 (CI)
-- **Parallelism**: Full parallel in dev
-- **Auto-start**: Dev server starts automatically if not running
+- **Guard** (`globalSetup`, `tests/helpers/demo-guard.ts`): the run stops before any spec when the database has a centre
+  without `settings.demo: true`. `SEED_ALLOW_REAL_DATA` does not override it
 
 ## CI/CD
 
@@ -167,11 +184,18 @@ CI=true npx playwright test
 
 **Tests fail with "Cannot find element"**
 - Run `npm run db:seed` to ensure demo data exists
-- Check the app is running: `pm2 status` or `curl http://localhost:3001/api/health`
+- Check the dev server is running: `curl http://localhost:3004/api/health`
 
 **Port conflicts**
-- Dev server uses port 3000; production uses 3001
+- E2E uses port 3004; production (PM2) uses 3001
 - Update `baseURL` in `playwright.config.ts` if needed
+
+**"Playwright stopped: This database holds 1 centre(s) that are not demo centres"**
+- The guard found a real centre. Do not run E2E on that database
+
+**A click times out behind a dialog** (parent or student)
+- The GD-3 guided tour is a modal. `login()` from `tests/helpers/login.ts` marks it seen; a spec with its own login
+  must do the same (`POST /api/users/tour`)
 
 **Authentication failures**
 - Verify passwords in demo accounts haven't changed
