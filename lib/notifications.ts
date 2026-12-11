@@ -33,7 +33,9 @@ export type NotificationType =
   | 'SESSIONS_UNRESOLVED_CENTRE'
   // LP-15: a tutor suggests a lesson change (its deciders told); it is accepted or declined (the tutor told)
   | 'LESSON_SUGGESTION_RECEIVED'
-  | 'LESSON_SUGGESTION_DECIDED';
+  | 'LESSON_SUGGESTION_DECIDED'
+  // AUD-security-10: the super admin issued a set-password link for this person (they are told in the app)
+  | 'PASSWORD_RESET_ISSUED';
 
 /**
  * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
@@ -197,6 +199,14 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) => `${data.deciderName} ${data.decision} your change to "${data.lessonTitle}"${data.comment ? `: ${data.comment}` : "."}`,
     getLink: (data) => `/dashboard/tutor/suggestions#${data.approvalId}`,
     priority: 'MEDIUM',
+  },
+  PASSWORD_RESET_ISSUED: {
+    type: 'PASSWORD_RESET_ISSUED',
+    title: 'Password reset issued',
+    getMessage: () =>
+      "The platform administrator issued a link to set a new password for your account. Your password works until the link is used. If you didn't ask for this, tell your centre.",
+    getLink: () => "/dashboard/profile",
+    priority: 'HIGH',
   },
 };
 

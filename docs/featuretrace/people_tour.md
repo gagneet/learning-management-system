@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/approval-waiting-for.test.ts, tests/api/notifications-settle.test.ts`, `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
-| Files in chain | 27 |
+| Test files | `tests/api/approval-waiting-for.test.ts, tests/api/notifications-settle.test.ts`, `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts`, `tests/api/super-admin-reset.test.ts` |
+| Files in chain | 29 |
 
 ---
 
@@ -33,7 +33,7 @@
 
 > R2-5a/b: a person's page: details, family links, starting levels; for staff: role (upward → approval),
 
-**Data flow:** session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)
+**Data flow:** session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped; the reset is global)
 
 **Related files:**
 - `app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts`
@@ -145,25 +145,36 @@
 
 > R2-5c: send an invitation link (first password, or "send a new link" as the reset); older unused links stop working.
 
-**Data flow:** POST → familyRequest → person (same centre, accountBlock, active) → Invitation (sha256 only) → sendEmail | link back once → auditCreate (centre-scoped)
+**Data flow:** POST → familyRequest → person (same centre, accountBlock, active) → ownPasswordSet → Invitation (sha256 only) → sendEmail | link back once (never-set only) → auditCreate (centre-scoped)
 
 **Related files:**
 - `lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)`
 
 ---
 
-**Step 13** — `app/api/v1/people/[id]/route.ts`
+**Step 13** — `app/api/v1/people/[id]/reset/route.ts`
+
+> AUD-security-10: the super admin's password reset. A set-password link for someone who already has a
+
+**Data flow:** POST → auth (SUPER_ADMIN only) → person (any centre; accountBlock, active, ownPasswordSet) → Invitation (sha256 only) → auditCreate → notify PASSWORD_RESET_ISSUED → link back once (global)
+
+**Related files:**
+- `app/api/v1/people/[id]/invite/route.ts (staff invitations), lib/invitations.ts, app/admin/users/[id]/page.tsx (ResetButton)`
+
+---
+
+**Step 14** — `app/api/v1/people/[id]/route.ts`
 
 > R2-5a: edit a parent or student (name, email, phone, birth date, school year) or deactivate / reactivate them.
 
-**Data flow:** PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → prisma.user.update → auditUpdate (centre-scoped)
+**Data flow:** PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → email lock (ownPasswordSet) → prisma.user.update → auditUpdate (centre-scoped)
 
 **Related files:**
 - `lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx`
 
 ---
 
-**Step 14** — `app/api/v1/people/import/route.ts`
+**Step 15** — `app/api/v1/people/import/route.ts`
 
 > R2-5c: import families from a CSV: "dry-run" returns a result per row; "apply" does the same in one
 
@@ -174,7 +185,7 @@
 
 ---
 
-**Step 15** — `app/api/v1/staff/route.ts`
+**Step 16** — `app/api/v1/staff/route.ts`
 
 > R2-5b: "Add staff": a tutor, assessor, supervisor or finance admin (centre admin), or a centre admin
 
@@ -187,7 +198,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 16** — `lib/people-db.ts`
+**Step 17** — `lib/people-db.ts`
 
 > R2-5a: shared request handling for the family routes: who may call, the body, "today" in the centre.
 
@@ -198,7 +209,7 @@
 
 ---
 
-**Step 17** — `lib/staff-db.ts`
+**Step 18** — `lib/staff-db.ts`
 
 > R2-5b: what a staff member still holds (upcoming sessions, claimed marking), handing it over, and the
 
@@ -211,7 +222,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 18** — `lib/approvals.ts`
+**Step 19** — `lib/approvals.ts`
 
 > OPS-17: who decides an approval request, so Approvals shows the rest read-only ("Waiting for …").
 
@@ -223,7 +234,7 @@
 
 ---
 
-**Step 19** — `lib/invitations.ts`
+**Step 20** — `lib/invitations.ts`
 
 > R2-5c: invitation rules (pure): a 256-bit token whose sha256 alone is stored, its life, the password rule.
 
@@ -234,7 +245,7 @@
 
 ---
 
-**Step 20** — `lib/people-import.ts`
+**Step 21** — `lib/people-import.ts`
 
 > R2-5c: the family import (pure): the CSV template, an RFC 4180 parser, each row checked with personFields,
 
@@ -245,7 +256,7 @@
 
 ---
 
-**Step 21** — `lib/people.ts`
+**Step 22** — `lib/people.ts`
 
 > R2-5a: the rules for adding and editing a family member (pure): fields, school year, who can sign in.
 
@@ -256,7 +267,7 @@
 
 ---
 
-**Step 22** — `lib/staff.ts`
+**Step 23** — `lib/staff.ts`
 
 > R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.
 
@@ -269,7 +280,7 @@
 
 ### 🧪 Test Layer
 
-**Step 23** — `tests/api/approval-waiting-for.test.ts`
+**Step 24** — `tests/api/approval-waiting-for.test.ts`
 
 > OPS-17: Approvals shows requests the viewer can't decide read-only, "Waiting for <role>".
 
@@ -280,7 +291,7 @@
 
 ---
 
-**Step 24** — `tests/api/invitations.test.ts`
+**Step 25** — `tests/api/invitations.test.ts`
 
 > R2-5c: invitation links set a first password (and are the reset): sha256 stored, 7 days, single-use.
 
@@ -288,7 +299,7 @@
 
 ---
 
-**Step 25** — `tests/api/people-import.test.ts`
+**Step 26** — `tests/api/people-import.test.ts`
 
 > R2-5c: families imported from a CSV (one row per student): dry run with a per-row result, then apply.
 
@@ -296,7 +307,7 @@
 
 ---
 
-**Step 26** — `tests/api/people.test.ts`
+**Step 27** — `tests/api/people.test.ts`
 
 > R2-5a: families and students added, edited and deactivated in the app (centre-scoped, audited).
 
@@ -304,10 +315,21 @@
 
 ---
 
-**Step 27** — `tests/api/staff.test.ts`
+**Step 28** — `tests/api/staff.test.ts`
 
 > R2-5b: staff added by a centre admin, role changes (upward ones approved by someone else),
 
 **Data flow:** tests → canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]
+
+---
+
+**Step 29** — `tests/api/super-admin-reset.test.ts`
+
+> AUD-security-10: the super admin's password reset: a set-password link for someone who has a password,
+
+**Data flow:** tests → POST /api/v1/people/[id]/reset (global: super admin only)
+
+**Related files:**
+- `app/api/v1/people/[id]/reset/route.ts, lib/notifications.ts (PASSWORD_RESET_ISSUED)`
 
 ---

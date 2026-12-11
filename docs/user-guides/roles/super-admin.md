@@ -68,6 +68,19 @@ A request past its expiry can no longer be decided.
 
 People are added to your home centre.
 
+### Reset someone's password
+
+For someone who has forgotten their password while the site doesn't send email. Only you can do this.
+
+1. Open **Manage Users** and open the person's name. They can be in any centre.
+2. Under **Password reset**, choose **Create a reset link**.
+3. The page shows the link once: choose **Copy link** and give it to them yourself, through a channel you know is theirs.
+
+The link works once, for 7 days, and stops any older link working. Their password works until they use it. The reset is in
+the audit log (who, for whom, from which IP address), and the person gets a notice in the app: "Password reset issued". The
+section shows only for someone who has their own password and isn't deactivated. Someone who never signed in gets an
+invitation instead. You can't reset your own account or another super admin's here.
+
 ### Deactivate someone
 
 1. Open **All Users** and open the person's name (in your home centre).
@@ -153,7 +166,9 @@ Open **Admin Login Logs**. Search by email, name or IP, and filter by result. Ea
 - Supervisors don't see money unless a centre admin turns on **Supervisors can see the centre's money** in that centre's settings.
 - Staff never set or see passwords. People choose their own from an invitation link, which works once for 7 days. Once
   someone has their own password, a new link goes to their email only, never to the screen (**Email a new link**); without
-  email it is refused.
+  email it is refused. You are the exception: **Password reset** shows the link to you once.
+- Once someone has their own password, only you can change their email. Supervisors and centre admins see it read-only:
+  a new address would let whoever changed it reset the password.
 - **Forgot password?** on the sign-in page appears only when `EMAIL_SERVER_HOST` and `NEXTAUTH_URL` are set. Without them
   the page says "Ask your centre for a new sign-in link" and `/forgot-password` is not found. The link it emails works once,
   for 30 minutes. Limits: 3 requests an hour per address, 10 per IP address. Every request gets the same answer.

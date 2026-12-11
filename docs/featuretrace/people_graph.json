@@ -1,7 +1,7 @@
 {
   "tag": "people",
   "generated_by": "repolens featuretrace map",
-  "node_count": 27,
+  "node_count": 29,
   "nodes": [
     {
       "file": "app/admin/users/PeopleForms.tsx",
@@ -25,7 +25,7 @@
       "tag": "people",
       "layer": "frontend",
       "description": "R2-5a/b: a person's page: details, family links, starting levels; for staff: role (upward → approval),",
-      "data_flow": "session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)",
+      "data_flow": "session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped; the reset is global)",
       "related": [
         "app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts"
       ],
@@ -153,7 +153,7 @@
       "tag": "people",
       "layer": "router",
       "description": "R2-5c: send an invitation link (first password, or \"send a new link\" as the reset); older unused links stop working.",
-      "data_flow": "POST → familyRequest → person (same centre, accountBlock, active) → Invitation (sha256 only) → sendEmail | link back once → auditCreate (centre-scoped)",
+      "data_flow": "POST → familyRequest → person (same centre, accountBlock, active) → ownPasswordSet → Invitation (sha256 only) → sendEmail | link back once (never-set only) → auditCreate (centre-scoped)",
       "related": [
         "lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)"
       ],
@@ -166,11 +166,28 @@
       "line_no": 1
     },
     {
+      "file": "app/api/v1/people/[id]/reset/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "AUD-security-10: the super admin's password reset. A set-password link for someone who already has a",
+      "data_flow": "POST → auth (SUPER_ADMIN only) → person (any centre; accountBlock, active, ownPasswordSet) → Invitation (sha256 only) → auditCreate → notify PASSWORD_RESET_ISSUED → link back once (global)",
+      "related": [
+        "app/api/v1/people/[id]/invite/route.ts (staff invitations), lib/invitations.ts, app/admin/users/[id]/page.tsx (ResetButton)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/super-admin-reset.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "app/api/v1/people/[id]/route.ts",
       "tag": "people",
       "layer": "router",
       "description": "R2-5a: edit a parent or student (name, email, phone, birth date, school year) or deactivate / reactivate them.",
-      "data_flow": "PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → prisma.user.update → auditUpdate (centre-scoped)",
+      "data_flow": "PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → email lock (ownPasswordSet) → prisma.user.update → auditUpdate (centre-scoped)",
       "related": [
         "lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx"
       ],
@@ -436,6 +453,21 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/super-admin-reset.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "AUD-security-10: the super admin's password reset: a set-password link for someone who has a password,",
+      "data_flow": "tests → POST /api/v1/people/[id]/reset (global: super admin only)",
+      "related": [
+        "app/api/v1/people/[id]/reset/route.ts, lib/notifications.ts (PASSWORD_RESET_ISSUED)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
@@ -465,9 +497,9 @@
     },
     {
       "from": "app/admin/users/[id]/page.tsx",
-      "to": "PeopleForms (centre-scoped)",
+      "to": "PeopleForms (centre-scoped; the reset is global)",
       "type": "data_flow",
-      "label": "prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)"
+      "label": "prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped; the reset is global)"
     },
     {
       "from": "app/admin/users/[id]/page.tsx",
@@ -681,25 +713,73 @@
     },
     {
       "from": "app/api/v1/people/[id]/invite/route.ts",
-      "to": "Invitation (sha256 only)",
+      "to": "ownPasswordSet",
       "type": "data_flow",
-      "label": "person (same centre, accountBlock, active) → Invitation (sha256 only)"
+      "label": "person (same centre, accountBlock, active) → ownPasswordSet"
     },
     {
       "from": "app/api/v1/people/[id]/invite/route.ts",
-      "to": "sendEmail | link back once",
+      "to": "Invitation (sha256 only)",
       "type": "data_flow",
-      "label": "Invitation (sha256 only) → sendEmail | link back once"
+      "label": "ownPasswordSet → Invitation (sha256 only)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "sendEmail | link back once (never-set only)",
+      "type": "data_flow",
+      "label": "Invitation (sha256 only) → sendEmail | link back once (never-set only)"
     },
     {
       "from": "app/api/v1/people/[id]/invite/route.ts",
       "to": "auditCreate (centre-scoped)",
       "type": "data_flow",
-      "label": "sendEmail | link back once → auditCreate (centre-scoped)"
+      "label": "sendEmail | link back once (never-set only) → auditCreate (centre-scoped)"
     },
     {
       "from": "app/api/v1/people/[id]/invite/route.ts",
       "to": "lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "auth (SUPER_ADMIN only)",
+      "type": "data_flow",
+      "label": "POST → auth (SUPER_ADMIN only)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "person (any centre; accountBlock, active, ownPasswordSet)",
+      "type": "data_flow",
+      "label": "auth (SUPER_ADMIN only) → person (any centre; accountBlock, active, ownPasswordSet)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "Invitation (sha256 only)",
+      "type": "data_flow",
+      "label": "person (any centre; accountBlock, active, ownPasswordSet) → Invitation (sha256 only)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "auditCreate",
+      "type": "data_flow",
+      "label": "Invitation (sha256 only) → auditCreate"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "notify PASSWORD_RESET_ISSUED",
+      "type": "data_flow",
+      "label": "auditCreate → notify PASSWORD_RESET_ISSUED"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "link back once (global)",
+      "type": "data_flow",
+      "label": "notify PASSWORD_RESET_ISSUED → link back once (global)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/reset/route.ts",
+      "to": "app/api/v1/people/[id]/invite/route.ts (staff invitations), lib/invitations.ts, app/admin/users/[id]/page.tsx (ResetButton)",
       "type": "related",
       "label": ""
     },
@@ -723,9 +803,15 @@
     },
     {
       "from": "app/api/v1/people/[id]/route.ts",
+      "to": "email lock (ownPasswordSet)",
+      "type": "data_flow",
+      "label": "personFields + active → email lock (ownPasswordSet)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
       "to": "prisma.user.update",
       "type": "data_flow",
-      "label": "personFields + active → prisma.user.update"
+      "label": "email lock (ownPasswordSet) → prisma.user.update"
     },
     {
       "from": "app/api/v1/people/[id]/route.ts",
@@ -1068,6 +1154,18 @@
       "to": "canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]",
       "type": "data_flow",
       "label": "tests → canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]"
+    },
+    {
+      "from": "tests/api/super-admin-reset.test.ts",
+      "to": "POST /api/v1/people/[id]/reset (global: super admin only)",
+      "type": "data_flow",
+      "label": "tests → POST /api/v1/people/[id]/reset (global: super admin only)"
+    },
+    {
+      "from": "tests/api/super-admin-reset.test.ts",
+      "to": "app/api/v1/people/[id]/reset/route.ts, lib/notifications.ts (PASSWORD_RESET_ISSUED)",
+      "type": "related",
+      "label": ""
     }
   ],
   "data_stores": {

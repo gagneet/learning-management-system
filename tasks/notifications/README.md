@@ -67,6 +67,7 @@ Sessions `?gone=1`).
 | `ASSESSMENT_LESSON_SUBMITTED` | Actionable | Not settled yet (could settle when the lesson is marked) | Follow-up |
 | `ABSENCE_REPORTED`, `ABSENCE_WITHDRAWN`, `ATTENDANCE_NOTICE` | Informational | — | |
 | `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED` | Informational | — | |
+| `PASSWORD_RESET_ISSUED` (AUD-security-10) | Informational | — | |
 | `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
 
 Refunds and role changes send no notification today (they wait in **Approvals**), so there is nothing to settle; a
