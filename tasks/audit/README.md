@@ -63,7 +63,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-ui-2b](AUD-ui-2b.md) | Tutors hand out prizes too (owner, 2026-12-11): `/dashboard/tutor/rewards`, centre-wide; the student's own tutors get the notice | AUD-ui-2 | Done (2.10.0, PR #236) |
 | P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
 | P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |
-| P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |
+| P2 | [AUD-ui-5](AUD-ui-5.md) | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | In review: PR #242 |
 | P3 | AUD-ui-6 | **Group goals** (tutor sets one goal for a class or session group) (`v1/group-goals`) | simplify M1 | Todo |
 
 ## Owner decisions from the audit

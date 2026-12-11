@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Edit a Level Test** (AUD-ui-5, Assessment Levels → a level → **Promotion Tests** → **Edit**): super admin edits the
+  platform test; a centre admin or supervisor editing it gets their centre's own copy (**Save as my centre's copy**),
+  which then supersedes it for that centre. Title, description, pass and excellence marks, time limit, marking, active,
+  and each question's text, type, answer, options and marks. `PATCH /api/v1/promotion-tests/[id]` now validates the
+  questions, refuses `hint`/`explanation` on them and any field it doesn't edit, keeps total marks equal to the
+  questions' marks, won't change the questions or marks while an attempt waits to be marked (409), and returns 404 for
+  another centre's test.
+
 ## [2.10.0] - 2026-12-11
 
 The owner's decisions on 2.9.0. A centre switch lets centre admins and supervisors limit tutors to their own students (off by default: tutors see every student in the centre); one guard for every student read (AUD-logic-3). Parents are told when homework is set (NOT-11). Tutors hand out or turn down prizes too, and the student's own tutors are told when one is chosen (AUD-ui-2b). Assessors and finance admins no longer read prize requests. No migration. Re-seed: yes (fresh live rooms).

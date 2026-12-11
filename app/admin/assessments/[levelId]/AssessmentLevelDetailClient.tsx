@@ -6,6 +6,7 @@ import { curriculumGap } from "@/lib/academic/promotion-readiness";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X, Plus, Save, Pencil } from "lucide-react";
 import { Banner } from "@/components/ui/Banner";
+import { LevelTestEditForm, type TestQuestion } from "./LevelTestEditForm";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -41,6 +42,9 @@ type PromotionTest = {
   isActive: boolean;
   createdAt: string;
   attemptCount: number;
+  /** The centre's own test (a copy or one it wrote) rather than the platform's. */
+  centreOwned: boolean;
+  questions: TestQuestion[];
 };
 
 type Placement = {
@@ -692,12 +696,18 @@ function PromotionTestsTab({
   levelId,
   promotionTests: initialTests,
   timeZone,
+  canEditTests,
+  isSuperAdmin,
 }: {
   levelId: string;
   promotionTests: PromotionTest[];
   timeZone: string;
+  canEditTests: boolean;
+  isSuperAdmin: boolean;
 }) {
   const [tests, setTests] = useState<PromotionTest[]>(initialTests);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [savedId, setSavedId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<NewPromotionTestForm>(DEFAULT_FORM);
   const [submitting, setSubmitting] = useState(false);
@@ -766,6 +776,8 @@ function PromotionTestsTab({
           isActive: created.isActive ?? true,
           createdAt: created.createdAt,
           attemptCount: 0,
+          centreOwned: created.centreId !== null,
+          questions: created.questions ?? [],
         },
       ]);
       setForm(DEFAULT_FORM);
@@ -992,10 +1004,20 @@ function PromotionTestsTab({
                     </p>
                   )}
                 </div>
-                <div className="shrink-0 text-right">
+                <div className="shrink-0 text-right space-y-1">
                   <div className="text-xs text-gray-400">
                     {test.attemptCount} attempt{test.attemptCount !== 1 ? "s" : ""}
                   </div>
+                  {canEditTests && editingId !== test.id && (
+                    <button
+                      type="button"
+                      onClick={() => { setEditingId(test.id); setSavedId(null); }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-300 hover:underline"
+                      aria-label={`Edit ${test.title}`}
+                    >
+                      <Pencil className="w-3.5 h-3.5" aria-hidden /> Edit
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1042,7 +1064,24 @@ function PromotionTestsTab({
                   Created{" "}
                   {formatInZone(test.createdAt, timeZone, "date")}
                 </span>
+                {test.centreOwned && !isSuperAdmin && (
+                  <span className="text-xs text-ink-2 dark:text-gray-300">Your centre&apos;s copy</span>
+                )}
               </div>
+
+              {savedId === test.id && <Banner tone="success" className="mt-3">Saved.</Banner>}
+              {editingId === test.id && (
+                <LevelTestEditForm
+                  test={test}
+                  isSuperAdmin={isSuperAdmin}
+                  onClose={() => setEditingId(null)}
+                  onSaved={(saved, replacedId) => {
+                    setTests((prev) => prev.map((t) => (t.id === replacedId ? { ...t, ...saved } : t)));
+                    setEditingId(null);
+                    setSavedId(saved.id);
+                  }}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -1229,7 +1268,9 @@ function StudentsTab({ placements }: { placements: Placement[] }) {
 type Tab = "lessons" | "promotionTests" | "students";
 
 /** `timeZone`: the viewer's centre zone (centreTimezone()). */
-export function AssessmentLevelDetailClient({ level, timeZone, canWriteLessons = false }: { level: LevelData; timeZone: string; canWriteLessons?: boolean }) {
+export function AssessmentLevelDetailClient({
+  level, timeZone, canWriteLessons = false, canEditTests = false, isSuperAdmin = false,
+}: { level: LevelData; timeZone: string; canWriteLessons?: boolean; canEditTests?: boolean; isSuperAdmin?: boolean }) {
   const [activeTab, setActiveTab] = useState<Tab>("lessons");
 
   const tabs: { key: Tab; label: string; count: number }[] = [
@@ -1355,7 +1396,7 @@ export function AssessmentLevelDetailClient({ level, timeZone, canWriteLessons =
           <LessonsTab levelId={level.id} canWrite={canWriteLessons} lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
         )}
         {activeTab === "promotionTests" && (
-          <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} />
+          <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} canEditTests={canEditTests} isSuperAdmin={isSuperAdmin} />
         )}
         {activeTab === "students" && <StudentsTab placements={level.placements} />}
       </div>

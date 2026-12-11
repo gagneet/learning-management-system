@@ -813,6 +813,28 @@ Now also a student aged 14+ for their own goal (was admins only). Another studen
 
 ---
 
+## Edit a Level Test (AUD-ui-5)
+
+#### PATCH /api/v1/promotion-tests/[id]
+`PROMOTION_TEST_CREATE` (`SUPER_ADMIN`, `CENTER_ADMIN`, `CENTER_SUPERVISOR`, `TEACHER`). Body, all optional and nothing
+else (any other key, such as `centreId` or `subject`, is 400): `title` (1–200), `description` (text or null),
+`questions`, `totalMarks` (must equal the questions' marks; it is recomputed when `questions` is sent),
+`passingScore` (whole number 1–100), `excellenceScore` (1–100, not under the pass mark), `timeLimit` (1–300 minutes),
+`isAutoGraded`, `isActive` (booleans). Each question needs a unique `id`, `text`, `marks` 1–100 if given, and two or more
+`options` for multiple choice with `correctAnswer` one of them; `hint`, `hints` and `explanation` are refused (students
+read the test). Rules: `lib/academic/level-test-edit.ts`.
+- Platform test (`centreId` null): `SUPER_ADMIN` edits it in place. A centre user editing it gets their centre's copy
+  (centre from the session): `201` with `copiedFrom` when the copy is new, `200` when a switched-off copy is brought
+  back; the copy starts from the platform test with the edit on top and is active. `isActive: false` here is 400. When
+  the centre already has an active copy: 409 with `copyId` (edit the copy).
+- A centre's own test: edited in place by its centre's staff. Another centre's test: 404.
+- `409` when `questions`, `totalMarks`, `passingScore` or `excellenceScore` would change while an attempt at the test
+  is `PENDING` and not graded. Recorded attempts are never changed.
+- Audited (`AgePromotionTest`, update or create of the copy) with the client IP; the questions and description are
+  never logged.
+
+---
+
 ## Level Test integrity (AUD-security-6, audit C-M1, C-L1, C-L2)
 
 #### POST /api/v1/promotion-tests/[id]/attempts
