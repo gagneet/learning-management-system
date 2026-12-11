@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-11
+
+Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.
+
+### Security
+- Lesson plans stay staff-only (audit C-H1). `GET /api/v1/lessons/[lessonId]`, `GET /api/v1/assessment-levels/[id]` and
+  `GET /api/v1/assessment-levels/[id]/lessons` returned the whole lesson row to any signed-in user, so a student or
+  parent could read the plan's practice answers and the tutor's support note. They now leave the plan out for everyone
+  (`withoutPlan` in `lib/curriculum/lesson-plan.ts`); other lesson material is kept. Staff still read plans from
+  `/api/v1/lesson-plans/[lessonId]`, and students get the answer-free `studentView`.
+
 ## [2.8.0] - 2026-12-11
 
 Notifications follow the data: dealt-with items show Done, and opening one already dealt with or removed explains why (NOT-10); lesson suggestion notifications and a tutor's My suggestions page (LP-15); the public site knows a signed-in visitor (WEB-9); the Playwright E2E suite green against the demo database, 527 passed (OPS-3), with three fixes it found; scheduled jobs as systemd timers (OPS-2). Migration: `20261216090000_notification_settled_at` (column and index). Re-seed: yes (the seed clears old notifications and raises the live rooms' help requests through the app).
@@ -1355,7 +1366,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...HEAD
+[2.8.1]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...v2.6.0

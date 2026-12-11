@@ -48,9 +48,9 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/v1/assessment-levels` | app/api/v1/assessment-levels/route.ts:11 | none found | AssessmentAge | exact |
-| GET | `/api/v1/assessment-levels/{id}` | app/api/v1/assessment-levels/[id]/route.ts:11 | none found | AssessmentAge | exact |
+| GET | `/api/v1/assessment-levels/{id}` | app/api/v1/assessment-levels/[id]/route.ts:12 | none found | AssessmentAge | exact |
 | POST | `/api/v1/assessment-levels/{id}/lessons` | app/api/v1/assessment-levels/[id]/lessons/route.ts:94 | none found | AgeAssessmentLesson, AssessmentAge, AuditEvent, Exercise | exact |
-| PATCH | `/api/v1/assessment-levels/{id}` | app/api/v1/assessment-levels/[id]/route.ts:102 | app/admin/assessments/AssessmentAdminClient.tsx:82 | AssessmentAge, AuditEvent | exact |
+| PATCH | `/api/v1/assessment-levels/{id}` | app/api/v1/assessment-levels/[id]/route.ts:104 | app/admin/assessments/AssessmentAdminClient.tsx:82 | AssessmentAge, AuditEvent | exact |
 | POST | `/api/v1/assessment-levels` | app/api/v1/assessment-levels/route.ts:114 | none found | AssessmentAge, AuditEvent | exact |
 | GET | `/api/v1/assessment-levels/{id}/lessons` | app/api/v1/assessment-levels/[id]/lessons/route.ts:32 | none found | AgeAssessmentLesson, AssessmentAge | exact |
 
@@ -93,9 +93,9 @@ Start with `repolens analyze --query assessment-levels`. If you add runtime tele
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/v1/assessment-levels` | feature endpoint | no static caller found → GET /api/v1/assessment-levels → app/api/v1/assessment-levels/route.ts:11 → AssessmentAge | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/assessment-levels/{id}` | feature endpoint | no static caller found → GET /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:11 → AssessmentAge | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/assessment-levels/{id}` | feature endpoint | no static caller found → GET /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:12 → AssessmentAge | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/assessment-levels/{id}/lessons` | feature endpoint | no static caller found → POST /api/v1/assessment-levels/{id}/lessons → app/api/v1/assessment-levels/[id]/lessons/route.ts:94 → AgeAssessmentLesson → AssessmentAge → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/assessment-levels/{id}` | feature endpoint | app/admin/assessments/AssessmentAdminClient.tsx:82 → PATCH /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:102 → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/assessment-levels/{id}` | feature endpoint | app/admin/assessments/AssessmentAdminClient.tsx:82 → PATCH /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:104 → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/assessment-levels` | feature endpoint | no static caller found → POST /api/v1/assessment-levels → app/api/v1/assessment-levels/route.ts:114 → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/assessment-levels/{id}/lessons` | feature endpoint | no static caller found → GET /api/v1/assessment-levels/{id}/lessons → app/api/v1/assessment-levels/[id]/lessons/route.ts:32 → AgeAssessmentLesson → AssessmentAge | the client and handler locations, then each store boundary | exact |
 

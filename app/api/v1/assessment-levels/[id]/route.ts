@@ -6,6 +6,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
+import { withoutPlan } from "@/lib/curriculum/lesson-plan";
 
 // GET /api/v1/assessment-levels/:id - Get a single assessment level with lesson plans and promotion tests
 export async function GET(
@@ -55,7 +56,8 @@ export async function GET(
     }
 
     // Centre-authored rows supersede platform rows with the same key.
-    level.lessons = resolveLessons(level.lessons);
+    // 2.8.1 (audit C-H1): never the lesson plan here (answers, support note); staff read it from /api/v1/lesson-plans/[id].
+    level.lessons = resolveLessons(level.lessons).map(withoutPlan);
     level.promotionTests = resolvePromotionTests(level.promotionTests);
 
     // Group lessons by subject

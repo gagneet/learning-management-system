@@ -529,6 +529,11 @@ Leaders (`CENTER_SUPERVISOR`, `CENTER_ADMIN`; a `SUPER_ADMIN` for their home cen
 The centre always comes from the session; a `centreId` in the body is ignored. Tutors cannot edit (they suggest a change).
 Every call is audited (`AgeAssessmentLesson`, with `clientIp`).
 
+#### GET /api/v1/lessons/:lessonId, GET /api/v1/assessment-levels/:id, GET /api/v1/assessment-levels/:id/lessons
+Any signed-in user; a centre's own lessons only to that centre. The lesson rows never include the lesson plan
+(`contentData.lessonPlan`: practice answers, support note; 2.8.1); other `contentData` keys are kept. Staff read a plan
+from `GET /api/v1/lesson-plans/:lessonId`; students get the answer-free view from `GET /api/v1/student-lessons/:lessonId`.
+
 #### POST /api/v1/lessons/:lessonId/centre-copy
 **Copy to my centre.** `lessonId` = an active platform lesson. Copies its title, fields, plan (`contentData.lessonPlan`, as
 `lessonPlanOf` reads it) and its Quick Check exercises into a centre lesson with the same level, subject and number, which

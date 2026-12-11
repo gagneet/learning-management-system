@@ -167,6 +167,18 @@ export function passageOf(plan: LessonPlan): string | null {
   return plan.passageStep ? (ALL_STEPS.find((s) => codeOf(s) === plan.passageStep)?.passage ?? null) : null;
 }
 
+/**
+ * The row without its lesson plan (2.8.1, audit C-H1): the plan holds the practice answers and the tutor's support note,
+ * so general lesson reads never send it. Staff read plans from /api/v1/lesson-plans/[lessonId]; students get studentView().
+ * Other contentData keys (videos, worksheets) are kept; the row is not changed.
+ */
+export function withoutPlan<T extends { contentData?: unknown }>(row: T): T {
+  if (!isObject(row.contentData) || !("lessonPlan" in row.contentData)) return row;
+  const { lessonPlan: _plan, ...rest } = row.contentData as Record<string, unknown>;
+  void _plan;
+  return { ...row, contentData: rest };
+}
+
 /** contentData with the plan set; any other keys (videos, worksheets) are kept. */
 export function withPlan(contentData: Prisma.JsonValue | null | undefined, plan: LessonPlan): Prisma.InputJsonObject {
   return { ...(isObject(contentData) ? (contentData as Prisma.InputJsonObject) : {}), lessonPlan: plan as unknown as Prisma.InputJsonObject };

@@ -353,17 +353,17 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "b19790d9be5b545eef7b1a1f7f22f7593dca3b504f0fd6221343a8f1ad77787e",
+ "content_sha256": "fac4c4e7d7253272645aa7bb56f5f915d1bf4a7cac3af0d9227a08ee7bc56b90",
  "counts": {
   "ambiguous_edges": 1038,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 4889,
+  "javascript": 4890,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
   "tests_name_ambiguous": 1038,
-  "total": 4889,
+  "total": 4890,
   "untested_upper_bound": 3545
  },
  "javascript_parser": "tree-sitter",

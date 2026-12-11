@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.8.0",
+    "version": "2.8.1",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -5883,7 +5883,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/assessment-levels/[id]/route.ts",
-          "line": 11
+          "line": 12
         },
         "x-repolens-resolution": [
           "exact"
@@ -5926,7 +5926,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/assessment-levels/[id]/route.ts",
-          "line": 102
+          "line": 104
         },
         "x-repolens-resolution": [
           "exact"
@@ -7219,7 +7219,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/lessons/[lessonId]/route.ts",
-          "line": 173
+          "line": 174
         },
         "x-repolens-resolution": [
           "exact"
@@ -7262,7 +7262,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/lessons/[lessonId]/route.ts",
-          "line": 25
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"

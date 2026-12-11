@@ -36,7 +36,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/lessons/[lessonId]/route.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "callers": [
@@ -59,7 +59,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/lessons/[lessonId]/route.ts",
-          "line": 173
+          "line": 174
         }
       ],
       "callers": [],
@@ -332,7 +332,7 @@
         "static_chain": [
           "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253",
           "PATCH /api/v1/lessons/{lessonId}",
-          "app/api/v1/lessons/[lessonId]/route.ts:25",
+          "app/api/v1/lessons/[lessonId]/route.ts:26",
           "AgeAssessmentLesson",
           "AuditEvent",
           "Exercise"
@@ -341,7 +341,7 @@
           "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253"
         ],
         "handler_locations": [
-          "app/api/v1/lessons/[lessonId]/route.ts:25"
+          "app/api/v1/lessons/[lessonId]/route.ts:26"
         ],
         "stores": [
           "AgeAssessmentLesson",
@@ -360,12 +360,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/lessons/{lessonId}",
-          "app/api/v1/lessons/[lessonId]/route.ts:173",
+          "app/api/v1/lessons/[lessonId]/route.ts:174",
           "AgeAssessmentLesson"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/lessons/[lessonId]/route.ts:173"
+          "app/api/v1/lessons/[lessonId]/route.ts:174"
         ],
         "stores": [
           "AgeAssessmentLesson"

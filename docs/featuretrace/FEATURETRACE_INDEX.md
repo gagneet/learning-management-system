@@ -40,7 +40,7 @@
 | `help-request` | 16 | domain, frontend, router, service, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
-| `lesson-plans` | 65 | domain, frontend, router, seed, service, test | — | — |
+| `lesson-plans` | 66 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
