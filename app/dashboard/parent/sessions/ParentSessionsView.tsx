@@ -29,7 +29,7 @@ function Row({ r, child }: { r: SessionRow; child: ParentSessionsData["child"] }
       <span className="font-mono text-[13px] text-ink dark:text-gray-100">{r.time}</span>
       <div className="flex min-w-0 flex-col gap-0.5">
         {/* WF-14: each session opens its own page (attendance, work, notes, report, questions) */}
-        <Link href={`/dashboard/parent/sessions/${r.id}`} className="text-sm font-medium text-ink underline-offset-4 hover:underline dark:text-white">
+        <Link href={`/dashboard/parent/sessions/${r.id}`} className="flex min-h-11 items-center text-sm font-medium text-ink underline-offset-4 hover:underline dark:text-white">
           {r.title}
         </Link>
         <span className="text-xs text-ink-2 dark:text-gray-300">
