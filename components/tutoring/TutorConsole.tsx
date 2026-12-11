@@ -118,9 +118,9 @@ const FOCUS_INK: Record<NeedState, string> = {
   done: "text-ink-2 dark:text-gray-200",
 };
 const OUTLINE_BTN =
-  "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-line-hover bg-white px-4 text-sm text-ink transition-colors duration-150 ease-out hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
+  "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-line-hover bg-white px-4 text-sm text-ink transition-colors duration-150 ease-out hover:bg-subtle disabled:opacity-50 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
 const INK_BTN =
-  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] px-[18px] text-sm font-medium text-white transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11";
+  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] px-[18px] text-sm font-medium text-white transition-colors duration-150 ease-out disabled:opacity-50 [@media(pointer:coarse)]:h-11";
 const H3 = "text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300";
 const PLAN_DONE: ReadonlySet<PlanItemStatus> = new Set<PlanItemStatus>(["DONE"]);
 const REFRESH_MS = 15_000;
@@ -393,7 +393,7 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                 type="button"
                 aria-label="Close"
                 onClick={() => router.push("?", { scroll: false })}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line text-ink-2 hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line text-ink-2 hover:bg-subtle dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -630,7 +630,7 @@ function PresenceControl({ tile, mode, busy, onMark }: { tile: ConsoleTile; mode
               aria-pressed={on}
               disabled={busy}
               onClick={() => onMark(p)}
-              className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11 ${
+              className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out disabled:opacity-50 [@media(pointer:coarse)]:h-11 ${
                 on
                   ? p === "absent"
                     ? "border-[#9B2A20] bg-[#9B2A20] text-white"

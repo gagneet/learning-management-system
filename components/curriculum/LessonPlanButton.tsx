@@ -23,7 +23,7 @@ interface Loaded {
 }
 
 const BUTTON =
-  "inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-line-hover bg-white px-3 text-[13px] font-medium text-ink hover:border-ink-3 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 dark:border-gray-600 dark:bg-gray-800 dark:text-white [@media(pointer:coarse)]:h-11";
+  "inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-line-hover bg-white px-3 text-[13px] font-medium text-ink hover:border-ink-3 dark:border-gray-600 dark:bg-gray-800 dark:text-white [@media(pointer:coarse)]:h-11";
 
 export default function LessonPlanButton({ lessonId, lessonTitle }: { lessonId: string; lessonTitle: string }) {
   const id = useId();

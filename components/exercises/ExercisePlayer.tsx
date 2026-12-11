@@ -374,7 +374,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
         <input
           aria-labelledby={labelId}
           readOnly={isRight}
-          className={`h-[88px] w-full rounded-[18px] border-[3px] px-6 font-read text-[26px] font-bold text-ink outline-none transition-colors duration-150 ease-out placeholder:font-normal placeholder:text-ink-3 focus-visible:ring-4 focus-visible:ring-[#0E7C86]/40 dark:text-white dark:placeholder:text-gray-400 sm:text-[30px] ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
+          className={`h-[88px] w-full rounded-[18px] border-[3px] px-6 font-read text-[26px] font-bold text-ink transition-colors duration-150 ease-out placeholder:font-normal placeholder:text-ink-3 dark:text-white dark:placeholder:text-gray-400 sm:text-[30px] ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
           inputMode={exercise.exerciseType === "NUMERICAL" ? "decimal" : undefined}
           placeholder={exercise.exerciseType === "NUMERICAL" ? "Type a number" : "Type your answer"}
           value={a?.answer ?? ""}
@@ -388,7 +388,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
           <textarea
             aria-labelledby={labelId}
             rows={exercise.exerciseType === "LONG_ANSWER" ? 8 : 4}
-            className={`w-full rounded-[18px] border-[3px] px-5 py-4 font-read text-xl text-ink outline-none transition-colors duration-150 ease-out focus-visible:ring-4 focus-visible:ring-[#0E7C86]/40 dark:text-white ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
+            className={`w-full rounded-[18px] border-[3px] px-5 py-4 font-read text-xl text-ink transition-colors duration-150 ease-out dark:text-white ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
             value={a?.answer ?? ""}
             onChange={(e) => setAnswer({ answer: e.target.value })}
           />

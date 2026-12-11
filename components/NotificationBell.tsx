@@ -37,7 +37,7 @@ export function NotificationItem({ n, onOpen }: { n: Notification; onOpen: (n: N
     <button
       type="button"
       onClick={() => onOpen(n)}
-      className={`flex w-full items-start gap-3 border-l-4 px-4 py-3 text-left transition-colors hover:bg-subtle focus:bg-subtle focus:outline-none dark:hover:bg-gray-700 dark:focus:bg-gray-700 ${RULE[n.priority] ?? RULE.LOW} ${n.read ? '' : 'bg-paper dark:bg-gray-700/40'}`}
+      className={`flex w-full items-start gap-3 border-l-4 px-4 py-3 text-left transition-colors hover:bg-subtle focus-visible:[outline-offset:-3px] dark:hover:bg-gray-700 ${RULE[n.priority] ?? RULE.LOW} ${n.read ? '' : 'bg-paper dark:bg-gray-700/40'}`}
     >
       {createElement(iconFor(n.type), { className: 'mt-0.5 h-5 w-5 shrink-0 text-ink-2 dark:text-gray-300', 'aria-hidden': true })}
       <span className="min-w-0 flex-1">

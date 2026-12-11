@@ -79,7 +79,7 @@ export default function PaperUpload({ enrollmentId, planItemId, label = "Add a p
       <button
         type="submit"
         disabled={state === "sending"}
-        className={`${big} rounded-lg bg-blue-600 font-semibold text-white hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 disabled:opacity-50`}
+        className={`${big} rounded-lg bg-blue-600 font-semibold text-white hover:bg-blue-700 disabled:opacity-50`}
       >
         {state === "sending" ? "Sending…" : forStudent ? "📷 Send my photo" : "Upload"}
       </button>

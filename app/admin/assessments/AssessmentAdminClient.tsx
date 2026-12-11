@@ -127,7 +127,7 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
             aria-checked={activeOnly}
             aria-labelledby="active-only-label"
             onClick={() => setActiveOnly((v) => !v)}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--role,#0E7C86)] ${
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
               activeOnly ? "bg-[var(--role-ink,#1C2430)] dark:bg-white" : "bg-line-hover dark:bg-gray-600"
             }`}
           >

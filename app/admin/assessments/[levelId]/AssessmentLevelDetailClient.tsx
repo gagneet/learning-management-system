@@ -909,7 +909,7 @@ function PromotionTestsTab({
                 role="switch"
                 aria-checked={form.isAutoGraded}
                 onClick={() => setForm((f) => ({ ...f, isAutoGraded: !f.isAutoGraded }))}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                   form.isAutoGraded ? "bg-blue-600" : "bg-gray-300 dark:bg-gray-600"
                 }`}
               >

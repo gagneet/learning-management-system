@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { FormMessage } from "@/components/ui/Banner";
 
 const BTN =
-  "inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-sm font-medium focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11";
+  "inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-sm font-medium disabled:opacity-50 [@media(pointer:coarse)]:h-11";
 
 export default function ReportReview({ id, initialNote, studentName, max }: { id: string; initialNote: string | null; studentName: string; max: number }) {
   const router = useRouter();

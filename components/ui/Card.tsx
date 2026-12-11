@@ -36,7 +36,7 @@ export interface LinkCardProps {
 
 // Hover: the border darkens (#D9D4CA); focus: a 3 px ring in the role colour (no lift, no shadow).
 const LINK_BOX =
-  "relative transition-colors duration-150 ease-out hover:border-line-hover has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] dark:hover:border-gray-500";
+  "relative transition-colors duration-150 ease-out hover:border-line-hover has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] dark:hover:border-gray-500";
 const STRETCH = "card-link focus:outline-none after:absolute after:inset-0 after:rounded-card after:content-['']";
 
 export function LinkCard({
