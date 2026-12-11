@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- A session that has ended keeps its students and its times (audit B-M2, B-M4, B-L9, AUD-security-5). Removing a student
+  (`DELETE /api/academic/sessions/[sessionId]/students/[studentId]`) deleted the enrolment with its outcomes, notes, work,
+  papers and the family's released report, even on a completed session. It now only undoes a booking: the session is
+  still Scheduled and the student has no work recorded; otherwise 409 with the reason. Adding a student to a Completed
+  or Cancelled session is refused (409). A tutor can no longer change the times or title of a Completed or Cancelled
+  session (that moved their own wrap-up deadline and changed the parent's report); a centre leader still can, audited.
+  Rules in `lib/tutoring/session-end.ts` (`enrolmentAddBlock`, `enrolmentRemoveBlock`, `endedSessionEditBlock`).
+
 ### Performance
 - The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
   browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to

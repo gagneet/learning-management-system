@@ -1,3 +1,8 @@
+// @featuretrace:session-ended-edits — AUD-security-5 (B-M2): removing a student only undoes a booking (Scheduled, no work); 409 otherwise.
+// Layer: router
+// Data flow: DELETE → enrolmentRemoveBlock (session status, endedAt, wrapUpAt, report, _count of work) → 409 or delete + AuditLog (centre-scoped)
+// Related: lib/tutoring/session-end.ts
+// Tests: tests/api/session-ended-edits.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -5,7 +10,8 @@ import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
+import { enrolmentRemoveBlock } from "@/lib/tutoring/session-end";
 
 // PATCH /api/sessions/[sessionId]/students/[studentId] - Update student enrollment
 export async function PATCH(
@@ -126,7 +132,7 @@ export async function PATCH(
     }
 
     // Build update data object
-    const updateData: any = {};
+    const updateData: Prisma.StudentSessionEnrollmentUncheckedUpdateInput = {};
     if (courseId !== undefined) updateData.courseId = courseId;
     if (lessonId !== undefined) updateData.lessonId = lessonId;
     if (exerciseContent !== undefined) updateData.exerciseContent = exerciseContent;
@@ -205,7 +211,7 @@ export async function DELETE(
     // Verify session exists
     const liveSession = await prisma.session.findUnique({
       where: { id: sessionId },
-      select: { id: true, tutorId: true, centreId: true },
+      select: { id: true, tutorId: true, centreId: true, status: true },
     });
 
     if (!liveSession) {
@@ -239,6 +245,14 @@ export async function DELETE(
         student: {
           select: { id: true, name: true, centerId: true },
         },
+        // AUD-security-5 (B-M2): everything that would be deleted (or unlinked) with the enrolment.
+        report: { select: { id: true } },
+        _count: {
+          select: {
+            outcomes: true, tutorNotes: true, paperWork: true, exerciseAttempts: true,
+            helpRequests: true, homeworkAssignments: true, presenceLogs: true, activityLogs: true,
+          },
+        },
       },
     });
 
@@ -260,15 +274,32 @@ export async function DELETE(
       );
     }
 
-    // Delete enrollment
-    await prisma.studentSessionEnrollment.delete({
+    // AUD-security-5 (B-M2): removal only undoes a booking; an ended session or any recorded work stays on the record.
+    const block = enrolmentRemoveBlock(liveSession.status, existingEnrollment);
+    if (block) return NextResponse.json({ error: block }, { status: 409 });
+
+    // Delete enrollment (plan items, the only rows left to cascade, are the generated plan). The same rule is repeated in
+    // the where, so a session started or work recorded since the check above deletes nothing (one statement, no race).
+    const { count } = await prisma.studentSessionEnrollment.deleteMany({
       where: {
-        sessionId_studentId: {
-          sessionId,
-          studentId,
-        },
+        id: existingEnrollment.id,
+        session: { status: "SCHEDULED" },
+        endedAt: null,
+        wrapUpAt: null,
+        report: { is: null },
+        outcomes: { none: {} },
+        tutorNotes: { none: {} },
+        paperWork: { none: {} },
+        exerciseAttempts: { none: {} },
+        helpRequests: { none: {} },
+        homeworkAssignments: { none: {} },
+        presenceLogs: { none: {} },
+        activityLogs: { none: {} },
       },
     });
+    if (count !== 1) {
+      return NextResponse.json({ error: "The session or this student's work changed meanwhile. Reload and try again." }, { status: 409 });
+    }
 
     // Create audit log
     await auditDelete(
