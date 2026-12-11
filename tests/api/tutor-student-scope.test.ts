@@ -195,6 +195,16 @@ describe("routes use the guard", () => {
     expect(m(prisma.awardRedemption.findMany).mock.calls[0][0].where.student).toEqual(tutorStudentWhere("t1", "c1"));
     m(prisma.user.count).mockResolvedValue(0);
     expect((await listRedemptions(get("/api/v1/award-redemptions?studentId=s9"))).status).toBe(404);
+    for (const role of ["ASSESSOR", "FINANCE_ADMIN"]) {
+      as(role);
+      expect((await listRedemptions(get("/api/v1/award-redemptions"))).status, role).toBe(403);
+    }
+  });
+  it("the switch route: signed in without a centre → 403, not 401", async () => {
+    m(authFn).mockResolvedValue({ user: { id: "x", role: "SUPER_ADMIN", centerId: "", name: "S" } });
+    expect((await getScope()).status).toBe(403);
+    m(authFn).mockResolvedValue(null);
+    expect((await getScope()).status).toBe(401);
   });
 
   it("rewards to hand out: switch on → a tutor's redemption filter is their own students; leaders keep the centre", async () => {

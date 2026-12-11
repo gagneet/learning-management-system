@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Prisma } from "@prisma/client";
 import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
+import { hasPermission, Permissions } from "@/lib/rbac";
 
 // GET /api/v1/award-redemptions - List award redemptions
 export async function GET(request: NextRequest) {
@@ -40,6 +41,9 @@ export async function GET(request: NextRequest) {
 
       childIds = children.map((child) => child.id);
       where.studentId = { in: childIds };
+    } else if (!hasPermission(session, Permissions.REWARD_REDEMPTION_DECIDE)) {
+      // #237 review: like GET [id], only prize deciders read the centre's redemptions (not assessors or finance admins).
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     } else if (user.role !== "SUPER_ADMIN") {
       // Staff: their centre; a tutor only their own students while the centre has that switch on (AUD-logic-3).
       where.student = await studentReadWhere(user);

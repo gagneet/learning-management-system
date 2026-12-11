@@ -21,7 +21,8 @@ const asObject = (v: Prisma.JsonValue | null): Prisma.JsonObject =>
 
 export async function GET(): Promise<NextResponse> {
   const session = await auth();
-  if (!session?.user.centerId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session.user.centerId) return NextResponse.json({ error: "No centre selected" }, { status: 403 });
   if (!hasPermission(session, Permissions.TUTOR_STUDENT_SCOPE_MANAGE)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const centre = await prisma.center.findUnique({ where: { id: session.user.centerId }, select: { settings: true } });
   return NextResponse.json({ tutorsSeeOwnStudentsOnly: readTutorsOwnOnly(centre?.settings ?? null) });
@@ -29,7 +30,8 @@ export async function GET(): Promise<NextResponse> {
 
 export async function PUT(request: NextRequest): Promise<NextResponse> {
   const session = await auth();
-  if (!session?.user.centerId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session.user.centerId) return NextResponse.json({ error: "No centre selected" }, { status: 403 });
   if (!hasPermission(session, Permissions.TUTOR_STUDENT_SCOPE_MANAGE)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   try {
     const body: unknown = await request.json();

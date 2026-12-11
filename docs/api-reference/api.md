@@ -63,7 +63,7 @@ a session they run; AUD-ui-2b) (`REDEMPTION_WAITING`, settled for everyone told 
 **Authorization:** permission `REWARD_REDEEM`: STUDENT (themselves), CENTER_ADMIN (body `{ "studentId": "…" }`, same centre), SUPER_ADMIN.
 
 #### GET /api/v1/award-redemptions
-Students see their own, parents their children's, staff the students `studentReadWhere` allows (their centre; a tutor only
+Students see their own, parents their children's, prize deciders (`REWARD_REDEMPTION_DECIDE`; other staff `403`) the students `studentReadWhere` allows (their centre; a tutor only
 their own while the centre has "Tutors see only their own students" on, AUD-logic-3). A `studentId` outside that: `404`.
 List filters: `studentId`, `awardId`, `fulfilled`.
 
@@ -509,7 +509,7 @@ Turns the switch on or off for the caller's centre (from the session; a super ad
 { "tutorsSeeOwnStudentsOnly": true }
 ```
 
-**Response (200):** the saved value. **Errors:** 400 (not a boolean), 401, 403 (another role, or `centreId` in the body)
+**Response (200):** the saved value. **Errors:** 400 (not a boolean), 401, 403 (another role, no centre, or `centreId` in the body)
 
 **What the switch does.** One guard, `studentReadWhere(user)` / `canReadStudent(user, studentId)` in
 `lib/tutor-student-access.ts`. On: a `TEACHER` reads only their own students (`tutorStudentWhere`: in one of their courses
