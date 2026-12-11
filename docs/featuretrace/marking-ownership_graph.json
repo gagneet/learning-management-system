@@ -4,7 +4,7 @@
   "node_count": 7,
   "nodes": [
     {
-      "file": "app/api/academic/homework/[id]/route.ts",
+      "file": "app/api/v1/homework/[id]/route.ts",
       "tag": "marking-ownership",
       "layer": "router",
       "description": "Homework grading by staff: refused when the assessor owns it (flagged) or someone else's draft holds it.",
@@ -16,7 +16,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 15
+      "line_no": 16
     },
     {
       "file": "app/api/v1/marking-queue/claim/route.ts",
@@ -80,7 +80,7 @@
         "lib/marking/ownership.ts",
         "app/api/v1/marking-queue/claim/route.ts",
         "app/api/academic/paper-work/[id]/route.ts",
-        "app/api/academic/homework/[id]/route.ts",
+        "app/api/v1/homework/[id]/route.ts",
         "app/api/v1/student-placements/[id]/lesson-completions/route.ts"
       ],
       "toggle": null,
@@ -132,31 +132,31 @@
   ],
   "edges": [
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
+      "from": "app/api/v1/homework/[id]/route.ts",
       "to": "PATCH /api/v1/homework/[id]",
       "type": "data_flow",
       "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
+      "from": "app/api/v1/homework/[id]/route.ts",
       "to": "markBlock",
       "type": "data_flow",
       "label": "PATCH /api/v1/homework/[id] → markBlock"
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
+      "from": "app/api/v1/homework/[id]/route.ts",
       "to": "HomeworkAssignment GRADED",
       "type": "data_flow",
       "label": "markBlock → HomeworkAssignment GRADED"
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
+      "from": "app/api/v1/homework/[id]/route.ts",
       "to": "releaseClaim (centre-scoped)",
       "type": "data_flow",
       "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
+      "from": "app/api/v1/homework/[id]/route.ts",
       "to": "lib/marking/ownership-db.ts",
       "type": "related",
       "label": ""
@@ -289,7 +289,7 @@
     },
     {
       "from": "lib/marking/ownership-db.ts",
-      "to": "app/api/academic/homework/[id]/route.ts",
+      "to": "app/api/v1/homework/[id]/route.ts",
       "type": "related",
       "label": ""
     },

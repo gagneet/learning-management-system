@@ -155,7 +155,7 @@ describe("deactivated people leave the pickers (R2-5a)", () => {
       "app/admin/classes/create/page.tsx",
       "app/admin/classes/[id]/edit/page.tsx",
       "app/dashboard/supervisor/fees/page.tsx",
-      "app/api/academic/homework/batch/route.ts",
+      "app/api/v1/homework/route.ts",
     ];
     expect(pickers.filter((f) => !readFileSync(f, "utf8").includes("deactivatedAt: null"))).toEqual([]);
   });

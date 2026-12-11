@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, NotebookPen } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { isTutorsStudent } from "@/lib/tutor-student-access";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
@@ -363,6 +363,12 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Checks
             </Link>
+            {user.role === "TEACHER" && (
+              <Link href={`/dashboard/tutor/homework/new?student=${student.id}`} className={secondaryButton}>
+                <NotebookPen className="h-4 w-4" aria-hidden="true" />
+                Set homework
+              </Link>
+            )}
           </>
         }
       />

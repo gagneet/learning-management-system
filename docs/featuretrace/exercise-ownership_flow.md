@@ -12,8 +12,8 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
-        n_app_api_academic_homework_route_ts["route.ts<br/><small>Homework list/assign; assigned exercises must be u…</small>"]
         n_app_api_v1_exercises__id__route_ts["route.ts<br/><small>Exercise details, only for centres allowed to use …</small>"]
+        n_app_api_v1_homework_route_ts["route.ts<br/><small>Homework list/assign; assigned exercises must be u…</small>"]
         n_app_api_v1_lessons__lessonId__route_ts["route.ts<br/><small>Edit a level lesson, including which exercises bel…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
@@ -29,18 +29,18 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_api_academic_homework_route_ts_0["tutor"]
-    n_flow_n_app_api_academic_homework_route_ts_1["POST /api/academic/homework"]
-    n_flow_n_app_api_academic_homework_route_ts_0 --> n_flow_n_app_api_academic_homework_route_ts_1
-    n_flow_n_app_api_academic_homework_route_ts_2["usableExerciseWhere"]
-    n_flow_n_app_api_academic_homework_route_ts_1 --> n_flow_n_app_api_academic_homework_route_ts_2
-    n_flow_n_app_api_academic_homework_route_ts_3["HomeworkAssignment (centre-scoped)"]
-    n_flow_n_app_api_academic_homework_route_ts_2 --> n_flow_n_app_api_academic_homework_route_ts_3
     n_flow_n_app_api_v1_exercises__id__route_ts_0["GET /api/v1/exercises/[id]"]
     n_flow_n_app_api_v1_exercises__id__route_ts_1["canUseExercise"]
     n_flow_n_app_api_v1_exercises__id__route_ts_0 --> n_flow_n_app_api_v1_exercises__id__route_ts_1
     n_flow_n_app_api_v1_exercises__id__route_ts_2["publicQuestions (centre-scoped)"]
     n_flow_n_app_api_v1_exercises__id__route_ts_1 --> n_flow_n_app_api_v1_exercises__id__route_ts_2
+    n_flow_n_app_api_v1_homework_route_ts_0["tutor"]
+    n_flow_n_app_api_v1_homework_route_ts_1["POST /api/v1/homework"]
+    n_flow_n_app_api_v1_homework_route_ts_0 --> n_flow_n_app_api_v1_homework_route_ts_1
+    n_flow_n_app_api_v1_homework_route_ts_2["usableExerciseWhere"]
+    n_flow_n_app_api_v1_homework_route_ts_1 --> n_flow_n_app_api_v1_homework_route_ts_2
+    n_flow_n_app_api_v1_homework_route_ts_3["HomeworkAssignment (centre-scoped)"]
+    n_flow_n_app_api_v1_homework_route_ts_2 --> n_flow_n_app_api_v1_homework_route_ts_3
     n_flow_n_app_api_v1_lessons__lessonId__route_ts_0["admin"]
     n_flow_n_app_api_v1_lessons__lessonId__route_ts_1["PATCH /api/v1/lessons/[id]"]
     n_flow_n_app_api_v1_lessons__lessonId__route_ts_0 --> n_flow_n_app_api_v1_lessons__lessonId__route_ts_1
@@ -64,8 +64,8 @@ flowchart LR
     n_flow_n_tests_api_exercise_ownership_test_ts_0 --> n_lib_exercises_ts
 
     %% ── Related (weak) edges ─────────────────────────
-    n_app_api_academic_homework_route_ts -.- n_lib_exercises_ts
     n_app_api_v1_exercises__id__route_ts -.- n_lib_exercises_ts
+    n_app_api_v1_homework_route_ts -.- n_lib_exercises_ts
     n_app_api_v1_lessons__lessonId__route_ts -.- n_lib_exercises_ts
     n_app_dashboard_student_exercises__id__page_tsx -.- n_lib_exercises_ts
     n_tests_api_exercise_ownership_test_ts -.- n_lib_exercises_ts
@@ -75,7 +75,7 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_student_exercises__id__page_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_homework_route_ts,n_app_api_v1_exercises__id__route_ts,n_app_api_v1_lessons__lessonId__route_ts routerClass
+    class n_app_api_v1_exercises__id__route_ts,n_app_api_v1_homework_route_ts,n_app_api_v1_lessons__lessonId__route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_exercises_ts serviceClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151

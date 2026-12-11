@@ -4,7 +4,7 @@
 // Data flow: exercise routes/pages → EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)
 // Related: app/api/v1/exercises/[id]/route.ts
 //          app/dashboard/student/exercises/[id]/page.tsx
-//          app/api/academic/homework/route.ts
+//          app/api/v1/homework/route.ts
 //          app/api/v1/lessons/[lessonId]/route.ts
 // Tests: tests/api/exercise-ownership.test.ts
 /**

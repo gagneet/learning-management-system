@@ -76,6 +76,24 @@ export function tutorCatchupsWhere(tutorId: string, p: ListParams<"due" | "stude
   };
 }
 
+// AUD-ui-1: homework the tutor set. open = not handed in; SUBMITTED = to mark; marked = GRADED or RETURNED.
+export const TUTOR_HOMEWORK_SPEC: ListSpec<"due" | "student", "status"> = {
+  sorts: ["due", "student"], defaultSort: "due", defaultDir: "asc",
+  filters: { status: { allowed: ["open", "SUBMITTED", "marked"] } },
+};
+
+export function tutorHomeworkWhere(tutorId: string, centreId: string, p: ListParams<"due" | "student", "status">): Prisma.HomeworkAssignmentWhereInput {
+  const status = p.filters.status;
+  return {
+    assignedById: tutorId,
+    centreId,
+    ...(status === "open" && { status: { in: ["NOT_STARTED", "IN_PROGRESS"] } }),
+    ...(status === "SUBMITTED" && { status: "SUBMITTED" }),
+    ...(status === "marked" && { status: { in: ["GRADED", "RETURNED"] } }),
+    ...(p.q && { OR: [{ student: { name: like(p.q) } }, { exercise: { title: like(p.q) } }] }),
+  };
+}
+
 type TxSort = "date" | "amount";
 type TxFilter = "view" | "method" | "status" | "from" | "to" | "centreId";
 export const TRANSACTIONS_SPEC: ListSpec<TxSort, TxFilter> = {
