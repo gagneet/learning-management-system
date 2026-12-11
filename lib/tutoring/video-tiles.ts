@@ -2,13 +2,13 @@
 // Layer: domain
 // Data flow: video page (enrolments + plan items + open help + open video joins) → compactTiles → CompactConsoleTiles (global)
 // Related: lib/tutoring/console.ts (studentState, sortByNeed, studentLocation, waitMinutes — the console's own rules)
-//          lib/tutoring/workspace.ts (currentPlanItem)
+//          lib/tutoring/plan-item.ts (currentPlanItem)
 //          app/dashboard/tutor/sessions/[id]/video/page.tsx
 //          components/session/MultiStudentSessionPage.tsx
 // Tests: tests/api/tutor-video-tiles.test.ts
 import type { PlanItemKind, PlanItemStatus, SessionMode } from "@prisma/client";
 import { sortByNeed, studentLocation, studentState, waitMinutes, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
-import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 
 export interface CompactTile {
   enrollmentId: string;

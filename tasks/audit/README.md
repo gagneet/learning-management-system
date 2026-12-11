@@ -27,7 +27,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P0 | AUD-security-6 | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | Todo |
 | P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | Todo |
 | P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | Todo |
-| P1 | AUD-performance-1 | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Todo |
+| P1 | [AUD-performance-1](AUD-performance-1.md) | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | In review: PR #220 |
 | P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
 | P0 | AUD-security-10 | Email change can't take over an account (owner, 2026-12-11): (a) staff can't change the email of anyone who already has a password: they change it themselves; plus a **super-admin reset**: the super admin can issue a set-password link for a person who has a password while email is off, shown once to the super admin, audited, and the person is told in the app | AUD-security-2 report (PR #221) | Todo |

@@ -29,7 +29,7 @@ import {
   type Presence,
 } from "@/lib/tutoring/console";
 import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
-import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import HelpRequestActions from "@/components/help/HelpRequestActions";

@@ -3,7 +3,8 @@
 // Data flow: tests → lib/tutoring/workspace.ts (centre-scoped)
 // Related: lib/tutoring/workspace.ts
 //          app/dashboard/student/session/[sessionId]/page.tsx
-import { currentPlanItem, loadStudentWorkspace } from "@/lib/tutoring/workspace";
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
+import { loadStudentWorkspace } from "@/lib/tutoring/workspace";
 import type { PrismaClient } from "@prisma/client";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -27,6 +28,13 @@ describe("currentPlanItem", () => {
 
   it("is null once everything is done or skipped", () => {
     expect(currentPlanItem([item("a", 0, "DONE"), item("b", 1, "SKIPPED")])).toBeNull();
+  });
+
+  it("is null for an empty plan, and leaves the caller's array in its order", () => {
+    expect(currentPlanItem([])).toBeNull();
+    const items = [item("b", 1, "TODO"), item("a", 0, "TODO")];
+    expect(currentPlanItem(items)?.id).toBe("a");
+    expect(items.map((i) => i.id)).toEqual(["b", "a"]);
   });
 });
 
