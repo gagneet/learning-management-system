@@ -42,12 +42,15 @@ test.describe("Theme modes", () => {
     await login(page, "student");
     const light = await surfaceLuminance(page);
     await openAccountMenu(page);
+    // The choice is saved (PATCH), then written into the session cookie (POST /api/auth/session); reload after both.
+    const saved = page.waitForResponse((r) => r.url().endsWith("/api/auth/session") && r.request().method() === "POST");
     await page.getByRole("button", { name: "Dark theme", exact: true }).click();
     await expect.poll(() => htmlHas(page, "dark")).toBe(true);
     await expect(page.getByRole("button", { name: "Dark theme", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect.poll(() => surfaceLuminance(page)).toBeLessThan(0.1);
     expect(light).toBeGreaterThan(0.8);
 
+    await saved;
     await page.reload();
     await expect.poll(() => htmlHas(page, "dark")).toBe(true);
   });

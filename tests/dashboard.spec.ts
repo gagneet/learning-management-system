@@ -25,8 +25,9 @@ test.describe("Admin Dashboard", () => {
     await login(page, "superAdmin");
   });
 
-  test("should display welcome message", async ({ page }) => {
-    await expect(page.getByText("Welcome,")).toBeVisible();
+  // R2-12: the platform overview replaced the welcome line; its eyebrow says the scope and version.
+  test("should display the platform overview's scope and version", async ({ page }) => {
+    await expect(page.getByText(/^All centres · Version \d+\.\d+\.\d+/)).toBeVisible();
   });
 
   test("should display SUPER_ADMIN role badge", async ({ page }) => {
@@ -148,7 +149,8 @@ test.describe("Supervisor Dashboard", () => {
 
   test("should display centre metrics from invoices and payments", async ({ page }) => {
     const kpis = page.getByRole("region", { name: "Key figures" });
-    for (const label of ["Active students", "Attendance", "Avg group size", "Lessons mastered", "Revenue, this term", "Outstanding"]) {
+    // R2-14: "Lessons marked" (any score, so not "mastered"; its hint follows in the same line); between terms the revenue tile says "last term".
+    for (const label of ["Active students", "Attendance", "Avg group size", /^Lessons marked\b/, /^Revenue, (this|last) term$/, "Outstanding"]) {
       await expect(kpis.getByText(label, { exact: true })).toBeVisible();
     }
   });

@@ -34,8 +34,18 @@ async function attempt(page: Page, email: string, password: string): Promise<boo
   }
 }
 
+/**
+ * GD-3: parents and students get a first-visit tour, a modal <dialog> that blocks clicks until Skip. A fresh seed
+ * resets it, so whether a spec meets it would depend on which spec ran first: mark it seen, then reload (the tour opens
+ * after hydration, so it may not be open yet).
+ */
+async function skipTour(page: Page): Promise<void> {
+  if (!(await page.request.post("/api/users/tour")).ok()) return; // 403 for staff: no tour
+  await page.reload({ waitUntil: "networkidle" });
+}
+
 export async function login(page: Page, who: keyof typeof USERS): Promise<void> {
   const [email, password] = USERS[who];
-  if (await attempt(page, email, password)) return;
-  expect(await attempt(page, email, password), `login as ${email}`).toBe(true);
+  if (!(await attempt(page, email, password))) expect(await attempt(page, email, password), `login as ${email}`).toBe(true);
+  await skipTour(page);
 }

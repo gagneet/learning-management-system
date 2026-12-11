@@ -73,7 +73,7 @@ test.describe("Ticket screens", () => {
 });
 
 test.describe("Parent sessions", () => {
-  test("parent: sessions page, and the "Absent or late?" dialog opens on its first choice, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
+  test("parent: sessions page, and the 'Absent or late?' dialog opens on its first choice, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
     await login(page, "parent1@lms.com", "admin123");
     await expectRenders(page, "/dashboard/parent/sessions");
     const main = page.getByRole("main");

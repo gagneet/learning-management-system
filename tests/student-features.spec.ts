@@ -64,8 +64,10 @@ test.describe("Student Awards Page", () => {
   });
 
   test("the prize shop is closed by default (centre opt-in)", async ({ page }) => {
+    // R2-9: an old link explains that there is no shop, instead of a 404.
     const res = await page.goto("/dashboard/student/awards");
-    expect(res?.status()).toBe(404);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByText("Your centre doesn't have a prize shop.")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
   });
 });

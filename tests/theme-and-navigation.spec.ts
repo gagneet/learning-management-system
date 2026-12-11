@@ -60,7 +60,8 @@ test.describe("Dashboard Card Navigation - Student", () => {
 
   test("awards are a tab, not an XP card", async ({ page }) => {
     const tabs = page.getByRole("navigation", { name: "Main" });
-    await expect(tabs.locator("a[href='/dashboard/student/gamification']")).toHaveCount(1);
+    // Review 3 (M-8): the phone menu repeats the tabs (hidden at this width), so count the visible link.
+    await expect(tabs.locator("a[href='/dashboard/student/gamification']").filter({ visible: true })).toHaveCount(1);
     await expect(page.locator("main").getByText(/Total XP|Badges Earned/)).toHaveCount(0);
   });
 });
@@ -118,7 +119,7 @@ test.describe("Dashboard Card Navigation - Centre Admin", () => {
   });
 
   test("Revenue card links to transactions", async ({ page }) => {
-    const card = page.getByRole("link", { name: /^Revenue, this term$/ });
+    const card = page.getByRole("link", { name: /^Revenue, (this|last) term$/ });
     await expect(card).toHaveAttribute("href", "/dashboard/supervisor/transactions");
   });
 });

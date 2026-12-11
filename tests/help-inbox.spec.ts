@@ -33,9 +33,11 @@ async function make(
 test.beforeAll(async () => {
   const sup = await prisma.user.findUniqueOrThrow({ where: { email: USERS.supervisor[0] }, select: { centerId: true } });
   const teacherSession = { session: { tutor: { email: USERS.teacher[0] } } };
+  // closeHelpForEndedSessions cancels open requests on ended sessions (proxy.ts, once a minute): open ones go on a session still to come.
+  const comingSession = { session: { tutor: { email: USERS.teacher[0] }, status: { in: ["LIVE", "SCHEDULED"] }, endTime: { gt: new Date() } } } satisfies Prisma.StudentSessionEnrollmentWhereInput;
   // student4/student6: other specs open requests for student, student2 and student3 in parallel (one open per session).
-  ids.mine = await make({ ...teacherSession, student: { email: "student4@lms.com" } }, { message: `${TAG} fractions` });
-  ids.silent = await make({ ...teacherSession, student: { email: "student6@lms.com" } }, { message: null });
+  ids.mine = await make({ ...comingSession, student: { email: "student4@lms.com" } }, { message: `${TAG} fractions` });
+  ids.silent = await make({ ...comingSession, student: { email: "student6@lms.com" } }, { message: null });
   const ago = (min: number) => new Date(Date.now() - min * 60_000);
   ids.resolved = await make(teacherSession, {
     message: `${TAG} resolved`, status: "RESOLVED", createdAt: ago(60), acknowledgedAt: ago(50), resolvedAt: ago(0),

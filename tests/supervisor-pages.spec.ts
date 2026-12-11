@@ -80,7 +80,7 @@ test.describe("Supervisor Main Dashboard", () => {
     await page.goto("/dashboard/supervisor");
     const period = page.getByRole("group", { name: "Period" });
     await expect(period.getByRole("link", { name: "Term" })).toHaveAttribute("aria-current", "true");
-    await expect(page.getByText(/· Term [1-4]$/)).toBeVisible();
+    await expect(page.getByText(/· Term [1-4] \d{4}( \(default NSW dates\))?$/)).toBeVisible();
     await period.getByRole("link", { name: "Week" }).click();
     await expect(page).toHaveURL(/\/dashboard\/supervisor\?period=week$/);
     await expect(period.getByRole("link", { name: "Week" })).toHaveAttribute("aria-current", "true");
@@ -95,7 +95,7 @@ test.describe("Centre admin overview", () => {
     await loginAsCenterAdmin(page);
     await page.goto("/dashboard/supervisor");
     await expect(page.getByRole("link", { name: "Outstanding", exact: true })).toHaveAttribute("href", "/dashboard/supervisor/fees");
-    await expect(page.getByRole("link", { name: "Revenue, this term" })).toHaveAttribute("href", "/dashboard/supervisor/transactions");
+    await expect(page.getByRole("link", { name: /^Revenue, (this|last) term/ })).toHaveAttribute("href", "/dashboard/supervisor/transactions");
     await expect(page.getByRole("heading", { name: "Revenue & outstanding fees" })).toBeVisible();
   });
 

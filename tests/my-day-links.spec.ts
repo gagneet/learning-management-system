@@ -15,7 +15,8 @@ test.beforeAll(async () => {
     where: {
       // student3: help-requests.spec.ts uses student and student2, and the files run in parallel.
       student: { email: USERS.student3[0] },
-      session: { tutor: { email: USERS.teacher[0] } },
+      // closeHelpForEndedSessions cancels open requests on ended sessions (proxy.ts, once a minute): use one still to come.
+      session: { tutor: { email: USERS.teacher[0] }, status: { in: ["LIVE", "SCHEDULED"] }, endTime: { gt: new Date() } },
       helpRequests: { none: { status: { in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] } } },
     },
     select: { id: true, studentId: true, sessionId: true, session: { select: { centreId: true } } },
