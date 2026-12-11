@@ -55,8 +55,17 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-simplify-1 | Delete dead files and exports (~23k lines, mostly docs) | simplify | Todo |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
-| Owner | AUD-simplify-3 | Features that exist only as API (homework assignment, awards catalogue, redemptions, group goals, tutor-note edit, promotion-test edit): build a screen or delete | simplify | Decision needed |
+| P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; uses `academic/homework` + `/batch` (one prefix: drop the `v1/homework` aliases) | simplify M1 | Todo |
+| P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Todo |
+| P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
+| P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |
+| P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |
+| P3 | AUD-ui-6 | **Group goals** (tutor sets one goal for a class or session group) (`v1/group-goals`) | simplify M1 | Todo |
 
 ## Owner decisions from the audit
-- AUD-simplify-3: which API-only features get a screen and which are deleted.
+- AUD-simplify-3 (owner, 2026-12-11): **build a screen for every API-only feature**: "they are required and useful". So
+  AUD-simplify-2 must not delete homework, awards, redemptions, group goals, tutor-note or promotion-test routes; the
+  screens are AUD-ui-1 to AUD-ui-6 above. Each slice: check the route against current rules first (centre from the
+  session, rbac, audit, `notify()`), fix what the audit found, then build the screen with the house components and
+  link it from the role's navigation (no orphan pages), and update the role guide.
 - From NOT-10: `TICKET_ASKED`, `ASSESSMENT_READY_FOR_PROMOTION`, `ASSESSMENT_LESSON_SUBMITTED` ask for action but don't settle yet; seeded data without the notification the app would send (released report, ticket replies, promotion-ready, lessons to mark).
