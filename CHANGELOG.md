@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (it was the role colour at 40 %, 1.3–1.9:1). Fifteen controls that drew their own faint ring now use it, as do
   notification items in the bell, the auto-graded switch and "Jump to a page". Focus scrolled into view now clears the
   sticky top bar, the parent and 9–13 headers, and the 5–8 rail (`scroll-padding`).
+- The phone and 200 % zoom menu is a proper dialog (AUD-wcag-3, audit M2, Low 4, Low 5). "Open menu" moves focus
+  into the menu, the page behind can't be reached with Tab, Escape or a tap outside closes it, and focus goes back to
+  "Open menu", which now says whether the menu is open. Bulk Placement on the assessment grid works the same way.
+  Escape in the account menu puts focus back on the account button.
 
 ### Security
 - Level Test can't be brute-forced (audit C-M1, C-L1, C-L2, AUD-security-6). Only staff record a Level Test attempt
