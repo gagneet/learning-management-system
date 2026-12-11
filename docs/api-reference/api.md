@@ -272,6 +272,30 @@ Record or update a subject-level assessment for a student.
 
 ---
 
+### Tutor notes: edit and delete (AUD-ui-4)
+
+#### PATCH /api/v1/tutor-notes/[id]
+The note's author changes its text and/or who sees it. Body: `{ "content"?: string, "visibility"?: "INTERNAL" | "EXTERNAL" }`
+(at least one). Text is trimmed, not empty, at most 5,000 characters (the same limit now applies to `POST /api/v1/tutor-notes`).
+
+**Authorization:** the author only (TEACHER, CENTER_ADMIN, CENTER_SUPERVISOR or SUPER_ADMIN who wrote it). Anyone else in
+the centre: 403. Student, parent, finance admin, assessor: 403. Another centre, or a student the caller may not read
+(`canReadStudent`, the "own students only" switch): 404.
+
+A shared note shows the new text to the family. A session report keeps its own copy (`SessionReport.familyNote`), so a
+released report never changes. Audited (`TutorNote` UPDATE, client IP): visibility and text length before and after, and
+whether the text changed; the note text is never copied into the audit trail.
+
+**Response (200):** `{ "success": true, "data": { …note } }`. **400:** "Write the note first", "A note can be at most 5000
+characters", bad visibility, or "Nothing to change".
+
+#### DELETE /api/v1/tutor-notes/[id]
+Deletes the note (the row goes; the family no longer sees it). **Authorization:** the author, or a CENTER_ADMIN,
+CENTER_SUPERVISOR or SUPER_ADMIN; same 403/404 rules as PATCH. Before, only admins could delete. Audited (`TutorNote`
+DELETE, client IP) with the student, author, visibility and date, not the text. **Response (200):** `{ "success": true }`.
+
+---
+
 ### Student Traits
 
 #### POST /api/v1/student-traits
