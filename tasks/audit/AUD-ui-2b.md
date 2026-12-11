@@ -1,6 +1,6 @@
 # AUD-ui-2b: Tutors hand out prizes too
 
-Status: In review: PR #236
+Status: Done (2.10.0, PR #236)
 
 ## Goal
 Owner decision (2026-12-11): "Tutors/Teachers should also be allowed to give rewards." AUD-ui-2 limited the decision on a

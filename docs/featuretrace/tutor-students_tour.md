@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/tutor-student-access.test.ts`, `tests/api/tutor-students.test.ts` |
+| Test files | `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-students.test.ts` |
 | Files in chain | 6 |
 
 ---
@@ -46,10 +46,11 @@
 
 > Server check: is this one of the tutor's students (the same list as My Students)?
 
-**Data flow:** tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)
+**Data flow:** tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id);
 
 **Related files:**
 - `lib/tutor-students.ts (tutorStudentWhere)`
+- `app/api/academic/centre-settings/tutor-student-scope/route.ts, components/TutorStudentScopeForm.tsx`
 - `app/dashboard/tutor/students/[studentId]/page.tsx`
 
 ---

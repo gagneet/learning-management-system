@@ -234,11 +234,12 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 32
+          "line": 37
         }
       ],
       "callers": [],
       "stores": [
+        "Center",
         "Session",
         "User"
       ],
@@ -751,6 +752,25 @@
       "served": true
     },
     {
+      "method": "GET",
+      "path": "/api/academic/centre-settings/tutor-student-scope",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "POST",
       "path": "/api/academic/sessions/{sessionId}/attendance",
       "handlers": [
@@ -789,7 +809,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 155
+          "line": 165
         }
       ],
       "callers": [
@@ -960,6 +980,29 @@
         "AuditEvent",
         "Center",
         "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/centre-settings/tutor-student-scope",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+          "line": 31
+        }
+      ],
+      "callers": [
+        "components/TutorStudentScopeForm.tsx:21",
+        "components/tutoring/TutoringSettingsForm.tsx:39"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center"
       ],
       "resolution": [
         "exact"
@@ -1357,6 +1400,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/classes/[id]/members/route.ts",
       "layer": "router"
     },
@@ -1494,6 +1541,10 @@
     },
     {
       "path": "components/SupervisorMoneyForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/TutorStudentScopeForm.tsx",
       "layer": "frontend"
     },
     {
@@ -1948,6 +1999,12 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/centre-settings/tutor-student-scope.",
+      "evidence": "app/api/academic/centre-settings/tutor-student-scope/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/classes/{dynamic}/schedule.",
       "evidence": "app/api/academic/classes/[id]/schedule/route.ts"
     },
@@ -2353,15 +2410,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:32",
+          "app/api/academic/sessions/[sessionId]/route.ts:37",
+          "Center",
           "Session",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:32"
+          "app/api/academic/sessions/[sessionId]/route.ts:37"
         ],
         "stores": [
+          "Center",
           "Session",
           "User"
         ],
@@ -2999,6 +3058,28 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "GET /api/academic/centre-settings/tutor-student-scope",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/centre-settings/tutor-student-scope",
+          "app/api/academic/centre-settings/tutor-student-scope/route.ts:22",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/tutor-student-scope/route.ts:22"
+        ],
+        "stores": [
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/academic/sessions/{sessionId}/attendance",
         "direction": "feature endpoint",
         "served": true,
@@ -3054,7 +3135,7 @@
           "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:36",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:155",
+          "app/api/academic/sessions/[sessionId]/route.ts:165",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -3069,7 +3150,7 @@
           "components/tutoring/SessionCloseSettingsForm.tsx:36"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:155"
+          "app/api/academic/sessions/[sessionId]/route.ts:165"
         ],
         "stores": [
           "AttendanceRecord",
@@ -3270,6 +3351,34 @@
           "AuditEvent",
           "Center",
           "PlatformSetting"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/tutor-student-scope",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/TutorStudentScopeForm.tsx:21",
+          "components/tutoring/TutoringSettingsForm.tsx:39",
+          "PUT /api/academic/centre-settings/tutor-student-scope",
+          "app/api/academic/centre-settings/tutor-student-scope/route.ts:31",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [
+          "components/TutorStudentScopeForm.tsx:21",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
+        ],
+        "handler_locations": [
+          "app/api/academic/centre-settings/tutor-student-scope/route.ts:31"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
         ],
         "resolution": [
           "exact"

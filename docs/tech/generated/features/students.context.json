@@ -12,13 +12,14 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 246
+          "line": 255
         }
       ],
       "callers": [],
       "stores": [
         "AcademicProfileLog",
         "AuditEvent",
+        "Center",
         "Course",
         "SubjectAssessment",
         "User"
@@ -35,11 +36,12 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 9
+          "line": 14
         }
       ],
       "callers": [],
       "stores": [
+        "Center",
         "SubjectAssessment",
         "User"
       ],
@@ -55,13 +57,14 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 99
+          "line": 108
         }
       ],
       "callers": [],
       "stores": [
         "AcademicProfileLog",
         "AuditEvent",
+        "Center",
         "Course",
         "SubjectAssessment",
         "User"
@@ -108,7 +111,15 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
       "layer": "model"
     },
     {
@@ -142,6 +153,10 @@
   ],
   "stores": [
     {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
       "name": "SubjectAssessment",
       "kind": "postgres_table"
     },
@@ -154,7 +169,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "User",
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -208,20 +223,22 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/students/{id}/assessments",
-          "app/api/v1/students/[id]/assessments/route.ts:246",
+          "app/api/v1/students/[id]/assessments/route.ts:255",
           "AcademicProfileLog",
           "AuditEvent",
+          "Center",
           "Course",
           "SubjectAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/students/[id]/assessments/route.ts:246"
+          "app/api/v1/students/[id]/assessments/route.ts:255"
         ],
         "stores": [
           "AcademicProfileLog",
           "AuditEvent",
+          "Center",
           "Course",
           "SubjectAssessment",
           "User"
@@ -238,15 +255,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/students/{id}/assessments",
-          "app/api/v1/students/[id]/assessments/route.ts:9",
+          "app/api/v1/students/[id]/assessments/route.ts:14",
+          "Center",
           "SubjectAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/students/[id]/assessments/route.ts:9"
+          "app/api/v1/students/[id]/assessments/route.ts:14"
         ],
         "stores": [
+          "Center",
           "SubjectAssessment",
           "User"
         ],
@@ -262,20 +281,22 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/students/{id}/assessments",
-          "app/api/v1/students/[id]/assessments/route.ts:99",
+          "app/api/v1/students/[id]/assessments/route.ts:108",
           "AcademicProfileLog",
           "AuditEvent",
+          "Center",
           "Course",
           "SubjectAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/students/[id]/assessments/route.ts:99"
+          "app/api/v1/students/[id]/assessments/route.ts:108"
         ],
         "stores": [
           "AcademicProfileLog",
           "AuditEvent",
+          "Center",
           "Course",
           "SubjectAssessment",
           "User"

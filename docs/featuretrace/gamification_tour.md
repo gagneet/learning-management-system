@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center` |
-| Test files | `tests/api/gamification-settings.test.ts`, `tests/api/level-test-integrity.test.ts` |
+| Test files | `tests/api/gamification-settings.test.ts`, `tests/api/level-test-integrity.test.ts`, `tests/api/tutor-student-scope.test.ts` |
 | Files in chain | 14 |
 
 ---

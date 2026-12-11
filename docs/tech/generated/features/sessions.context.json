@@ -17,6 +17,7 @@
       ],
       "callers": [],
       "stores": [
+        "Center",
         "Session",
         "User"
       ],
@@ -152,6 +153,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
@@ -226,6 +231,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AuditEvent",
       "kind": "postgres_table"
     },
@@ -235,10 +244,6 @@
     },
     {
       "name": "HelpRequest",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -313,6 +318,7 @@
           "no static caller found",
           "GET /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:7",
+          "Center",
           "Session",
           "User"
         ],
@@ -321,6 +327,7 @@
           "app/api/sessions/[id]/route.ts:7"
         ],
         "stores": [
+          "Center",
           "Session",
           "User"
         ],

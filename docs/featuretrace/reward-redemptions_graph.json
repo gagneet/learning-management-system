@@ -1,24 +1,24 @@
 {
   "tag": "reward-redemptions",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 8,
   "nodes": [
     {
       "file": "app/api/v1/award-redemptions/[id]/route.ts",
       "tag": "reward-redemptions",
       "layer": "router",
       "description": "AUD-ui-2: the desk hands a prize out or turns it down (reject refunds the points once).",
-      "data_flow": "PATCH → rbac REWARD_REDEMPTION_DECIDE → redemption in the caller's centre (else 404) → conditional PENDING flip",
+      "data_flow": "PATCH → rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors) → redemptionWhere (else 404) → conditional PENDING flip",
       "related": [
         "lib/rewards/redemptions.ts",
         "lib/gamification-utils.ts",
-        "app/dashboard/supervisor/rewards/page.tsx"
+        "components/rewards/RewardsToHandOut.tsx"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/award-redemptions.test.ts"
+        "tests/api/award-redemptions.test.ts, tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
     },
@@ -44,12 +44,27 @@
       "file": "app/dashboard/supervisor/rewards/page.tsx",
       "tag": "reward-redemptions",
       "layer": "frontend",
-      "description": "AUD-ui-2: \"Rewards to hand out\": prizes students chose (Waiting) and the ones decided (Done).",
-      "data_flow": "auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption of the caller's centre (by the student's centre) → RedemptionDecision (centre-scoped)",
+      "description": "AUD-ui-2: \"Rewards to hand out\" for centre admins and supervisors.",
+      "data_flow": "searchParams → RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)",
       "related": [
-        "components/rewards/RedemptionDecision.tsx",
-        "app/api/v1/award-redemptions/[id]/route.ts",
-        "lib/rewards/redemptions.ts"
+        "components/rewards/RewardsToHandOut.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/rewards/page.tsx",
+      "tag": "reward-redemptions",
+      "layer": "frontend",
+      "description": "AUD-ui-2b: \"Rewards to hand out\" for tutors (owner, 2026-12-11).",
+      "data_flow": "searchParams → RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)",
+      "related": [
+        "components/rewards/RewardsToHandOut.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -67,7 +82,7 @@
       "data_flow": "Rewards to hand out → PATCH /api/v1/award-redemptions/[id] → router.refresh (centre-scoped)",
       "related": [
         "app/api/v1/award-redemptions/[id]/route.ts",
-        "app/dashboard/supervisor/rewards/page.tsx"
+        "components/rewards/RewardsToHandOut.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -78,15 +93,36 @@
       "line_no": 2
     },
     {
+      "file": "components/rewards/RewardsToHandOut.tsx",
+      "tag": "reward-redemptions",
+      "layer": "frontend",
+      "description": "AUD-ui-2 (+2b): \"Rewards to hand out\": prizes students chose (Waiting) and the ones decided (Done).",
+      "data_flow": "auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)",
+      "related": [
+        "app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)",
+        "components/rewards/RedemptionDecision.tsx",
+        "app/api/v1/award-redemptions/[id]/route.ts",
+        "lib/rewards/redemptions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/rewards/redemptions.ts",
       "tag": "reward-redemptions",
       "layer": "service",
-      "description": "AUD-ui-2: a prize chosen tells the front desk; handed out or turned down tells the student and parent.",
-      "data_flow": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)",
+      "description": "AUD-ui-2 (+2b tutors): a prize chosen tells the desk and the student's tutors; handed out or turned down tells the student and parent.",
+      "data_flow": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's admins and supervisors + the student's own tutors (centre-scoped)",
       "related": [
         "app/api/v1/award-redemptions/[id]/route.ts",
         "app/api/v1/awards/[id]/redeem/route.ts",
-        "app/dashboard/supervisor/rewards/page.tsx",
+        "components/rewards/RewardsToHandOut.tsx (supervisor and tutor screens)",
+        "lib/tutor-students.ts (studentTutorWhere)",
         "lib/notifications.ts (templates)"
       ],
       "toggle": null,
@@ -101,7 +137,7 @@
       "file": "tests/api/award-redemptions.test.ts",
       "tag": "reward-redemptions",
       "layer": "test",
-      "description": "AUD-ui-2: deciding a redemption (centre, rbac, one decision, refund on reject, who is told).",
+      "description": "AUD-ui-2 (+2b tutors): deciding a redemption (centre, rbac, one decision, refund on reject, who is told).",
       "data_flow": "mocked session + Prisma → routes and page → assertions on writes, notices and markup (centre-scoped)",
       "related": [
         "app/api/v1/award-redemptions/[id]/route.ts, app/api/v1/awards/[id]/redeem/route.ts, lib/rewards/redemptions.ts"
@@ -116,21 +152,21 @@
   "edges": [
     {
       "from": "app/api/v1/award-redemptions/[id]/route.ts",
-      "to": "rbac REWARD_REDEMPTION_DECIDE",
+      "to": "rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors)",
       "type": "data_flow",
-      "label": "PATCH → rbac REWARD_REDEMPTION_DECIDE"
+      "label": "PATCH → rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors)"
     },
     {
       "from": "app/api/v1/award-redemptions/[id]/route.ts",
-      "to": "redemption in the caller's centre (else 404)",
+      "to": "redemptionWhere (else 404)",
       "type": "data_flow",
-      "label": "rbac REWARD_REDEMPTION_DECIDE → redemption in the caller's centre (else 404)"
+      "label": "rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors) → redemptionWhere (else 404)"
     },
     {
       "from": "app/api/v1/award-redemptions/[id]/route.ts",
       "to": "conditional PENDING flip",
       "type": "data_flow",
-      "label": "redemption in the caller's centre (else 404) → conditional PENDING flip"
+      "label": "redemptionWhere (else 404) → conditional PENDING flip"
     },
     {
       "from": "app/api/v1/award-redemptions/[id]/route.ts",
@@ -146,7 +182,7 @@
     },
     {
       "from": "app/api/v1/award-redemptions/[id]/route.ts",
-      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "components/rewards/RewardsToHandOut.tsx",
       "type": "related",
       "label": ""
     },
@@ -182,37 +218,25 @@
     },
     {
       "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "rbac REWARD_REDEMPTION_DECIDE",
+      "to": "RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)",
       "type": "data_flow",
-      "label": "auth() → rbac REWARD_REDEMPTION_DECIDE"
+      "label": "searchParams → RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)"
     },
     {
       "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "AwardRedemption of the caller's centre (by the student's centre)",
-      "type": "data_flow",
-      "label": "rbac REWARD_REDEMPTION_DECIDE → AwardRedemption of the caller's centre (by the student's centre)"
-    },
-    {
-      "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "RedemptionDecision (centre-scoped)",
-      "type": "data_flow",
-      "label": "AwardRedemption of the caller's centre (by the student's centre) → RedemptionDecision (centre-scoped)"
-    },
-    {
-      "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "components/rewards/RedemptionDecision.tsx",
+      "to": "components/rewards/RewardsToHandOut.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "app/api/v1/award-redemptions/[id]/route.ts",
-      "type": "related",
-      "label": ""
+      "from": "app/dashboard/tutor/rewards/page.tsx",
+      "to": "RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)",
+      "type": "data_flow",
+      "label": "searchParams → RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)"
     },
     {
-      "from": "app/dashboard/supervisor/rewards/page.tsx",
-      "to": "lib/rewards/redemptions.ts",
+      "from": "app/dashboard/tutor/rewards/page.tsx",
+      "to": "components/rewards/RewardsToHandOut.tsx",
       "type": "related",
       "label": ""
     },
@@ -236,15 +260,57 @@
     },
     {
       "from": "components/rewards/RedemptionDecision.tsx",
-      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "components/rewards/RewardsToHandOut.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "rbac REWARD_REDEMPTION_DECIDE",
+      "type": "data_flow",
+      "label": "auth() → rbac REWARD_REDEMPTION_DECIDE"
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "AwardRedemption by redemptionWhere (the caller's centre)",
+      "type": "data_flow",
+      "label": "rbac REWARD_REDEMPTION_DECIDE → AwardRedemption by redemptionWhere (the caller's centre)"
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "RedemptionDecision (centre-scoped)",
+      "type": "data_flow",
+      "label": "AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)"
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "components/rewards/RedemptionDecision.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "app/api/v1/award-redemptions/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RewardsToHandOut.tsx",
+      "to": "lib/rewards/redemptions.ts",
       "type": "related",
       "label": ""
     },
     {
       "from": "lib/rewards/redemptions.ts",
-      "to": "tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)",
+      "to": "tellDesk: REDEMPTION_WAITING to the centre's admins and supervisors + the student's own tutors (centre-scoped)",
       "type": "data_flow",
-      "label": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)"
+      "label": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's admins and supervisors + the student's own tutors (centre-scoped)"
     },
     {
       "from": "lib/rewards/redemptions.ts",
@@ -260,7 +326,13 @@
     },
     {
       "from": "lib/rewards/redemptions.ts",
-      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "components/rewards/RewardsToHandOut.tsx (supervisor and tutor screens)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "lib/tutor-students.ts (studentTutorWhere)",
       "type": "related",
       "label": ""
     },

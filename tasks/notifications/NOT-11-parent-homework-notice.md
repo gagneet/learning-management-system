@@ -1,6 +1,6 @@
 # NOT-11 Tell parents when homework is set
 
-**Status (2026-12-11):** In review: PR #235. Deferred earlier the same day; the owner then decided: "Yes, for Parents, they
+**Status (2026-12-11):** Done (2.10.0, PR #235). Deferred earlier the same day; the owner then decided: "Yes, for Parents, they
 should get a notification for the homework." Raised by AUD-ui-1 (PR #230), which tells each student once with
 `HOMEWORK_ASSIGNED` (`app/api/v1/homework/route.ts`).
 

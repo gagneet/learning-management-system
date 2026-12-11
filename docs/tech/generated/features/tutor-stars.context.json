@@ -12,11 +12,12 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/tutor-stars/route.ts",
-          "line": 61
+          "line": 68
         }
       ],
       "callers": [],
       "stores": [
+        "Center",
         "TutorStar",
         "User"
       ],
@@ -32,7 +33,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/tutor-stars/route.ts",
-          "line": 22
+          "line": 27
         }
       ],
       "callers": [
@@ -78,6 +79,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -112,11 +117,15 @@
   ],
   "stores": [
     {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
       "name": "TutorStar",
       "kind": "postgres_table"
     },
     {
-      "name": "User",
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -125,10 +134,6 @@
     },
     {
       "name": "GamificationProfile",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -156,15 +161,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/tutor-stars",
-          "app/api/v1/tutor-stars/route.ts:61",
+          "app/api/v1/tutor-stars/route.ts:68",
+          "Center",
           "TutorStar",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/tutor-stars/route.ts:61"
+          "app/api/v1/tutor-stars/route.ts:68"
         ],
         "stores": [
+          "Center",
           "TutorStar",
           "User"
         ],
@@ -180,7 +187,7 @@
         "static_chain": [
           "components/tutoring/GiveStar.tsx:28",
           "POST /api/v1/tutor-stars",
-          "app/api/v1/tutor-stars/route.ts:22",
+          "app/api/v1/tutor-stars/route.ts:27",
           "AuditEvent",
           "Center",
           "GamificationProfile",
@@ -192,7 +199,7 @@
           "components/tutoring/GiveStar.tsx:28"
         ],
         "handler_locations": [
-          "app/api/v1/tutor-stars/route.ts:22"
+          "app/api/v1/tutor-stars/route.ts:27"
         ],
         "stores": [
           "AuditEvent",

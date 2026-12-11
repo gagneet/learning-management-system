@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ActivityLog`, `ExerciseAttempt`, `HelpRequest`, `TutorNote` |
-| Test files | `tests/api/tutoring-work-record.test.ts` |
+| Test files | `tests/api/tutor-student-scope.test.ts`, `tests/api/tutoring-work-record.test.ts` |
 | Files in chain | 7 |
 
 ---

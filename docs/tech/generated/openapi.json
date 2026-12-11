@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -758,6 +758,84 @@
         ],
         "x-repolens-callers": [
           "components/SchoolTermsForm.tsx:35",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/centre-settings/tutor-student-scope": {
+      "get": {
+        "operationId": "get_api_academic_centre_settings_tutor_student_scope",
+        "summary": "Handled by GET (app/api/academic/centre-settings/tutor-student-scope/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_centre_settings_tutor_student_scope",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/tutor-student-scope/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/tutor-student-scope/route.ts",
+          "line": 31
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/TutorStudentScopeForm.tsx:21",
           "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
@@ -1981,13 +2059,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 32
+          "line": 37
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "Session",
             "kind": "postgres_table"
@@ -2028,7 +2110,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 155
+          "line": 165
         },
         "x-repolens-resolution": [
           "exact"
@@ -4471,6 +4553,10 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "Session",
             "kind": "postgres_table"
           },
@@ -5810,13 +5896,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/assessments/route.ts",
-          "line": 136
+          "line": 143
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "SubjectAssessment",
             "kind": "postgres_table"
@@ -5848,7 +5938,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/assessments/route.ts",
-          "line": 9
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
@@ -5863,6 +5953,10 @@
           },
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -5903,7 +5997,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/route.ts",
-          "line": 7
+          "line": 13
         },
         "x-repolens-resolution": [
           "exact"
@@ -5912,6 +6006,10 @@
         "x-repolens-stores": [
           {
             "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -5951,7 +6049,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 21
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"
@@ -5960,6 +6058,10 @@
         "x-repolens-stores": [
           {
             "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           }
         ],
@@ -5994,7 +6096,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 100
+          "line": 55
         },
         "x-repolens-resolution": [
           "exact"
@@ -6013,6 +6115,10 @@
           },
           {
             "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -6054,7 +6160,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/awards/route.ts",
-          "line": 10
+          "line": 15
         },
         "x-repolens-resolution": [
           "exact"
@@ -6063,6 +6169,10 @@
         "x-repolens-stores": [
           {
             "name": "Award",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -6096,7 +6206,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/awards/route.ts",
-          "line": 130
+          "line": 136
         },
         "x-repolens-resolution": [
           "exact"
@@ -6871,13 +6981,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/homework/route.ts",
-          "line": 30
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "HomeworkAssignment",
             "kind": "postgres_table"
@@ -6909,7 +7023,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/homework/route.ts",
-          "line": 170
+          "line": 166
         },
         "x-repolens-resolution": [
           "exact"
@@ -8291,7 +8405,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 124
+          "line": 129
         },
         "x-repolens-resolution": [
           "exact"
@@ -8304,6 +8418,10 @@
           },
           {
             "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -8342,7 +8460,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 255
+          "line": 263
         },
         "x-repolens-resolution": [
           "exact"
@@ -8376,6 +8494,10 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "GamificationProfile",
             "kind": "postgres_table"
           },
@@ -8385,6 +8507,10 @@
           },
           {
             "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           },
           {
@@ -8579,13 +8705,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/route.ts",
-          "line": 15
+          "line": 20
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "StudentGoal",
             "kind": "postgres_table"
@@ -8617,7 +8747,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/student-goals/route.ts",
-          "line": 101
+          "line": 109
         },
         "x-repolens-resolution": [
           "exact"
@@ -8676,7 +8806,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 180
+          "line": 187
         },
         "x-repolens-resolution": [
           "exact"
@@ -8725,7 +8855,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 25
+          "line": 30
         },
         "x-repolens-resolution": [
           "exact"
@@ -8735,7 +8865,15 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -8770,7 +8908,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 87
+          "line": 93
         },
         "x-repolens-resolution": [
           "exact"
@@ -8793,6 +8931,10 @@
           },
           {
             "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           },
           {
@@ -9041,7 +9183,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/bulk/route.ts",
-          "line": 25
+          "line": 30
         },
         "x-repolens-resolution": [
           "exact"
@@ -9060,6 +9202,10 @@
           },
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -9365,13 +9511,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-traits/route.ts",
-          "line": 86
+          "line": 92
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "StudentStrengthWeakness",
             "kind": "postgres_table"
@@ -9403,7 +9553,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/student-traits/route.ts",
-          "line": 9
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
@@ -9414,6 +9564,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -9462,13 +9616,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 9
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "SubjectAssessment",
             "kind": "postgres_table"
@@ -9509,7 +9667,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 246
+          "line": 255
         },
         "x-repolens-resolution": [
           "exact"
@@ -9522,6 +9680,10 @@
           },
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -9569,7 +9731,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 99
+          "line": 108
         },
         "x-repolens-resolution": [
           "exact"
@@ -9582,6 +9744,10 @@
           },
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -9770,13 +9936,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 17
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "TutorNote",
             "kind": "postgres_table"
@@ -9808,7 +9978,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 141
+          "line": 149
         },
         "x-repolens-resolution": [
           "exact"
@@ -9824,6 +9994,10 @@
           },
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -9872,7 +10046,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 255
+          "line": 264
         },
         "x-repolens-resolution": [
           "exact"
@@ -9919,7 +10093,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 9
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
@@ -9927,7 +10101,15 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "TutorNote",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -9962,7 +10144,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 107
+          "line": 116
         },
         "x-repolens-resolution": [
           "exact"
@@ -10004,13 +10186,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/tutor-stars/route.ts",
-          "line": 61
+          "line": 68
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "TutorStar",
             "kind": "postgres_table"
@@ -10042,7 +10228,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/tutor-stars/route.ts",
-          "line": 22
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"

@@ -22,32 +22,33 @@ mindmap
       m12["lib/gamification-utils.ts"]
       m13["lib/marking/ownership-db.ts"]
       m14["lib/notifications-db.ts"]
-    m15["Code: model"]
-      m16["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m17["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m18["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m19["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m20["prisma/migrations/20261202120000_assessor_role/migration.sql"]
-      m21["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m22["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m23["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
-      m24["prisma/schema.prisma"]
-    m25["Code: frontend"]
-      m26["app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx"]
-      m27["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-    m28["Stores"]
-      m29["XPTransaction (PostgreSQL table)"]
-      m30["GamificationProfile (PostgreSQL table)"]
-      m31["AuditEvent (PostgreSQL table)"]
-      m32["User (PostgreSQL table)"]
-      m33["WorkMark (PostgreSQL table)"]
-      m34["HomeworkAssignment (PostgreSQL table)"]
-      m35["Center (PostgreSQL table)"]
-      m36["Exercise (PostgreSQL table)"]
-      m37["Notification (PostgreSQL table)"]
-    m38["Gaps"]
-      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/homework/#91;id#93;/route.ts"]
-      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/homework/route.ts"]
+      m15["lib/tutor-student-access.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m19["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m20["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m21["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m22["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m23["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m24["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m25["prisma/schema.prisma"]
+    m26["Code: frontend"]
+      m27["app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx"]
+      m28["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m29["Stores"]
+      m30["XPTransaction (PostgreSQL table)"]
+      m31["GamificationProfile (PostgreSQL table)"]
+      m32["AuditEvent (PostgreSQL table)"]
+      m33["User (PostgreSQL table)"]
+      m34["WorkMark (PostgreSQL table)"]
+      m35["HomeworkAssignment (PostgreSQL table)"]
+      m36["Center (PostgreSQL table)"]
+      m37["Exercise (PostgreSQL table)"]
+      m38["Notification (PostgreSQL table)"]
+    m39["Gaps"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/homework/#91;id#93;/route.ts"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/homework/route.ts"]
 ```
 
 ## Endpoints
@@ -55,9 +56,9 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | PATCH | `/api/v1/homework/{id}` | app/api/v1/homework/[id]/route.ts:147 | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279 | AuditEvent, GamificationProfile, HomeworkAssignment, User, WorkMark, XPTransaction | exact |
-| GET | `/api/v1/homework` | app/api/v1/homework/route.ts:30 | none found | HomeworkAssignment, User | exact |
+| GET | `/api/v1/homework` | app/api/v1/homework/route.ts:32 | none found | Center, HomeworkAssignment, User | exact |
 | GET | `/api/v1/homework/{id}` | app/api/v1/homework/[id]/route.ts:22 | none found | HomeworkAssignment, User | exact |
-| POST | `/api/v1/homework` | app/api/v1/homework/route.ts:170 | app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx:57 | AuditEvent, Center, Exercise, HomeworkAssignment, Notification, User | exact |
+| POST | `/api/v1/homework` | app/api/v1/homework/route.ts:166 | app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx:57 | AuditEvent, Center, Exercise, HomeworkAssignment, Notification, User | exact |
 
 ## Pages
 
@@ -76,6 +77,7 @@ None found.
 | lib/gamification-utils.ts | service |
 | lib/marking/ownership-db.ts | service |
 | lib/notifications-db.ts | service |
+| lib/tutor-student-access.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
@@ -102,9 +104,9 @@ Start with `repolens analyze --query homework`. If you add runtime telemetry, ca
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `PATCH /api/v1/homework/{id}` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279 → PATCH /api/v1/homework/{id} → app/api/v1/homework/[id]/route.ts:147 → AuditEvent → GamificationProfile → HomeworkAssignment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/homework` | feature endpoint | no static caller found → GET /api/v1/homework → app/api/v1/homework/route.ts:30 → HomeworkAssignment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/homework` | feature endpoint | no static caller found → GET /api/v1/homework → app/api/v1/homework/route.ts:32 → Center → HomeworkAssignment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/homework/{id}` | feature endpoint | no static caller found → GET /api/v1/homework/{id} → app/api/v1/homework/[id]/route.ts:22 → HomeworkAssignment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/homework` | feature endpoint | app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx:57 → POST /api/v1/homework → app/api/v1/homework/route.ts:170 → AuditEvent → Center → Exercise → HomeworkAssignment → Notification → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/homework` | feature endpoint | app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx:57 → POST /api/v1/homework → app/api/v1/homework/route.ts:166 → AuditEvent → Center → Exercise → HomeworkAssignment → Notification → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

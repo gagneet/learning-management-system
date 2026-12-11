@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-11
+
+The owner's decisions on 2.9.0. A centre switch lets centre admins and supervisors limit tutors to their own students (off by default: tutors see every student in the centre); one guard for every student read (AUD-logic-3). Parents are told when homework is set (NOT-11). Tutors hand out or turn down prizes too, and the student's own tutors are told when one is chosen (AUD-ui-2b). Assessors and finance admins no longer read prize requests. No migration. Re-seed: yes (fresh live rooms).
+
 ### Added
 - **Tutors see only their own students** (AUD-logic-3, Centre Settings → **Staff access**; centre admins and supervisors):
   a centre switch, off by default. Off: a tutor can open any student in the centre (record, homework, goals, notes,
@@ -1461,7 +1465,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/gagneet/learning-management-system/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...v2.8.0

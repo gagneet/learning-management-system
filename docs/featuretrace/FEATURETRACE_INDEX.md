@@ -61,7 +61,7 @@
 | `people` | 29 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `refund-reject` | 6 | frontend, router, service, test | — | — |
-| `reward-redemptions` | 6 | frontend, router, service, test | — | — |
+| `reward-redemptions` | 8 | frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
@@ -95,6 +95,7 @@
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |
 | `tutor-student-profile` | 2 | frontend | — | — |
+| `tutor-student-scope` | 25 | frontend, router, service, test | — | — |
 | `tutor-students` | 6 | domain, frontend, service, test | — | — |
 | `tutor-video-tiles` | 4 | domain, frontend, test | — | — |
 | `tutoring-audit` | 1 | test | — | — |

@@ -7,8 +7,10 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_supervisor_rewards_page_tsx["page.tsx<br/><small>AUD-ui-2: 'Rewards to hand out': prizes students c…</small>"]
+        n_app_dashboard_supervisor_rewards_page_tsx["page.tsx<br/><small>AUD-ui-2: 'Rewards to hand out' for centre admins …</small>"]
+        n_app_dashboard_tutor_rewards_page_tsx["page.tsx<br/><small>AUD-ui-2b: 'Rewards to hand out' for tutors (owner…</small>"]
         n_components_rewards_RedemptionDecision_tsx["RedemptionDecision.tsx<br/><small>AUD-ui-2: Hand out (confirm in place) or Turn down…</small>"]
+        n_components_rewards_RewardsToHandOut_tsx["RewardsToHandOut.tsx<br/><small>AUD-ui-2 (+2b): 'Rewards to hand out': prizes stud…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -19,20 +21,20 @@ flowchart LR
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
-        n_lib_rewards_redemptions_ts("redemptions.ts<br/><small>AUD-ui-2: a prize chosen tells the front desk; han…</small>")
+        n_lib_rewards_redemptions_ts("redemptions.ts<br/><small>AUD-ui-2 (+2b tutors): a prize chosen tells the de…</small>")
     end
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_test["🧪 Test"]
-        n_tests_api_award_redemptions_test_ts["award-redemptions.test.ts<br/><small>AUD-ui-2: deciding a redemption (centre, rbac, one…</small>"]
+        n_tests_api_award_redemptions_test_ts["award-redemptions.test.ts<br/><small>AUD-ui-2 (+2b tutors): deciding a redemption (cent…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_api_v1_award_redemptions__id__route_ts_0["PATCH"]
-    n_flow_n_app_api_v1_award_redemptions__id__route_ts_1["rbac REWARD_REDEMPTION_DECIDE"]
+    n_flow_n_app_api_v1_award_redemptions__id__route_ts_1["rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors)"]
     n_flow_n_app_api_v1_award_redemptions__id__route_ts_0 --> n_flow_n_app_api_v1_award_redemptions__id__route_ts_1
-    n_flow_n_app_api_v1_award_redemptions__id__route_ts_2["redemption in the caller's centre (else 404)"]
+    n_flow_n_app_api_v1_award_redemptions__id__route_ts_2["redemptionWhere (else 404)"]
     n_flow_n_app_api_v1_award_redemptions__id__route_ts_1 --> n_flow_n_app_api_v1_award_redemptions__id__route_ts_2
     n_flow_n_app_api_v1_award_redemptions__id__route_ts_3["conditional PENDING flip"]
     n_flow_n_app_api_v1_award_redemptions__id__route_ts_2 --> n_flow_n_app_api_v1_award_redemptions__id__route_ts_3
@@ -43,20 +45,26 @@ flowchart LR
     n_flow_n_app_api_v1_awards__id__redeem_route_ts_1 --> n_flow_n_app_api_v1_awards__id__redeem_route_ts_2
     n_flow_n_app_api_v1_awards__id__redeem_route_ts_3["stock + redemption + deductXP"]
     n_flow_n_app_api_v1_awards__id__redeem_route_ts_2 --> n_flow_n_app_api_v1_awards__id__redeem_route_ts_3
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_1["rbac REWARD_REDEMPTION_DECIDE"]
+    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_0["searchParams"]
+    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_1["RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)"]
     n_flow_n_app_dashboard_supervisor_rewards_page_tsx_0 --> n_flow_n_app_dashboard_supervisor_rewards_page_tsx_1
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_2["AwardRedemption of the caller's centre (by the student's centre)"]
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_1 --> n_flow_n_app_dashboard_supervisor_rewards_page_tsx_2
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_3["RedemptionDecision (centre-scoped)"]
-    n_flow_n_app_dashboard_supervisor_rewards_page_tsx_2 --> n_flow_n_app_dashboard_supervisor_rewards_page_tsx_3
+    n_flow_n_app_dashboard_tutor_rewards_page_tsx_0["searchParams"]
+    n_flow_n_app_dashboard_tutor_rewards_page_tsx_1["RewardsToHandOut (rbac REWARD_REDEMPTION_DECIDE, redemptionWhere) (centre-scoped)"]
+    n_flow_n_app_dashboard_tutor_rewards_page_tsx_0 --> n_flow_n_app_dashboard_tutor_rewards_page_tsx_1
     n_flow_n_components_rewards_RedemptionDecision_tsx_0["Rewards to hand out"]
     n_flow_n_components_rewards_RedemptionDecision_tsx_1["PATCH /api/v1/award-redemptions/[id]"]
     n_flow_n_components_rewards_RedemptionDecision_tsx_0 --> n_flow_n_components_rewards_RedemptionDecision_tsx_1
     n_flow_n_components_rewards_RedemptionDecision_tsx_2["router.refresh (centre-scoped)"]
     n_flow_n_components_rewards_RedemptionDecision_tsx_1 --> n_flow_n_components_rewards_RedemptionDecision_tsx_2
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_0["auth()"]
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_1["rbac REWARD_REDEMPTION_DECIDE"]
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_0 --> n_flow_n_components_rewards_RewardsToHandOut_tsx_1
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_2["AwardRedemption by redemptionWhere (the caller's centre)"]
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_1 --> n_flow_n_components_rewards_RewardsToHandOut_tsx_2
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_3["RedemptionDecision (centre-scoped)"]
+    n_flow_n_components_rewards_RewardsToHandOut_tsx_2 --> n_flow_n_components_rewards_RewardsToHandOut_tsx_3
     n_flow_n_lib_rewards_redemptions_ts_0["POST /api/v1/awards/[id]/redeem"]
-    n_flow_n_lib_rewards_redemptions_ts_1["tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)"]
+    n_flow_n_lib_rewards_redemptions_ts_1["tellDesk: REDEMPTION_WAITING to the centre's admins and supervisors + the student's own tutors (centre-scoped)"]
     n_flow_n_lib_rewards_redemptions_ts_0 --> n_flow_n_lib_rewards_redemptions_ts_1
     n_flow_n_tests_api_award_redemptions_test_ts_0["mocked session + Prisma"]
     n_flow_n_tests_api_award_redemptions_test_ts_1["routes and page"]
@@ -66,15 +74,17 @@ flowchart LR
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_v1_award_redemptions__id__route_ts -.- n_lib_rewards_redemptions_ts
-    n_app_api_v1_award_redemptions__id__route_ts -.- n_app_dashboard_supervisor_rewards_page_tsx
+    n_app_api_v1_award_redemptions__id__route_ts -.- n_components_rewards_RewardsToHandOut_tsx
     n_app_api_v1_awards__id__redeem_route_ts -.- n_lib_rewards_redemptions_ts
-    n_app_dashboard_supervisor_rewards_page_tsx -.- n_components_rewards_RedemptionDecision_tsx
-    n_app_dashboard_supervisor_rewards_page_tsx -.- n_lib_rewards_redemptions_ts
+    n_app_dashboard_supervisor_rewards_page_tsx -.- n_components_rewards_RewardsToHandOut_tsx
+    n_app_dashboard_tutor_rewards_page_tsx -.- n_components_rewards_RewardsToHandOut_tsx
     n_components_rewards_RedemptionDecision_tsx -.- n_app_api_v1_award_redemptions__id__route_ts
+    n_components_rewards_RedemptionDecision_tsx -.- n_components_rewards_RewardsToHandOut_tsx
+    n_components_rewards_RewardsToHandOut_tsx -.- n_lib_rewards_redemptions_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_supervisor_rewards_page_tsx,n_components_rewards_RedemptionDecision_tsx frontendClass
+    class n_app_dashboard_supervisor_rewards_page_tsx,n_app_dashboard_tutor_rewards_page_tsx,n_components_rewards_RedemptionDecision_tsx,n_components_rewards_RewardsToHandOut_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_award_redemptions__id__route_ts,n_app_api_v1_awards__id__redeem_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12

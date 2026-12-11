@@ -37,7 +37,7 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_students_page_tsx_3["DataTable"]
     n_flow_n_app_dashboard_tutor_students_page_tsx_2 --> n_flow_n_app_dashboard_tutor_students_page_tsx_3
     n_flow_n_lib_tutor_student_access_ts_0["tutorId + centreId + studentId"]
-    n_flow_n_lib_tutor_student_access_ts_1["prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"]
+    n_flow_n_lib_tutor_student_access_ts_1["prisma.user.count(tutorStudentWhere ∧ id);"]
     n_flow_n_lib_tutor_student_access_ts_0 --> n_flow_n_lib_tutor_student_access_ts_1
     n_flow_n_lib_tutor_students_ts_0["tutorStudentWhere (course enrolments + sessions, centre-scoped)"]
     n_flow_n_lib_tutor_students_ts_1["User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts"]
