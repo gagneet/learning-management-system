@@ -64,7 +64,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
 | P2 | [AUD-ui-4](AUD-ui-4.md) | **Edit or delete a tutor note** (author edits; author or centre leader deletes; same centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | In review: PR #239 |
 | P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |
-| P3 | AUD-ui-6 | **Group goals** (tutor sets one goal for a class or session group) (`v1/group-goals`) | simplify M1 | Todo |
+| P3 | [AUD-ui-6](AUD-ui-6.md) | **Group goals** (tutor sets this week's shared goal for their class, from the session page; students told once) (`v1/group-goals`) | simplify M1 | In review: PR #240 |
 
 ## Owner decisions from the audit
 - AUD-simplify-3 (owner, 2026-12-11): **build a screen for every API-only feature**: "they are required and useful". So

@@ -44,7 +44,9 @@ export type NotificationType =
   // AUD-ui-1: a tutor sets homework (each student told once, however many exercises)
   | 'HOMEWORK_ASSIGNED'
   // NOT-11: the same homework, one notice per child to the child's parent (informational)
-  | 'CHILD_HOMEWORK_ASSIGNED';
+  | 'CHILD_HOMEWORK_ASSIGNED'
+  // AUD-ui-6: a tutor sets this week's group goal for a class (each active student told once; not on an edit)
+  | 'GROUP_GOAL_SET';
 
 /**
  * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
@@ -259,6 +261,13 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) =>
       `${data.tutorName} set "${data.exerciseTitle}"${Number(data.more) > 0 ? ` and ${data.more} more` : ""} for ${data.studentName}. It's due ${data.due}.`,
     getLink: () => "/dashboard/parent",
+    priority: 'LOW',
+  },
+  GROUP_GOAL_SET: {
+    type: 'GROUP_GOAL_SET',
+    title: 'A goal for your group',
+    getMessage: (data) => `${data.tutorName} set this week's goal for ${data.className}: "${data.title}" (${data.target} lessons mastered together).`,
+    getLink: () => "/dashboard/student",
     priority: 'LOW',
   },
 };

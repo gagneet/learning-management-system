@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Set a group goal** (AUD-ui-6): on a session of a running class, the tutor's session page shows **Group goal: [class]**
+  with this week's progress and a form to set or change the goal. Each student is told once when it is set
+  (`GROUP_GOAL_SET`); parents aren't told. `POST /api/v1/group-goals` now uses the `GROUP_GOAL_SET` permission, takes the
+  centre from the session, lets a tutor set goals only for their own classes (leaders: any in the centre), refuses a
+  finished class, an empty class and a class with a student the tutor may not read, and runs weeks Monday to Sunday in the
+  centre's time (it was UTC, so Monday morning in Sydney still counted as last week). No migration.
+
 - **Edit or delete a tutor note** (AUD-ui-4): on a student's record, **Notes** tab, each note you wrote has **Edit** (text and
   **Visible to parent**) and **Delete** (asks first). Centre admins and supervisors can delete any note in their centre but
   never rewrite one. An edited note shows "edited". `PATCH`/`DELETE /api/v1/tutor-notes/[id]`: author only for edits (leaders

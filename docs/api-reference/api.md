@@ -90,6 +90,26 @@ another centre's; `409` already decided (including a lost race).
 
 **Response:** `{ "success": true, "data": { "id": "…", "status": "FULFILLED" } }`
 
+#### POST /api/v1/group-goals (changed, AUD-ui-6)
+Set this week's shared goal for a class (screen: the class card on the tutor's session page, `/dashboard/tutor/sessions/[id]`).
+One goal per class per week; a second POST in the same week changes the title and target. Weeks run Monday to Sunday in
+the centre's zone (`centreWeek` in `lib/rewards/weekly-run.ts`; `weekStart` stores that Monday's date).
+
+**Authorization:** permission `GROUP_GOAL_SET`: CENTER_ADMIN, CENTER_SUPERVISOR (any class in their centre), TEACHER (a class
+they teach, or one with a session they run that isn't cancelled), SUPER_ADMIN (the centre in their session). Centre from
+the session only.
+
+**Request Body:** `{ "classId": "…", "title": "Master 12 lessons together", "target": 12 }` (title ≤ 120, target 1 to 500)
+
+Only the class's active members with a switched-on account count. Every one of them must be readable by the caller
+(`studentReadWhere`). Audited (`CREATE` or `UPDATE` with the old title and target, client IP). On create, each student is
+told once (`GROUP_GOAL_SET`, link to their Home); an edit tells nobody, and parents aren't told.
+
+**Response:** `201` new, `200` changed: `{ "id": "…", "title": "…", "target": 12, "weekStart": "2026-12-14T00:00:00.000Z" }`.
+**Errors:** `400` bad fields, `centreId` in the body, or a class with no students; `401`; `403` another role, no centre, or a
+student in the class the caller may not read; `404` unknown class, another centre's, or (tutor) not their class; `409` the
+class has finished or was cancelled.
+
 ---
 
 ### Live Sessions
