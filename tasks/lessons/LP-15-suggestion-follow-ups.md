@@ -1,6 +1,6 @@
 # LP-15 Lesson suggestions: tell people, and list a tutor's own
 
-**Status (2026-12-10):** Todo. Follow-up from LP-5c (2.7.0).
+**Status (2026-12-10):** Todo. Follow-up from LP-5c (2.7.0). Also listed as NOT-9 in `tasks/notifications/`.
 
 ## Goal
 - A leader who can decide a lesson suggestion is notified when one arrives (`notify()`, link to Approvals).

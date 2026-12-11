@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Scheduled jobs as systemd timers (OPS-2): `deploy/systemd/` (`lms-job@.service` and five `lms-job-*.timer`, Sydney
+  times), `scripts/jobs.sh` (install, start, stop, status, logs, run, uninstall); the server's `ubuntu-serverctl.sh`
+  starts and stops them with the app.
+
+### Changed
+- Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
+  against the demo database and OPS-14 part 2 happens at the move to production (owner, 2026-12-11).
+
 ## [2.7.0] - 2026-12-10
 
 Centres copy, edit and write their own lessons, and tutors suggest changes (LP-5); English practice questions apart from the Quick Check, Foundation to Year 10 (LP-14); in-page confirmations, error and not-found pages, empty-state wording (NOT-4, NOT-5, NOT-8); parent and student screens fit phones and tablets (review 3); read-only approvals marked with who decides; a released session report in the demo; effect pinned for npm audit. Migration: `20261215090000_lesson_suggestion` (enum value). Re-seed: yes (demo session report).

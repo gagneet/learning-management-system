@@ -44,7 +44,8 @@ npm run db:seed       # Seed database with sample data (prisma db seed → tsx p
 npx prisma studio     # Open Prisma Studio for database GUI
 ```
 
-### Scheduled Jobs (run via cron)
+### Scheduled Jobs (systemd timers, OPS-2)
+Units in `deploy/systemd/` (times in Australia/Sydney); `sudo scripts/jobs.sh install|start|stop|uninstall`, `scripts/jobs.sh status|logs`; `~/ubuntu-serverctl.sh start|stop lms --apply` includes them.
 ```bash
 npm run job:escalateTickets        # 01:00 — escalate tickets past SLA
 npm run job:generateCatchups       # 02:00 — backfill catch-ups for ABSENT attendance

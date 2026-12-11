@@ -1,0 +1,10 @@
+[Unit]
+Description=LMS: backfill catch-ups for absences (02:00 Sydney)
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 Australia/Sydney
+Unit=lms-job@generateCatchups.service
+Persistent=true
+
+[Install]
+WantedBy=timers.target
