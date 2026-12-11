@@ -29,6 +29,7 @@ vi.mock("@/lib/prisma", () => {
     createMany: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
+    updateManyAndReturn: vi.fn(),
     count: vi.fn(),
   });
   const client = {
@@ -238,7 +239,8 @@ describe("TC-10 audit entries for tutoring actions", () => {
       enrollment: { id: "e1", session: { id: "s1", title: "S", startTime: new Date(), sessionMode: "PHYSICAL", tutorId: "t1" } },
       resolvedBy: null,
     });
-    db.helpRequest.update.mockResolvedValue({ id: "h1", status: "RESOLVED" });
+    db.helpRequest.updateManyAndReturn.mockResolvedValue([{ id: "h1" }]);
+    db.notification.updateMany.mockResolvedValue({ count: 1 });
     const res = await patchHelp(new NextRequest("http://x/api/academic/help-requests/h1", { method: "PATCH", body: JSON.stringify({ status: "RESOLVED", responseText: "Done" }) }), {
       params: Promise.resolve({ id: "h1" }),
     });

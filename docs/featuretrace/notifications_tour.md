@@ -9,8 +9,9 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 17 |
+| Tables | `ActivityLog`, `HelpRequest`, `Notification` |
+| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
+| Files in chain | 19 |
 
 ---
 
@@ -118,7 +119,22 @@
 
 ### ⚙️ Service Layer
 
-**Step 9** — `lib/notification-poll.ts`
+**Step 9** — `lib/help-requests-db.ts`
+
+> NOT-10: raising notifies the session tutor; leaving Waiting settles that notice for everyone told.
+
+**Data flow:** POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest → HelpRequest + recordWork + notify (tutor)
+
+**Related files:**
+- `lib/help-requests.ts (states and transitions, client-safe)`
+- `lib/notifications-db.ts (notify, settleNotifications)`
+- `lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts`
+
+**Tables:** `HelpRequest`, `ActivityLog`, `Notification`
+
+---
+
+**Step 10** — `lib/notification-poll.ts`
 
 > R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.
 
@@ -129,20 +145,21 @@
 
 ---
 
-**Step 10** — `lib/notifications-db.ts`
+**Step 11** — `lib/notifications-db.ts`
 
 > NOT-1: the one server path that writes notification rows (template title, message, link, priority).
 
 **Data flow:** routes, lib services, scheduled jobs → notify / notifyAll → prisma.notification rows (global; callers pass recipients from their own centre)
 
 **Related files:**
-- `lib/notifications.ts (templates, client-safe)`
+- `lib/notifications.ts (templates, client-safe; SETTLED_TYPES)`
+- `lib/help-requests-db.ts (help requests raised and moved on)`
 
 ---
 
 ### 🏛 Domain Layer
 
-**Step 11** — `lib/notifications.ts`
+**Step 12** — `lib/notifications.ts`
 
 > Notification templates (client-safe): title, message, in-app link and priority per type.
 
@@ -151,12 +168,14 @@
 **Related files:**
 - `lib/notifications-db.ts (the only writer)`
 - `scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)`
+- `lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)`
+- `lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)`
 
 ---
 
 ### 🧪 Test Layer
 
-**Step 12** — `tests/api/confirm-button.test.ts`
+**Step 13** — `tests/api/confirm-button.test.ts`
 
 > NOT-4: one-way actions ask in place (ConfirmButton), never with window.confirm.
 
@@ -167,7 +186,7 @@
 
 ---
 
-**Step 13** — `tests/api/empty-states.test.ts`
+**Step 14** — `tests/api/empty-states.test.ts`
 
 > NOT-8: empty areas say "No X yet." in text-ink-2, with no blame and no jargon.
 
@@ -179,7 +198,7 @@
 
 ---
 
-**Step 14** — `tests/api/error-pages.test.ts`
+**Step 15** — `tests/api/error-pages.test.ts`
 
 > NOT-5: a crash or a bad address shows a page in the house style with a way back.
 
@@ -191,7 +210,7 @@
 
 ---
 
-**Step 15** — `tests/api/notice-tones.test.ts`
+**Step 16** — `tests/api/notice-tones.test.ts`
 
 > NOT-3: one set of notice colours (NOTICE_TONES) behind Banner and FormMessage; no hand-written alert lines.
 
@@ -203,7 +222,7 @@
 
 ---
 
-**Step 16** — `tests/api/notification-bell.test.ts`
+**Step 17** — `tests/api/notification-bell.test.ts`
 
 > NOT-2: the bell's words, icons, severity and new-arrival announcement.
 
@@ -215,7 +234,7 @@
 
 ---
 
-**Step 17** — `tests/api/notifications-helper.test.ts`
+**Step 18** — `tests/api/notifications-helper.test.ts`
 
 > NOT-1: every notification row is written by notify()/notifyAll(), each type links in-app.
 
@@ -224,5 +243,19 @@
 **Related files:**
 - `lib/notifications-db.ts`
 - `lib/notifications.ts`
+
+---
+
+**Step 19** — `tests/api/notifications-settle.test.ts`
+
+> NOT-10: notices follow the data. Raised by the app's own functions (also in the seed), read once the item is dealt with.
+
+**Data flow:** tests → lib/notifications-db.ts settleNotifications · lib/help-requests-db.ts raise/move · PATCH help request · seed live room (mocked Prisma) (global)
+
+**Related files:**
+- `lib/notifications-db.ts`
+- `lib/help-requests-db.ts`
+- `lib/curriculum/lesson-suggestions.ts`
+- `prisma/seed-demo-extras.ts`
 
 ---

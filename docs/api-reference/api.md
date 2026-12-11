@@ -892,6 +892,15 @@ A **student** now receives only their own `studentEnrollments` and `attendanceRe
 #### Student routes once ended for that student
 `PATCH /api/academic/plan-items/[id]` (student), `POST /api/v1/help-requests` and `POST /api/academic/paper-work` (student) return **409** `"Your tutor has finished this session for you."`. Staff are unaffected.
 
+#### Help requests and their notifications (NOT-10)
+`POST /api/v1/help-requests` raises the request through `raiseHelpRequest` (`lib/help-requests-db.ts`): the request, its
+work-record event and one `HELP_REQUEST` notification for the session tutor (data `{ helpRequestId, sessionId }`). Every
+later change (`PATCH /api/v1/help-requests/[id]`, ending a session for one student or for all, the session-expiry check)
+goes through `moveHelpRequests`, which marks that request's unread `HELP_REQUEST` notifications read for every recipient
+in the same transaction once the status leaves `PENDING`. A reply alone does not. Responses are unchanged.
+`PUT /api/academic/sessions/[sessionId]` moving a session off `SCHEDULED` marks its `SESSION_UNRESOLVED` notifications
+read; deciding a lesson suggestion marks its `LESSON_SUGGESTION_RECEIVED` notifications read for every decider.
+
 #### POST /api/v1/help-requests: one already open (R2-9)
 When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also
 carries `"code": "HELP_ALREADY_OPEN"` (`lib/help-requests.ts`). Student pages treat it as "your tutor knows", not an error,

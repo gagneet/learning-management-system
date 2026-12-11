@@ -1,7 +1,7 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 17,
+  "node_count": 19,
   "nodes": [
     {
       "file": "app/api/notifications/route.ts",
@@ -149,6 +149,29 @@
       "line_no": 2
     },
     {
+      "file": "lib/help-requests-db.ts",
+      "tag": "notifications",
+      "layer": "service",
+      "description": "NOT-10: raising notifies the session tutor; leaving Waiting settles that notice for everyone told.",
+      "data_flow": "POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest → HelpRequest + recordWork + notify (tutor)",
+      "related": [
+        "lib/help-requests.ts (states and transitions, client-safe)",
+        "lib/notifications-db.ts (notify, settleNotifications)",
+        "lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "HelpRequest",
+        "ActivityLog",
+        "Notification"
+      ],
+      "tests": [
+        "tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
       "file": "lib/notification-poll.ts",
       "tag": "notifications",
       "layer": "service",
@@ -172,13 +195,15 @@
       "description": "NOT-1: the one server path that writes notification rows (template title, message, link, priority).",
       "data_flow": "routes, lib services, scheduled jobs → notify / notifyAll → prisma.notification rows (global; callers pass recipients from their own centre)",
       "related": [
-        "lib/notifications.ts (templates, client-safe)"
+        "lib/notifications.ts (templates, client-safe; SETTLED_TYPES)",
+        "lib/help-requests-db.ts (help requests raised and moved on)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/notifications-helper.test.ts"
+        "tests/api/notifications-helper.test.ts",
+        "tests/api/notifications-settle.test.ts"
       ],
       "line_no": 1
     },
@@ -190,7 +215,9 @@
       "data_flow": "lib/notifications-db.ts notify / notifyAll → createNotification(type, userId, data) → prisma.notification rows (global templates)",
       "related": [
         "lib/notifications-db.ts (the only writer)",
-        "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)"
+        "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+        "lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)",
+        "lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)"
       ],
       "toggle": null,
       "collections": [],
@@ -289,6 +316,24 @@
       "related": [
         "lib/notifications-db.ts",
         "lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notifications-settle.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-10: notices follow the data. Raised by the app's own functions (also in the seed), read once the item is dealt with.",
+      "data_flow": "tests → lib/notifications-db.ts settleNotifications · lib/help-requests-db.ts raise/move · PATCH help request · seed live room (mocked Prisma) (global)",
+      "related": [
+        "lib/notifications-db.ts",
+        "lib/help-requests-db.ts",
+        "lib/curriculum/lesson-suggestions.ts",
+        "prisma/seed-demo-extras.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -485,6 +530,36 @@
       "label": ""
     },
     {
+      "from": "lib/help-requests-db.ts",
+      "to": "raiseHelpRequest",
+      "type": "data_flow",
+      "label": "POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest"
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "HelpRequest + recordWork + notify (tutor)",
+      "type": "data_flow",
+      "label": "raiseHelpRequest → HelpRequest + recordWork + notify (tutor)"
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/help-requests.ts (states and transitions, client-safe)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/notifications-db.ts (notify, settleNotifications)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/notification-poll.ts",
       "to": "onData; 401",
       "type": "data_flow",
@@ -516,7 +591,13 @@
     },
     {
       "from": "lib/notifications-db.ts",
-      "to": "lib/notifications.ts (templates, client-safe)",
+      "to": "lib/notifications.ts (templates, client-safe; SETTLED_TYPES)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications-db.ts",
+      "to": "lib/help-requests-db.ts (help requests raised and moved on)",
       "type": "related",
       "label": ""
     },
@@ -541,6 +622,18 @@
     {
       "from": "lib/notifications.ts",
       "to": "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)",
       "type": "related",
       "label": ""
     },
@@ -645,11 +738,45 @@
       "to": "lib/notifications.ts",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/notifications-settle.test.ts",
+      "to": "lib/notifications-db.ts settleNotifications · lib/help-requests-db.ts raise/move · PATCH help request · seed live room (mocked Prisma) (global)",
+      "type": "data_flow",
+      "label": "tests → lib/notifications-db.ts settleNotifications · lib/help-requests-db.ts raise/move · PATCH help request · seed live room (mocked Prisma) (global)"
+    },
+    {
+      "from": "tests/api/notifications-settle.test.ts",
+      "to": "lib/notifications-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-settle.test.ts",
+      "to": "lib/help-requests-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-settle.test.ts",
+      "to": "lib/curriculum/lesson-suggestions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-settle.test.ts",
+      "to": "prisma/seed-demo-extras.ts",
+      "type": "related",
+      "label": ""
     }
   ],
   "data_stores": {
     "collections": [],
-    "tables": []
+    "tables": [
+      "ActivityLog",
+      "HelpRequest",
+      "Notification"
+    ]
   },
   "feature_toggles": []
 }

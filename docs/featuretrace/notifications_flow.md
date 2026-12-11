@@ -23,6 +23,7 @@ flowchart LR
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
+        n_lib_help_requests_db_ts("help-requests-db.ts<br/><small>NOT-10: raising notifies the session tutor; leavin…</small>")
         n_lib_notification_poll_ts("notification-poll.ts<br/><small>R2-14: the bell's poll stops on 401 (signed out or…</small>")
         n_lib_notifications_db_ts("notifications-db.ts<br/><small>NOT-1: the one server path that writes notificatio…</small>")
     end
@@ -40,8 +41,16 @@ flowchart LR
         n_tests_api_notice_tones_test_ts["notice-tones.test.ts<br/><small>NOT-3: one set of notice colours (NOTICE_TONES) be…</small>"]
         n_tests_api_notification_bell_test_ts["notification-bell.test.ts<br/><small>NOT-2: the bell's words, icons, severity and new-a…</small>"]
         n_tests_api_notifications_helper_test_ts["notifications-helper.test.ts<br/><small>NOT-1: every notification row is written by notify…</small>"]
+        n_tests_api_notifications_settle_test_ts["notifications-settle.test.ts<br/><small>NOT-10: notices follow the data. Raised by the app…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
+
+    subgraph n_data["🗄 Data Stores"]
+        n_tbl_HelpRequest[("HelpRequest<br/><small>Table</small>")]
+        n_tbl_ActivityLog[("ActivityLog<br/><small>Table</small>")]
+        n_tbl_Notification[("Notification<br/><small>Table</small>")]
+    end
+    style n_data fill:#dbeafe,color:#1e3a5f
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_api_notifications_route_ts_0["components/NotificationProvider.tsx"]
@@ -81,6 +90,14 @@ flowchart LR
     n_flow_n_components_ui_ConfirmButton_tsx_0 --> n_flow_n_components_ui_ConfirmButton_tsx_1
     n_flow_n_components_ui_ConfirmButton_tsx_2["onConfirm (global)"]
     n_flow_n_components_ui_ConfirmButton_tsx_1 --> n_flow_n_components_ui_ConfirmButton_tsx_2
+    n_flow_n_lib_help_requests_db_ts_0["POST /api/academic/help-requests, prisma/seed-demo-extras.ts"]
+    n_flow_n_lib_help_requests_db_ts_1["raiseHelpRequest"]
+    n_flow_n_lib_help_requests_db_ts_0 --> n_flow_n_lib_help_requests_db_ts_1
+    n_flow_n_lib_help_requests_db_ts_2["HelpRequest + recordWork + notify (tutor)"]
+    n_flow_n_lib_help_requests_db_ts_1 --> n_flow_n_lib_help_requests_db_ts_2
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_HelpRequest
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_ActivityLog
+    n_flow_n_lib_help_requests_db_ts_2 --> n_tbl_Notification
     n_flow_n_lib_notification_poll_ts_0["GET /api/notifications every `every` ms"]
     n_flow_n_lib_notification_poll_ts_1["onData; 401"]
     n_flow_n_lib_notification_poll_ts_0 --> n_flow_n_lib_notification_poll_ts_1
@@ -108,6 +125,8 @@ flowchart LR
     n_flow_n_tests_api_notification_bell_test_ts_0 --> n_components_NotificationBell_tsx
     n_flow_n_tests_api_notifications_helper_test_ts_0["tests"]
     n_flow_n_tests_api_notifications_helper_test_ts_0 --> n_lib_notifications_db_ts
+    n_flow_n_tests_api_notifications_settle_test_ts_0["tests"]
+    n_flow_n_tests_api_notifications_settle_test_ts_0 --> n_lib_help_requests_db_ts
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_notifications_route_ts -.- n_lib_notifications_db_ts
@@ -117,7 +136,9 @@ flowchart LR
     n_components_NotificationBell_tsx -.- n_components_notification_icons_ts
     n_components_NotificationBell_tsx -.- n_lib_notifications_ts
     n_components_ui_ConfirmButton_tsx -.- n_components_ui_Banner_tsx
+    n_lib_help_requests_db_ts -.- n_lib_notifications_db_ts
     n_lib_notifications_db_ts -.- n_lib_notifications_ts
+    n_lib_notifications_ts -.- n_lib_help_requests_db_ts
     n_tests_api_confirm_button_test_ts -.- n_components_ui_ConfirmButton_tsx
     n_tests_api_error_pages_test_ts -.- n_app_error_tsx
     n_tests_api_error_pages_test_ts -.- n_app_not_found_tsx
@@ -126,6 +147,8 @@ flowchart LR
     n_tests_api_notification_bell_test_ts -.- n_lib_notifications_ts
     n_tests_api_notifications_helper_test_ts -.- n_lib_notifications_db_ts
     n_tests_api_notifications_helper_test_ts -.- n_lib_notifications_ts
+    n_tests_api_notifications_settle_test_ts -.- n_lib_notifications_db_ts
+    n_tests_api_notifications_settle_test_ts -.- n_lib_help_requests_db_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
@@ -133,9 +156,9 @@ flowchart LR
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_notifications_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
-    class n_lib_notification_poll_ts,n_lib_notifications_db_ts serviceClass
+    class n_lib_help_requests_db_ts,n_lib_notification_poll_ts,n_lib_notifications_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_notifications_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_confirm_button_test_ts,n_tests_api_empty_states_test_ts,n_tests_api_error_pages_test_ts,n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_helper_test_ts testClass
+    class n_tests_api_confirm_button_test_ts,n_tests_api_empty_states_test_ts,n_tests_api_error_pages_test_ts,n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_helper_test_ts,n_tests_api_notifications_settle_test_ts testClass
 ```

@@ -23,7 +23,8 @@ vi.mock("@/lib/prisma", () => {
     session: { findUnique: vi.fn(), update: vi.fn() },
     user: { findMany: vi.fn() },
     studentSessionEnrollment: { findUnique: vi.fn(), updateMany: vi.fn() },
-    helpRequest: { updateMany: vi.fn() },
+    helpRequest: { updateManyAndReturn: vi.fn() },
+    notification: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
     $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((ops: unknown) => (typeof ops === "function" ? ops(client) : Promise.all(ops as Promise<unknown>[])));
@@ -35,7 +36,8 @@ const db = prisma as unknown as {
   user: Record<"findMany", Mock>;
   $transaction: Mock;
   studentSessionEnrollment: Record<"findUnique" | "updateMany", Mock>;
-  helpRequest: Record<"updateMany", Mock>;
+  helpRequest: Record<"updateManyAndReturn", Mock>;
+  notification: Record<"updateMany", Mock>;
 };
 const as = (role: string, id: string, centerId = "c1") => (auth as Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
 const end = (sessionId = "sess1", studentId = "s1"): Promise<Response> =>
@@ -51,7 +53,7 @@ beforeEach(() => {
   db.session.findUnique.mockResolvedValue(SESSION);
   db.studentSessionEnrollment.findUnique.mockResolvedValue(ENROLMENT);
   db.studentSessionEnrollment.updateMany.mockResolvedValue({ count: 1 });
-  db.helpRequest.updateMany.mockResolvedValue({ count: 0 });
+  db.helpRequest.updateManyAndReturn.mockResolvedValue([]);
 });
 
 describe("studentCanWork", () => {
@@ -88,8 +90,8 @@ describe("POST …/students/[studentId]/end", () => {
     const call = db.studentSessionEnrollment.updateMany.mock.calls[0][0];
     expect(call.where).toEqual({ id: "e1", endedAt: null });
     expect(call.data).toEqual({ endedAt: expect.any(Date), endedById: "t1" });
-    expect(db.helpRequest.updateMany.mock.calls[0][0].where).toMatchObject({ sessionId: "sess1", studentId: "s1" });
-    expect(db.helpRequest.updateMany.mock.calls[0][0].data).toMatchObject({ status: "CANCELLED" });
+    expect(db.helpRequest.updateManyAndReturn.mock.calls[0][0].where).toMatchObject({ sessionId: "sess1", studentId: "s1" });
+    expect(db.helpRequest.updateManyAndReturn.mock.calls[0][0].data).toMatchObject({ status: "CANCELLED" });
     expect(auditUpdate).toHaveBeenCalledWith("t1", "U", "TEACHER", "StudentSessionEnrollment", "e1", { endedAt: null }, expect.objectContaining({ endedById: "t1" }), "c1", undefined);
     // The session itself stays live for everyone else.
     expect(db.session.update).not.toHaveBeenCalled();
@@ -143,15 +145,16 @@ describe("End for all", () => {
       data: { endedAt: now, endedById: "t1" },
     });
     // Review on #102: nobody can answer a help request once everyone has ended.
-    expect(db.helpRequest.updateMany.mock.calls[0][0]).toEqual({
+    expect(db.helpRequest.updateManyAndReturn.mock.calls[0][0]).toEqual({
       where: { sessionId: { in: ["sess1", "sess2"] }, status: { in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] } },
       data: { status: "CANCELLED", resolvedAt: now },
+      select: { id: true },
     });
   });
   it("writes nothing for no sessions", async () => {
     await endOpenEnrolments(prisma, [], new Date(), null);
     expect(db.studentSessionEnrollment.updateMany).not.toHaveBeenCalled();
-    expect(db.helpRequest.updateMany).not.toHaveBeenCalled();
+    expect(db.helpRequest.updateManyAndReturn).not.toHaveBeenCalled();
   });
 
   it("PUT session → COMPLETED ends every enrolment still open; → CANCELLED does not", async () => {
@@ -173,6 +176,29 @@ describe("End for all", () => {
     db.session.update.mockResolvedValue({ ...SESSION, status: "CANCELLED", title: "Maths" });
     expect((await put("CANCELLED")).status).toBe(200);
     expect(db.studentSessionEnrollment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("NOT-10: a never-started session resolved (Scheduled → Completed or Cancelled) settles its 'Session not started' notices; Live → Completed does not", async () => {
+    as("TEACHER", "t1");
+    const put = (status: string): Promise<Response> =>
+      putSession(new NextRequest("http://x/api/academic/sessions/sess1", { method: "PUT", body: JSON.stringify({ status }) }), {
+        params: Promise.resolve({ sessionId: "sess1" }),
+      });
+    for (const status of ["COMPLETED", "CANCELLED"]) {
+      vi.clearAllMocks();
+      db.session.findUnique.mockResolvedValue({ ...SESSION, status: "SCHEDULED", title: "Maths", startTime: new Date(), endTime: null, studentEnrollments: [] });
+      db.session.update.mockResolvedValue({ ...SESSION, status, title: "Maths" });
+      expect((await put(status)).status).toBe(200);
+      expect(db.notification.updateMany.mock.calls.map((c) => c[0])).toContainEqual({
+        where: { type: "SESSION_UNRESOLVED", read: false, OR: [{ data: { path: ["sessionId"], equals: "sess1" } }] },
+        data: { read: true },
+      });
+    }
+    vi.clearAllMocks();
+    db.session.findUnique.mockResolvedValue({ ...SESSION, title: "Maths", startTime: new Date(), endTime: null, studentEnrollments: [] });
+    db.session.update.mockResolvedValue({ ...SESSION, status: "COMPLETED", title: "Maths" });
+    expect((await put("COMPLETED")).status).toBe(200);
+    expect(db.notification.updateMany.mock.calls.map((c) => c[0].where.type)).not.toContain("SESSION_UNRESOLVED");
   });
 
   it("WF-6: ending for all makes the catch-ups for absences marked during the session, audited by the tutor", async () => {

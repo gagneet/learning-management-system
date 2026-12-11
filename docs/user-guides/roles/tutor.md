@@ -115,6 +115,10 @@ When a student asks for help, their tile moves to **Needs help** and the request
 **Help Requests**. Move it along with the buttons: **On my way**, **Helping now**, then **Helped**. You can also type
 in **Reply to the student** and press **Send reply**. The student sees each step.
 
+You also get a **Help requested** notification in the bell. Once the request moves on (**On my way**, **Helping now**,
+**Helped**, the student cancels it, or the session ends for them) the notification is marked read by itself, so the bell
+only counts students still waiting. An old notification whose request is gone opens **Help Requests**.
+
 **Help Requests** keeps past requests too. Filter by status or priority, or search by student or message.
 
 ### End it: for one student or for everyone

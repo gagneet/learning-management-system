@@ -1,16 +1,16 @@
 {
   "tag": "help-request",
   "generated_by": "repolens featuretrace map",
-  "node_count": 15,
+  "node_count": 16,
   "nodes": [
     {
       "file": "app/api/academic/help-requests/[id]/route.ts",
       "tag": "help-request",
       "layer": "router",
       "description": "Read one help request; staff move it along / reply, the student can cancel.",
-      "data_flow": "detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)",
+      "data_flow": "detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)",
       "related": [
-        "lib/help-requests.ts, components/help/HelpRequestActions.tsx"
+        "lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -25,9 +25,10 @@
       "tag": "help-request",
       "layer": "router",
       "description": "Creating a request notifies the session tutor with a link to its detail page.",
-      "data_flow": "student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "data_flow": "student help page → POST /api/academic/help-requests → raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)",
       "related": [
         "lib/tutoring/work-record.ts",
+        "lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)",
         "lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)"
       ],
       "toggle": null,
@@ -209,6 +210,29 @@
       "line_no": 1
     },
     {
+      "file": "lib/help-requests-db.ts",
+      "tag": "help-request",
+      "layer": "service",
+      "description": "NOT-10: the one way a help request is raised or moves on, so the tutor's bell follows the request.",
+      "data_flow": "POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest → HelpRequest + recordWork + notify (tutor)",
+      "related": [
+        "lib/help-requests.ts (states and transitions, client-safe)",
+        "lib/notifications-db.ts (notify, settleNotifications)",
+        "lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "HelpRequest",
+        "ActivityLog",
+        "Notification"
+      ],
+      "tests": [
+        "tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/help-requests.ts",
       "tag": "help-request",
       "layer": "domain",
@@ -273,13 +297,19 @@
     },
     {
       "from": "app/api/academic/help-requests/[id]/route.ts",
-      "to": "HelpRequest + AuditEvent (centre-scoped)",
+      "to": "moveHelpRequests",
       "type": "data_flow",
-      "label": "ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)"
+      "label": "ALLOWED_TRANSITIONS → moveHelpRequests"
     },
     {
       "from": "app/api/academic/help-requests/[id]/route.ts",
-      "to": "lib/help-requests.ts, components/help/HelpRequestActions.tsx",
+      "to": "HelpRequest + settled notices + AuditEvent (centre-scoped)",
+      "type": "data_flow",
+      "label": "moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/help-requests/[id]/route.ts",
+      "to": "lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx",
       "type": "related",
       "label": ""
     },
@@ -291,13 +321,25 @@
     },
     {
       "from": "app/api/academic/help-requests/route.ts",
-      "to": "HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "to": "raiseHelpRequest",
       "type": "data_flow",
-      "label": "POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)"
+      "label": "POST /api/academic/help-requests → raiseHelpRequest"
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)",
+      "type": "data_flow",
+      "label": "raiseHelpRequest → HelpRequest + recordWork(HELP_REQUESTED) + notify (centre-scoped)"
     },
     {
       "from": "app/api/academic/help-requests/route.ts",
       "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: raiseHelpRequest, shared with the seed)",
       "type": "related",
       "label": ""
     },
@@ -524,6 +566,36 @@
       "label": ""
     },
     {
+      "from": "lib/help-requests-db.ts",
+      "to": "raiseHelpRequest",
+      "type": "data_flow",
+      "label": "POST /api/academic/help-requests, prisma/seed-demo-extras.ts → raiseHelpRequest"
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "HelpRequest + recordWork + notify (tutor)",
+      "type": "data_flow",
+      "label": "raiseHelpRequest → HelpRequest + recordWork + notify (tutor)"
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/help-requests.ts (states and transitions, client-safe)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/notifications-db.ts (notify, settleNotifications)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/help-requests-db.ts",
+      "to": "lib/tutoring/session-end.ts, lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/help-requests.ts",
       "to": "helpActions / helpTimeline",
       "type": "data_flow",
@@ -582,7 +654,8 @@
     "collections": [],
     "tables": [
       "ActivityLog",
-      "HelpRequest"
+      "HelpRequest",
+      "Notification"
     ]
   },
   "feature_toggles": []

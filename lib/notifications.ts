@@ -4,6 +4,7 @@
 // Related: lib/notifications-db.ts (the only writer)
 //          scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)
 //          lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)
+//          lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)
 // Tests: tests/api/notifications-helper.test.ts
 //        tests/api/unresolved-sessions-job.test.ts
 /** Types with a sender. Add a type together with its first sender (NOT-1); write rows only through lib/notifications-db.ts. */
@@ -33,6 +34,14 @@ export type NotificationType =
   // LP-15: a tutor suggests a lesson change (its deciders told); it is accepted or declined (the tutor told)
   | 'LESSON_SUGGESTION_RECEIVED'
   | 'LESSON_SUGGESTION_DECIDED';
+
+/**
+ * NOT-10: notices that ask the reader to do something and are marked read for everyone told once the item is dealt with
+ * (`settleNotifications` in lib/notifications-db.ts). Every other type is information: it stays until the reader opens or
+ * clears it. The full list, actionable or informational, is in tasks/notifications/README.md.
+ */
+export const SETTLED_TYPES = ['HELP_REQUEST', 'LESSON_SUGGESTION_RECEIVED', 'SESSION_UNRESOLVED'] as const satisfies readonly NotificationType[];
+export type SettledType = (typeof SETTLED_TYPES)[number];
 
 export interface Notification {
   id: string;

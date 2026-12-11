@@ -9,7 +9,7 @@
 // Tests: tests/help-inbox.spec.ts, tests/help-requests.spec.ts, tests/api/help-queue.test.ts
 import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { MonitorPlay } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -61,11 +61,12 @@ export default async function HelpQueue({
   ]);
   const { current, filtered, stateKey } = listState(p, HELP_LIST_SPEC);
 
-  // The detail: the request in the URL, or the one waiting longest. 404 for another centre's request (ids aren't confirmable).
+  // The detail: the request in the URL, or the one waiting longest. NOT-10: a request that is gone (an old notification's
+  // link) or another centre's opens the list instead, the same for both, so ids aren't confirmable.
   const shownId = selectedId ?? rows[0]?.id ?? null;
   const loaded = shownId ? await loadHelpRequest(shownId) : null;
   const allowed = !!loaded && (user.role === "SUPER_ADMIN" || loaded.req.centreId === user.centerId);
-  if (selectedId && !allowed) notFound();
+  if (selectedId && !allowed) redirect(basePath);
   const detail = allowed ? loaded : null;
 
   const header = (

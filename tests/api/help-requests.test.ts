@@ -21,19 +21,22 @@ vi.mock("@/lib/academic/route-helpers", async () => ({
   ...(await vi.importActual<object>("@/lib/academic/route-helpers")),
   centreTimezone: vi.fn().mockResolvedValue("Australia/Sydney"),
 }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    helpRequest: { findUnique: vi.fn(), update: vi.fn(), findFirst: vi.fn(), create: vi.fn(), findMany: vi.fn(), count: vi.fn() },
+vi.mock("@/lib/prisma", () => {
+  const client = {
+    helpRequest: { findUnique: vi.fn(), updateManyAndReturn: vi.fn(), findFirst: vi.fn(), create: vi.fn(), findMany: vi.fn(), count: vi.fn() },
     studentSessionEnrollment: { findUnique: vi.fn() },
-    notification: { create: vi.fn() },
+    notification: { create: vi.fn(), updateMany: vi.fn(async () => ({ count: 1 })) },
+    $transaction: vi.fn(),
     session: { findMany: vi.fn() },
     homeworkAssignment: { count: vi.fn() },
     ageLessonCompletion: { count: vi.fn() },
     paperWork: { count: vi.fn() },
     studentAgeAssessment: { findMany: vi.fn() },
     user: { findMany: vi.fn(), count: vi.fn(async () => 0) },
-  },
-}));
+  };
+  client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
+  return { prisma: client };
+});
 
 const m = <T>(fn: T) => fn as unknown as Mock;
 const as = (role: string, centerId = "c1", id = `${role}-1`) => m(auth).mockResolvedValue({ user: { id, name: role, role, centerId } });
@@ -48,12 +51,12 @@ const existing = (status: HelpRequestStatus, extra: object = {}) =>
     id: "h1", studentId: "s1", centreId: "c1", status, acknowledgedAt: null, resolvedAt: null, resolvedById: null, responseText: null,
     student: { id: "s1", centerId: "c1" }, ...extra,
   });
-const updateData = () => m(prisma.helpRequest.update).mock.calls[0][0].data;
+const updateData = () => m(prisma.helpRequest.updateManyAndReturn).mock.calls[0][0].data;
 
 beforeEach(() => {
   vi.clearAllMocks();
   existing("PENDING");
-  m(prisma.helpRequest.update).mockImplementation(({ data }: { data: object }) => Promise.resolve({ id: "h1", ...data }));
+  m(prisma.helpRequest.updateManyAndReturn).mockResolvedValue([{ id: "h1" }]);
 });
 
 describe("PATCH — negative", () => {
@@ -82,7 +85,7 @@ describe("PATCH — negative", () => {
     as("TEACHER");
     expect((await patch({ responseText: 42 })).status).toBe(400);
     expect((await patch({ responseText: "x".repeat(2001) })).status).toBe(400);
-    expect(prisma.helpRequest.update).not.toHaveBeenCalled();
+    expect(prisma.helpRequest.updateManyAndReturn).not.toHaveBeenCalled();
   });
   it("nothing to change is 400", async () => {
     as("TEACHER");
@@ -141,7 +144,7 @@ describe("PATCH — edge", () => {
     as("TEACHER");
     existing("RESOLVED", { resolvedAt: new Date("2026-12-01T01:00:00Z") });
     expect((await patch({ status: "RESOLVED" })).status).toBe(200);
-    expect(prisma.helpRequest.update).not.toHaveBeenCalled();
+    expect(prisma.helpRequest.updateManyAndReturn).not.toHaveBeenCalled();
     expect(auditUpdate).not.toHaveBeenCalled();
   });
   it("a late reply on a resolved request is allowed", async () => {

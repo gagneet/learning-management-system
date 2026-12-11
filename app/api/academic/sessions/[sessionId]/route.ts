@@ -3,7 +3,8 @@
 // Layer: router
 // Data flow: PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)
 // Related: lib/tutoring/booking-conflicts.ts
-// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts
+//          lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)
+// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +12,7 @@ import { auth } from "@/lib/auth";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 import { ensureCatchUpsForSessions } from "@/lib/catchups";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
+import { settleNotifications } from "@/lib/notifications-db";
 import { Role, SessionStatus } from "@prisma/client";
 import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
 import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
@@ -299,6 +301,10 @@ export async function PUT(
         },
       });
       if (endingForAll) await endOpenEnrolments(tx, [sessionId], new Date(), user.id);
+      // NOT-10: started, or resolved as ran / did not run, so the "Session not started" reminders are done with.
+      if (status !== undefined && existingSession.status === "SCHEDULED" && status !== "SCHEDULED") {
+        await settleNotifications("SESSION_UNRESOLVED", "sessionId", [sessionId], tx);
+      }
       return updated;
     });
 

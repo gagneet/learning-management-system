@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 import { createNotification } from "@/lib/notifications";
-import { notify, notifyAll } from "@/lib/notifications-db";
+import { notify, notifyAll, settleNotifications } from "@/lib/notifications-db";
 import { parseCentreLessonInput, rewordQuestions, type CentreLessonInput } from "./centre-lessons";
 import { copyLessonToCentre, saveCentreLesson, type SaveResult } from "./centre-lessons-db";
 
@@ -47,13 +47,17 @@ export async function notifySuggestionArrived(s: { approvalId: string; centreId:
   return notifyAll(people.map((p) => createNotification("LESSON_SUGGESTION_RECEIVED", p.id, data)));
 }
 
-/** Tells the tutor the decision and the decider's comment. Callers call it once, after their atomic PENDING flip. */
-export function notifySuggestionDecided(
+/**
+ * Tells the tutor the decision and the decider's comment, and (NOT-10) marks the arrival notice read for every decider,
+ * since nobody needs to act on it now. Callers call it once, after their atomic PENDING flip. Never throws.
+ */
+export async function notifySuggestionDecided(
   approval: { id: string; requestedById: string; metadata: unknown },
   decision: "accepted" | "declined",
   deciderName: string,
   comment: string | null | undefined,
 ): Promise<number> {
+  await settleNotifications("LESSON_SUGGESTION_RECEIVED", "approvalId", [approval.id]).catch((e) => console.error("Settling suggestion notices failed:", e));
   const meta = approval.metadata && typeof approval.metadata === "object" ? (approval.metadata as Record<string, unknown>) : {};
   const lessonTitle = typeof meta.lessonTitle === "string" ? meta.lessonTitle : "a lesson";
   return notify("LESSON_SUGGESTION_DECIDED", approval.requestedById, { approvalId: approval.id, decision, deciderName, lessonTitle, comment: comment?.trim() || null });
