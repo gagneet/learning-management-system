@@ -1,0 +1,288 @@
+{
+  "tag": "session-ended-edits",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/route.ts",
+      "tag": "session-ended-edits",
+      "layer": "router",
+      "description": "AUD-security-5 (B-M4): a tutor can't change times or title once the session has ended; leaders can (audited).",
+      "data_flow": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+        "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
+      ],
+      "line_no": 3
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "tag": "session-ended-edits",
+      "layer": "router",
+      "description": "AUD-security-5 (B-M2): removing a student only undoes a booking (Scheduled, no work); 409 otherwise.",
+      "data_flow": "DELETE → enrolmentRemoveBlock (session status, endedAt, wrapUpAt, report, _count of work) → 409 or delete + AuditLog (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-end.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-ended-edits.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "tag": "session-ended-edits",
+      "layer": "router",
+      "description": "AUD-security-5 (B-L9): no adding a student once the session is Completed or Cancelled (409).",
+      "data_flow": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-capacity.ts",
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/tutoring/capacity.ts",
+        "lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/session-end.ts",
+      "tag": "session-ended-edits",
+      "layer": "service",
+      "description": "AUD-security-5: the rules for adding/removing a student and a tutor's time/title edits once a session has ended.",
+      "data_flow": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "lib/tutoring/session-expiry.ts",
+        "components/tutoring/TutorConsole.tsx",
+        "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+        "lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-end.test.ts, tests/api/session-reopen.test.ts, tests/api/session-ended-edits.test.ts"
+      ],
+      "line_no": 3
+    },
+    {
+      "file": "tests/api/session-ended-edits.test.ts",
+      "tag": "session-ended-edits",
+      "layer": "test",
+      "description": "AUD-security-5: no adding or removing students, and no moving or renaming by a tutor, once a session has ended.",
+      "data_flow": "tests → POST/DELETE sessions/[sessionId]/students[/studentId], PUT sessions/[sessionId] → 409 before any write (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-end.ts",
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "findConflicts (the session's tutor, room and students)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "Session (centre-scoped)",
+      "type": "data_flow",
+      "label": "findConflicts (the session's tutor, room and students) → Session (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "to": "enrolmentRemoveBlock (session status, endedAt, wrapUpAt, report, _count of work)",
+      "type": "data_flow",
+      "label": "DELETE → enrolmentRemoveBlock (session status, endedAt, wrapUpAt, report, _count of work)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "to": "409 or delete + AuditLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "enrolmentRemoveBlock (session status, endedAt, wrapUpAt, report, _count of work) → 409 or delete + AuditLog (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/students",
+      "type": "data_flow",
+      "label": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "findConflicts (WF-10)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "reserveSessionSeats",
+      "type": "data_flow",
+      "label": "findConflicts (WF-10) → reserveSessionSeats"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "StudentSessionEnrollment (centre-scoped)",
+      "type": "data_flow",
+      "label": "reserveSessionSeats → StudentSessionEnrollment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "type": "data_flow",
+      "label": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "POST/DELETE sessions/[sessionId]/students[/studentId], PUT sessions/[sessionId]",
+      "type": "data_flow",
+      "label": "tests → POST/DELETE sessions/[sessionId]/students[/studentId], PUT sessions/[sessionId]"
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "409 before any write (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST/DELETE sessions/[sessionId]/students[/studentId], PUT sessions/[sessionId] → 409 before any write (centre-scoped)"
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-ended-edits.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

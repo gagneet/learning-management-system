@@ -1,17 +1,19 @@
 // @featuretrace:booking-conflicts — Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a
 //                                   student overlap needs allowOverlap. Status-only changes are not checked.
+// @featuretrace:session-ended-edits — AUD-security-5 (B-M4): a tutor can't change times or title once the session has ended; leaders can (audited).
 // Layer: router
 // Data flow: PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)
 // Related: lib/tutoring/booking-conflicts.ts
 //          lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)
-// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts
+//          lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)
+// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 import { ensureCatchUpsForSessions } from "@/lib/catchups";
-import { endOpenEnrolments } from "@/lib/tutoring/session-end";
+import { endOpenEnrolments, endedSessionEditBlock } from "@/lib/tutoring/session-end";
 import { settleNotifications } from "@/lib/notifications-db";
 import { Role, SessionStatus } from "@prisma/client";
 import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
@@ -235,6 +237,10 @@ export async function PUT(
     if (parsedStart === null || parsedEnd === null) {
       return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
     }
+
+    // AUD-security-5 (B-M4): a tutor can't move or rename a session once it has ended; a leader can (audited below).
+    const editBlock = endedSessionEditBlock(user.role, existingSession, { title, startTime: parsedStart, endTime: parsedEnd });
+    if (editBlock) return NextResponse.json({ error: editBlock }, { status: 409 });
 
     // WF-10: a new start or end is a move; check the session's tutor, room and students at the new time.
     let overlapAccepted: string[] = [];

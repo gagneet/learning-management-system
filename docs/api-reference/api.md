@@ -609,6 +609,24 @@ Every type has an in-app `link`. Removed (never sent): `HOMEWORK_SUBMITTED`, `HO
 
 ---
 
+## AUD-security-5 changes (ended sessions keep their students and times)
+
+#### POST /api/academic/sessions/[sessionId]/students
+409 when the session is `COMPLETED` or `CANCELLED` ("This session has ended, so students can't be added to it.").
+
+#### DELETE /api/academic/sessions/[sessionId]/students/[studentId]
+Only undoes a booking made by mistake. 409, nothing deleted, when the session is not `SCHEDULED`, the student's part has
+ended (`endedAt`) or been wrapped up (`wrapUpAt`), or the enrolment has a session report, outcomes, tutor notes, paper
+work, exercise attempts, help requests, homework, presence or activity rows. A started session: end it for the student
+instead (`POST .../students/[studentId]/end`).
+
+#### PUT /api/academic/sessions/[sessionId]
+On a `COMPLETED` or `CANCELLED` session, a TEACHER sending a different `title`, `startTime` or `endTime` gets 409 ("The
+session has ended, so its times and title can't be changed. Ask a supervisor."). Values sent unchanged and other fields
+(`recordingUrl`, `description`) pass. Centre leaders can still correct them; the audit row keeps the before and after.
+
+---
+
 ## Review 2 changes (R2-12, admin screens)
 
 #### PATCH /api/v1/courses/:id (new)
