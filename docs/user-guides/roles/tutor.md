@@ -332,6 +332,11 @@ Open **My Students** and click a student. The tabs are **Overview**, **Plan**, *
 **Assessments**, **Goals**, **Strengths** and **Activity**. Notes can be parent visible or private. **Give a star**
 is at the top of the page.
 
+To change a note you wrote, press **Edit** under it, change the text or **Visible to parent**, and press **Save**. A note
+the parent can see shows them the new text; a session report already sent keeps its own copy. To remove a note you wrote,
+press **Delete**, then **Yes, delete**. This can't be undone. You can't edit or delete another tutor's note; a centre admin
+or supervisor can delete it. An edited note says "edited" next to its date.
+
 ### Which students you can see
 
 **My Students** lists your students: those in your courses or booked into one of your sessions (a cancelled session

@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   finished class, an empty class and a class with a student the tutor may not read, and runs weeks Monday to Sunday in the
   centre's time (it was UTC, so Monday morning in Sydney still counted as last week). No migration.
 
+- **Edit or delete a tutor note** (AUD-ui-4): on a student's record, **Notes** tab, each note you wrote has **Edit** (text and
+  **Visible to parent**) and **Delete** (asks first). Centre admins and supervisors can delete any note in their centre but
+  never rewrite one. An edited note shows "edited". `PATCH`/`DELETE /api/v1/tutor-notes/[id]`: author only for edits (leaders
+  could edit before), author or leader for deletes (only admins before); another centre or a student the caller can't read
+  answers 404 (was 403); empty text 400; notes capped at 5,000 characters (POST too). Audited with the client IP, without the
+  note text. Released session reports never change (they keep their own copy).
+
 ## [2.10.0] - 2026-12-11
 
 The owner's decisions on 2.9.0. A centre switch lets centre admins and supervisors limit tutors to their own students (off by default: tutors see every student in the centre); one guard for every student read (AUD-logic-3). Parents are told when homework is set (NOT-11). Tutors hand out or turn down prizes too, and the student's own tutors are told when one is chosen (AUD-ui-2b). Assessors and finance admins no longer read prize requests. No migration. Re-seed: yes (fresh live rooms).
