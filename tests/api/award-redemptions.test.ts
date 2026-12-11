@@ -173,6 +173,13 @@ describe("POST /api/v1/awards/[id]/redeem tells the desk", () => {
     expect(told().map((n) => [n.type, n.userId])).toEqual([["REDEMPTION_WAITING", "a1"], ["REDEMPTION_WAITING", "sv1"]]);
   });
 
+  it("a failed staff lookup after the redemption is saved still answers 201 (nobody told, nothing undone)", async () => {
+    m(prisma.user.findMany).mockRejectedValueOnce(new Error("db down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await post()).status).toBe(201);
+    expect(told()).toEqual([]);
+  });
+
   it("parents and tutors can't redeem (403)", async () => {
     for (const role of ["PARENT", "TEACHER"]) {
       m(auth).mockResolvedValueOnce({ user: { id: "x", name: "X", role, centerId: "c1" } });

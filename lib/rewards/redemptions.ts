@@ -31,12 +31,14 @@ export function parseDecision(body: unknown): { ok: true; value: Decision } | { 
 /** The centre's staff who decide redemptions (SUPER_ADMIN is not told: it belongs to no front desk). */
 const DESK_ROLES = rolesWith(Permissions.REWARD_REDEMPTION_DECIDE).filter((r) => r !== "SUPER_ADMIN");
 
-/** A student chose a prize: tell the centre's active deciders. Settled when it is decided. */
+/** A student chose a prize: tell the centre's active deciders. Settled when it is decided. Never throws (the redemption is already saved). */
 export async function tellDesk(r: { id: string; centreId: string; studentName: string; awardName: string; points: number }): Promise<number> {
-  const staff = await prisma.user.findMany({
-    where: { centerId: r.centreId, role: { in: DESK_ROLES }, deactivatedAt: null },
-    select: { id: true },
-  });
+  const staff = await prisma.user
+    .findMany({ where: { centerId: r.centreId, role: { in: DESK_ROLES }, deactivatedAt: null }, select: { id: true } })
+    .catch((e: unknown) => {
+      console.error("Redemption desk lookup failed:", e);
+      return [];
+    });
   const data = { redemptionId: r.id, studentName: r.studentName, awardName: r.awardName, points: r.points };
   return notifyAll(staff.map((s) => createNotification("REDEMPTION_WAITING", s.id, data)));
 }
