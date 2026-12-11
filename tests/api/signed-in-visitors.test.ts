@@ -5,7 +5,7 @@
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-type SessionState = { status: "loading" | "authenticated" | "unauthenticated"; data: { user: { name: string; email: string; role: string } } | null };
+type SessionState = { status: "authenticated" | "unauthenticated"; data: { user: { name: string; email: string; role: string } } | null };
 const state: { session: SessionState } = { session: { status: "unauthenticated", data: null } };
 
 vi.mock("next-auth/react", () => ({
@@ -22,7 +22,6 @@ vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: (a: unknown) => f
 
 const parent: SessionState = { status: "authenticated", data: { user: { name: "Pat Parent", email: "p@lms.com", role: "PARENT" } } };
 const signedOut: SessionState = { status: "unauthenticated", data: null };
-const loading: SessionState = { status: "loading", data: null };
 
 async function header(s: SessionState) {
   state.session = s;
@@ -44,13 +43,6 @@ describe("Header (WEB-9)", () => {
     expect(menu).not.toContain("Book a demo");
     expect(html).not.toContain(">Sign In<");
   });
-  it("edge: while the session loads, neither state is shown (no flash), only a placeholder", async () => {
-    const html = await header(loading);
-    expect(html).not.toContain(">Sign In<");
-    expect(html).not.toContain("Book a demo");
-    expect(html).not.toContain("Go to dashboard");
-    expect(html).toContain('data-session="loading"');
-  });
 });
 
 describe("DashboardOr (hero and demo band)", () => {
@@ -64,10 +56,6 @@ describe("DashboardOr (hero and demo band)", () => {
   });
   it("positive: signed in shows Go to dashboard for the role", async () => {
     expect(await render(parent)).toBe('<a class="pill" href="/dashboard/parent">Go to dashboard</a>');
-  });
-  it("edge: loading keeps the space but hides the button from sight and from assistive tech", async () => {
-    const html = await render(loading);
-    expect(html).toMatch(/^<span aria-hidden="true" class="invisible">/);
   });
 });
 
@@ -88,7 +76,7 @@ describe("/login when signed in (WEB-9)", () => {
   });
   it("positive: signed in gets the notice, Go to dashboard and Sign out, no form", async () => {
     auth.mockResolvedValue({ user: { id: "u1", role: "PARENT", name: "Pat Parent" } });
-    findUnique.mockResolvedValue({ name: "Pat Parent", role: "PARENT", deactivatedAt: null });
+    findUnique.mockResolvedValue({ name: "Pat Parent", deactivatedAt: null });
     const html = await login();
     expect(html).toContain("You&#x27;re signed in as Pat Parent.");
     expect(html).toMatch(/href="\/dashboard\/parent"[^>]*>Go to dashboard</);
@@ -97,7 +85,7 @@ describe("/login when signed in (WEB-9)", () => {
   });
   it("edge: a deactivated user with an old cookie sees the form, not the notice", async () => {
     auth.mockResolvedValue({ user: { id: "u1", role: "PARENT", name: "Pat Parent" } });
-    findUnique.mockResolvedValue({ name: "Pat Parent", role: "PARENT", deactivatedAt: new Date() });
+    findUnique.mockResolvedValue({ name: "Pat Parent", deactivatedAt: new Date() });
     const html = await login();
     expect(html).toContain('type="password"');
     expect(html).not.toContain("signed in as");

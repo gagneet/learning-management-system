@@ -1,7 +1,7 @@
 "use client";
 // @featuretrace:wayfinding — Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 // Layer: frontend
-// Data flow: useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · loading: placeholder, so a signed-in visitor never sees Sign In flash (WEB-9) (global)
+// Data flow: useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu · the session comes from the server (MarketingSession, WEB-9), so no flash (global)
 // Related: components/Footer.tsx
 //          components/shell/AccountMenu.tsx
 //          components/navigation/AppShell.tsx (signed-in pages use the app shell, not this header)
@@ -23,7 +23,7 @@ const SITE_NAV = [
 ];
 
 export default function Header() {
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
   const pathname = usePathname();
   const s = session?.user;
   const user: ShellUser | null = s ? { name: s.name ?? "", email: s.email ?? "", role: s.role, centreName: s.centerName } : null;
@@ -71,7 +71,7 @@ export default function Header() {
                   </Link>
                 </li>
               )}
-              {status === "unauthenticated" && (
+              {!user && (
                 <li>
                   {/* WEB-2: the header pill is hidden on phones, so the demo link lives here too. */}
                   <Link href="/contact#book" className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-subtle dark:text-white dark:hover:bg-gray-700">
@@ -81,10 +81,7 @@ export default function Header() {
               )}
             </ul>
           </details>
-          {status === "loading" ? (
-            // WEB-9: no session yet; hold the space instead of flashing the signed-out buttons. Keeps the page static.
-            <span data-session="loading" aria-hidden="true" className="h-11 w-[60px] sm:w-[200px]" />
-          ) : user ? (
+          {user ? (
             <>
               <Link href={roleHome(user.role)} className="hidden min-h-11 items-center text-[15px] text-ink underline-offset-4 hover:underline sm:inline-flex dark:text-white">
                 Go to dashboard

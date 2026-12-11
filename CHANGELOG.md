@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Signed-in visitors on the public site (WEB-9): **Go to dashboard** in the phone menu and first in the header's
-  account menu; the header waits for the session instead of flashing **Sign In** / **Book a demo**; `/login` says
+  account menu; the public pages read the session on the server (`MarketingSession`, `lib/visitor-session.ts`), so the
+  header no longer flashes **Sign In** / **Book a demo** and is right without JavaScript; `/login` says
   "You're signed in as {name}." with **Go to dashboard** and **Sign out** (a deactivated account still gets the form);
   the home hero and demo band show **Go to dashboard** instead of **Book a demo** when signed in.
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E

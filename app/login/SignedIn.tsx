@@ -1,6 +1,6 @@
 // @featuretrace:wayfinding — WEB-9: /login for someone already signed in: who they are, the way to their dashboard, and Sign out. No form.
 // Layer: frontend
-// Data flow: app/login/page.tsx (auth() + signInBlocked) → this notice → roleHome · signOut server action (global)
+// Data flow: app/login/page.tsx (visitorSession()) → this notice → roleHome · signOut server action (global)
 // Related: app/login/page.tsx, components/marketing/LoginAside.tsx, lib/navigation.ts (roleHome)
 import Link from "next/link";
 import { LoginAside } from "@/components/marketing/LoginAside";

@@ -30,6 +30,7 @@ vi.mock("react", async (orig) => {
 });
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "unauthenticated", data: null }) })); // WEB-9: home rendered signed out
+vi.mock("@/components/marketing/MarketingSession", () => ({ MarketingSession: ({ children }: { children: unknown }) => children }));
 
 describe("ticket form (WF-13 / WF-14)", () => {
   it("Subject and Description each have a label tied to the field by id", () => {

@@ -15,10 +15,12 @@
 
 ## Scope
 - Phones: **Go to dashboard** in the mobile menu and as the first item of the account menu.
-- No header flash. Done without `auth()` in the root layout: while `useSession()` is loading the header shows a same-size
-  placeholder (neither state), and the hero and demo band hold their space invisibly. Reason: `auth()` in the root layout
-  would run on every request (dashboards included) and tie every page to the cookie. Note: the marketing pages are already
-  dynamic (ƒ) at 2.7.0, most likely because the root `app/not-found.tsx` calls `auth()`; this slice does not change that.
+- No header flash: the public pages (only `MarketingShell`, not the root layout) wrap their content in a
+  `SessionProvider` given the server session (`components/marketing/MarketingSession.tsx`, `lib/visitor-session.ts`),
+  so the first HTML is right with or without JavaScript. A deactivated user with an old cookie counts as signed out.
+  The marketing pages were already dynamic (ƒ) at 2.7.0 (most likely because `app/not-found.tsx` calls `auth()`), so
+  this costs no static rendering. Button classes moved to `components/marketing/styles.ts` so client components don't
+  import the server shell.
 - `/login` when signed in: "You're signed in as {name}." with **Go to dashboard** and **Sign out**; no form.
 - Demo band and the hero buttons: signed in → **Go to dashboard** (staff, parents) instead of **Book a demo**.
 

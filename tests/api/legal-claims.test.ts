@@ -10,6 +10,7 @@ import sitemap from "@/app/sitemap";
 import { Footer } from "@/components/Footer";
 
 vi.mock("@/components/Header", () => ({ default: () => h("header", null, "header") }));
+vi.mock("@/components/marketing/MarketingSession", () => ({ MarketingSession: ({ children }: { children: unknown }) => children })); // WEB-9: async server session; tested in marketing-session.test.ts
 
 const PAGES = { privacy: () => import("@/app/privacy/page"), terms: () => import("@/app/terms/page") };
 const render = async (load: () => Promise<{ default: unknown }>) => renderToStaticMarkup(((await load()).default as () => ReactElement)());

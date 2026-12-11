@@ -13,6 +13,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 // WEB-9: calls to action read the session; these pages are rendered signed out.
 vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "unauthenticated", data: null }) }));
+vi.mock("@/components/marketing/MarketingSession", () => ({ MarketingSession: ({ children }: { children: unknown }) => children }));
 
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
