@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Performance
+- The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
+  browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
+  `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.
