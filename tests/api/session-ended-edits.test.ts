@@ -22,7 +22,7 @@ vi.mock("@/lib/prisma", () => {
   const client = {
     session: { findUnique: vi.fn(), update: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     user: { findUnique: vi.fn() },
-    studentSessionEnrollment: { findUnique: vi.fn(), delete: vi.fn(), create: vi.fn(), count: vi.fn() },
+    studentSessionEnrollment: { findUnique: vi.fn(), deleteMany: vi.fn(), create: vi.fn(), count: vi.fn() },
     notification: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
     center: { findUnique: vi.fn().mockResolvedValue({ timezone: "Australia/Sydney", settings: {} }) },
     $executeRaw: vi.fn(),
@@ -35,7 +35,7 @@ vi.mock("@/lib/prisma", () => {
 const db = prisma as unknown as {
   session: Record<"findUnique" | "update", Mock>;
   user: Record<"findUnique", Mock>;
-  studentSessionEnrollment: Record<"findUnique" | "delete" | "create" | "count", Mock>;
+  studentSessionEnrollment: Record<"findUnique" | "deleteMany" | "create" | "count", Mock>;
 };
 const as = (role: string, id = "t1") => (auth as Mock).mockResolvedValue({ user: { id, role, centerId: "c1", name: "U" } });
 const req = (url: string, method: string, body?: unknown): NextRequest =>
@@ -100,7 +100,7 @@ describe("DELETE a student from a session", () => {
     const res = await remove();
     expect(res.status).toBe(409);
     expect((await res.json()).error).toMatch(/ended/);
-    expect(db.studentSessionEnrollment.delete).not.toHaveBeenCalled();
+    expect(db.studentSessionEnrollment.deleteMany).not.toHaveBeenCalled();
     expect(auditDelete).not.toHaveBeenCalled();
   });
 
@@ -108,15 +108,27 @@ describe("DELETE a student from a session", () => {
     db.session.findUnique.mockResolvedValue(sessionRow("SCHEDULED"));
     db.studentSessionEnrollment.findUnique.mockResolvedValue(enrolment({ _count: { ...NO_WORK, paperWork: 1 } }));
     expect((await remove()).status).toBe(409);
-    expect(db.studentSessionEnrollment.delete).not.toHaveBeenCalled();
+    expect(db.studentSessionEnrollment.deleteMany).not.toHaveBeenCalled();
   });
 
   it("removes a booking from a scheduled session with no work, and audits it", async () => {
     db.session.findUnique.mockResolvedValue(sessionRow("SCHEDULED"));
     db.studentSessionEnrollment.findUnique.mockResolvedValue(enrolment());
+    db.studentSessionEnrollment.deleteMany.mockResolvedValue({ count: 1 });
     expect((await remove()).status).toBe(200);
-    expect(db.studentSessionEnrollment.delete).toHaveBeenCalled();
+    const where = db.studentSessionEnrollment.deleteMany.mock.calls[0][0].where;
+    expect(where).toMatchObject({ id: "e1", session: { status: "SCHEDULED" }, endedAt: null, wrapUpAt: null, report: { is: null }, paperWork: { none: {} } });
     expect(auditDelete).toHaveBeenCalled();
+  });
+
+  it("refuses 409 and audits nothing when the session started or work landed between the check and the delete", async () => {
+    db.session.findUnique.mockResolvedValue(sessionRow("SCHEDULED"));
+    db.studentSessionEnrollment.findUnique.mockResolvedValue(enrolment());
+    db.studentSessionEnrollment.deleteMany.mockResolvedValue({ count: 0 });
+    const res = await remove();
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toMatch(/changed meanwhile/);
+    expect(auditDelete).not.toHaveBeenCalled();
   });
 });
 

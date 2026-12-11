@@ -38,4 +38,6 @@ rename it.
   and after.
 - Edge: LIVE removal refused with "End the session for this student"; `endedAt`/`wrapUpAt` set on a SCHEDULED session
   refused; TEACHER PUT with unchanged title/times plus `recordingUrl` on COMPLETED → 200; LIVE session title change by a
-  tutor still allowed; a session with no `endTime` gaining one counts as a change.
+  tutor still allowed; a session with no `endTime` gaining one counts as a change. The delete repeats the rule in its
+  `where` (session Scheduled, no end, wrap-up, report or work rows), so a start or work landing between check and delete
+  deletes nothing → 409 "changed meanwhile" (review on #224).

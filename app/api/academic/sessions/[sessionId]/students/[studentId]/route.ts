@@ -278,15 +278,28 @@ export async function DELETE(
     const block = enrolmentRemoveBlock(liveSession.status, existingEnrollment);
     if (block) return NextResponse.json({ error: block }, { status: 409 });
 
-    // Delete enrollment (plan items, the only rows left to cascade, are the generated plan)
-    await prisma.studentSessionEnrollment.delete({
+    // Delete enrollment (plan items, the only rows left to cascade, are the generated plan). The same rule is repeated in
+    // the where, so a session started or work recorded since the check above deletes nothing (one statement, no race).
+    const { count } = await prisma.studentSessionEnrollment.deleteMany({
       where: {
-        sessionId_studentId: {
-          sessionId,
-          studentId,
-        },
+        id: existingEnrollment.id,
+        session: { status: "SCHEDULED" },
+        endedAt: null,
+        wrapUpAt: null,
+        report: { is: null },
+        outcomes: { none: {} },
+        tutorNotes: { none: {} },
+        paperWork: { none: {} },
+        exerciseAttempts: { none: {} },
+        helpRequests: { none: {} },
+        homeworkAssignments: { none: {} },
+        presenceLogs: { none: {} },
+        activityLogs: { none: {} },
       },
     });
+    if (count !== 1) {
+      return NextResponse.json({ error: "The session or this student's work changed meanwhile. Reload and try again." }, { status: 409 });
+    }
 
     // Create audit log
     await auditDelete(
