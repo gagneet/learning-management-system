@@ -34,25 +34,27 @@ function contrast(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** The ground colours (--background, --surface*, background-color) declared inside one CSS block (`.theme-gray { … }`). */
+/** The ground colours (--background, --surface*, background-color) declared in one flat CSS block (`.theme-gray { … }`). */
 const hexesIn = (selector: string): string[] => {
   const start = CSS.indexOf(`${selector} {`);
-  expect(start, selector).toBeGreaterThanOrEqual(0);
-  return [...CSS.slice(start, CSS.indexOf("}", start)).matchAll(/(?:--background|--surface[\w-]*|background-color):\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => m[1]);
+  expect(start, `${selector} in globals.css`).toBeGreaterThanOrEqual(0);
+  const block = CSS.slice(start + selector.length + 2, CSS.indexOf("}", start));
+  expect(block, `${selector} must stay a flat block (no nested rules)`).not.toContain("{");
+  return [...block.matchAll(/(?:--background|--surface[\w-]*|background-color):\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => m[1]);
 };
 
 /** The tints a page can carry: every role plus the neutral tint for pages outside a role shell. */
 const TINTS = [...Object.values(ROLE_TINTS), roleTint(undefined)];
 
 /** What sits next to a focused control in Light and Gray: page, card, subtle rows, active nav pill, age-band pages, Gray theme surfaces. */
-const LIGHT_GROUNDS = [
+const lightGrounds = (): string[] => [
   tokens.paper, tokens.surface, tokens.subtle,
   TIER_SURFACES.tier1.page, TIER_SURFACES.tier2.page, TIER_SURFACES.tier3.page,
   ...hexesIn(".theme-gray"), ...hexesIn("html.theme-gray [data-shell]"),
 ];
 
 /** Dark theme surfaces (theme vars + the gray-700/800/900 the components use) and the teen sidebar in every theme. */
-const DARK_GROUNDS = [
+const darkGrounds = (): string[] => [
   ...hexesIn(".theme-dark"),
   colors.gray[700], colors.gray[800], colors.gray[900],
   TIER_SURFACES.tier3.sidebar, TIER_SURFACES.tier3.sidebarActive,
@@ -89,13 +91,16 @@ describe("negative", () => {
 
 describe("positive", () => {
   it("every role's ink reads at 3:1 against every Light and Gray ground, and its own pill", () => {
-    expect(LIGHT_GROUNDS.length).toBeGreaterThan(6);
-    for (const t of TINTS) for (const g of [...LIGHT_GROUNDS, t.pill]) expect(contrast(t.ink, g), `${t.ink} on ${g}`).toBeGreaterThanOrEqual(3);
+    const grounds = lightGrounds();
+    expect(grounds.length).toBeGreaterThan(6);
+    for (const t of TINTS) for (const g of [...grounds, t.pill]) expect(contrast(t.ink, g), `${t.ink} on ${g}`).toBeGreaterThanOrEqual(3);
   });
 
   it("Dark and the dark teen sidebar use the role pill: 3:1 against every dark ground", () => {
     expect(CSS).toMatch(/html\.dark :focus-visible[^{]*\{[^}]*outline-color:\s*var\(--role-pill/);
-    for (const t of TINTS) for (const g of DARK_GROUNDS) expect(contrast(t.pill, g), `${t.pill} on ${g}`).toBeGreaterThanOrEqual(3);
+    const grounds = darkGrounds();
+    expect(grounds.length).toBeGreaterThan(6);
+    for (const t of TINTS) for (const g of grounds) expect(contrast(t.pill, g), `${t.pill} on ${g}`).toBeGreaterThanOrEqual(3);
   });
 
   it("the dark sidebar's nav and account button opt into the light ring; its white account popover does not", () => {
