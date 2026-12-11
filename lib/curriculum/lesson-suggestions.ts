@@ -48,16 +48,21 @@ export async function notifySuggestionArrived(s: { approvalId: string; centreId:
 }
 
 /**
- * Tells the tutor the decision and the decider's comment, and (NOT-10) marks the arrival notice read for every decider,
- * since nobody needs to act on it now. Callers call it once, after their atomic PENDING flip. Never throws.
+ * NOT-10: the arrival notice is read for every decider once the suggestion is decided. Decline passes its transaction
+ * (atomic with the flip); accept calls it after the change is applied, because a failed apply puts the request back to
+ * Waiting and the notice must stay open then.
  */
+export function settleSuggestion(approvalId: string, db?: Parameters<typeof settleNotifications>[3]): Promise<number> {
+  return settleNotifications("LESSON_SUGGESTION_RECEIVED", "approvalId", [approvalId], db);
+}
+
+/** Tells the tutor the decision and the decider's comment. Callers call it once, after their atomic PENDING flip. Never throws. */
 export async function notifySuggestionDecided(
   approval: { id: string; requestedById: string; metadata: unknown },
   decision: "accepted" | "declined",
   deciderName: string,
   comment: string | null | undefined,
 ): Promise<number> {
-  await settleNotifications("LESSON_SUGGESTION_RECEIVED", "approvalId", [approval.id]).catch((e) => console.error("Settling suggestion notices failed:", e));
   const meta = approval.metadata && typeof approval.metadata === "object" ? (approval.metadata as Record<string, unknown>) : {};
   const lessonTitle = typeof meta.lessonTitle === "string" ? meta.lessonTitle : "a lesson";
   return notify("LESSON_SUGGESTION_DECIDED", approval.requestedById, { approvalId: approval.id, decision, deciderName, lessonTitle, comment: comment?.trim() || null });

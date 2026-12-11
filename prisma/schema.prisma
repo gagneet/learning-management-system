@@ -1997,6 +1997,7 @@ model Notification {
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+  @@index([type, settledAt]) // NOT-10: settleNotifications (no user filter)
 }
 
 model SessionPresenceLog {

@@ -31,7 +31,7 @@ import { settleNotifications } from "@/lib/notifications-db";
 import { NOTIFICATION_TEMPLATES, SETTLED_TYPES } from "@/lib/notifications";
 import { moveHelpRequests, raiseHelpRequest } from "@/lib/help-requests-db";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
-import { notifySuggestionArrived, notifySuggestionDecided } from "@/lib/curriculum/lesson-suggestions";
+import { notifySuggestionArrived, notifySuggestionDecided, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
 import { PATCH } from "@/app/api/academic/help-requests/[id]/route";
 import { animateLiveSession } from "@/prisma/seed-demo-extras";
 
@@ -128,6 +128,7 @@ describe("positive", () => {
   });
 
   it("a lesson suggestion decided → its 'Lesson change suggested' notices are read for every decider; the tutor is told", async () => {
+    await settleSuggestion("ap1");
     await notifySuggestionDecided({ id: "ap1", requestedById: "t1", metadata: { lessonTitle: "Fractions" } }, "accepted", "Sue", null);
     expect(settleCalls()).toEqual([{ where: { type: "LESSON_SUGGESTION_RECEIVED", settledAt: null, OR: [{ data: { path: ["approvalId"], equals: "ap1" } }] }, data: { read: true, settledAt: expect.any(Date) } }]);
     expect(db.notification.create.mock.calls[0][0].data).toMatchObject({ type: "LESSON_SUGGESTION_DECIDED", userId: "t1" });
@@ -164,7 +165,7 @@ describe("edge", () => {
     db.user.findMany.mockResolvedValue([{ id: "sup1" }, { id: "adm1" }]);
     await notifySuggestionArrived({ approvalId: "ap1", centreId: "c1", tutorId: "t1", tutorName: "Tess", lessonTitle: "Fractions" });
     expect(db.notification.createMany.mock.calls[0][0].data.map((r: { userId: string; data: { approvalId: string } }) => [r.userId, r.data.approvalId])).toEqual([["sup1", "ap1"], ["adm1", "ap1"]]);
-    await notifySuggestionDecided({ id: "ap1", requestedById: "t1", metadata: {} }, "declined", "Sue", null);
+    await settleSuggestion("ap1");
     expect(settleCalls()[0].where).not.toHaveProperty("userId");
   });
 
@@ -184,11 +185,15 @@ describe("edge", () => {
     }
   });
 
-  it("a settle failure after a suggestion decision is logged, and the tutor is still told", async () => {
-    db.notification.updateMany.mockRejectedValue(new Error("down"));
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await notifySuggestionDecided({ id: "ap1", requestedById: "t1", metadata: {} }, "accepted", "Sue", null)).toBe(1);
-    expect(log).toHaveBeenCalled();
-    log.mockRestore();
+  it("a decline settles inside its transaction: the client passed in is used, so a failure rolls the decision back", async () => {
+    const tx = { notification: { updateMany: vi.fn(async () => ({ count: 2 })) } };
+    expect(await settleSuggestion("ap1", tx as never)).toBe(2);
+    expect(tx.notification.updateMany).toHaveBeenCalledTimes(1);
+    expect(db.notification.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("telling the tutor no longer settles anything (accept settles only after the change is applied)", async () => {
+    await notifySuggestionDecided({ id: "ap1", requestedById: "t1", metadata: {} }, "accepted", "Sue", null);
+    expect(settleCalls()).toEqual([]);
   });
 });
