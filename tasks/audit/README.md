@@ -22,14 +22,15 @@ here (`AUD-<area>-<n>.md`) when they start.
 | Priority | Slice | What | Report | Status |
 |---|---|---|---|---|
 | Done | AUD-security-1 | Lesson plans stay staff-only (C-H1) | security C1 | Done (2.8.1, PR #218); promotion test hint/explanation (C-L1) left for AUD-security-6 |
-| P0 | AUD-security-2 | Invite links can't take over an account that has a password (A-M1, A-L8) | security A | Todo |
-| P0 | AUD-security-5 | No removing a student or editing times/title once a session has ended (B-M2, B-M4, B-L9): removal deletes outcomes, notes and the released report | security B | Todo |
-| P0 | AUD-security-6 | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | Todo |
+| P0 | [AUD-security-2](AUD-security-2.md) | Invite links can't take over an account that has a password (A-M1, A-L8) | security A | In review: PR #221 |
+| P0 | [AUD-security-5](AUD-security-5.md) | No removing a student or editing times/title once a session has ended (B-M2, B-M4, B-L9): removal deletes outcomes, notes and the released report | security B | In review: PR #224 |
+| P0 | [AUD-security-6](AUD-security-6.md) | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | In review: PR #226 |
 | P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | In review: PR #223 |
 | P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | In review: PR #229 (on AUD-wcag-1) |
-| P1 | AUD-performance-1 | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Todo |
-| P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
+| P1 | [AUD-performance-1](AUD-performance-1.md) | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | In review: PR #220 |
+| P1 | [AUD-performance-3](AUD-performance-3.md) | Polls pause when the tab is hidden (P-M4) | performance | In review: PR #227 |
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
+| P0 | AUD-security-10 | Email change can't take over an account (owner, 2026-12-11): (a) staff can't change the email of anyone who already has a password: they change it themselves; plus a **super-admin reset**: the super admin can issue a set-password link for a person who has a password while email is off, shown once to the super admin, audited, and the person is told in the app | AUD-security-2 report (PR #221) | Todo |
 | P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
 | P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
@@ -55,8 +56,17 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-simplify-1 | Delete dead files and exports (~23k lines, mostly docs) | simplify | Todo |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
-| Owner | AUD-simplify-3 | Features that exist only as API (homework assignment, awards catalogue, redemptions, group goals, tutor-note edit, promotion-test edit): build a screen or delete | simplify | Decision needed |
+| P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; uses `academic/homework` + `/batch` (one prefix: drop the `v1/homework` aliases) | simplify M1 | Todo |
+| P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Todo |
+| P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
+| P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |
+| P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |
+| P3 | AUD-ui-6 | **Group goals** (tutor sets one goal for a class or session group) (`v1/group-goals`) | simplify M1 | Todo |
 
 ## Owner decisions from the audit
-- AUD-simplify-3: which API-only features get a screen and which are deleted.
+- AUD-simplify-3 (owner, 2026-12-11): **build a screen for every API-only feature**: "they are required and useful". So
+  AUD-simplify-2 must not delete homework, awards, redemptions, group goals, tutor-note or promotion-test routes; the
+  screens are AUD-ui-1 to AUD-ui-6 above. Each slice: check the route against current rules first (centre from the
+  session, rbac, audit, `notify()`), fix what the audit found, then build the screen with the house components and
+  link it from the role's navigation (no orphan pages), and update the role guide.
 - From NOT-10: `TICKET_ASKED`, `ASSESSMENT_READY_FOR_PROMOTION`, `ASSESSMENT_LESSON_SUBMITTED` ask for action but don't settle yet; seeded data without the notification the app would send (released report, ticket replies, promotion-ready, lessons to mark).

@@ -5,18 +5,13 @@
 // Related: app/dashboard/student/session/[sessionId]/page.tsx
 //          components/tutoring/StudentWorkspace.tsx
 //          lib/tutoring/plan.ts
+//          lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)
 // Tests: tests/api/tutoring-workspace.test.ts
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { DEFAULT_TIMEZONE, isValidTimeZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus, Prisma, PrismaClient, SessionMode, SessionStatus } from "@prisma/client";
 import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
-
-
-/** The item in progress, else the first still to do (by order); null when nothing is left. */
-export function currentPlanItem<T extends { order: number; status: PlanItemStatus }>(items: T[]): T | null {
-  const sorted = [...items].sort((a, b) => a.order - b.order);
-  return sorted.find((i) => i.status === "IN_PROGRESS") ?? sorted.find((i) => i.status === "TODO") ?? null;
-}
+import { currentPlanItem } from "@/lib/tutoring/plan-item";
 
 export interface WorkspaceItem {
   id: string;
