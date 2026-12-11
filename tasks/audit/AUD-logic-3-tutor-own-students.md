@@ -1,6 +1,6 @@
 # AUD-logic-3 Tutors read only their own students, when the centre says so
 
-**Status (2026-12-11):** In review (branch `aud/logic-3-tutor-scope`). Was deferred; built after the owner's decision.
+**Status (2026-12-11):** In review: PR #237 (branch `aud/logic-3-tutor-scope`). Was deferred; built after the owner's decision.
 
 **Owner decision (2026-12-11):** "Tutor can see every student's homework and profile, but this can be restricted per
 centre by the Supervisor to see only their own." So: a per-centre switch, `Center.settings.tutorsSeeOwnStudentsOnly`,
