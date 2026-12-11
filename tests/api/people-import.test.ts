@@ -100,17 +100,22 @@ describe("readImport / planImport (pure)", () => {
       "Ann,ann@b.co,,Sam,sam@b.co,2016-03-04,4",
       "Ann,ann@b.co,,Jo,jo@b.co,2016-03-04,4",
       "Tess,tutor@b.co,,Kim,kim@b.co,2016-03-04,4",
+      "Pat,pat@b.co,,Lee,lee@b.co,2016-03-04,4",
     ), today);
     if (!("rows" in r)) throw new Error(r.error);
     const existing = [
       { id: "s1", email: "sam@b.co", role: "STUDENT" as const, centerId: "c2", deactivatedAt: null },
       { id: "s2", email: "jo@b.co", role: "STUDENT" as const, centerId: "c1", deactivatedAt: null },
       { id: "t1", email: "tutor@b.co", role: "TEACHER" as const, centerId: "c1", deactivatedAt: null },
+      { id: "p9", email: "pat@b.co", role: "PARENT" as const, centerId: "c2", deactivatedAt: null },
     ];
     const plan = planImport(r.rows, existing, "c1");
-    expect(plan[0].error).toMatch(/another centre/);
     expect(plan[1]).toMatchObject({ parent: "create", student: "update", studentId: "s2" });
-    expect(plan[2].error).toMatch(/another role or centre/);
+    // A-L8: one answer for every foreign match, so a CSV can't probe which centre or role an address belongs to.
+    expect(plan[0].error).toBe("The student's email is already in use.");
+    expect(plan[2].error).toBe("The parent's email is already in use.");
+    expect(plan[3].error).toBe("The parent's email is already in use.");
+    expect(plan.map((x) => x.error ?? "").join(" ")).not.toMatch(/centre|role/);
   });
 });
 

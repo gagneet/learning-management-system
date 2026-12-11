@@ -19,6 +19,7 @@ import PageCrumb from "@/components/navigation/PageCrumb";
 import { ActiveToggle, AddStudentForm, EditPersonForm, HandoverForm, InviteButton, RoleForm } from "../PeopleForms";
 import { canAssignRole, isStaffRole, roleChangeOf, STAFF_MANAGERS, STAFF_ROLES } from "@/lib/staff";
 import { heldWork } from "@/lib/staff-db";
+import { ownPasswordSet } from "@/lib/people-db";
 
 const link = "font-medium text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300";
 
@@ -33,7 +34,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const p = await prisma.user.findUnique({
     where: { id },
     select: {
-      id: true, name: true, email: true, phone: true, role: true, centerId: true, dateOfBirth: true, foundationYear: true, deactivatedAt: true, createdAt: true,
+      id: true, name: true, email: true, phone: true, role: true, centerId: true, dateOfBirth: true, foundationYear: true, deactivatedAt: true, createdAt: true, passwordChangedAt: true,
       center: { select: { name: true } },
       parent: { select: { id: true, name: true } },
       children: { select: { id: true, name: true, dateOfBirth: true, foundationYear: true, deactivatedAt: true }, orderBy: { name: "asc" } },
@@ -73,6 +74,8 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const lastInvite = accountControl && p.id !== user.id
     ? await prisma.invitation.findFirst({ where: { userId: p.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true, expiresAt: true, usedAt: true } })
     : null;
+  // A-M1: once they have their own password, a new link goes to their email only.
+  const passwordSet = accountControl && p.id !== user.id ? await ownPasswordSet(p) : false;
   const pendingMove = pendingRole ? roleChangeOf(pendingRole.metadata) : null;
   const roleOptions = STAFF_ROLES.filter((r) => r === p.role || canAssignRole(user.role as Role, r)).map((r) => ({ value: r, label: roleLabel(r) }));
   const year = schoolYearOf(p.foundationYear, thisYear);
@@ -184,7 +187,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         <FormSection
           title="Sign-in"
           as="section"
-          description="They choose their own password from an invitation link (it works once, for 7 days). A new link is also how to reset a forgotten password; it stops any older link working."
+          description={passwordSet
+            ? "They have their own password. A new link (to reset a forgotten password) is emailed to them only, never shown here; it stops any older link working. While this site doesn't send email, they can't be sent one."
+            : "They choose their own password from an invitation link (it works once, for 7 days). Sending a new link stops any older link working."}
         >
           {lastInvite && (
             <p className="text-sm text-ink-2 dark:text-gray-300">
@@ -195,7 +200,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                   : `The last invitation (${formatInZone(lastInvite.createdAt, tz, "date")}) has expired or was replaced.`}
             </p>
           )}
-          <InviteButton personId={p.id} name={p.name} again={!!lastInvite} />
+          <InviteButton personId={p.id} name={p.name} again={!!lastInvite} passwordSet={passwordSet} />
         </FormSection>
       )}
 
