@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/admin/users/PeopleForms.tsx:398"
+        "app/admin/users/PeopleForms.tsx:429"
       ],
       "stores": [
         "AuditEvent",
@@ -35,11 +35,11 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/people/[id]/invite/route.ts",
-          "line": 15
+          "line": 17
         }
       ],
       "callers": [
-        "app/admin/users/PeopleForms.tsx:331"
+        "app/admin/users/PeopleForms.tsx:334"
       ],
       "stores": [
         "AuditEvent",
@@ -63,7 +63,7 @@
         }
       ],
       "callers": [
-        "app/admin/users/PeopleForms.tsx:286"
+        "app/admin/users/PeopleForms.tsx:287"
       ],
       "stores": [
         "AuditEvent",
@@ -84,19 +84,44 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/people/[id]/route.ts",
-          "line": 21
+          "line": 23
         }
       ],
       "callers": [
-        "app/admin/users/PeopleForms.tsx:244"
+        "app/admin/users/PeopleForms.tsx:245"
       ],
       "stores": [
         "ApprovalRequest",
         "AuditEvent",
         "Center",
+        "Invitation",
         "Session",
         "User",
         "WorkMark"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/people/{id}/reset",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/people/[id]/reset/route.ts",
+          "line": 20
+        }
+      ],
+      "callers": [
+        "app/admin/users/PeopleForms.tsx:390"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Invitation",
+        "Notification",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -118,6 +143,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/v1/people/[id]/reset/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/v1/people/[id]/route.ts",
       "layer": "router"
     },
@@ -131,6 +160,14 @@
     },
     {
       "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/people-db.ts",
       "layer": "service"
     },
     {
@@ -174,6 +211,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -206,6 +247,10 @@
     {
       "name": "ApprovalRequest",
       "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
+      "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
@@ -226,7 +271,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/users/PeopleForms.tsx:398",
+          "app/admin/users/PeopleForms.tsx:429",
           "POST /api/v1/people/import",
           "app/api/v1/people/import/route.ts:19",
           "AuditEvent",
@@ -234,7 +279,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/admin/users/PeopleForms.tsx:398"
+          "app/admin/users/PeopleForms.tsx:429"
         ],
         "handler_locations": [
           "app/api/v1/people/import/route.ts:19"
@@ -254,19 +299,19 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/users/PeopleForms.tsx:331",
+          "app/admin/users/PeopleForms.tsx:334",
           "POST /api/v1/people/{id}/invite",
-          "app/api/v1/people/[id]/invite/route.ts:15",
+          "app/api/v1/people/[id]/invite/route.ts:17",
           "AuditEvent",
           "Center",
           "Invitation",
           "User"
         ],
         "caller_locations": [
-          "app/admin/users/PeopleForms.tsx:331"
+          "app/admin/users/PeopleForms.tsx:334"
         ],
         "handler_locations": [
-          "app/api/v1/people/[id]/invite/route.ts:15"
+          "app/api/v1/people/[id]/invite/route.ts:17"
         ],
         "stores": [
           "AuditEvent",
@@ -284,7 +329,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/users/PeopleForms.tsx:286",
+          "app/admin/users/PeopleForms.tsx:287",
           "POST /api/v1/people/{id}/handover",
           "app/api/v1/people/[id]/handover/route.ts:22",
           "AuditEvent",
@@ -294,7 +339,7 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/admin/users/PeopleForms.tsx:286"
+          "app/admin/users/PeopleForms.tsx:287"
         ],
         "handler_locations": [
           "app/api/v1/people/[id]/handover/route.ts:22"
@@ -316,29 +361,61 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/users/PeopleForms.tsx:244",
+          "app/admin/users/PeopleForms.tsx:245",
           "PATCH /api/v1/people/{id}",
-          "app/api/v1/people/[id]/route.ts:21",
+          "app/api/v1/people/[id]/route.ts:23",
           "ApprovalRequest",
           "AuditEvent",
           "Center",
+          "Invitation",
           "Session",
           "User",
           "WorkMark"
         ],
         "caller_locations": [
-          "app/admin/users/PeopleForms.tsx:244"
+          "app/admin/users/PeopleForms.tsx:245"
         ],
         "handler_locations": [
-          "app/api/v1/people/[id]/route.ts:21"
+          "app/api/v1/people/[id]/route.ts:23"
         ],
         "stores": [
           "ApprovalRequest",
           "AuditEvent",
           "Center",
+          "Invitation",
           "Session",
           "User",
           "WorkMark"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/people/{id}/reset",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/users/PeopleForms.tsx:390",
+          "POST /api/v1/people/{id}/reset",
+          "app/api/v1/people/[id]/reset/route.ts:20",
+          "AuditEvent",
+          "Invitation",
+          "Notification",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/users/PeopleForms.tsx:390"
+        ],
+        "handler_locations": [
+          "app/api/v1/people/[id]/reset/route.ts:20"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Invitation",
+          "Notification",
+          "User"
         ],
         "resolution": [
           "exact"

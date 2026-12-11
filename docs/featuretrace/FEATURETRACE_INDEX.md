@@ -6,7 +6,7 @@
 | Tag | Files | Layers | Toggles | Collections |
 |-----|-------|--------|---------|-------------|
 | `admin-screens` | 11 | domain, frontend, router, test | — | — |
-| `app-shell` | 17 | domain, frontend, test | — | — |
+| `app-shell` | 19 | domain, frontend, test | — | — |
 | `app-version` | 2 | config, test | — | — |
 | `assessment-analytics` | 7 | domain, frontend, test | — | — |
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
@@ -25,7 +25,7 @@
 | `centre-time` | 12 | frontend, test, unknown | — | — |
 | `charts` | 9 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
-| `client-boundary` | 1 | test | — | — |
+| `client-boundary` | 2 | test, unknown | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
 | `demo-seed` | 14 | script, seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
@@ -33,14 +33,16 @@
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
 | `finance-display` | 3 | domain, frontend, test | — | — |
 | `forgot-password` | 5 | frontend, router, service, test | — | — |
-| `gamification` | 16 | config, frontend, router, service, test | — | — |
+| `gamification` | 14 | config, frontend, router, service, test | — | — |
 | `governance` | 2 | frontend | — | — |
 | `help-inbox` | 6 | domain, frontend, test | — | — |
 | `help-queue` | 5 | frontend, test | — | — |
 | `help-request` | 16 | domain, frontend, router, service, test | — | — |
+| `homework-assign` | 6 | domain, frontend, router, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
 | `lesson-plans` | 66 | domain, frontend, router, seed, service, test | — | — |
+| `level-test-integrity` | 5 | domain, router, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
@@ -56,13 +58,15 @@
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 6 | config, domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
-| `people` | 27 | domain, frontend, router, service, test | — | — |
+| `people` | 29 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `refund-reject` | 6 | frontend, router, service, test | — | — |
+| `reward-redemptions` | 6 | frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
 | `session-end` | 4 | router, service, test | — | — |
+| `session-ended-edits` | 5 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
 | `session-reopen` | 3 | router, service, test | — | — |
 | `session-report` | 13 | domain, frontend, router, service, test | — | — |
@@ -102,12 +106,13 @@
 | `tutoring-plan` | 14 | domain, frontend, router, seed, service, test | — | — |
 | `tutoring-presence` | 6 | domain, frontend, router, test | — | — |
 | `tutoring-work-record` | 7 | router, service, test | — | — |
-| `tutoring-workspace` | 5 | frontend, service, test | — | — |
+| `tutoring-workspace` | 6 | domain, frontend, service, test | — | — |
 | `ui-card` | 4 | frontend, test | — | — |
 | `ui-primitives` | 7 | frontend, test | — | — |
 | `user-guides` | 13 | domain, frontend, router, test | — | — |
+| `visible-polls` | 6 | domain, frontend, service, test | — | — |
 | `wayfinding` | 22 | domain, frontend, router, service, test | — | — |
-| `wcag-audit` | 1 | test | — | — |
+| `wcag-audit` | 3 | test | — | — |
 | `young-band` | 5 | domain, frontend, test | — | — |
 
 ## Layer Legend

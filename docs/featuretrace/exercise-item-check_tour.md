@@ -152,7 +152,7 @@
 **Related files:**
 - `app/api/v1/exercises/[id]/route.ts`
 - `app/dashboard/student/exercises/[id]/page.tsx`
-- `app/api/academic/homework/route.ts`
+- `app/api/v1/homework/route.ts`
 - `app/api/v1/lessons/[lessonId]/route.ts`
 
 ---

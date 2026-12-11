@@ -1,6 +1,6 @@
 # AUD-performance-3: polls pause when the tab is hidden (P-M4)
 
-Status: In review: PR #227 (based on #220)
+Status: Done (2.9.0, PR #227) (based on #220)
 
 ## Goal
 A background tab stops polling. Coming back to it refreshes once, at once.

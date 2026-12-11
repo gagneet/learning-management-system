@@ -82,7 +82,7 @@
       "description": "Student's Request Help page (template F): ask during a live session; ages 5–8 get one big button and pictures.",
       "data_flow": "auth() → studentContext (tier) + own HelpRequests + own LIVE enrolment (current plan item) → StudentHelpClient (centre-scoped)",
       "related": [
-        "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/workspace.ts (currentPlanItem)"
+        "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)"
       ],
       "toggle": null,
       "collections": [],
@@ -411,7 +411,7 @@
     },
     {
       "from": "app/dashboard/student/help/page.tsx",
-      "to": "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/workspace.ts (currentPlanItem)",
+      "to": "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)",
       "type": "related",
       "label": ""
     },

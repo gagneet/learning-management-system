@@ -11,6 +11,11 @@ flowchart LR
     end
     style n_test fill:#e5e7eb,color:#374151
 
+    subgraph n_unknown["📦 Unknown"]
+        n_tests_api_client_boundary_test_ts["client-boundary.test.ts<br/><small>AUD-performance-1 (P-M1): nor may it reach the Ski…</small>"]
+    end
+    style n_unknown fill:#f3f4f6,color:#1f2937
+
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_tests_api_client_boundary_test_ts_0["every 'use client' file"]
     n_flow_n_tests_api_client_boundary_test_ts_1["follow local imports (@/…, ./…)"]
@@ -23,4 +28,6 @@ flowchart LR
     %% ── Node style classes ───────────────────────────
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_client_boundary_test_ts testClass
+    classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937
+    class n_tests_api_client_boundary_test_ts unknownClass
 ```

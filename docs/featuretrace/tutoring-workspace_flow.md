@@ -17,6 +17,11 @@ flowchart LR
     end
     style n_service fill:#fed7aa,color:#7c2d12
 
+    subgraph n_domain["🏛 Domain"]
+        n_lib_tutoring_plan_item_ts{{"plan-item.ts<br/><small>AUD-performance-1 (P-M1): the plan's 'now' item, p…</small>"}}
+    end
+    style n_domain fill:#e9d5ff,color:#4c1d95
+
     subgraph n_test["🧪 Test"]
         n_tests_api_tutoring_workspace_test_ts["tutoring-workspace.test.ts<br/><small>TC-6: a student sees only their own session plan, …</small>"]
         n_tests_tutoring_workspace_spec_ts["tutoring-workspace.spec.ts<br/><small>E2E: a student works through their own plan, asks …</small>"]
@@ -34,6 +39,11 @@ flowchart LR
     n_flow_n_components_tutoring_StudentWorkspace_tsx_0 --> n_flow_n_components_tutoring_StudentWorkspace_tsx_1
     n_flow_n_components_tutoring_StudentWorkspace_tsx_2["router.refresh (centre-scoped)"]
     n_flow_n_components_tutoring_StudentWorkspace_tsx_1 --> n_flow_n_components_tutoring_StudentWorkspace_tsx_2
+    n_flow_n_lib_tutoring_plan_item_ts_0["a session plan's items (already loaded, centre-scoped)"]
+    n_flow_n_lib_tutoring_plan_item_ts_1["currentPlanItem"]
+    n_flow_n_lib_tutoring_plan_item_ts_0 --> n_flow_n_lib_tutoring_plan_item_ts_1
+    n_flow_n_lib_tutoring_plan_item_ts_2["console checklist, student home, video tiles"]
+    n_flow_n_lib_tutoring_plan_item_ts_1 --> n_flow_n_lib_tutoring_plan_item_ts_2
     n_flow_n_lib_tutoring_workspace_ts_0["/dashboard/student/session/[sessionId]"]
     n_flow_n_lib_tutoring_workspace_ts_1["loadStudentWorkspace"]
     n_flow_n_lib_tutoring_workspace_ts_0 --> n_flow_n_lib_tutoring_workspace_ts_1
@@ -51,6 +61,7 @@ flowchart LR
     n_app_dashboard_student_session__sessionId__page_tsx -.- n_lib_tutoring_workspace_ts
     n_app_dashboard_student_session__sessionId__page_tsx -.- n_components_tutoring_StudentWorkspace_tsx
     n_components_tutoring_StudentWorkspace_tsx -.- n_lib_tutoring_workspace_ts
+    n_lib_tutoring_plan_item_ts -.- n_lib_tutoring_workspace_ts
     n_tests_api_tutoring_workspace_test_ts -.- n_lib_tutoring_workspace_ts
     n_tests_api_tutoring_workspace_test_ts -.- n_app_dashboard_student_session__sessionId__page_tsx
     n_tests_tutoring_workspace_spec_ts -.- n_components_tutoring_StudentWorkspace_tsx
@@ -61,6 +72,8 @@ flowchart LR
     class n_app_dashboard_student_session__sessionId__page_tsx,n_components_tutoring_StudentWorkspace_tsx frontendClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_tutoring_workspace_ts serviceClass
+    classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
+    class n_lib_tutoring_plan_item_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_tutoring_workspace_test_ts,n_tests_tutoring_workspace_spec_ts testClass
 ```

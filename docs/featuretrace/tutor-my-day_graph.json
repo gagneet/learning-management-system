@@ -22,7 +22,7 @@
       "file": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "tag": "tutor-my-day",
       "layer": "frontend",
-      "description": "Keeps My Day live: re-reads the day every 60 s and loads the lesson marking queue.",
+      "description": "Keeps My Day live: re-reads the day every 60 s (not while the tab is hidden) and loads the lesson marking queue.",
       "data_flow": "initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView",
       "related": [
         "app/dashboard/tutor/_home/MyDayView.tsx",

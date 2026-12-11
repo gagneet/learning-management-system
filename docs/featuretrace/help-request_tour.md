@@ -49,7 +49,7 @@
 **Data flow:** auth() → studentContext (tier) + own HelpRequests + own LIVE enrolment (current plan item) → StudentHelpClient (centre-scoped)
 
 **Related files:**
-- `app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/workspace.ts (currentPlanItem)`
+- `app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)`
 
 ---
 

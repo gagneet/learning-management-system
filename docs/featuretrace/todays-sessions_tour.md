@@ -48,6 +48,8 @@
 
 > Re-renders a server page on an interval (router.refresh keeps scroll and open <details>).
 
+**Data flow:** everyVisible → router.refresh() of the page's own server render (scope = the page's)
+
 ---
 
 **Step 4** — `components/tutoring/ResolveSession.tsx`

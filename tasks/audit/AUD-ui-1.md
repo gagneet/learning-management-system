@@ -1,6 +1,6 @@
 # AUD-ui-1: Assign homework (tutor screen) (simplify M1, L8, L12)
 
-Status: In review: PR #230
+Status: Done (2.9.0, PR #230)
 
 ## Goal
 A tutor sets homework from the app: pick students (or tick a whole group from one of their sessions), one or more

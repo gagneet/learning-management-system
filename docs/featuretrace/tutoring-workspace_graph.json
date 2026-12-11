@@ -1,7 +1,7 @@
 {
   "tag": "tutoring-workspace",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/dashboard/student/session/[sessionId]/page.tsx",
@@ -40,6 +40,24 @@
       "line_no": 2
     },
     {
+      "file": "lib/tutoring/plan-item.ts",
+      "tag": "tutoring-workspace",
+      "layer": "domain",
+      "description": "AUD-performance-1 (P-M1): the plan's \"now\" item, pure and import-free so client code can use it.",
+      "data_flow": "a session plan's items (already loaded, centre-scoped) → currentPlanItem → console checklist, student home, video tiles",
+      "related": [
+        "lib/tutoring/workspace.ts (server loader; keeps lessonPlanOf and the curriculum out of the browser)",
+        "tests/api/client-boundary.test.ts (no client file reaches the Skill Map data)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-workspace.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/tutoring/workspace.ts",
       "tag": "tutoring-workspace",
       "layer": "service",
@@ -48,7 +66,8 @@
       "related": [
         "app/dashboard/student/session/[sessionId]/page.tsx",
         "components/tutoring/StudentWorkspace.tsx",
-        "lib/tutoring/plan.ts"
+        "lib/tutoring/plan.ts",
+        "lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)"
       ],
       "toggle": null,
       "collections": [],
@@ -165,6 +184,30 @@
       "label": ""
     },
     {
+      "from": "lib/tutoring/plan-item.ts",
+      "to": "currentPlanItem",
+      "type": "data_flow",
+      "label": "a session plan's items (already loaded, centre-scoped) → currentPlanItem"
+    },
+    {
+      "from": "lib/tutoring/plan-item.ts",
+      "to": "console checklist, student home, video tiles",
+      "type": "data_flow",
+      "label": "currentPlanItem → console checklist, student home, video tiles"
+    },
+    {
+      "from": "lib/tutoring/plan-item.ts",
+      "to": "lib/tutoring/workspace.ts (server loader; keeps lessonPlanOf and the curriculum out of the browser)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/plan-item.ts",
+      "to": "tests/api/client-boundary.test.ts (no client file reaches the Skill Map data)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/tutoring/workspace.ts",
       "to": "loadStudentWorkspace",
       "type": "data_flow",
@@ -191,6 +234,12 @@
     {
       "from": "lib/tutoring/workspace.ts",
       "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "lib/tutoring/plan-item.ts (currentPlanItem; client code imports it from there, never from here)",
       "type": "related",
       "label": ""
     },

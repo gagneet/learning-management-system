@@ -1,6 +1,6 @@
 # AUD-security-6: Level Test integrity (C-M1, C-L1, C-L2)
 
-Status: In review: PR #226
+Status: Done (2.9.0, PR #226)
 
 ## Goal
 A Level Test result is a real academic decision: it moves the placement, pays mastery points and tells the family. It

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center`, `Session`, `StudentSessionEnrollment` |
-| Test files | `tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-capacity.test.ts` |
+| Test files | `tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutoring-capacity.test.ts` |
 | Files in chain | 9 |
 
 ---
@@ -86,6 +86,7 @@
 - `lib/tutoring/session-capacity.ts`
 - `lib/tutoring/booking-conflicts.ts`
 - `lib/tutoring/capacity.ts`
+- `lib/tutoring/session-end.ts (AUD-security-5: enrolmentAddBlock)`
 
 **Tables:** `StudentSessionEnrollment`
 

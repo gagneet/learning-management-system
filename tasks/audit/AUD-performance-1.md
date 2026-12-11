@@ -1,6 +1,6 @@
 # AUD-performance-1: keep the Skill Map data out of client bundles (P-M1)
 
-Status: In review: PR #220
+Status: Done (2.9.0, PR #220)
 
 ## Goal
 The live console, the student session page and the student help page stop shipping the whole curriculum

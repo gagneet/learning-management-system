@@ -51,6 +51,9 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_1 --> n_flow_n_app_dashboard_tutor_my_day_page_tsx_2
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_3["page; refreshed every 60 s (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_2 --> n_flow_n_app_dashboard_tutor_my_day_page_tsx_3
+    n_flow_n_components_AutoRefresh_tsx_0["everyVisible"]
+    n_flow_n_components_AutoRefresh_tsx_1["router.refresh() of the page's own server render (scope = the page's)"]
+    n_flow_n_components_AutoRefresh_tsx_0 --> n_flow_n_components_AutoRefresh_tsx_1
     n_flow_n_components_tutoring_ResolveSession_tsx_0["button"]
     n_flow_n_components_tutoring_ResolveSession_tsx_1["PUT /api/academic/sessions/[id] {status} (SCHEDULED"]
     n_flow_n_components_tutoring_ResolveSession_tsx_0 --> n_flow_n_components_tutoring_ResolveSession_tsx_1

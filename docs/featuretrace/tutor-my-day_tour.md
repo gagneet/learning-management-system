@@ -20,7 +20,7 @@
 
 **Step 1** — `app/dashboard/tutor/_home/MyDayClient.tsx`
 
-> Keeps My Day live: re-reads the day every 60 s and loads the lesson marking queue.
+> Keeps My Day live: re-reads the day every 60 s (not while the tab is hidden) and loads the lesson marking queue.
 
 **Data flow:** initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView
 

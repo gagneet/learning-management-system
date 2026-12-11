@@ -1,6 +1,6 @@
 # AUD-wcag-1: Focus you can see and find (wcag M1, M5, M7, Low 6)
 
-Status: In review: PR #223
+Status: Done (2.9.0, PR #223)
 
 ## Goal
 A keyboard user can always see where focus is, in Light, Gray and Dark, and focus never sits under a sticky bar.
