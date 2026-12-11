@@ -113,7 +113,10 @@ export interface ImportResult {
   error?: string;
 }
 
-/** What each row would do in `centreId`. Another centre's people (or someone of another role) are a row error, never touched. */
+/**
+ * What each row would do in `centreId`. Another centre's people (or someone of another role) are a row error, never touched.
+ * A-L8: every foreign match gets the same answer, so a CSV can't probe which centre or role an address belongs to.
+ */
 export function planImport(rows: ImportRow[], existing: ExistingPerson[], centreId: string): ImportResult[] {
   const byEmail = new Map(existing.map((e) => [e.email, e]));
   const newParents = new Set<string>();
@@ -121,11 +124,10 @@ export function planImport(rows: ImportRow[], existing: ExistingPerson[], centre
     const base = { line: r.line, name: r.student.name };
     if (r.error) return { ...base, error: r.error };
     const par = byEmail.get(r.parent.email);
-    if (par && (par.role !== "PARENT" || par.centerId !== centreId)) return { ...base, error: "The parent's email belongs to someone in another role or centre." };
+    if (par && (par.role !== "PARENT" || par.centerId !== centreId)) return { ...base, error: "The parent's email is already in use." };
     if (par?.deactivatedAt) return { ...base, error: "This parent's account is deactivated. Reactivate it first." };
     const stu = byEmail.get(r.student.email);
-    if (stu && stu.role === "STUDENT" && stu.centerId !== centreId) return { ...base, error: "This student is in another centre. Moving a student between centres isn't done by import." };
-    if (stu && stu.role !== "STUDENT") return { ...base, error: "The student's email belongs to someone in another role or centre." };
+    if (stu && (stu.role !== "STUDENT" || stu.centerId !== centreId)) return { ...base, error: "The student's email is already in use." };
     // An existing parent, or one created by an earlier row of this file (no id until apply).
     const parent = (par || newParents.has(r.parent.email)) ? "reuse" : "create";
     newParents.add(r.parent.email);

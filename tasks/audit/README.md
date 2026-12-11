@@ -22,7 +22,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | Priority | Slice | What | Report | Status |
 |---|---|---|---|---|
 | Done | AUD-security-1 | Lesson plans stay staff-only (C-H1) | security C1 | Done (2.8.1, PR #218); promotion test hint/explanation (C-L1) left for AUD-security-6 |
-| P0 | AUD-security-2 | Invite links can't take over an account that has a password (A-M1, A-L8) | security A | Todo |
+| P0 | [AUD-security-2](AUD-security-2.md) | Invite links can't take over an account that has a password (A-M1, A-L8) | security A | In review: PR #221 |
 | P0 | AUD-security-5 | No removing a student or editing times/title once a session has ended (B-M2, B-M4, B-L9): removal deletes outcomes, notes and the released report | security B | Todo |
 | P0 | AUD-security-6 | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | Todo |
 | P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | Todo |

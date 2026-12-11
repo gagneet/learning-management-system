@@ -22,7 +22,7 @@ vi.mock("@/lib/academic/route-helpers", async (orig) => ({ ...(await orig<object
 vi.mock("@/lib/prisma", () => {
   const p = {
     user: { findUnique: vi.fn(), update: vi.fn() },
-    invitation: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    invitation: { create: vi.fn(), findUnique: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
     $transaction: vi.fn(),
   };
   p.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(p));
@@ -34,7 +34,7 @@ const NOW = new Date("2026-12-09T01:00:00Z");
 const as = (role: string, id = "boss", centerId = "c1") => m(auth).mockResolvedValue({ user: { id, name: role, email: `${id}@x`, role, centerId } });
 const req = (body: unknown) => new NextRequest("http://localhost/api", { method: "POST", body: JSON.stringify(body) });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
-const person = (over: Record<string, unknown> = {}) => ({ id: "p1", role: "PARENT", centerId: "c1", name: "Ann Lee", email: "ann@b.co", deactivatedAt: null, ...over });
+const person = (over: Record<string, unknown> = {}) => ({ id: "p1", role: "PARENT", centerId: "c1", name: "Ann Lee", email: "ann@b.co", deactivatedAt: null, passwordChangedAt: null, ...over });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -42,8 +42,13 @@ beforeEach(() => {
   m(prisma.invitation.create).mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ id: "inv1", ...data }));
   m(prisma.invitation.updateMany).mockResolvedValue({ count: 1 });
   m(prisma.user.update).mockResolvedValue({ id: "p1" });
+  m(prisma.invitation.findFirst).mockResolvedValue(null);
+  vi.stubEnv("EMAIL_SERVER_HOST", "");
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 describe("invitation rules (pure)", () => {
   it("a token is 256 random bits; only its sha256 is stored", () => {
@@ -111,6 +116,54 @@ describe("POST /api/v1/people/[id]/invite", () => {
     as("TEACHER");
     expect((await invite(req({}), ctx("p1"))).status).toBe(403);
     expect(prisma.invitation.create).not.toHaveBeenCalled();
+  });
+  // A-M1: once someone has a password, a manager can't mint a usable link for their account.
+  it("negative: a person who has set a password gets no link back, and nothing is issued while email is off", async () => {
+    for (const [who, over, used] of [
+      ["CENTER_SUPERVISOR", { passwordChangedAt: new Date("2026-12-01") }, null],
+      ["CENTER_ADMIN", {}, { id: "old" }], // set from an invitation before passwordChangedAt existed
+      ["CENTER_ADMIN", { id: "t1", role: "FINANCE_ADMIN", passwordChangedAt: new Date("2026-12-01") }, null],
+    ] as const) {
+      vi.clearAllMocks();
+      as(who);
+      m(prisma.user.findUnique).mockResolvedValue(person(over));
+      m(prisma.invitation.findFirst).mockResolvedValue(used);
+      const res = await invite(req({}), ctx("p1"));
+      expect(res.status).toBe(409);
+      const json = await res.json();
+      expect(json.error).toMatch(/already has a password/);
+      expect(json.error).toMatch(/Forgot password\?/);
+      expect(JSON.stringify(json)).not.toContain("/invite/");
+      expect(prisma.invitation.create).not.toHaveBeenCalled();
+      expect(prisma.invitation.updateMany).not.toHaveBeenCalled();
+      expect(sendEmail).not.toHaveBeenCalled();
+    }
+  });
+  it("positive: with email on, a person who has a password gets a new link by email only, worded as a reset", async () => {
+    vi.stubEnv("EMAIL_SERVER_HOST", "smtp.example");
+    as("CENTER_SUPERVISOR");
+    m(sendEmail).mockResolvedValueOnce(true);
+    m(prisma.user.findUnique).mockResolvedValue(person({ passwordChangedAt: new Date("2026-12-01") }));
+    const res = await invite(req({}), ctx("p1"));
+    expect(res.status).toBe(201);
+    const json = await res.json();
+    expect(json.data).toMatchObject({ emailed: true });
+    expect(json.data.link).toBeUndefined();
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "ann@b.co", subject: "Set a new password for AetherLearn", text: expect.stringContaining("your password stays the same") }));
+    expect(auditCreate).toHaveBeenCalledWith("boss", "CENTER_SUPERVISOR", "CENTER_SUPERVISOR", "Invitation", "inv1", expect.objectContaining({ userId: "p1", emailed: true, passwordSet: true }), "c1", undefined);
+  });
+  it("edge: email on but the send fails for a person with a password: the new link is cancelled, never returned", async () => {
+    vi.stubEnv("EMAIL_SERVER_HOST", "smtp.example");
+    as("CENTER_ADMIN");
+    m(sendEmail).mockResolvedValueOnce(false);
+    m(prisma.user.findUnique).mockResolvedValue(person({ passwordChangedAt: new Date("2026-12-01") }));
+    const res = await invite(req({}), ctx("p1"));
+    expect(res.status).toBe(502);
+    expect(JSON.stringify(await res.json())).not.toContain("/invite/");
+    expect(m(prisma.invitation.updateMany).mock.calls.at(-1)?.[0]).toMatchObject({ where: { id: "inv1", usedAt: null }, data: { expiresAt: NOW } });
+    // One audit entry, written after the cancellation, says so.
+    expect(auditCreate).toHaveBeenCalledOnce();
+    expect(auditCreate).toHaveBeenCalledWith("boss", "CENTER_ADMIN", "CENTER_ADMIN", "Invitation", "inv1", expect.objectContaining({ emailed: false, passwordSet: true, cancelled: true, expiresAt: NOW }), "c1", undefined);
   });
   it("edge: a deactivated person gets no invitation", async () => {
     as("CENTER_ADMIN");

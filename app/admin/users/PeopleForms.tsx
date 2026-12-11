@@ -337,7 +337,7 @@ async function sendInvite(personId: string, name: string): Promise<InviteResult>
 function InviteOutcome({ r }: { r: InviteResult }) {
   const [copied, setCopied] = useState(false);
   if (r.error) return <FormMessage>{`${r.name}: ${r.error}`}</FormMessage>;
-  if (r.emailed) return <FormMessage tone="done">Invitation emailed to {r.name}. The link works once, for 7 days.</FormMessage>;
+  if (r.emailed) return <FormMessage tone="done">Link emailed to {r.name}. It works once, for 7 days.</FormMessage>;
   return (
     <div role="status" className="flex flex-col gap-1.5 text-sm">
       <p className="text-ink dark:text-white">Email isn&apos;t set up for this centre: copy the link and send it to {r.name}. It works once, for 7 days, and isn&apos;t shown again.</p>
@@ -351,8 +351,11 @@ function InviteOutcome({ r }: { r: InviteResult }) {
   );
 }
 
-/** R2-5c: send the invitation (first password); "Send a new link" is the reset and stops any older link working. */
-export function InviteButton({ personId, name, again }: { personId: string; name: string; again: boolean }) {
+/**
+ * R2-5c: send the invitation (first password); "Send a new link" stops any older link working. A-M1: once they have their
+ * own password, "Email a new link" (the reset) only ever goes to their email.
+ */
+export function InviteButton({ personId, name, again, passwordSet }: { personId: string; name: string; again: boolean; passwordSet: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<InviteResult | null>(null);
@@ -364,7 +367,7 @@ export function InviteButton({ personId, name, again }: { personId: string; name
   };
   return (
     <div className="flex flex-col gap-2">
-      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : again ? "Send a new link" : "Send invitation"}</button></div>
+      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : passwordSet ? "Email a new link" : again ? "Send a new link" : "Send invitation"}</button></div>
       {result && <InviteOutcome r={result} />}
     </div>
   );
