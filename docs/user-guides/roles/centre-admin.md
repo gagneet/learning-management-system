@@ -112,6 +112,17 @@ From the **Classes** list, use **Edit** to change a class and **Schedule** to se
 2. Under **Waiting for review**, read the report and edit **Note for [name]'s family** if needed.
 3. Choose **Save note**, or **Send to family**.
 
+### Hand out a prize, or turn it down
+
+When a student chooses a prize with their Mastery points, you get a **Prize to hand out** notice.
+
+1. Open **Rewards to hand out**. **Waiting** lists each prize: the student, the prize, the points and when they asked (centre time).
+2. Choose **Hand out**, then **Yes, handed out**, when the student has the prize. The student and their parent are told.
+3. Or choose **Turn down**, write why under **Why? [name] and their parent will see this.**, and choose **Turn down and give back [n] points**. The student gets the points back, and the prize goes back on the shelf.
+4. **Done** shows the latest decisions. A prize marked **No longer on the shelf** was archived after the student asked; you can still hand it out or turn it down.
+
+Each prize is decided once. If someone else decided it first, the page says so; reload to see it under **Done**. The notice shows **Done** for everyone told.
+
 ### Change a lesson for your centre
 
 1. Open **Assessment Levels**, open a level and choose a lesson's title on the **Lessons** tab.

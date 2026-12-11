@@ -5,6 +5,7 @@
 //          scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)
 //          lib/curriculum/lesson-suggestions.ts (LP-15: LESSON_SUGGESTION_RECEIVED, LESSON_SUGGESTION_DECIDED)
 //          lib/help-requests-db.ts (NOT-10: HELP_REQUEST raised and settled)
+//          lib/rewards/redemptions.ts (AUD-ui-2: REDEMPTION_WAITING, REDEMPTION_DECIDED, CHILD_REDEMPTION_DECIDED)
 // Tests: tests/api/notifications-helper.test.ts
 //        tests/api/unresolved-sessions-job.test.ts
 /** Types with a sender. Add a type together with its first sender (NOT-1); write rows only through lib/notifications-db.ts. */
@@ -34,6 +35,10 @@ export type NotificationType =
   // LP-15: a tutor suggests a lesson change (its deciders told); it is accepted or declined (the tutor told)
   | 'LESSON_SUGGESTION_RECEIVED'
   | 'LESSON_SUGGESTION_DECIDED'
+  // AUD-ui-2: a student chose a prize (the centre's deciders told; settled on the decision); it was handed out or turned down (student and parent told)
+  | 'REDEMPTION_WAITING'
+  | 'REDEMPTION_DECIDED'
+  | 'CHILD_REDEMPTION_DECIDED'
   // AUD-security-10: the super admin issued a set-password link for this person (they are told in the app)
   | 'PASSWORD_RESET_ISSUED'
   // AUD-ui-1: a tutor sets homework (each student told once, however many exercises)
@@ -44,7 +49,7 @@ export type NotificationType =
  * (`settleNotifications` in lib/notifications-db.ts). Every other type is information: it stays until the reader opens or
  * clears it. The full list, actionable or informational, is in tasks/notifications/README.md.
  */
-export const SETTLED_TYPES = ['HELP_REQUEST', 'LESSON_SUGGESTION_RECEIVED', 'SESSION_UNRESOLVED'] as const satisfies readonly NotificationType[];
+export const SETTLED_TYPES = ['HELP_REQUEST', 'LESSON_SUGGESTION_RECEIVED', 'SESSION_UNRESOLVED', 'REDEMPTION_WAITING'] as const satisfies readonly NotificationType[];
 export type SettledType = (typeof SETTLED_TYPES)[number];
 
 export interface Notification {
@@ -201,6 +206,33 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) => `${data.deciderName} ${data.decision} your change to "${data.lessonTitle}"${data.comment ? `: ${data.comment}` : "."}`,
     getLink: (data) => `/dashboard/tutor/suggestions#${data.approvalId}`,
     priority: 'MEDIUM',
+  },
+  REDEMPTION_WAITING: {
+    type: 'REDEMPTION_WAITING',
+    title: 'Prize to hand out',
+    getMessage: (data) => `${data.studentName} chose "${data.awardName}" for ${data.points} Mastery points.`,
+    getLink: () => '/dashboard/supervisor/rewards',
+    priority: 'MEDIUM',
+  },
+  REDEMPTION_DECIDED: {
+    type: 'REDEMPTION_DECIDED',
+    title: 'About your prize',
+    getMessage: (data) =>
+      data.decision === 'FULFILLED'
+        ? `"${data.awardName}" is yours. Enjoy it!`
+        : `"${data.awardName}" was not approved: ${data.reason} Your ${data.points} Mastery points are back.`,
+    getLink: () => '/dashboard/student/awards',
+    priority: 'LOW',
+  },
+  CHILD_REDEMPTION_DECIDED: {
+    type: 'CHILD_REDEMPTION_DECIDED',
+    title: 'About a prize',
+    getMessage: (data) =>
+      data.decision === 'FULFILLED'
+        ? `${data.studentName} was given "${data.awardName}" for ${data.points} Mastery points.`
+        : `${data.studentName}'s prize "${data.awardName}" was not approved: ${data.reason} The ${data.points} Mastery points are back.`,
+    getLink: () => '/dashboard/parent',
+    priority: 'LOW',
   },
   PASSWORD_RESET_ISSUED: {
     type: 'PASSWORD_RESET_ISSUED',

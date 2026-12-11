@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Rewards to hand out** (AUD-ui-2, `/dashboard/supervisor/rewards`, card on the centre admin and supervisor Home): the prizes
+  students chose, with **Hand out** or **Turn down** (with a reason; the points go back). A **Done** tab shows the latest decisions.
+- Notifications: **Prize to hand out** for the centre's admins and supervisors when a student chooses a prize (settles when
+  decided), and the decision for the student and their parent.
+
+### Changed
+- `PATCH /api/v1/award-redemptions/[id]` and `POST /api/v1/awards/[id]/redeem` use `lib/rbac` (`REWARD_REDEMPTION_DECIDE`,
+  `REWARD_REDEEM`) instead of `lib/api-middleware`. Tutors can no longer decide redemptions (the front desk does). Another
+  centre's redemption is `404`, not `403`. A rejection needs a reason; the "add notes only" update is gone.
+
 - Assign homework (AUD-ui-1). Tutors get a **Homework** page (menu, and **Set homework** on a student's page): the
   homework they set, filtered by Not handed in, To mark or Marked; handed-in rows open the marking detail
   (`/dashboard/tutor/homework/[id]`, no longer an orphan). **Assign homework** picks students (or a whole group from one

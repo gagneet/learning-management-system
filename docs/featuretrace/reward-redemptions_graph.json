@@ -1,0 +1,297 @@
+{
+  "tag": "reward-redemptions",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/v1/award-redemptions/[id]/route.ts",
+      "tag": "reward-redemptions",
+      "layer": "router",
+      "description": "AUD-ui-2: the desk hands a prize out or turns it down (reject refunds the points once).",
+      "data_flow": "PATCH → rbac REWARD_REDEMPTION_DECIDE → redemption in the caller's centre (else 404) → conditional PENDING flip",
+      "related": [
+        "lib/rewards/redemptions.ts",
+        "lib/gamification-utils.ts",
+        "app/dashboard/supervisor/rewards/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/awards/[id]/redeem/route.ts",
+      "tag": "reward-redemptions",
+      "layer": "router",
+      "description": "A student spends points on a prize (deductXP, keyed by the redemption); the desk is told.",
+      "data_flow": "POST → rbac REWARD_REDEEM → prize shop open, student and prize in the caller's centre → stock + redemption + deductXP",
+      "related": [
+        "lib/gamification-utils.ts",
+        "lib/rewards/redemptions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/rewards/page.tsx",
+      "tag": "reward-redemptions",
+      "layer": "frontend",
+      "description": "AUD-ui-2: \"Rewards to hand out\": prizes students chose (Waiting) and the ones decided (Done).",
+      "data_flow": "auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption of the caller's centre (by the student's centre) → RedemptionDecision (centre-scoped)",
+      "related": [
+        "components/rewards/RedemptionDecision.tsx",
+        "app/api/v1/award-redemptions/[id]/route.ts",
+        "lib/rewards/redemptions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/rewards/RedemptionDecision.tsx",
+      "tag": "reward-redemptions",
+      "layer": "frontend",
+      "description": "AUD-ui-2: Hand out (confirm in place) or Turn down (reason) one prize request.",
+      "data_flow": "Rewards to hand out → PATCH /api/v1/award-redemptions/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/v1/award-redemptions/[id]/route.ts",
+        "app/dashboard/supervisor/rewards/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/rewards/redemptions.ts",
+      "tag": "reward-redemptions",
+      "layer": "service",
+      "description": "AUD-ui-2: a prize chosen tells the front desk; handed out or turned down tells the student and parent.",
+      "data_flow": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)",
+      "related": [
+        "app/api/v1/award-redemptions/[id]/route.ts",
+        "app/api/v1/awards/[id]/redeem/route.ts",
+        "app/dashboard/supervisor/rewards/page.tsx",
+        "lib/notifications.ts (templates)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/award-redemptions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/award-redemptions.test.ts",
+      "tag": "reward-redemptions",
+      "layer": "test",
+      "description": "AUD-ui-2: deciding a redemption (centre, rbac, one decision, refund on reject, who is told).",
+      "data_flow": "mocked session + Prisma → routes and page → assertions on writes, notices and markup (centre-scoped)",
+      "related": [
+        "app/api/v1/award-redemptions/[id]/route.ts, app/api/v1/awards/[id]/redeem/route.ts, lib/rewards/redemptions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "rbac REWARD_REDEMPTION_DECIDE",
+      "type": "data_flow",
+      "label": "PATCH → rbac REWARD_REDEMPTION_DECIDE"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "redemption in the caller's centre (else 404)",
+      "type": "data_flow",
+      "label": "rbac REWARD_REDEMPTION_DECIDE → redemption in the caller's centre (else 404)"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "conditional PENDING flip",
+      "type": "data_flow",
+      "label": "redemption in the caller's centre (else 404) → conditional PENDING flip"
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "lib/rewards/redemptions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "rbac REWARD_REDEEM",
+      "type": "data_flow",
+      "label": "POST → rbac REWARD_REDEEM"
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "prize shop open, student and prize in the caller's centre",
+      "type": "data_flow",
+      "label": "rbac REWARD_REDEEM → prize shop open, student and prize in the caller's centre"
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "stock + redemption + deductXP",
+      "type": "data_flow",
+      "label": "prize shop open, student and prize in the caller's centre → stock + redemption + deductXP"
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "lib/rewards/redemptions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "rbac REWARD_REDEMPTION_DECIDE",
+      "type": "data_flow",
+      "label": "auth() → rbac REWARD_REDEMPTION_DECIDE"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "AwardRedemption of the caller's centre (by the student's centre)",
+      "type": "data_flow",
+      "label": "rbac REWARD_REDEMPTION_DECIDE → AwardRedemption of the caller's centre (by the student's centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "RedemptionDecision (centre-scoped)",
+      "type": "data_flow",
+      "label": "AwardRedemption of the caller's centre (by the student's centre) → RedemptionDecision (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "components/rewards/RedemptionDecision.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "app/api/v1/award-redemptions/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/rewards/page.tsx",
+      "to": "lib/rewards/redemptions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RedemptionDecision.tsx",
+      "to": "PATCH /api/v1/award-redemptions/[id]",
+      "type": "data_flow",
+      "label": "Rewards to hand out → PATCH /api/v1/award-redemptions/[id]"
+    },
+    {
+      "from": "components/rewards/RedemptionDecision.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/award-redemptions/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/rewards/RedemptionDecision.tsx",
+      "to": "app/api/v1/award-redemptions/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/rewards/RedemptionDecision.tsx",
+      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)"
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "app/api/v1/award-redemptions/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "app/api/v1/awards/[id]/redeem/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "app/dashboard/supervisor/rewards/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/redemptions.ts",
+      "to": "lib/notifications.ts (templates)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/award-redemptions.test.ts",
+      "to": "routes and page",
+      "type": "data_flow",
+      "label": "mocked session + Prisma → routes and page"
+    },
+    {
+      "from": "tests/api/award-redemptions.test.ts",
+      "to": "assertions on writes, notices and markup (centre-scoped)",
+      "type": "data_flow",
+      "label": "routes and page → assertions on writes, notices and markup (centre-scoped)"
+    },
+    {
+      "from": "tests/api/award-redemptions.test.ts",
+      "to": "app/api/v1/award-redemptions/[id]/route.ts, app/api/v1/awards/[id]/redeem/route.ts, lib/rewards/redemptions.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

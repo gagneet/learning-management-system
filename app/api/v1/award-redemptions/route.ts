@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Prisma } from "@prisma/client";
 
 // GET /api/v1/award-redemptions - List award redemptions
 export async function GET(request: NextRequest) {
@@ -19,7 +20,8 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause based on role and filters
-    const where: any = {};
+    const where: Prisma.AwardRedemptionWhereInput = {};
+    let childIds: string[] = [];
 
     // Authorization
     if (user.role === "STUDENT") {
@@ -31,9 +33,8 @@ export async function GET(request: NextRequest) {
         select: { id: true },
       });
 
-      where.studentId = {
-        in: children.map((child) => child.id),
-      };
+      childIds = children.map((child) => child.id);
+      where.studentId = { in: childIds };
     } else if (user.role !== "SUPER_ADMIN") {
       // Teachers, supervisors, admins - filter by centre
       where.student = {
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
       if (user.role === "STUDENT" && studentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+      if (user.role === "PARENT" && !childIds.includes(studentId)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       where.studentId = studentId;

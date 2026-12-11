@@ -1,19 +1,16 @@
-// @featuretrace:gamification — Redeeming spends XP via deductXP, keyed by the redemption.
+// @featuretrace:reward-redemptions — A student spends points on a prize (deductXP, keyed by the redemption); the desk is told.
 // Layer: router
+// Data flow: POST → rbac REWARD_REDEEM → prize shop open, student and prize in the caller's centre → stock + redemption + deductXP
+//            in one transaction → audit → tellDesk, REDEMPTION_WAITING (centre-scoped)
 // Related: lib/gamification-utils.ts
+//          lib/rewards/redemptions.ts
+// Tests: tests/api/award-redemptions.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import {
-  requireAuth,
-  checkRole,
-} from "@/lib/api-middleware";
-import {
-  successResponse,
-  errorResponse,
-  notFoundResponse,
-  badRequestResponse,
-} from "@/lib/api-utils";
+import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
+import { tellDesk } from "@/lib/rewards/redemptions";
 import { deductXP, InsufficientXPError } from "@/lib/gamification-utils";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
@@ -24,20 +21,12 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authResult = await requireAuth();
-  if ("error" in authResult) return authResult.error;
-
-  const { session } = authResult;
+  const session = await auth();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Students spend their own points; a centre admin may redeem for a student at the desk.
+  if (!hasPermission(session, Permissions.REWARD_REDEEM)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { user } = session;
   const { id: awardId } = await params;
-
-  // Only students can redeem awards (or admins for testing)
-  const roleError = checkRole(user.role, [
-    "STUDENT",
-    "SUPER_ADMIN",
-    "CENTER_ADMIN",
-  ]);
-  if (roleError) return roleError;
 
   let body: { studentId?: unknown } = {};
   try {
@@ -65,7 +54,7 @@ export async function POST(
 
     const student = await prisma.user.findUnique({
       where: { id: actualStudentId },
-      select: { id: true, role: true, centerId: true },
+      select: { id: true, name: true, role: true, centerId: true },
     });
     if (!student || student.role !== "STUDENT") return notFoundResponse("Student");
 
@@ -108,6 +97,7 @@ export async function POST(
       award.centreId,
       clientIp(request),
     );
+    await tellDesk({ id: redemption.id, centreId: award.centreId, studentName: student.name ?? "A student", awardName: award.name, points: award.xpCost });
 
     return NextResponse.json(
       { success: true, data: redemption, message: `Successfully redeemed ${award.name}!` },
@@ -115,7 +105,7 @@ export async function POST(
     );
   } catch (error) {
     if (error instanceof InsufficientXPError) {
-      return badRequestResponse(`Insufficient XP. Required: ${xpCost}`);
+      return badRequestResponse(`Not enough points. This prize needs ${xpCost}.`);
     }
     if (error instanceof OutOfStockError) return badRequestResponse("Award is out of stock");
     console.error("Error redeeming award:", error);
@@ -124,3 +114,7 @@ export async function POST(
 }
 
 class OutOfStockError extends Error {}
+
+const errorResponse = (error: string, status = 500) => NextResponse.json({ success: false, error }, { status });
+const badRequestResponse = (error: string) => errorResponse(error, 400);
+const notFoundResponse = (what: string) => errorResponse(`${what} not found`, 404);

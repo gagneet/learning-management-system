@@ -59,6 +59,7 @@ Until you have made a choice for each child, the overview starts with a card tha
 - **Next session**: the day, time, place and tutor of the next booked session. While a session is running this card says **In session now**. When the session has not started yet, the **Absent or late?** button is here.
 - **Tutor recognition**: the latest star your child's tutor gave, with the tutor's note and how many stars this term. This card only appears once your child has a star.
 - **This term**: sessions attended and homework done this term. If your child has a catch-up to do after a missed session, it shows here too.
+- **Prizes**: if your centre has a prize shop, you get a notice when the front desk hands your child a prize they chose with their Mastery points, or turns it down (with the reason; the points go back to your child).
 - **Payments**: what your family owes across all your children, and when it is due. The button opens the invoice due soonest. **History** shows paid invoices.
 
 ## How do I…

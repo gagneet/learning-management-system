@@ -54,6 +54,31 @@ wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student 
 (`CHILD_BADGE_EARNED`) once. Responses are unchanged; nothing is awarded while the centre's rewards are off, and a badge is
 never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
 
+#### POST /api/v1/awards/[id]/redeem
+Spend points on a centre prize. Takes one from stock, writes a PENDING `AwardRedemption` and deducts the points in one
+transaction; audited. Tells the centre's active admins and supervisors (`REDEMPTION_WAITING`, settled on the decision).
+`404` while the centre's prize shop is closed; `400` for an archived prize, too few points or no stock.
+
+**Authorization:** permission `REWARD_REDEEM`: STUDENT (themselves), CENTER_ADMIN (body `{ "studentId": "…" }`, same centre), SUPER_ADMIN.
+
+#### GET /api/v1/award-redemptions, GET /api/v1/award-redemptions/[id]
+Students see their own, parents their children's, staff their centre's (another centre's id: `404`). List filters: `studentId`, `awardId`, `fulfilled`.
+
+#### PATCH /api/v1/award-redemptions/[id]
+Decide a PENDING redemption (AUD-ui-2, screen **Rewards to hand out** at `/dashboard/supervisor/rewards`).
+
+**Authorization:** permission `REWARD_REDEMPTION_DECIDE`: CENTER_ADMIN, CENTER_SUPERVISOR (own centre), SUPER_ADMIN.
+
+**Request Body:** `{ "status": "FULFILLED", "notes": "optional" }` or `{ "status": "REJECTED", "notes": "reason (required, ≤ 500)" }`
+
+One conditional write `PENDING → status` (sets `fulfilledAt` on FULFILLED). REJECTED gives back the spendable points spent
+(`refundXP`, once per redemption; lifetime points were never reduced) and returns the item to stock. The desk notice settles in
+the same transaction; audited (approve/reject, client IP); the student (`REDEMPTION_DECIDED`) and parent
+(`CHILD_REDEMPTION_DECIDED`) are told once. `400` bad status or no reason; `403` without the permission; `404` unknown or
+another centre's; `409` already decided (including a lost race).
+
+**Response:** `{ "success": true, "data": { "id": "…", "status": "FULFILLED" } }`
+
 ---
 
 ### Live Sessions

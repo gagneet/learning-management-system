@@ -16,8 +16,6 @@ flowchart LR
         n_app_api_academic_centre_settings_gamification_route_ts["route.ts<br/><small>Read/update the centre's rewards switch (rewards o…</small>"]
         n_app_api_gamification_award_badge_route_ts["route.ts<br/><small>Staff award a catalogue badge (BadgeDefinition) to…</small>"]
         n_app_api_gamification_award_xp_route_ts["route.ts<br/><small>Staff manual XP award (TUTOR_RECOGNITION), audited…</small>"]
-        n_app_api_v1_award_redemptions__id__route_ts["route.ts<br/><small>Rejected redemption refunds XP via refundXP (once …</small>"]
-        n_app_api_v1_awards__id__redeem_route_ts["route.ts<br/><small>Redeeming spends XP via deductXP, keyed by the red…</small>"]
         n_app_api_v1_homework__id__route_ts["route.ts<br/><small>Homework grading pays XP via awardXP (idempotent p…</small>"]
         n_app_api_v1_promotion_tests__id__attempts_route_ts["route.ts<br/><small>Promotion test pays XP via awardXP (idempotent per…</small>"]
     end
@@ -63,6 +61,11 @@ flowchart LR
     n_flow_n_app_api_v1_homework__id__route_ts_2 --> n_flow_n_app_api_v1_homework__id__route_ts_3
     n_flow_n_app_api_v1_homework__id__route_ts_4["releaseClaim (centre-scoped)"]
     n_flow_n_app_api_v1_homework__id__route_ts_3 --> n_flow_n_app_api_v1_homework__id__route_ts_4
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0["tutor's promote screen"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1["POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2["publicAttempt for non-staff (centre-scoped)"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2
     n_flow_n_app_dashboard_student_gamification_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_student_gamification_page_tsx_1["gamificationFor(centre)"]
     n_flow_n_app_dashboard_student_gamification_page_tsx_0 --> n_flow_n_app_dashboard_student_gamification_page_tsx_1
@@ -90,8 +93,6 @@ flowchart LR
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_gamification_award_xp_route_ts -.- n_lib_gamification_utils_ts
-    n_app_api_v1_award_redemptions__id__route_ts -.- n_lib_gamification_utils_ts
-    n_app_api_v1_awards__id__redeem_route_ts -.- n_lib_gamification_utils_ts
     n_app_api_v1_homework__id__route_ts -.- n_lib_gamification_utils_ts
     n_app_api_v1_promotion_tests__id__attempts_route_ts -.- n_lib_gamification_utils_ts
     n_app_dashboard_student_gamification_page_tsx -.- n_lib_gamification_settings_ts
@@ -101,7 +102,7 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_student_gamification_page_tsx,n_components_GamificationSettingsForm_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_centre_settings_gamification_route_ts,n_app_api_gamification_award_badge_route_ts,n_app_api_gamification_award_xp_route_ts,n_app_api_v1_award_redemptions__id__route_ts,n_app_api_v1_awards__id__redeem_route_ts,n_app_api_v1_homework__id__route_ts,n_app_api_v1_promotion_tests__id__attempts_route_ts routerClass
+    class n_app_api_academic_centre_settings_gamification_route_ts,n_app_api_gamification_award_badge_route_ts,n_app_api_gamification_award_xp_route_ts,n_app_api_v1_homework__id__route_ts,n_app_api_v1_promotion_tests__id__attempts_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_gamification_settings_ts,n_lib_gamification_utils_ts serviceClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
