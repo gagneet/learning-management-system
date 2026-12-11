@@ -63,17 +63,9 @@ export async function GET(request: NextRequest) {
       redemptionWhere = { student: await studentReadWhere(user), ...(studentId && { studentId }) };
     }
 
-    if (isActive !== null && isActive !== undefined) {
-      where.isActive = isActive === "true";
-    }
-
-    // Default to active awards only for students/parents
-    if (
-      ["STUDENT", "PARENT"].includes(user.role) &&
-      isActive === null
-    ) {
-      where.isActive = true;
-    }
+    // Students and parents only ever see prizes on the shelf (an isActive=false from them is ignored); staff may filter.
+    if (user.role === "STUDENT" || user.role === "PARENT") where.isActive = true;
+    else if (isActive !== null) where.isActive = isActive === "true";
 
     const awards = await prisma.award.findMany({
       where,

@@ -55,8 +55,8 @@ wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student 
 never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
 
 #### GET /api/v1/awards
-The centre's prizes (a super admin: every centre). Students and parents get only prizes on the shelf (`isActive`) unless they
-pass `isActive`. Filters: `awardType`, `isActive`, `q` (name, case-insensitive, `%` and `_` escaped; AUD-ui-3),
+The centre's prizes (a super admin: every centre). Students and parents get only prizes on the shelf (`isActive`), whatever
+they pass (AUD-ui-3); staff may filter by `isActive`. Filters: `awardType`, `isActive`, `q` (name, case-insensitive, `%` and `_` escaped; AUD-ui-3),
 `includeRedemptions=true` with `studentId` (see the scope rules under award-redemptions).
 
 #### POST /api/v1/awards (changed, AUD-ui-3)

@@ -146,6 +146,16 @@ describe("POST /api/v1/awards", () => {
 });
 
 describe("GET /api/v1/awards", () => {
+  it("students and parents never get archived prizes, even with isActive=false; staff may ask for them", async () => {
+    for (const role of ["STUDENT", "PARENT"]) {
+      m(auth).mockResolvedValueOnce(as(role));
+      m(prisma.user.findMany).mockResolvedValueOnce([]);
+      await list(req("GET", undefined, "http://localhost/api/v1/awards?isActive=false"));
+    }
+    await list(req("GET", undefined, "http://localhost/api/v1/awards?isActive=false"));
+    expect(m(prisma.award.findMany).mock.calls.map((c) => c[0].where.isActive)).toEqual([true, true, false]);
+  });
+
   it("search is escaped (a % matches a %, not everything)", async () => {
     await list(req("GET", undefined, "http://localhost/api/v1/awards?q=50%25_off"));
     expect(m(prisma.award.findMany).mock.calls[0][0].where).toMatchObject({ centreId: "c1", name: { contains: "50\\%\\_off", mode: "insensitive" } });
