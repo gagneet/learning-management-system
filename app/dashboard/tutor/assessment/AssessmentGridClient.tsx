@@ -5,7 +5,7 @@
 // Related: app/dashboard/tutor/assessment/page.tsx
 //          lib/assessment-grid.ts (AGE_BANDS heat scale)
 import { SUBJECT_LABEL } from "@/lib/subjects";
-import { useCallback, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckSquare, ChevronRight, Download, Search, Square, Star, Users, X } from "lucide-react";
@@ -100,8 +100,16 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  /** After a placement the dialog stays open with the result (and any errors) until the tutor closes it. */
+  const [placed, setPlaced] = useState(false);
 
   const subjectsToPlace = selectedSubject === ALL_SUBJECTS_VALUE ? subjects : [selectedSubject];
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
+  /** close() returns focus to the button that opened it; the dialog's close event then unmounts it (onClose). */
+  const close = () => dialog.current?.close();
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -136,7 +144,10 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
       if (errors && errors.length > 0) message += ` ${errors.length} error${errors.length !== 1 ? "s" : ""} occurred.`;
       setToast({ type: errors?.length > 0 ? "error" : "success", message });
       setIsSubmitting(false);
-      if (successCount > 0) onSuccess();
+      if (successCount > 0) {
+        setPlaced(true);
+        onSuccess();
+      }
     } catch {
       setToast({ type: "error", message: "Network error. Please try again." });
       setIsSubmitting(false);
@@ -146,14 +157,21 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
   const totalPlacements = selectedStudents.length * subjectsToPlace.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="bulk-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card bg-white shadow-popover dark:bg-gray-800">
+    // Native modal <dialog> (AUD-wcag-3, Low 4): focus moves in and stays, Escape or Close closes, focus returns to the button.
+    <dialog
+      ref={dialog}
+      aria-labelledby="bulk-title"
+      onClose={onClose}
+      onCancel={(e) => isSubmitting && e.preventDefault()}
+      className="max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-card bg-white p-0 shadow-popover backdrop:bg-black/50 dark:bg-gray-800"
+    >
+      <div>
         <div className="flex items-center justify-between border-b border-line px-6 py-4 dark:border-gray-700">
           <h2 id="bulk-title" className="flex items-center gap-2 text-lg font-semibold text-ink dark:text-white">
             <Users className="h-5 w-5" aria-hidden="true" />
             Bulk Placement
           </h2>
-          <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Close modal" className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:bg-subtle disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-700">
+          <button type="button" onClick={close} disabled={isSubmitting} aria-label="Close modal" className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:bg-subtle disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-700">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -209,13 +227,19 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
         </div>
 
         <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4 dark:border-gray-700">
-          <button type="button" onClick={onClose} disabled={isSubmitting} className={secondaryButton}>Cancel</button>
-          <button type="button" onClick={handleSubmit} disabled={isSubmitting} className={primaryButton}>
-            {isSubmitting ? "Placing…" : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
-          </button>
+          {placed ? (
+            <button type="button" onClick={close} className={primaryButton}>Done</button>
+          ) : (
+            <>
+              <button type="button" onClick={close} disabled={isSubmitting} className={secondaryButton}>Cancel</button>
+              <button type="button" onClick={handleSubmit} disabled={isSubmitting} className={primaryButton}>
+                {isSubmitting ? "Placing…" : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
+              </button>
+            </>
+          )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -293,11 +317,8 @@ export function AssessmentGridClient({ initialData, subjects }: Props) {
   const clearSelection = () => setSelectedIds(new Set());
   const selectedStudents = useMemo(() => initialData.filter((s) => selectedIds.has(s.id)), [initialData, selectedIds]);
 
-  const handleBulkSuccess = () => {
-    setShowBulkModal(false);
-    clearSelection();
-    setTimeout(() => router.refresh(), 1500);
-  };
+  // The dialog stays open with the result; closing it returns focus to "Bulk Place...", so the selection stays too.
+  const handleBulkSuccess = () => router.refresh();
 
   return (
     <section aria-labelledby="grid-title" className="flex flex-col gap-4">

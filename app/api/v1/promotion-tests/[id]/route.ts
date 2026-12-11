@@ -1,3 +1,8 @@
+// @featuretrace:level-test-integrity — Families never see a Level Test's answer key or per-question marking.
+// Layer: router
+// Data flow: GET test → publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)
+// Related: lib/academic/promotion-attempt.ts
+// Tests: tests/api/level-test-integrity.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -6,6 +11,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
+import { publicQuestions } from "@/lib/exercises";
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -22,7 +28,7 @@ type TuitionSubject = (typeof VALID_SUBJECTS)[number];
  * GET /api/v1/promotion-tests/:id
  *
  * Returns a promotion test by ID.
- * - STUDENT role: correctAnswer is stripped from each question (only text + options shown)
+ * - STUDENT / PARENT: answer-key fields (correctAnswer, hint, explanation …) are stripped via publicQuestions()
  * - TEACHER / ADMIN: full question data including correct answers
  *
  * Permission: STUDENT_PLACEMENT_VIEW or STUDENT_PLACEMENT_VIEW_OWN
@@ -79,18 +85,9 @@ export async function GET(
       );
     }
 
-    // Only staff may see the answer key (students and parents get questions only).
-    const isStudent = !canViewAll;
-
-    let questions = test.questions as any[];
-
-    if (isStudent) {
-      questions = questions.map((q: any) => {
-        // Destructure out correctAnswer and keep the rest
-        const { correctAnswer, ...safeQuestion } = q;
-        return safeQuestion;
-      });
-    }
+    // Only staff may see the answer key: students and parents get the questions without the answer, hint or
+    // explanation (publicQuestions, the same answer-key list as exercises).
+    const questions = canViewAll ? test.questions : publicQuestions(test.questions);
 
     const responseData = {
       ...test,
@@ -193,7 +190,7 @@ export async function PATCH(
       // Recompute totalMarks from questions if totalMarks is not explicitly provided
       if (totalMarks === undefined) {
         updateData.totalMarks = questions.reduce(
-          (sum: number, q: any) => sum + (q.marks ?? q.points ?? 1),
+          (sum: number, q: { marks?: number; points?: number }) => sum + (q.marks ?? q.points ?? 1),
           0
         );
       }

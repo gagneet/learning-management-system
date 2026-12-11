@@ -2,9 +2,12 @@
 // @featuretrace:app-shell — 232 px sidebar (staff; dark for students 14+): logo, role · centre, the role's destinations, account.
 // Layer: frontend
 // Data flow: ShellUser → shellNavItems (role nav + live session + D5 money) + crumbsFor (active item) → links; ShellUI.navOpen → phone drawer
+// Phone / 200 % zoom drawer (AUD-wcag-3): a native <dialog> opened with showModal(): focus moves in, the page behind is inert,
+// Escape or the backdrop closes it, and focus returns to "Open menu".
 // Related: components/dashboard/config/dashboardActions.ts
 //          components/shell/AccountMenu.tsx
 //          components/shell/ShellUI.tsx
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -75,11 +78,17 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
   const { crumbs } = useTrail(user.role);
   const current = activeHref(items, crumbs.map((c) => c.href));
   const { navOpen, setNavOpen } = useShellUI();
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = drawer.current;
+    if (navOpen && d && !d.open) d.showModal();
+    if (!navOpen && d?.open) d.close();
+  }, [navOpen]);
   const showCentre = user.centreName && user.role !== "SUPER_ADMIN";
 
   const body = (
     <>
-      <div className="flex items-center justify-between">
+      <div className={`flex items-center justify-between ${dark ? "focus-light" : ""}`}>
         <Link href={roleHome(user.role)} aria-label="AetherLearn home" className={`mx-2 mb-1.5 inline-flex min-h-11 items-center rounded-md ${dark ? "rounded-lg bg-white px-2 py-1" : ""}`}>
           <Image src="/aetherlearn-header-logo.png" alt="AetherLearn" width={152} height={38} className="h-[38px] w-auto" priority />
         </Link>
@@ -94,7 +103,7 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
           {showCentre ? ` · ${user.centreName}` : ""}
         </span>
       </p>
-      <nav aria-label="Main" className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+      <nav aria-label="Main" className={`-mx-1 min-h-0 flex-1 overflow-y-auto px-1 ${dark ? "focus-light" : ""}`}>
         <NavLinks items={items} current={current} dark={dark} />
       </nav>
       <div className={`mt-2 border-t pt-1 ${dark ? "border-[#2A313C]" : "border-line dark:border-gray-700"}`}>
@@ -109,14 +118,15 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
       <aside aria-label="Sidebar" className={`sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col px-3 py-5 print:hidden lg:flex ${surface}`}>
         {body}
       </aside>
-      {navOpen && (
-        <div className="fixed inset-0 z-[60] flex lg:hidden print:hidden">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/30" onClick={() => setNavOpen(false)} />
-          <aside aria-label="Sidebar" className={`relative flex h-full w-[264px] max-w-[85vw] flex-col px-3 py-5 shadow-popover ${dark ? "bg-[#1A1F27]" : "bg-white dark:bg-gray-800"}`}>
-            {body}
-          </aside>
-        </div>
-      )}
+      <dialog
+        ref={drawer}
+        aria-label="Menu"
+        onClose={() => setNavOpen(false)}
+        onClick={(e) => e.target === e.currentTarget && setNavOpen(false)}
+        className={`m-0 h-dvh max-h-dvh w-[264px] max-w-[85vw] p-0 shadow-popover backdrop:bg-black/30 print:hidden ${dark ? "bg-[#1A1F27]" : "bg-white dark:bg-gray-800"}`}
+      >
+        {navOpen && <div className="flex h-full flex-col px-3 py-5">{body}</div>}
+      </dialog>
     </>
   );
 }

@@ -16,10 +16,10 @@ export const iconButton =
   "flex h-[38px] w-[38px] [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-white text-ink-2 transition-colors duration-150 hover:text-ink dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:text-white";
 
 export default function TopBar({ role }: { role: string }) {
-  const { setNavOpen } = useShellUI();
+  const { navOpen, setNavOpen } = useShellUI();
   return (
     <header className="sticky top-0 z-40 flex min-h-16 shrink-0 items-center gap-3.5 border-b border-line bg-white px-4 print:hidden sm:px-7 dark:border-gray-700 dark:bg-gray-800">
-      <button type="button" onClick={() => setNavOpen(true)} className={`${iconButton} lg:hidden`} aria-label="Open menu">
+      <button type="button" onClick={() => setNavOpen(true)} className={`${iconButton} lg:hidden`} aria-label="Open menu" aria-haspopup="dialog" aria-expanded={navOpen}>
         <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
       </button>
       <div className="flex min-w-0 flex-1 items-center">

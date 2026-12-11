@@ -29,7 +29,7 @@ export function ChoiceGroup<V extends string>({
           return (
             <label
               key={c.value}
-              className={`flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[12px] border px-3 py-2.5 text-sm has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-[var(--role,#0E7C86)] ${
+              className={`flex min-h-11 cursor-pointer items-start gap-2.5 rounded-[12px] border px-3 py-2.5 text-sm has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-[var(--role-ink)] dark:has-[:focus-visible]:ring-[var(--role-pill)] ${
                 on ? "border-[var(--role,#0E7C86)] bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : "border-line bg-white hover:border-line-hover dark:border-gray-600 dark:bg-gray-900"
               }`}
             >

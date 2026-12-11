@@ -74,7 +74,7 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
             {consoleHref && (
               <Link
                 href={consoleHref}
-                className="mb-4 inline-flex min-h-12 items-center rounded-lg border-2 border-blue-700 px-4 py-2 font-semibold text-blue-800 hover:bg-blue-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400 dark:border-blue-300 dark:text-blue-200 dark:hover:bg-blue-950"
+                className="mb-4 inline-flex min-h-12 items-center rounded-lg border-2 border-blue-700 px-4 py-2 font-semibold text-blue-800 hover:bg-blue-50 dark:border-blue-300 dark:text-blue-200 dark:hover:bg-blue-950"
               >
                 Open in console
               </Link>
