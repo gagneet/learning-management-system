@@ -45,6 +45,9 @@ export const Permissions = {
   SESSION_VIEW: "academic:session:view",
   SESSION_MANAGE_STUDENTS: "academic:session:manage_students", // NEW: Manage student enrollments
 
+  // Academic - Homework (AUD-ui-1): set homework and change or grade it (centre staff; a tutor only for their own students)
+  HOMEWORK_MANAGE: "academic:homework:manage",
+
   // Academic - Attendance
   ATTENDANCE_MARK: "academic:attendance:mark",
   ATTENDANCE_VIEW_ALL: "academic:attendance:view_all",
@@ -130,6 +133,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
+    Permissions.HOMEWORK_MANAGE,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_ALL,
     Permissions.CATCHUP_VIEW_ALL,
@@ -183,6 +187,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
+    Permissions.HOMEWORK_MANAGE,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_ALL,
     Permissions.ASSESSMENT_VIEW,
@@ -238,6 +243,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
+    Permissions.HOMEWORK_MANAGE,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_OWN,
     Permissions.ASSESSMENT_VIEW,

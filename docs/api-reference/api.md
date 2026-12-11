@@ -335,7 +335,9 @@ year) so it moves up each January. The age tier follows the date of birth. 404 w
 #### PATCH /api/v1/people/{id}
 Edits a parent or student in your centre: any of `name`, `email`, `phone` (parent), `dateOfBirth`, `schoolYear` (student), and
 `active` (false = deactivate: sets `deactivatedAt`; true = reactivate). Any other key (including `role`) is 400; you can't
-deactivate yourself (400); a staff account is 403. A deactivated person can't sign in, an open session ends at the next token
+deactivate yourself (400); a staff account is 403. A new `email` for someone else who has their own password
+(`ownPasswordSet`) is 409 `{ "error": "… has their own password, so only a super admin can change their email." }` for
+anyone below `SUPER_ADMIN` (AUD-security-10); your own email, or someone who never signed in, is fine. A deactivated person can't sign in, an open session ends at the next token
 refresh (≤ 5 min), and they leave the student/tutor pickers; their records stay.
 
 ### Staff (R2-5b)
@@ -358,6 +360,14 @@ Refused: your own role (400), a family account (400), a role you can't give or a
 admin (403), the centre's only active centre admin moved down or deactivated (409). `active: false` is 409
 `{ "held": { "sessions", "marking" } }` while they still tutor upcoming or live sessions or hold opened (draft) marks.
 
+#### POST /api/v1/people/{id}/reset
+`SUPER_ADMIN` only (403 for everyone else, before the person is looked up). The super admin's password reset
+(AUD-security-10): for a person in any centre who has their own password, issues a set-password link in the same
+`Invitation` table as invites (sha256 only, 7 days), cancels any older unused link, and returns it once, whether or not
+email is configured: 201 `{ "data": { "id", "expiresAt", "link" } }`. Audited (`Invitation`, `superAdminReset: true`,
+client IP; never the token). The person gets a `PASSWORD_RESET_ISSUED` notification (link `/dashboard/profile`). 404 unknown
+person; 403 a super admin's account (your own included); 409 deactivated, or never set a password (send an invitation).
+
 #### POST /api/v1/people/{id}/handover
 Body `{ "sessionsTo"?, "markingTo"? }`: an active colleague in your centre (sessions: tutor, supervisor or centre admin;
 marking: also an assessor). Each upcoming session moves unless it clashes with the colleague's own sessions
@@ -377,9 +387,11 @@ The only way anyone sets a password. Staff never type or see one.
 Who: as for editing the person (families: centre admin or supervisor; staff: centre admin; another centre admin: super
 admin); own centre only (404 otherwise); a centre in the body is refused (400); a deactivated person is a 409. Creates a
 fresh invitation (7 days, single-use; only the sha256 of the 256-bit token is stored) and expires that person's older unused
-ones, so it is also the reset ("Send a new link"). Emails the link with `sendEmail()` when email is configured. 201
-`{ "data": { "id", "expiresAt", "emailed", "link"? } }`: `link` only when it wasn't emailed, for staff to pass on. Audited
-(`Invitation`, no token).
+ones ("Send a new link"). Emails the link with `sendEmail()` when email is configured. 201
+`{ "data": { "id", "expiresAt", "emailed", "link"? } }`: `link` only when it wasn't emailed and the person has never set a
+password (`ownPasswordSet` in `lib/people-db.ts`), for staff to pass on. Once they have their own password (audit A-M1), the
+link goes by email only: 409 `{ "error" }` while `EMAIL_SERVER_HOST` is unset (nothing is issued), 502 if the send fails (the
+new link is cancelled). Audited (`Invitation`, no token; `emailed`, `passwordSet`).
 
 #### POST /api/invitations/accept (no sign-in)
 Body `{ "token", "password" }`. Password: at least 10 characters and not the email (400). Unknown, used or expired tokens and
@@ -405,8 +417,9 @@ Centre admin, supervisor (and super admin, in their session's centre). Body `{ "
 (F or 0–12, optional)`, one row per student, at most 500 rows. 400 `{ "error" }` for an unknown or missing column, no rows or
 too many. Otherwise each row: `{ "line", "name", "parent": "create" | "reuse", "student": "create" | "update", "error"? }`;
 row errors: a field `personFields` refuses (missing, bad or future date), a bad school year, an email already in the file for
-someone else, an email used by someone of another role or centre, a student in another centre (never moved), a deactivated
-parent. A student already in this centre with that email is updated (name, date of birth, school year); a parent with that
+someone else, an email already used by someone of another role or centre ("The parent's email is already in use." /
+"The student's email is already in use.": one message whatever the match, audit A-L8; a student in another centre is
+never moved), a deactivated parent. A student already in this centre with that email is updated (name, date of birth, school year); a parent with that
 email is reused. `dry-run` → 200 `{ "results" }`, saves nothing. `apply` → 422 `{ "error", "results" }` if any row has an
 error, else 200 `{ "results", "newParents": [{ "id", "name" }] }`, all in one transaction, each create and update audited.
 No invitations are sent; the import page offers "Send invitations to the N new parents" (the invite route, one by one).
@@ -621,6 +634,26 @@ link `/dashboard/supervisor/governance/approvals?type=LESSON_SUGGESTION&id=…`)
 suggestion whose lesson was switched off is refused on approve (400) and can still be declined. Tutors list their own on
 `/dashboard/tutor/suggestions`.
 
+## Homework (AUD-ui-1)
+
+One prefix: `/api/v1/homework`. The `/api/academic/homework` routes and `POST /api/v1/homework/batch` are removed (the
+POST below takes arrays). Both write routes need `HOMEWORK_MANAGE` (`lib/rbac.ts`: centre admin, supervisor, tutor,
+super admin).
+
+#### POST /api/v1/homework (changed)
+Body `{ studentIds: string[], exerciseIds: string[], dueDate: "YYYY-MM-DD", notes?: string }`. Up to 30 students and 10
+exercises (duplicates dropped, exercise order kept); a note up to 1,000 characters. The centre comes from the session (none
+→ 403; `centreId` in the body → 403). `dueDate` is a day in the centre's zone, today or later (400 "Pick today or a later
+day."); it is stored as 23:59 that day in the centre's zone. A `TEACHER` may set homework only for their own students
+(`tutorStudentWhere`); leaders for any active student of the centre. Any other student → 404. Every exercise must be active
+and usable by the centre (`usableExerciseWhere`), else 404. Creates one `HomeworkAssignment` per student (`exerciseId` = the
+first exercise, `totalMaxScore` = the sum) with one `HomeworkExercise` row per exercise (`order` 0, 1, …). One audit row per
+assignment; each student gets one `HOMEWORK_ASSIGNED` notification (link `/dashboard/student/homework`). Parents are not
+notified. Response 201 `{ data: { count, ids } }`. Parent, student, assessor or finance admin → 403.
+
+#### GET /api/v1/homework · GET /api/v1/homework/[id] · PATCH /api/v1/homework/[id]
+Unchanged, apart from PATCH checking `HOMEWORK_MANAGE` (the same roles as before).
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed
@@ -629,8 +662,26 @@ only on the server by `notify()` / `notifyAll()` (`lib/notifications-db.ts`), fr
 with `POST /api/notifications/[id]/read`, all with `POST /api/notifications/read-all`; `GET` and `DELETE` are unchanged.
 
 #### Notification `type`
-Every type has an in-app `link`. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
+Every type has an in-app `link`. `HOMEWORK_ASSIGNED` (AUD-ui-1): a tutor set homework. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
 `SESSION_CANCELLED`, `PARENT_MESSAGE`, `TUTOR_NOTE`, `GOAL_ACHIEVED`, `AWARD_REDEEMED`, `AWARD_FULFILLED`.
+
+---
+
+## AUD-security-5 changes (ended sessions keep their students and times)
+
+#### POST /api/academic/sessions/[sessionId]/students
+409 when the session is `COMPLETED` or `CANCELLED` ("This session has ended, so students can't be added to it.").
+
+#### DELETE /api/academic/sessions/[sessionId]/students/[studentId]
+Only undoes a booking made by mistake. 409, nothing deleted, when the session is not `SCHEDULED`, the student's part has
+ended (`endedAt`) or been wrapped up (`wrapUpAt`), or the enrolment has a session report, outcomes, tutor notes, paper
+work, exercise attempts, help requests, homework, presence or activity rows. A started session: end it for the student
+instead (`POST .../students/[studentId]/end`).
+
+#### PUT /api/academic/sessions/[sessionId]
+On a `COMPLETED` or `CANCELLED` session, a TEACHER sending a different `title`, `startTime` or `endTime` gets 409 ("The
+session has ended, so its times and title can't be changed. Ask a supervisor."). Values sent unchanged and other fields
+(`recordingUrl`, `description`) pass. Centre leaders can still correct them; the audit row keeps the before and after.
 
 ---
 
@@ -706,6 +757,25 @@ it, staff confirming pays `GOAL_REACHED` once per goal. Students under 14 may on
 
 #### DELETE /api/v1/student-goals/:id
 Now also a student aged 14+ for their own goal (was admins only). Another student's goal → 404; under 14 → 403.
+
+---
+
+## Level Test integrity (AUD-security-6, audit C-M1, C-L1, C-L2)
+
+#### POST /api/v1/promotion-tests/[id]/attempts
+Staff only (`SUPER_ADMIN`, `CENTER_ADMIN`, `CENTER_SUPERVISOR`, `TEACHER`); `studentId` is required. A `STUDENT` now gets
+403 (it could resubmit until a pass). `409` when an earlier attempt for this placement and level is still waiting to be
+marked (`PENDING`, not graded), when the last `FAILED` attempt at this level is under `PROMOTION_RETRY_COOLDOWN_HOURS`
+(24) old, or when the placement was already promoted. The check, the attempt and the promotion are one transaction
+that locks the placement row, so a double submit leaves no `PENDING` orphan. Rules: `lib/academic/promotion-attempt.ts`.
+
+#### GET /api/v1/promotion-tests/[id]/attempts · GET /api/v1/student-placements/[id]
+For students and parents each answer is `{ questionId, answer }` only: no `isCorrect`, `marksAwarded` or
+`correctAnswer` (`publicAttempt`). Staff see the marking as before.
+
+#### GET /api/v1/promotion-tests/[id]
+Students and parents get the questions through `publicQuestions()` (no `correctAnswer`, `hint`, `explanation` or other
+answer-key field).
 
 ---
 

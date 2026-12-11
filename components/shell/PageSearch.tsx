@@ -53,7 +53,7 @@ export default function PageSearch({ role }: { role: string }) {
         if (!wrap.current?.contains(e.relatedTarget as Node)) setFocused(false);
       }}
     >
-      <label className="flex h-[38px] w-[240px] items-center gap-2 rounded-[10px] border border-line bg-paper px-3 text-[13px] text-ink-3 focus-within:border-[var(--role)] dark:border-gray-600 dark:bg-gray-900 dark:text-gray-400">
+      <label className="focus-ring flex h-[38px] w-[240px] items-center gap-2 rounded-[10px] border border-line bg-paper px-3 text-[13px] text-ink-3 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-400">
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="sr-only">Jump to a page</span>
         <input

@@ -1,7 +1,9 @@
 // @featuretrace:people — R2-5a: edit a parent or student (name, email, phone, birth date, school year) or deactivate / reactivate them.
 // Layer: router
 // R2-5b: staff too (centre admin): details, role (upward → ROLE_CHANGE approval), deactivate once nothing is held.
-// Data flow: PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → prisma.user.update → auditUpdate (centre-scoped)
+// AUD-security-10: staff below super admin can't change the email of someone else who has their own password (ownPasswordSet):
+// a new address plus a set-password link or Forgot password? would hand them the account.
+// Data flow: PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → email lock (ownPasswordSet) → prisma.user.update → auditUpdate (centre-scoped)
 // Related: lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx
 // Tests: tests/api/people.test.ts
 import { NextResponse } from "next/server";
@@ -11,7 +13,7 @@ import { auditCreate, auditUpdate } from "@/lib/audit";
 import { clientIp } from "@/lib/request-ip";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { FAMILY_ROLES, personFields, type FamilyRole } from "@/lib/people";
-import { familyRequest, type FamilyRequest } from "@/lib/people-db";
+import { familyRequest, ownPasswordSet, type FamilyRequest } from "@/lib/people-db";
 import { accountBlock, canAssignRole, isStaffRole, ROLE_CHANGE_DAYS, roleChange } from "@/lib/staff";
 import { heldWork, isLastCentreAdmin } from "@/lib/staff-db";
 
@@ -29,7 +31,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const person = await prisma.user.findUnique({
     where: { id },
-    select: { id: true, role: true, centerId: true, name: true, email: true, phone: true, dateOfBirth: true, foundationYear: true, deactivatedAt: true },
+    select: { id: true, role: true, centerId: true, name: true, email: true, phone: true, dateOfBirth: true, foundationYear: true, deactivatedAt: true, passwordChangedAt: true },
   });
   if (!person || person.centerId !== user.centerId) return json({ error: "Person not found." }, 404);
   const family = (FAMILY_ROLES as readonly string[]).includes(person.role);
@@ -68,7 +70,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const keys = Object.keys(data) as (keyof typeof person)[];
   if (keys.length === 0) return json({ data: { id: person.id } });
 
-  if (typeof data.email === "string" && data.email !== person.email && (await prisma.user.findUnique({ where: { email: data.email }, select: { id: true } }))) {
+  const newEmail = typeof data.email === "string" && data.email !== person.email ? data.email : null;
+  if (newEmail && user.role !== "SUPER_ADMIN" && person.id !== user.id && (await ownPasswordSet(person))) {
+    return json({ error: `${person.name} has their own password, so only a super admin can change their email.` }, 409);
+  }
+  if (newEmail && (await prisma.user.findUnique({ where: { email: newEmail }, select: { id: true } }))) {
     return json({ error: "Someone already uses that email address." }, 409);
   }
   try {

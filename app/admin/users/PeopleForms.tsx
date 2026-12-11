@@ -40,7 +40,7 @@ function bodyOf(form: HTMLFormElement, kind: Kind): Record<string, unknown> {
 }
 
 /** The fields of a parent or a student; `values` fills them for an edit. */
-function Fields({ kind, values, todayKey }: { kind: Kind; values?: PersonValues; todayKey: string }) {
+function Fields({ kind, values, todayKey, emailLocked = false }: { kind: Kind; values?: PersonValues; todayKey: string; emailLocked?: boolean }) {
   const id = useId();
   const field = (name: string, label: string, input: React.ReactNode, hint?: string) => (
     <div className="flex flex-col gap-1.5">
@@ -55,8 +55,9 @@ function Fields({ kind, values, todayKey }: { kind: Kind; values?: PersonValues;
       {field(
         "email",
         "Email",
-        <input id={`${id}-email`} name="email" type="email" required maxLength={200} autoComplete="off" defaultValue={values?.email} aria-describedby={`${id}-email-hint`} className={inputClass} />,
-        kind === "STUDENT" ? "The student's sign-in. Twins need an address each." : "Their sign-in. They set their own password from an invitation link.",
+        <input id={`${id}-email`} name="email" type="email" required maxLength={200} autoComplete="off" defaultValue={values?.email} readOnly={emailLocked} aria-describedby={`${id}-email-hint`} className={inputClass} />,
+        // AUD-security-10: a new address would let whoever changed it reset the password.
+        emailLocked ? "They have their own password, so only a super admin can change their email." : kind === "STUDENT" ? "The student's sign-in. Twins need an address each." : "Their sign-in. They set their own password from an invitation link.",
       )}
       {kind !== "STUDENT" &&
         field("phone", "Phone (optional)", <input id={`${id}-phone`} name="phone" type="tel" autoComplete="off" defaultValue={values?.phone ?? ""} className={inputClass} />)}
@@ -136,7 +137,7 @@ export function AddStudentForm({ parentId, todayKey }: { parentId: string; today
 }
 
 /** Edit a parent's or a student's details. */
-export function EditPersonForm({ personId, kind, values, todayKey }: { personId: string; kind: Kind; values: PersonValues; todayKey: string }) {
+export function EditPersonForm({ personId, kind, values, todayKey, emailLocked }: { personId: string; kind: Kind; values: PersonValues; todayKey: string; emailLocked?: boolean }) {
   const router = useRouter();
   const [saved, setSaved] = useState(false);
   const s = useSubmit(
@@ -151,7 +152,7 @@ export function EditPersonForm({ personId, kind, values, todayKey }: { personId:
   );
   return (
     <form onSubmit={s.onSubmit} className="flex flex-col gap-4">
-      <Fields kind={kind} values={values} todayKey={todayKey} />
+      <Fields kind={kind} values={values} todayKey={todayKey} emailLocked={emailLocked} />
       <FormMessage>{s.error}</FormMessage>
       <FormMessage tone="done">{saved && "Saved."}</FormMessage>
       <div><button type="submit" disabled={s.busy} className={primaryButton}>{s.busy ? "Saving…" : "Save changes"}</button></div>
@@ -325,6 +326,8 @@ interface InviteResult {
   emailed: boolean;
   link?: string;
   error?: string;
+  /** AUD-security-10: a super admin's reset, not an invitation. */
+  reset?: boolean;
 }
 
 async function sendInvite(personId: string, name: string): Promise<InviteResult> {
@@ -337,10 +340,14 @@ async function sendInvite(personId: string, name: string): Promise<InviteResult>
 function InviteOutcome({ r }: { r: InviteResult }) {
   const [copied, setCopied] = useState(false);
   if (r.error) return <FormMessage>{`${r.name}: ${r.error}`}</FormMessage>;
-  if (r.emailed) return <FormMessage tone="done">Invitation emailed to {r.name}. The link works once, for 7 days.</FormMessage>;
+  if (r.emailed) return <FormMessage tone="done">Link emailed to {r.name}. It works once, for 7 days.</FormMessage>;
   return (
     <div role="status" className="flex flex-col gap-1.5 text-sm">
-      <p className="text-ink dark:text-white">Email isn&apos;t set up for this centre: copy the link and send it to {r.name}. It works once, for 7 days, and isn&apos;t shown again.</p>
+      <p className="text-ink dark:text-white">
+        {r.reset
+          ? <>Give this link to {r.name} yourself, through a channel you know is theirs. It works once, for 7 days, and isn&apos;t shown again.</>
+          : <>Email isn&apos;t set up for this centre: copy the link and send it to {r.name}. It works once, for 7 days, and isn&apos;t shown again.</>}
+      </p>
       <span className="flex flex-wrap gap-2">
         <input readOnly value={r.link} aria-label={`Invitation link for ${r.name}`} onFocus={(e) => e.currentTarget.select()} className={`${inputClass} min-w-0 flex-1 font-mono text-xs`} />
         <button type="button" className={secondaryButton} onClick={() => navigator.clipboard.writeText(r.link ?? "").then(() => setCopied(true))}>
@@ -351,8 +358,11 @@ function InviteOutcome({ r }: { r: InviteResult }) {
   );
 }
 
-/** R2-5c: send the invitation (first password); "Send a new link" is the reset and stops any older link working. */
-export function InviteButton({ personId, name, again }: { personId: string; name: string; again: boolean }) {
+/**
+ * R2-5c: send the invitation (first password); "Send a new link" stops any older link working. A-M1: once they have their
+ * own password, "Email a new link" (the reset) only ever goes to their email.
+ */
+export function InviteButton({ personId, name, again, passwordSet }: { personId: string; name: string; again: boolean; passwordSet: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<InviteResult | null>(null);
@@ -364,7 +374,28 @@ export function InviteButton({ personId, name, again }: { personId: string; name
   };
   return (
     <div className="flex flex-col gap-2">
-      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : again ? "Send a new link" : "Send invitation"}</button></div>
+      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : passwordSet ? "Email a new link" : again ? "Send a new link" : "Send invitation"}</button></div>
+      {result && <InviteOutcome r={result} />}
+    </div>
+  );
+}
+
+/** AUD-security-10: the super admin's reset for someone who has a password; the link is shown here once. */
+export function ResetButton({ personId, name }: { personId: string; name: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<InviteResult | null>(null);
+  const run = async () => {
+    setBusy(true);
+    const res = await fetch(`/api/v1/people/${personId}/reset`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const json = (await res.json().catch(() => ({}))) as { data?: { link: string }; error?: string };
+    setResult(res.ok && json.data ? { name, emailed: false, link: json.data.link, reset: true } : { name, emailed: false, error: json.error ?? "That didn't work. Try again." });
+    setBusy(false);
+    router.refresh();
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Creating…" : "Create a reset link"}</button></div>
       {result && <InviteOutcome r={result} />}
     </div>
   );

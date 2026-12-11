@@ -1,6 +1,11 @@
 // @featuretrace:gamification — Promotion test pays XP via awardXP (idempotent per attempt).
 // Layer: router
 // Related: lib/gamification-utils.ts
+// @featuretrace:level-test-integrity — Staff record a Level Test; one attempt at a time, cooldown after a fail; families never see per-question marking.
+// Layer: router
+// Data flow: tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)
+// Related: lib/academic/promotion-attempt.ts
+// Tests: tests/api/level-test-integrity.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -12,6 +17,7 @@ import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import { notify } from "@/lib/notifications-db";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
+import { publicAttempt, retryBlock } from "@/lib/academic/promotion-attempt";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -203,8 +209,8 @@ export async function GET(
       orderBy: { startedAt: "desc" },
     });
 
-    // Only staff may see the answer key
-    const responseAttempts = canViewAll ? attempts : attempts.map(stripAnswerKey);
+    // Only staff see the marking: students and parents get the answers given, never right/wrong per question.
+    const responseAttempts = canViewAll ? attempts : attempts.map(publicAttempt);
 
     return NextResponse.json({
       success: true,
@@ -234,8 +240,9 @@ export async function GET(
  *
  * Validation:
  *   - The placement must exist, be ACTIVE, and readyForPromotion must be true.
- *   - If the submitting user is a STUDENT, studentId is inferred from session.
- *   - If the submitting user is a TEACHER/ADMIN, studentId must be provided.
+ *   - Staff only (SUPER_ADMIN, CENTER_ADMIN, CENTER_SUPERVISOR, TEACHER); studentId must be provided.
+ *   - 409 while an earlier attempt at this level waits to be marked, or within
+ *     PROMOTION_RETRY_COOLDOWN_HOURS of a FAILED one (lib/academic/promotion-attempt.ts).
  *
  * Auto-grading:
  *   - Performed immediately if test.isAutoGraded is true.
@@ -257,8 +264,8 @@ export async function POST(
   const { user } = session;
   const { id: promotionTestId } = await params;
 
-  // Only students can self-submit; teachers/admins may submit on behalf of students
-  const isStudent = user.role === "STUDENT";
+  // Staff record the Level Test on the student's behalf (the tutor's promote screen). A student never submits:
+  // with per-attempt grading they could retry until a pass (audit C-M1).
   const isStaff = [
     "SUPER_ADMIN",
     "CENTER_ADMIN",
@@ -266,7 +273,7 @@ export async function POST(
     "TEACHER",
   ].includes(user.role);
 
-  if (!isStudent && !isStaff) {
+  if (!isStaff) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -274,17 +281,14 @@ export async function POST(
     const body = await request.json();
     const { placementId, studentId: bodyStudentId, answers } = body;
 
-    // Determine the actual studentId
-    const studentId = isStudent ? user.id : bodyStudentId;
+    const studentId = bodyStudentId;
 
     // Validate required fields
     if (!placementId || !studentId || !answers) {
       return NextResponse.json(
         {
           success: false,
-          error: isStudent
-            ? "placementId and answers are required"
-            : "placementId, studentId, and answers are required",
+          error: "placementId, studentId, and answers are required",
         },
         { status: 400 }
       );
@@ -423,123 +427,110 @@ export async function POST(
     // Determine centreId for the attempt record
     const centreId = placement.centreId;
 
-    // ---------------------------------------------------------------------------
-    // Create the initial attempt record
-    // ---------------------------------------------------------------------------
-    let attempt = await prisma.agePromotionAttempt.create({
-      data: {
-        studentId,
-        placementId,
-        promotionTestId,
-        answers,
-        outcome: "PENDING",
-        startedAt: new Date(),
-        submittedAt: new Date(),
-        centreId,
-      },
-    });
+    // Grade first (pure), so the attempt is written once, inside the transaction below (C-L2: no PENDING orphan).
+    type Outcome = "PENDING" | "PROMOTED" | "LEVEL_SKIPPED" | "FAILED";
+    let outcome: Outcome = "PENDING";
+    let graded: { score: number; percentageScore: number; gradedAnswers: GradedAnswer[] } | null = null;
+    let nextAge: { id: string; ageYear: number; ageMonth: number; displayLabel: string } | null = null;
 
-    // ---------------------------------------------------------------------------
-    // Auto-grading (if test.isAutoGraded)
-    // ---------------------------------------------------------------------------
     if (test.isAutoGraded) {
-      const questions = test.questions as TestQuestion[];
-      const { score, percentageScore, gradedAnswers } = autoGrade(
-        questions,
-        answers,
-        test.totalMarks
-      );
-
-      // Determine outcome
-      let outcome: "PROMOTED" | "LEVEL_SKIPPED" | "FAILED" | "BORDERLINE";
-
-      if (percentageScore >= test.excellenceScore) {
-        outcome = "LEVEL_SKIPPED";
-      } else if (percentageScore >= test.passingScore) {
-        outcome = "PROMOTED";
-      } else {
-        outcome = "FAILED";
-      }
-
-      // Determine the next age level if promoted
-      let nextAge: { id: string; ageYear: number; ageMonth: number; displayLabel: string } | null =
-        null;
-
+      graded = autoGrade(test.questions as TestQuestion[], answers, test.totalMarks);
+      outcome =
+        graded.percentageScore >= test.excellenceScore ? "LEVEL_SKIPPED"
+        : graded.percentageScore >= test.passingScore ? "PROMOTED"
+        : "FAILED";
       if (outcome === "PROMOTED" || outcome === "LEVEL_SKIPPED") {
-        const monthsAhead = outcome === "LEVEL_SKIPPED" ? 2 : 1;
         nextAge = await findNextAssessmentAge(
           placement.currentAge.ageYear,
           placement.currentAge.ageMonth,
-          monthsAhead
+          outcome === "LEVEL_SKIPPED" ? 2 : 1
         );
       }
+    }
 
-      // Run all state updates in a transaction
-      const updated = await prisma.$transaction(async (tx) => {
-        // Update the attempt with grading results
-        const gradedAttempt = await tx.agePromotionAttempt.update({
-          where: { id: attempt.id },
-          data: {
-            answers: gradedAnswers,
-            score,
-            percentageScore,
-            outcome,
+    const attempt = await prisma.$transaction(async (tx) => {
+      // Lock the placement row while it is still ready at this level: a concurrent submit waits here, then sees
+      // this one's attempt (cooldown or waiting) or finds the placement already promoted.
+      const locked = await tx.studentAgeAssessment.updateMany({
+        where: { id: placementId, readyForPromotion: true, currentAgeId: placement.currentAgeId },
+        data: { readyForPromotion: true },
+      });
+      if (locked.count !== 1) throw new AlreadyPromotedError();
+
+      const prior = await tx.agePromotionAttempt.findMany({
+        where: { placementId, outcome: { in: ["PENDING", "FAILED"] }, promotionTest: { assessmentAgeId: placement.currentAgeId } },
+        select: { outcome: true, gradedAt: true, submittedAt: true },
+      });
+      const block = retryBlock(prior, new Date());
+      if (block) throw new RetryBlockedError(block.error);
+
+      const now = new Date();
+      const created = await tx.agePromotionAttempt.create({
+        data: {
+          studentId,
+          placementId,
+          promotionTestId,
+          answers: graded ? graded.gradedAnswers : answers,
+          outcome,
+          startedAt: now,
+          submittedAt: now,
+          centreId,
+          ...(graded && {
+            score: graded.score,
+            percentageScore: graded.percentageScore,
             promotedToAgeId: nextAge?.id ?? null,
-            gradedAt: new Date(),
+            gradedAt: now,
+          }),
+        },
+      });
+
+      if ((outcome === "PROMOTED" || outcome === "LEVEL_SKIPPED") && nextAge && graded) {
+        // Still under the row lock taken above, so this matches the same row.
+        const advanced = await tx.studentAgeAssessment.updateMany({
+          where: { id: placementId, readyForPromotion: true, currentAgeId: placement.currentAgeId },
+          data: {
+            currentAgeId: nextAge.id,
+            currentLessonNumber: 1,
+            lessonsCompleted: 0,
+            readyForPromotion: false,
+            status: "ACTIVE",
+            placedAt: now,
+            placedById: user.id,
+          },
+        });
+        if (advanced.count !== 1) throw new AlreadyPromotedError();
+
+        // Record the promotion in the audit history
+        await tx.ageAssessmentHistory.create({
+          data: {
+            studentId,
+            placementId,
+            subject: placement.subject,
+            fromAgeId: placement.currentAge.id,
+            toAgeId: nextAge.id,
+            changeType: outcome === "LEVEL_SKIPPED" ? "LEVEL_SKIPPED" : "PROMOTED",
+            reason: `Auto-graded promotion test. Score: ${graded.percentageScore}%`,
+            testScore: graded.score,
+            changedById: user.id,
+            centreId,
           },
         });
 
-        if ((outcome === "PROMOTED" || outcome === "LEVEL_SKIPPED") && nextAge) {
-          // Advance the placement only if it is still ready at the same level:
-          // a concurrent submission that already promoted makes this a no-op and rolls back.
-          const advanced = await tx.studentAgeAssessment.updateMany({
-            where: { id: placementId, readyForPromotion: true, currentAgeId: placement.currentAgeId },
-            data: {
-              currentAgeId: nextAge.id,
-              currentLessonNumber: 1,
-              lessonsCompleted: 0,
-              readyForPromotion: false,
-              status: "ACTIVE",
-              placedAt: new Date(),
-              placedById: user.id,
-            },
-          });
-          if (advanced.count !== 1) throw new AlreadyPromotedError();
+        // Award XP to the student (creates the profile if missing; idempotent per attempt)
+        await awardXP(
+          studentId,
+          promotionXp(outcome),
+          outcome === "LEVEL_SKIPPED"
+            ? `Level skipped! Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`
+            : `Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`,
+          "PROMOTION_PASSED",
+          tx,
+          created.id
+        );
+      }
 
-          // Record the promotion in the audit history
-          await tx.ageAssessmentHistory.create({
-            data: {
-              studentId,
-              placementId,
-              subject: placement.subject,
-              fromAgeId: placement.currentAge.id,
-              toAgeId: nextAge.id,
-              changeType: outcome === "LEVEL_SKIPPED" ? "LEVEL_SKIPPED" : "PROMOTED",
-              reason: `Auto-graded promotion test. Score: ${percentageScore}%`,
-              testScore: score,
-              changedById: user.id,
-              centreId,
-            },
-          });
-
-          // Award XP to the student (creates the profile if missing; idempotent per attempt)
-          await awardXP(
-            studentId,
-            promotionXp(outcome),
-            outcome === "LEVEL_SKIPPED"
-              ? `Level skipped! Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`
-              : `Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`,
-            "PROMOTION_PASSED",
-            tx,
-            gradedAttempt.id
-          );
-        }
-
-        return gradedAttempt;
-      });
-
-      attempt = updated;
-    }
+      return created;
+    });
 
     await auditCreate(
       user.id, user.name ?? "", user.role as Role, "AgePromotionAttempt", attempt.id,
@@ -549,21 +540,13 @@ export async function POST(
     );
 
     // ── Notify student of promotion outcome ─────────────────────────────────
-    if (attempt.outcome === "PROMOTED" || attempt.outcome === "LEVEL_SKIPPED") {
+    // From the level the student was on (not the placement's first level) to the one they moved to.
+    if ((attempt.outcome === "PROMOTED" || attempt.outcome === "LEVEL_SKIPPED") && nextAge) {
       try {
-        // Fetch placement for fromLevel/toLevel info
-        const promotionPlacement = await prisma.studentAgeAssessment.findUnique({
-          where: { id: attempt.placementId },
-          select: {
-            subject: true,
-            currentAge: { select: { displayLabel: true } },
-            initialAge: { select: { displayLabel: true } },
-          },
-        });
         await notify('ASSESSMENT_PROMOTED', attempt.studentId, {
-          subject:   promotionPlacement?.subject ?? "",
-          fromLevel: attempt.outcome === "LEVEL_SKIPPED" ? "previous level" : (promotionPlacement?.initialAge?.displayLabel ?? "previous level"),
-          toLevel:   promotionPlacement?.currentAge?.displayLabel ?? "new level",
+          subject:   placement.subject,
+          fromLevel: placement.currentAge.displayLabel,
+          toLevel:   nextAge.displayLabel,
         });
       } catch {
         /* non-critical — swallow notification errors */
@@ -602,7 +585,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });
     }
     return NextResponse.json(
-      { success: true, data: isStaff ? fullAttempt : stripAnswerKey(fullAttempt) },
+      { success: true, data: fullAttempt },
       { status: 201 }
     );
   } catch (error) {
@@ -611,6 +594,9 @@ export async function POST(
         { success: false, error: "This placement was already promoted" },
         { status: 409 }
       );
+    }
+    if (error instanceof RetryBlockedError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 409 });
     }
     console.error("Error submitting promotion test attempt:", error);
     return NextResponse.json(
@@ -621,12 +607,4 @@ export async function POST(
 }
 
 class AlreadyPromotedError extends Error {}
-
-/** Removes correctAnswer from each graded answer so non-staff never see the key. */
-function stripAnswerKey<T extends { answers: unknown }>(attempt: T): T {
-  if (!Array.isArray(attempt.answers)) return attempt;
-  return {
-    ...attempt,
-    answers: (attempt.answers as Record<string, unknown>[]).map(({ correctAnswer: _ca, ...rest }) => rest),
-  };
-}
+class RetryBlockedError extends Error {}

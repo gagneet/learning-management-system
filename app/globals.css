@@ -63,9 +63,18 @@ body {
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
-/* Focus: a 3 px ring in the role colour at 40 % with a 2 px offset. Never remove focus outlines. */
+/* Focus (AUD-wcag-1): a solid 3 px ring with a 2 px offset, ≥ 3:1 against the page in every theme
+   (tests/api/focus-visible.test.ts). Role ink on light grounds; the role pill on dark ones: Dark theme, and the
+   teen sidebar (.focus-light). .focus-ring draws it on a wrapper whose input has none. Never remove focus outlines. */
 :root { --role: #0E7C86; --role-pill: #E1F2F1; --role-ink: #0E6E78; }
-:focus-visible { outline: 3px solid color-mix(in srgb, var(--role) 40%, transparent); outline-offset: 2px; }
+:focus-visible, .focus-ring:focus-within { outline: 3px solid var(--role-ink); outline-offset: 2px; }
+html.dark :focus-visible, html.dark .focus-ring:focus-within, .focus-light :focus-visible, .focus-light:focus-visible { outline-color: var(--role-pill); }
+
+/* Focus not hidden under a sticky bar (2.4.11): staff and teen top bar 64 px; parent and 9–13 headers up to 128 px
+   with the trail row; the 5–8 rail sits at the bottom on a phone (75 px). */
+html { scroll-padding-top: 5rem; }
+html:has([data-shell="parent"]), html:has([data-shell="middle"]) { scroll-padding-top: 8.5rem; }
+html:has([data-shell="young"]) { scroll-padding-bottom: 5.5rem; }
 
 @layer utilities {
   .text-balance {

@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth";
 import { roleHome } from "@/lib/navigation";
 import { PageBody } from "@/components/templates/PageBody";
 
-const button = "inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 text-base font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400";
+const button = "inline-flex min-h-11 items-center justify-center rounded-[10px] px-4 text-base font-semibold";
 const primary = `${button} bg-[var(--role-ink,#1C2430)] text-white hover:brightness-110 dark:bg-white dark:text-ink`;
 const secondary = `${button} border border-line-hover bg-white text-ink hover:border-ink-3 dark:border-gray-600 dark:bg-gray-800 dark:text-white`;
 

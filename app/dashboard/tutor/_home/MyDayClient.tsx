@@ -1,5 +1,6 @@
 "use client";
-// @featuretrace:tutor-my-day — Keeps My Day live: re-reads the day every 60 s and loads the lesson marking queue.
+// @featuretrace:tutor-my-day — Keeps My Day live: re-reads the day every 60 s (not while the tab is hidden) and loads the lesson marking queue.
+// @featuretrace:visible-polls — AUD-performance-3: the 60 s re-read goes through everyVisible.
 // Layer: frontend
 // Data flow: initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView
 // Related: app/dashboard/tutor/_home/MyDayView.tsx
@@ -9,6 +10,7 @@ import { useEffect, useState } from "react";
 import type { getTutorMyDayData } from "@/lib/academic/tutor-actions";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MyDayView, type SubmittedLesson } from "./MyDayView";
+import { everyVisible } from "@/lib/visible-interval";
 
 /** Dates arrive as Date from the server render and as ISO strings from the 60 s refresh; the view reads both. */
 type MyDayData = Awaited<ReturnType<typeof getTutorMyDayData>>;
@@ -37,7 +39,7 @@ export function MyDayClient({ initialData, tutorName, renderedAt }: MyDayClientP
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(async () => {
+    return everyVisible(async () => {
       try {
         const res = await fetch("/api/academic/tutor/my-day");
         if (res.ok) setData((await res.json()) as MyDayData);
@@ -46,7 +48,6 @@ export function MyDayClient({ initialData, tutorName, renderedAt }: MyDayClientP
       }
       setNow(new Date());
     }, REFRESH_MS);
-    return () => clearInterval(interval);
   }, []);
 
   if (!data) {

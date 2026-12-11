@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center` |
-| Test files | `tests/api/gamification-settings.test.ts` |
+| Test files | `tests/api/gamification-settings.test.ts`, `tests/api/level-test-integrity.test.ts` |
 | Files in chain | 14 |
 
 ---
@@ -58,7 +58,25 @@
 
 ---
 
-**Step 4** — `app/api/academic/homework/[id]/route.ts`
+**Step 4** — `app/api/gamification/award-badge/route.ts`
+
+> Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
+
+**Related files:**
+- `lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx`
+
+---
+
+**Step 5** — `app/api/gamification/award-xp/route.ts`
+
+> Staff manual XP award (TUTOR_RECOGNITION), audited.
+
+**Related files:**
+- `lib/gamification-utils.ts`
+
+---
+
+**Step 6** — `app/api/v1/homework/[id]/route.ts`
 
 > Homework grading pays XP via awardXP (idempotent per homework).
 
@@ -70,30 +88,15 @@
 
 ---
 
-**Step 5** — `app/api/gamification/award-badge/route.ts`
-
-> Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
-
-**Related files:**
-- `lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx`
-
----
-
-**Step 6** — `app/api/gamification/award-xp/route.ts`
-
-> Staff manual XP award (TUTOR_RECOGNITION), audited.
-
-**Related files:**
-- `lib/gamification-utils.ts`
-
----
-
 **Step 7** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
 
 > Promotion test pays XP via awardXP (idempotent per attempt).
 
+**Data flow:** tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)
+
 **Related files:**
 - `lib/gamification-utils.ts`
+- `lib/academic/promotion-attempt.ts`
 
 ---
 

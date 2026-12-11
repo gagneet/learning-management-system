@@ -23,22 +23,6 @@
       "line_no": 1
     },
     {
-      "file": "app/api/academic/homework/[id]/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
-      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
-      "related": [
-        "lib/gamification-utils.ts",
-        "lib/marking/ownership-db.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
       "file": "app/api/gamification/award-badge/route.ts",
       "tag": "gamification",
       "layer": "router",
@@ -69,18 +53,37 @@
       "line_no": 1
     },
     {
-      "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "file": "app/api/v1/homework/[id]/route.ts",
       "tag": "gamification",
       "layer": "router",
-      "description": "Promotion test pays XP via awardXP (idempotent per attempt).",
-      "data_flow": "",
+      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
+      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
       "related": [
-        "lib/gamification-utils.ts"
+        "lib/gamification-utils.ts",
+        "lib/marking/ownership-db.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Promotion test pays XP via awardXP (idempotent per attempt).",
+      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)",
+      "related": [
+        "lib/gamification-utils.ts",
+        "lib/academic/promotion-attempt.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -241,42 +244,6 @@
       "label": ""
     },
     {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "PATCH /api/v1/homework/[id]",
-      "type": "data_flow",
-      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "markBlock",
-      "type": "data_flow",
-      "label": "PATCH /api/v1/homework/[id] → markBlock"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "HomeworkAssignment GRADED",
-      "type": "data_flow",
-      "label": "markBlock → HomeworkAssignment GRADED"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "releaseClaim (centre-scoped)",
-      "type": "data_flow",
-      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/academic/homework/[id]/route.ts",
-      "to": "lib/marking/ownership-db.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
       "from": "app/api/gamification/award-badge/route.ts",
       "to": "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx",
       "type": "related",
@@ -289,8 +256,62 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "PATCH /api/v1/homework/[id]",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "markBlock",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/homework/[id] → markBlock"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "HomeworkAssignment GRADED",
+      "type": "data_flow",
+      "label": "markBlock → HomeworkAssignment GRADED"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "releaseClaim (centre-scoped)",
+      "type": "data_flow",
+      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET",
+      "type": "data_flow",
+      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "publicAttempt for non-staff (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)"
+    },
+    {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "lib/academic/promotion-attempt.ts",
       "type": "related",
       "label": ""
     },

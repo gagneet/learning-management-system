@@ -87,7 +87,7 @@ export default function ConsentSettings({ students, timeZone }: { students: Chil
                   aria-label={`${CONSENT_TEXT[kind].title} for ${c.name}`}
                   disabled={busy !== null}
                   onClick={() => set(c.id, kind, !on)}
-                  className="inline-flex min-h-11 items-center gap-3 rounded-full px-1 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--role,#0E7C86)] disabled:opacity-60 dark:text-white"
+                  className="inline-flex min-h-11 items-center gap-3 rounded-full px-1 text-sm font-semibold text-ink disabled:opacity-60 dark:text-white"
                 >
                   <span
                     aria-hidden="true"

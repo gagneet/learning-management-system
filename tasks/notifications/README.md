@@ -67,7 +67,7 @@ Sessions `?gone=1`).
 | `ASSESSMENT_READY_FOR_PROMOTION` | Actionable | Not settled yet (could settle when the promotion test is set or sat) | Follow-up |
 | `ASSESSMENT_LESSON_SUBMITTED` | Actionable | Not settled yet (could settle when the lesson is marked) | Follow-up |
 | `ABSENCE_REPORTED`, `ABSENCE_WITHDRAWN`, `ATTENDANCE_NOTICE` | Informational | — | |
-| `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED` | Informational | — | |
+| `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED`, `HOMEWORK_ASSIGNED` | Informational | — | |
 | `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
 | `REDEMPTION_DECIDED`, `CHILD_REDEMPTION_DECIDED` | Informational | — | |
 

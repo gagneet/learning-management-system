@@ -1,0 +1,183 @@
+{
+  "tag": "level-test-integrity",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "tag": "level-test-integrity",
+      "layer": "router",
+      "description": "Staff record a Level Test; one attempt at a time, cooldown after a fail; families never see per-question marking.",
+      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "app/api/v1/promotion-tests/[id]/route.ts",
+      "tag": "level-test-integrity",
+      "layer": "router",
+      "description": "Families never see a Level Test's answer key or per-question marking.",
+      "data_flow": "GET test → publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-placements/[id]/route.ts",
+      "tag": "level-test-integrity",
+      "layer": "router",
+      "description": "Families never see a Level Test's answer key or per-question marking.",
+      "data_flow": "GET placement → promotionAttempts through publicAttempt for students and parents (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/academic/promotion-attempt.ts",
+      "tag": "level-test-integrity",
+      "layer": "domain",
+      "description": "Level Test attempts: one at a time, a cooldown after a fail, and no per-question right/wrong for students or parents.",
+      "data_flow": "prior attempts of the placement at its level → retryBlock (409 or null); stored attempt → publicAttempt for non-staff (centre-scoped)",
+      "related": [
+        "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+        "app/api/v1/student-placements/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/level-test-integrity.test.ts",
+      "tag": "level-test-integrity",
+      "layer": "test",
+      "description": "Level Test attempts: staff submit only, no per-question right/wrong for families, one attempt at a time, cooldown after a fail.",
+      "data_flow": "mocked prisma → POST/GET /api/v1/promotion-tests/[id]/attempts, GET /api/v1/promotion-tests/[id] (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts",
+        "app/api/v1/promotion-tests/[id]/attempts/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET",
+      "type": "data_flow",
+      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "publicAttempt for non-staff (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/route.ts",
+      "to": "publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET test → publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/route.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/route.ts",
+      "to": "promotionAttempts through publicAttempt for students and parents (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET placement → promotionAttempts through publicAttempt for students and parents (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/route.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-attempt.ts",
+      "to": "retryBlock (409 or null); stored attempt",
+      "type": "data_flow",
+      "label": "prior attempts of the placement at its level → retryBlock (409 or null); stored attempt"
+    },
+    {
+      "from": "lib/academic/promotion-attempt.ts",
+      "to": "publicAttempt for non-staff (centre-scoped)",
+      "type": "data_flow",
+      "label": "retryBlock (409 or null); stored attempt → publicAttempt for non-staff (centre-scoped)"
+    },
+    {
+      "from": "lib/academic/promotion-attempt.ts",
+      "to": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-attempt.ts",
+      "to": "app/api/v1/student-placements/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/level-test-integrity.test.ts",
+      "to": "POST/GET /api/v1/promotion-tests/[id]/attempts, GET /api/v1/promotion-tests/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "mocked prisma → POST/GET /api/v1/promotion-tests/[id]/attempts, GET /api/v1/promotion-tests/[id] (centre-scoped)"
+    },
+    {
+      "from": "tests/api/level-test-integrity.test.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/level-test-integrity.test.ts",
+      "to": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

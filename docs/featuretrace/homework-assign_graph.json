@@ -1,0 +1,257 @@
+{
+  "tag": "homework-assign",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/v1/homework/route.ts",
+      "tag": "homework-assign",
+      "layer": "router",
+      "description": "AUD-ui-1: set homework for the tutor's students (ordered exercises, due day in the centre's zone), audited, students told once.",
+      "data_flow": "AssignHomeworkForm → POST /api/v1/homework → homeworkFields → tutorStudentWhere + usableExerciseWhere → HomeworkAssignment + HomeworkExercise → auditCreate → notifyAll (centre-scoped)",
+      "related": [
+        "lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/homework-assign.test.ts"
+      ],
+      "line_no": 6
+    },
+    {
+      "file": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "tag": "homework-assign",
+      "layer": "frontend",
+      "description": "AUD-ui-1: the assign form: tick students (or a whole group), add exercises in order, due day, note; one POST.",
+      "data_flow": "props (server, centre-scoped) → state → POST /api/v1/homework → FormMessage (done or the route's error)",
+      "related": [
+        "app/dashboard/tutor/homework/new/page.tsx, app/api/v1/homework/route.ts, lib/homework.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/homework/new/page.tsx",
+      "tag": "homework-assign",
+      "layer": "frontend",
+      "description": "AUD-ui-1: Assign homework (template F): the tutor's students, their groups this fortnight, the exercises the centre may use.",
+      "data_flow": "auth → tutorStudentWhere + Session (own, ±7 days) + usableExerciseWhere (active) → AssignHomeworkForm (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx, app/api/v1/homework/route.ts, lib/homework.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/homework/page.tsx",
+      "tag": "homework-assign",
+      "layer": "frontend",
+      "description": "AUD-ui-1: Homework (template B): the homework this tutor set; search, status filter, pages; handed-in rows open the marking detail.",
+      "data_flow": "searchParams → parseListParams(TUTOR_HOMEWORK_SPEC) → tutorHomeworkWhere (own, centre-scoped) → table → /dashboard/tutor/homework/[id]",
+      "related": [
+        "lib/list-specs.ts, app/dashboard/tutor/homework/new/page.tsx, app/dashboard/tutor/homework/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/homework.ts",
+      "tag": "homework-assign",
+      "layer": "domain",
+      "description": "AUD-ui-1: the assign-homework request (students, ordered exercises, due day, note) and its due time.",
+      "data_flow": "POST /api/v1/homework body → homeworkFields (todayKey in the centre's zone) → homeworkDueAt → HomeworkAssignment.dueDate (centre-scoped)",
+      "related": [
+        "app/api/v1/homework/route.ts",
+        "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/homework-assign.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/homework-assign.test.ts",
+      "tag": "homework-assign",
+      "layer": "test",
+      "description": "AUD-ui-1: a tutor sets homework (students, ordered exercises, due day in the centre's zone).",
+      "data_flow": "tests → homeworkFields · homeworkDueAt (pure) · POST /api/v1/homework (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "POST /api/v1/homework",
+      "type": "data_flow",
+      "label": "AssignHomeworkForm → POST /api/v1/homework"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "homeworkFields",
+      "type": "data_flow",
+      "label": "POST /api/v1/homework → homeworkFields"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "tutorStudentWhere + usableExerciseWhere",
+      "type": "data_flow",
+      "label": "homeworkFields → tutorStudentWhere + usableExerciseWhere"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "HomeworkAssignment + HomeworkExercise",
+      "type": "data_flow",
+      "label": "tutorStudentWhere + usableExerciseWhere → HomeworkAssignment + HomeworkExercise"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "auditCreate",
+      "type": "data_flow",
+      "label": "HomeworkAssignment + HomeworkExercise → auditCreate"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "notifyAll (centre-scoped)",
+      "type": "data_flow",
+      "label": "auditCreate → notifyAll (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/homework/route.ts",
+      "to": "lib/homework.ts, app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "to": "state",
+      "type": "data_flow",
+      "label": "props (server, centre-scoped) → state"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "to": "POST /api/v1/homework",
+      "type": "data_flow",
+      "label": "state → POST /api/v1/homework"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "to": "FormMessage (done or the route's error)",
+      "type": "data_flow",
+      "label": "POST /api/v1/homework → FormMessage (done or the route's error)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "to": "app/dashboard/tutor/homework/new/page.tsx, app/api/v1/homework/route.ts, lib/homework.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/page.tsx",
+      "to": "tutorStudentWhere + Session (own, ±7 days) + usableExerciseWhere (active)",
+      "type": "data_flow",
+      "label": "auth → tutorStudentWhere + Session (own, ±7 days) + usableExerciseWhere (active)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/page.tsx",
+      "to": "AssignHomeworkForm (centre-scoped)",
+      "type": "data_flow",
+      "label": "tutorStudentWhere + Session (own, ±7 days) + usableExerciseWhere (active) → AssignHomeworkForm (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/new/page.tsx",
+      "to": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx, app/api/v1/homework/route.ts, lib/homework.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/homework/page.tsx",
+      "to": "parseListParams(TUTOR_HOMEWORK_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(TUTOR_HOMEWORK_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/page.tsx",
+      "to": "tutorHomeworkWhere (own, centre-scoped)",
+      "type": "data_flow",
+      "label": "parseListParams(TUTOR_HOMEWORK_SPEC) → tutorHomeworkWhere (own, centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "tutorHomeworkWhere (own, centre-scoped) → table"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/page.tsx",
+      "to": "/dashboard/tutor/homework/[id]",
+      "type": "data_flow",
+      "label": "table → /dashboard/tutor/homework/[id]"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/page.tsx",
+      "to": "lib/list-specs.ts, app/dashboard/tutor/homework/new/page.tsx, app/dashboard/tutor/homework/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/homework.ts",
+      "to": "homeworkFields (todayKey in the centre's zone)",
+      "type": "data_flow",
+      "label": "POST /api/v1/homework body → homeworkFields (todayKey in the centre's zone)"
+    },
+    {
+      "from": "lib/homework.ts",
+      "to": "homeworkDueAt",
+      "type": "data_flow",
+      "label": "homeworkFields (todayKey in the centre's zone) → homeworkDueAt"
+    },
+    {
+      "from": "lib/homework.ts",
+      "to": "HomeworkAssignment.dueDate (centre-scoped)",
+      "type": "data_flow",
+      "label": "homeworkDueAt → HomeworkAssignment.dueDate (centre-scoped)"
+    },
+    {
+      "from": "lib/homework.ts",
+      "to": "app/api/v1/homework/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/homework.ts",
+      "to": "app/dashboard/tutor/homework/new/AssignHomeworkForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/homework-assign.test.ts",
+      "to": "homeworkFields · homeworkDueAt (pure) · POST /api/v1/homework (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → homeworkFields · homeworkDueAt (pure) · POST /api/v1/homework (centre-scoped)"
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

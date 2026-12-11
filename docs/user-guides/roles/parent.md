@@ -27,8 +27,11 @@ Things to know about the link:
   address has an account, we've emailed a link to set a new password. It works once, for 30 minutes." The email's link opens
   the same **New password** page. Setting a new password signs you out on your other devices within 5 minutes. You can ask
   for a link 3 times an hour.
-- If the sign-in page says "Forgot your password? Ask your centre for a new sign-in link.", the site doesn't send email yet:
-  ask the centre to send you a new link, then choose a new password the same way.
+- If the sign-in page says "Forgot your password? Ask your centre for a new sign-in link.", the site doesn't send email yet.
+  If you never set a password, the centre can send you a new invitation link. Once you have set one, the centre can only
+  email you a new link, so they can't send one until the site sends email. The platform's super admin can create a
+  reset link for you; you then see a notice, **Password reset issued**. Your password keeps working until the link is used.
+- Once you have your own password, the centre can't change your email address.
 - Already signed in? The sign-in page says "You're signed in as {your name}." with **Go to dashboard** and **Sign out**.
   To sign in as someone else, press **Sign out** first.
 - On the public pages (home, features, contact) the top bar shows **Go to dashboard** and your account menu instead of

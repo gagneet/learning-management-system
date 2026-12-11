@@ -39,6 +39,7 @@ import {
   Timer,
   Map as MapIcon,
   Gift,
+  NotebookPen,
 } from "lucide-react";
 import { Role } from "@prisma/client";
 import { ActionCard } from "../ActionCardsSection";
@@ -166,6 +167,13 @@ export function getActionCardsForRole(
           badge: context.markingQueueCount
             ? `${context.markingQueueCount} pending`
             : undefined,
+        },
+        {
+          // AUD-ui-1: set homework; handed-in work opens for marking
+          title: "Homework",
+          description: "Set homework and see who has handed it in",
+          icon: createElement(NotebookPen, { className: "w-6 h-6" }),
+          href: "/dashboard/tutor/homework",
         },
         {
           title: "Help Requests",
