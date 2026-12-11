@@ -26,7 +26,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P0 | AUD-security-5 | No removing a student or editing times/title once a session has ended (B-M2, B-M4, B-L9): removal deletes outcomes, notes and the released report | security B | Todo |
 | P0 | AUD-security-6 | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | Todo |
 | P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | In review: PR #223 |
-| P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | Todo |
+| P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | In review: PR #229 (on AUD-wcag-1) |
 | P1 | AUD-performance-1 | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Todo |
 | P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |

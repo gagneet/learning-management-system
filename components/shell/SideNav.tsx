@@ -2,9 +2,12 @@
 // @featuretrace:app-shell — 232 px sidebar (staff; dark for students 14+): logo, role · centre, the role's destinations, account.
 // Layer: frontend
 // Data flow: ShellUser → shellNavItems (role nav + live session + D5 money) + crumbsFor (active item) → links; ShellUI.navOpen → phone drawer
+// Phone / 200 % zoom drawer (AUD-wcag-3): a native <dialog> opened with showModal(): focus moves in, the page behind is inert,
+// Escape or the backdrop closes it, and focus returns to "Open menu".
 // Related: components/dashboard/config/dashboardActions.ts
 //          components/shell/AccountMenu.tsx
 //          components/shell/ShellUI.tsx
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
@@ -75,6 +78,12 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
   const { crumbs } = useTrail(user.role);
   const current = activeHref(items, crumbs.map((c) => c.href));
   const { navOpen, setNavOpen } = useShellUI();
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = drawer.current;
+    if (navOpen && d && !d.open) d.showModal();
+    if (!navOpen && d?.open) d.close();
+  }, [navOpen]);
   const showCentre = user.centreName && user.role !== "SUPER_ADMIN";
 
   const body = (
@@ -109,14 +118,15 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
       <aside aria-label="Sidebar" className={`sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col px-3 py-5 print:hidden lg:flex ${surface}`}>
         {body}
       </aside>
-      {navOpen && (
-        <div className="fixed inset-0 z-[60] flex lg:hidden print:hidden">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/30" onClick={() => setNavOpen(false)} />
-          <aside aria-label="Sidebar" className={`relative flex h-full w-[264px] max-w-[85vw] flex-col px-3 py-5 shadow-popover ${dark ? "bg-[#1A1F27]" : "bg-white dark:bg-gray-800"}`}>
-            {body}
-          </aside>
-        </div>
-      )}
+      <dialog
+        ref={drawer}
+        aria-label="Menu"
+        onClose={() => setNavOpen(false)}
+        onClick={(e) => e.target === e.currentTarget && setNavOpen(false)}
+        className={`m-0 h-dvh max-h-dvh w-[264px] max-w-[85vw] p-0 shadow-popover backdrop:bg-black/30 print:hidden ${dark ? "bg-[#1A1F27]" : "bg-white dark:bg-gray-800"}`}
+      >
+        {navOpen && <div className="flex h-full flex-col px-3 py-5">{body}</div>}
+      </dialog>
     </>
   );
 }
