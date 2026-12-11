@@ -4,7 +4,7 @@
 // Related: app/login/page.tsx, components/marketing/LoginAside.tsx, lib/navigation.ts (roleHome)
 import Link from "next/link";
 import { LoginAside } from "@/components/marketing/LoginAside";
-import { pillPrimary, pillSecondary } from "@/components/marketing/MarketingShell";
+import { pillPrimary, pillSecondary } from "@/components/marketing/styles";
 import { signOut } from "@/lib/auth";
 import { roleHome } from "@/lib/navigation";
 

@@ -50,4 +50,11 @@ describe("MarketingSession (WEB-9)", () => {
     expect(html).toContain("Book a demo");
     expect(html).not.toContain("Go to dashboard");
   });
+  it("edge: a database error still renders the page, signed out", async () => {
+    auth.mockResolvedValue(PARENT);
+    findUnique.mockRejectedValue(new Error("connection refused"));
+    const html = await serverHtml();
+    expect(html).toContain(">Sign In<");
+    expect(html).not.toContain("Go to dashboard");
+  });
 });
