@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-8 (M6): one help queue. **Help Requests** for centre leaders is the tutor's queue with the centre's
+  requests, the **Open now** and **Median time to acknowledge today** tiles and response times on each row. A request
+  opens in the queue with its timeline (same URLs). The selected request is checked with `canReadStudentRecord`.
+  Removed the unused `HelpRequestList` and the old detail page. No migration.
 - AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
   sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
   fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)

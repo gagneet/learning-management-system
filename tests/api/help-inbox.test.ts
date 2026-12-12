@@ -1,6 +1,6 @@
 // @featuretrace:help-inbox — URL list params (UX-2 subset) and the help inbox query: scope, filters, sort, response times.
 // Layer: test
-// Related: lib/list-params.ts, lib/help-inbox.ts, components/help/HelpRequestList.tsx
+// Related: lib/list-params.ts, lib/help-inbox.ts, components/help/HelpQueue.tsx
 import { listHref, parseListParams } from "@/lib/list-params";
 import { crumbsFor } from "@/lib/navigation";
 import { HELP_LIST_SPEC, formatDuration, helpInboxOrderBy, helpInboxWhere, median } from "@/lib/help-inbox";

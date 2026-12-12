@@ -1,7 +1,7 @@
 // @featuretrace:help-request — One source for help-request states: allowed transitions, who may take which step, timeline.
 // Layer: domain
 // Data flow: HelpRequest row + AuditEvent rows → helpActions / helpTimeline → detail page, console, PATCH route (centre-scoped)
-// Related: app/api/academic/help-requests/[id]/route.ts, components/help/HelpRequestDetailPage.tsx,
+// Related: app/api/academic/help-requests/[id]/route.ts, components/help/HelpQueue.tsx,
 //          components/help/HelpRequestActions.tsx, components/tutoring/TutorConsole.tsx
 // Tests: tests/api/help-requests.test.ts
 import type { HelpRequestStatus, Prisma } from "@prisma/client";

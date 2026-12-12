@@ -2,7 +2,7 @@
 // Layer: frontend
 // Data flow: auth() → HelpRequest (own, centre-scoped) + AuditEvent (UPDATE rows) → helpTimeline / helpActions → HelpRequestActions (Cancel)
 // Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx,
-//          components/help/HelpRequestDetailPage.tsx (the staff version of this page)
+//          components/help/HelpQueue.tsx (the staff version: the queue with the request selected)
 // Tests: tests/help-requests.spec.ts
 import { notFound, redirect } from "next/navigation";
 import { Check, Circle, Hand } from "lucide-react";

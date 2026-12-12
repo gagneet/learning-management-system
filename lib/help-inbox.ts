@@ -1,7 +1,7 @@
 // @featuretrace:help-inbox — The inbox query (scope, filters, sort) and response-time maths. Server-only (pulls in route-helpers).
 // Layer: domain
 // Data flow: ListParams → helpInboxWhere / helpInboxOrderBy → prisma.helpRequest (centre/tutor-scoped)
-// Related: lib/list-params.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx
+// Related: lib/list-params.ts, lib/help-requests.ts, components/help/HelpQueue.tsx
 // Tests: tests/api/help-inbox.test.ts
 import type { HelpRequestPriority, HelpRequestStatus, Prisma } from "@prisma/client";
 import { zonedTimeToUtc } from "@/lib/academic/route-helpers";
@@ -71,6 +71,12 @@ export function formatDuration(ms: number): string {
   const h = Math.floor(min / 60);
   if (h < 24) return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
   return h % 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${Math.floor(h / 24)} d`;
+}
+
+/** "Acknowledged in 10 min · Resolved in 1 h", with — for a step not reached (the leaders' queue rows). */
+export function responseTimes(r: { createdAt: Date; acknowledgedAt: Date | null; resolvedAt: Date | null }): string {
+  const after = (d: Date | null) => (d ? `in ${formatDuration(d.getTime() - r.createdAt.getTime())}` : "—");
+  return `Acknowledged ${after(r.acknowledgedAt)} · Resolved ${after(r.resolvedAt)}`;
 }
 
 export function median(xs: number[]): number | null {

@@ -1,7 +1,7 @@
 // @featuretrace:ui-card — One card primitive: static Card, LinkCard (stretched title link + secondary actions), StatTile.
 // Layer: frontend
 // Data flow: props → <article> with one primary <a> (title) stretched over the card; actions layered above it (global)
-// Related: components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/_home/MyDayClient.tsx
+// Related: components/dashboard/ActionCardsSection.tsx, components/help/HelpQueue.tsx, app/dashboard/tutor/_home/MyDayClient.tsx
 // Tests: tests/api/card.test.tsx
 //
 // Pattern: Heydon Pickering / Adrian Roselli "block links" and Chrome's card guidance — the title is the only

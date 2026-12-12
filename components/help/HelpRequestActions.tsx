@@ -2,7 +2,7 @@
 // @featuretrace:help-request — One-tap steps for a help request (staff: On my way / Helping now / Helped + reply; student: Cancel).
 // Layer: frontend
 // Data flow: buttons from helpActions() → PATCH /api/academic/help-requests/[id] → router.refresh (centre-scoped)
-// Related: lib/help-requests.ts, components/help/HelpRequestDetailPage.tsx, components/tutoring/TutorConsole.tsx
+// Related: lib/help-requests.ts, components/help/HelpQueue.tsx, components/tutoring/TutorConsole.tsx
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { HelpRequestStatus } from "@prisma/client";
