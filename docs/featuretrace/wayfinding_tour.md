@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/dashboard-loading.test.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
-| Files in chain | 23 |
+| Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
+| Files in chain | 22 |
 
 ---
 
@@ -18,18 +18,7 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `app/dashboard/loading.tsx`
-
-> AUD-performance-8 (P-M8): a light placeholder while a dashboard page renders on the server.
-
-**Data flow:** navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell) → the page (global)
-
-**Related files:**
-- `app/dashboard/layout.tsx, app/dashboard/error.tsx`
-
----
-
-**Step 2** — `app/login/SignedIn.tsx`
+**Step 1** — `app/login/SignedIn.tsx`
 
 > WEB-9: /login for someone already signed in: who they are, the way to their dashboard, and Sign out. No form.
 
@@ -40,7 +29,7 @@
 
 ---
 
-**Step 3** — `components/Footer.tsx`
+**Step 2** — `components/Footer.tsx`
 
 > Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.
 
@@ -53,7 +42,7 @@
 
 ---
 
-**Step 4** — `components/Header.tsx`
+**Step 3** — `components/Header.tsx`
 
 > Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 
@@ -66,7 +55,7 @@
 
 ---
 
-**Step 5** — `components/dashboard/config/dashboardActions.ts`
+**Step 4** — `components/dashboard/config/dashboardActions.ts`
 
 > Role action cards; getShortcutsForRole picks the header shortcuts from them (same titles).
 
@@ -77,7 +66,7 @@
 
 ---
 
-**Step 6** — `components/marketing/DashboardOr.tsx`
+**Step 5** — `components/marketing/DashboardOr.tsx`
 
 > WEB-9: a public-site call to action that becomes "Go to dashboard" for a signed-in visitor.
 
@@ -88,7 +77,7 @@
 
 ---
 
-**Step 7** — `components/marketing/MarketingSession.tsx`
+**Step 6** — `components/marketing/MarketingSession.tsx`
 
 > WEB-9: the public site renders the visitor's state on the server (no flash, works without JS).
 
@@ -99,7 +88,7 @@
 
 ---
 
-**Step 8** — `components/navigation/AppShell.tsx`
+**Step 7** — `components/navigation/AppShell.tsx`
 
 > Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.
 
@@ -118,7 +107,7 @@
 
 ---
 
-**Step 9** — `components/navigation/NavigationProvider.tsx`
+**Step 8** — `components/navigation/NavigationProvider.tsx`
 
 > Holds record names pages supply (<PageCrumb>) so the header trail can show them.
 
@@ -131,7 +120,7 @@
 
 ---
 
-**Step 10** — `components/navigation/PageCrumb.tsx`
+**Step 9** — `components/navigation/PageCrumb.tsx`
 
 > A page names its record in the header trail ("Ava Smith" instead of "Student").
 
@@ -143,7 +132,7 @@
 
 ---
 
-**Step 11** — `components/navigation/roleTint.ts`
+**Step 10** — `components/navigation/roleTint.ts`
 
 > One colour per role (bar, pill, ink), set once on the shell as CSS variables.
 
@@ -156,7 +145,7 @@
 
 ---
 
-**Step 12** — `components/shell/Breadcrumbs.tsx`
+**Step 11** — `components/shell/Breadcrumbs.tsx`
 
 > Back pill + breadcrumb trail in three sizes: full (staff, teen, parent), short (9–13), young (5–8: one big Back).
 
@@ -171,7 +160,7 @@
 
 ### 🔌 Router Layer
 
-**Step 13** — `app/admin/layout.tsx`
+**Step 12** — `app/admin/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -182,7 +171,7 @@
 
 ---
 
-**Step 14** — `app/courses/layout.tsx`
+**Step 13** — `app/courses/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -193,7 +182,7 @@
 
 ---
 
-**Step 15** — `app/dashboard/layout.tsx`
+**Step 14** — `app/dashboard/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -206,7 +195,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 16** — `lib/visitor-session.ts`
+**Step 15** — `lib/visitor-session.ts`
 
 > WEB-9: the session of a visitor to the public site, or null when signed out or deactivated.
 
@@ -219,7 +208,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 17** — `lib/navigation.ts`
+**Step 16** — `lib/navigation.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -234,18 +223,18 @@
 
 ### 🧪 Test Layer
 
-**Step 18** — `tests/api/dashboard-loading.test.ts`
+**Step 17** — `tests/api/dashboard-loading.test.ts`
 
-> AUD-performance-8 (P-M8): the dashboard's loading shell while a page renders on the server.
+> 2.12.0 release check: no loading shell above dashboard pages that redirect on the server.
 
-**Data flow:** app/dashboard/loading.tsx → static markup (global)
+**Data flow:** app/dashboard/**/loading.tsx (filesystem) (global)
 
 **Related files:**
-- `app/dashboard/loading.tsx`
+- `app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md`
 
 ---
 
-**Step 19** — `tests/api/marketing-session.test.ts`
+**Step 18** — `tests/api/marketing-session.test.ts`
 
 > WEB-9: the public header's server HTML already shows the visitor's state (no flash, works without JS).
 
@@ -256,7 +245,7 @@
 
 ---
 
-**Step 20** — `tests/api/navigation.test.ts`
+**Step 19** — `tests/api/navigation.test.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -268,7 +257,7 @@
 
 ---
 
-**Step 21** — `tests/api/signed-in-visitors.test.ts`
+**Step 20** — `tests/api/signed-in-visitors.test.ts`
 
 > WEB-9: signed-in visitors on the public site (header, account menu, /login, demo buttons).
 
@@ -279,7 +268,7 @@
 
 ---
 
-**Step 22** — `tests/dead-ends.spec.ts`
+**Step 21** — `tests/dead-ends.spec.ts`
 
 > UX-8: nothing on a dashboard links somewhere the role can't go.
 
@@ -290,7 +279,7 @@
 
 ---
 
-**Step 23** — `tests/navigation-wayfinding.spec.ts`
+**Step 22** — `tests/navigation-wayfinding.spec.ts`
 
 > Every signed-in page, every role: one header, a Home-first trail, a named back pill.
 

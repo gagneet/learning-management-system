@@ -120,7 +120,7 @@
 | `ui-primitives` | 7 | frontend, test | — | — |
 | `user-guides` | 13 | domain, frontend, router, test | — | — |
 | `visible-polls` | 6 | domain, frontend, service, test | — | — |
-| `wayfinding` | 23 | domain, frontend, router, service, test | — | — |
+| `wayfinding` | 22 | domain, frontend, router, service, test | — | — |
 | `wcag-audit` | 5 | test | — | — |
 | `young-band` | 5 | domain, frontend, test | — | — |
 

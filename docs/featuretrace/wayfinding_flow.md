@@ -7,7 +7,6 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_loading_tsx["loading.tsx<br/><small>AUD-performance-8 (P-M8): a light placeholder whil…</small>"]
         n_app_login_SignedIn_tsx["SignedIn.tsx<br/><small>WEB-9: /login for someone already signed in: who t…</small>"]
         n_components_Footer_tsx["Footer.tsx<br/><small>Footer: a slim strip inside the signed-in app (app…</small>"]
         n_components_Header_tsx["Header.tsx<br/><small>Public-site header: logo, site nav, Sign in + Book…</small>"]
@@ -40,7 +39,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
-        n_tests_api_dashboard_loading_test_ts["dashboard-loading.test.ts<br/><small>AUD-performance-8 (P-M8): the dashboard's loading …</small>"]
+        n_tests_api_dashboard_loading_test_ts["dashboard-loading.test.ts<br/><small>2.12.0 release check: no loading shell above dashb…</small>"]
         n_tests_api_marketing_session_test_ts["marketing-session.test.ts<br/><small>WEB-9: the public header's server HTML already sho…</small>"]
         n_tests_api_navigation_test_ts["navigation.test.ts<br/><small>Breadcrumb trail and back target for every page, d…</small>"]
         n_tests_api_signed_in_visitors_test_ts["signed-in-visitors.test.ts<br/><small>WEB-9: signed-in visitors on the public site (head…</small>"]
@@ -65,11 +64,6 @@ flowchart LR
     n_flow_n_app_dashboard_layout_tsx_0 --> n_flow_n_app_dashboard_layout_tsx_1
     n_flow_n_app_dashboard_layout_tsx_2["Header + Wayfinding + Footer (global)"]
     n_flow_n_app_dashboard_layout_tsx_1 --> n_flow_n_app_dashboard_layout_tsx_2
-    n_flow_n_app_dashboard_loading_tsx_0["navigation under app/dashboard"]
-    n_flow_n_app_dashboard_loading_tsx_1["this Suspense fallback (inside the dashboard layout's shell)"]
-    n_flow_n_app_dashboard_loading_tsx_0 --> n_flow_n_app_dashboard_loading_tsx_1
-    n_flow_n_app_dashboard_loading_tsx_2["the page (global)"]
-    n_flow_n_app_dashboard_loading_tsx_1 --> n_flow_n_app_dashboard_loading_tsx_2
     n_flow_n_app_login_SignedIn_tsx_0["app/login/page.tsx (visitorSession())"]
     n_flow_n_app_login_SignedIn_tsx_1["this notice"]
     n_flow_n_app_login_SignedIn_tsx_0 --> n_flow_n_app_login_SignedIn_tsx_1
@@ -140,8 +134,6 @@ flowchart LR
     n_flow_n_lib_visitor_session_ts_0 --> n_flow_n_lib_visitor_session_ts_1
     n_flow_n_lib_visitor_session_ts_2["session | null (global)"]
     n_flow_n_lib_visitor_session_ts_1 --> n_flow_n_lib_visitor_session_ts_2
-    n_flow_n_tests_api_dashboard_loading_test_ts_1["static markup (global)"]
-    n_app_dashboard_loading_tsx --> n_flow_n_tests_api_dashboard_loading_test_ts_1
     n_flow_n_tests_api_marketing_session_test_ts_0["auth() + User row"]
     n_flow_n_tests_api_marketing_session_test_ts_1["MarketingSession"]
     n_flow_n_tests_api_marketing_session_test_ts_0 --> n_flow_n_tests_api_marketing_session_test_ts_1
@@ -182,7 +174,6 @@ flowchart LR
     n_components_navigation_roleTint_ts -.- n_components_shell_Breadcrumbs_tsx
     n_components_shell_Breadcrumbs_tsx -.- n_lib_navigation_ts
     n_lib_navigation_ts -.- n_components_Header_tsx
-    n_tests_api_dashboard_loading_test_ts -.- n_app_dashboard_loading_tsx
     n_tests_api_navigation_test_ts -.- n_lib_navigation_ts
     n_tests_api_navigation_test_ts -.- n_components_shell_Breadcrumbs_tsx
     n_tests_navigation_wayfinding_spec_ts -.- n_lib_navigation_ts
@@ -190,7 +181,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_loading_tsx,n_app_login_SignedIn_tsx,n_components_Footer_tsx,n_components_Header_tsx,n_components_dashboard_config_dashboardActions_ts,n_components_marketing_DashboardOr_tsx,n_components_marketing_MarketingSession_tsx,n_components_navigation_AppShell_tsx,n_components_navigation_NavigationProvider_tsx,n_components_navigation_PageCrumb_tsx,n_components_navigation_roleTint_ts,n_components_shell_Breadcrumbs_tsx frontendClass
+    class n_app_login_SignedIn_tsx,n_components_Footer_tsx,n_components_Header_tsx,n_components_dashboard_config_dashboardActions_ts,n_components_marketing_DashboardOr_tsx,n_components_marketing_MarketingSession_tsx,n_components_navigation_AppShell_tsx,n_components_navigation_NavigationProvider_tsx,n_components_navigation_PageCrumb_tsx,n_components_navigation_roleTint_ts,n_components_shell_Breadcrumbs_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_admin_layout_tsx,n_app_courses_layout_tsx,n_app_dashboard_layout_tsx routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12

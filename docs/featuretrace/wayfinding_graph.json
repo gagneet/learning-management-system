@@ -1,7 +1,7 @@
 {
   "tag": "wayfinding",
   "generated_by": "repolens featuretrace map",
-  "node_count": 23,
+  "node_count": 22,
   "nodes": [
     {
       "file": "app/admin/layout.tsx",
@@ -46,23 +46,6 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/dashboard/loading.tsx",
-      "tag": "wayfinding",
-      "layer": "frontend",
-      "description": "AUD-performance-8 (P-M8): a light placeholder while a dashboard page renders on the server.",
-      "data_flow": "navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell) → the page (global)",
-      "related": [
-        "app/dashboard/layout.tsx, app/dashboard/error.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/dashboard-loading.test.ts"
-      ],
       "line_no": 1
     },
     {
@@ -291,10 +274,10 @@
       "file": "tests/api/dashboard-loading.test.ts",
       "tag": "wayfinding",
       "layer": "test",
-      "description": "AUD-performance-8 (P-M8): the dashboard's loading shell while a page renders on the server.",
-      "data_flow": "app/dashboard/loading.tsx → static markup (global)",
+      "description": "2.12.0 release check: no loading shell above dashboard pages that redirect on the server.",
+      "data_flow": "app/dashboard/**/loading.tsx (filesystem) (global)",
       "related": [
-        "app/dashboard/loading.tsx"
+        "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md"
       ],
       "toggle": null,
       "collections": [],
@@ -432,24 +415,6 @@
     {
       "from": "app/dashboard/layout.tsx",
       "to": "components/navigation/AppShell.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/dashboard/loading.tsx",
-      "to": "this Suspense fallback (inside the dashboard layout's shell)",
-      "type": "data_flow",
-      "label": "navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell)"
-    },
-    {
-      "from": "app/dashboard/loading.tsx",
-      "to": "the page (global)",
-      "type": "data_flow",
-      "label": "this Suspense fallback (inside the dashboard layout's shell) → the page (global)"
-    },
-    {
-      "from": "app/dashboard/loading.tsx",
-      "to": "app/dashboard/layout.tsx, app/dashboard/error.tsx",
       "type": "related",
       "label": ""
     },
@@ -833,13 +798,7 @@
     },
     {
       "from": "tests/api/dashboard-loading.test.ts",
-      "to": "static markup (global)",
-      "type": "data_flow",
-      "label": "app/dashboard/loading.tsx → static markup (global)"
-    },
-    {
-      "from": "tests/api/dashboard-loading.test.ts",
-      "to": "app/dashboard/loading.tsx",
+      "to": "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md",
       "type": "related",
       "label": ""
     },
