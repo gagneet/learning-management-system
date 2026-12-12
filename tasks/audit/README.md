@@ -52,7 +52,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-simplify-9](AUD-simplify-9.md) | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | In review: PR #262 |
 | P2 | [AUD-simplify-10](AUD-simplify-10.md) | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | In review: PR #267 |
 | P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
-| P3 | AUD-security-9 | Remaining validation and audit-log gaps (Lows) | security | Todo |
+| P3 | [AUD-security-9](AUD-security-9.md) | Remaining validation and audit-log gaps (Lows): fee plans, Origin check, help reads, presence, catch-up moves, absence provenance, links, audit IP/centre | security | In review: PR #273 |
 | P3 | [AUD-wcag-6](AUD-wcag-6.md) | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | In review: PR #270 |
 | P3 | AUD-wcag-7 | Widen `tests/a11y.spec.ts` (widths, roles, themes) | wcag | Todo |
 | P3 | [AUD-performance-7](AUD-performance-7.md) | Per-render memoisation (P-L4) | performance | In review: PR #268 |

@@ -1,6 +1,6 @@
 # AUD-security-9: remaining validation and audit-log gaps (security Lows)
 
-Status: In review: PR #TBD
+Status: In review: PR #273
 
 Findings: every Low in [reports/security.md](reports/security.md) parts A–C not owned by another slice. Each was checked
 against master after AUD-security-2..7, AUD-simplify-2 and AUD-simplify-7 had merged (2.11.0 + PR #266).
