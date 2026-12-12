@@ -3,6 +3,10 @@
 // Data flow: tests → app/api file tree (global)
 // Related: tasks/audit/AUD-simplify-2.md
 import { existsSync } from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(__dirname, "../..");
+const exists = (p: string) => existsSync(path.join(ROOT, p));
 
 const RETIRED = [
   "app/api/gamification/award-badge", // badges are earned only through awardBadgesFor()
@@ -19,11 +23,11 @@ const RETIRED = [
 
 describe("retired API routes", () => {
   it.each(RETIRED)("%s no longer exists", (p) => {
-    expect(existsSync(p.endsWith(".ts") ? p : `${p}/route.ts`)).toBe(false);
+    expect(exists(p.endsWith(".ts") ? p : `${p}/route.ts`)).toBe(false);
   });
 
   it("the approval decisions the approvals page calls still exist", () => {
-    expect(existsSync("app/api/governance/approvals/[id]/approve/route.ts")).toBe(true);
-    expect(existsSync("app/api/governance/approvals/[id]/reject/route.ts")).toBe(true);
+    expect(exists("app/api/governance/approvals/[id]/approve/route.ts")).toBe(true);
+    expect(exists("app/api/governance/approvals/[id]/reject/route.ts")).toBe(true);
   });
 });

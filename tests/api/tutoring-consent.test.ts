@@ -137,3 +137,15 @@ describe("GET /api/v1/consents", () => {
     expect(db.user.findMany.mock.calls[0][0].where).toEqual({ parentId: "p1", role: "STUDENT" });
   });
 });
+
+describe("recording gate on the video page (the only place rooms and tokens are made)", () => {
+  it("every room and token takes its recording switch from recordingBlockers", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(`${__dirname}/../../app/dashboard/tutor/sessions/[id]/video/page.tsx`, "utf8");
+    expect(src).toMatch(/const canRecord = isTutor && missingConsent\.length === 0;/);
+    expect(src).toMatch(/missingConsent = isTutor \? await recordingBlockers\(/);
+    const switches = [...src.matchAll(/enableRecording:\s*([^,\n}]+)/g)].map((m) => m[1].trim());
+    expect(switches.length).toBeGreaterThan(0);
+    expect(new Set(switches)).toEqual(new Set(["canRecord"]));
+  });
+});
