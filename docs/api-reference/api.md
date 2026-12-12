@@ -928,6 +928,27 @@ answer-key field).
 
 ---
 
+## AUD-security-7 changes (student writes after marking or the session's end)
+
+#### POST /api/v1/student-placements/[id]/lesson-completions
+- Student: may write only while the completion is `NOT_STARTED`, `IN_PROGRESS` or `NEEDS_REVISION` (or doesn't exist).
+  Otherwise **409** `"This lesson has been handed in or marked, so it can't be changed now."`, row unchanged and no notice.
+  The update is conditional, so a mark saved between the read and the write also gives 409. A student's `sessionId` is ignored.
+- Grader: **400** for `score` that isn't a number from 0 to the row's `maxScore` (100 when new), `feedback` that isn't text,
+  `timeSpentMinutes` that isn't a whole number ≥ 0, or a `sessionId` not in the placement's centre. `COMPLETED` is checked
+  by `markBlock` like `MARKED`/`NEEDS_REVISION` (403/409). `timeSpentMinutes` and `sessionId` left out keep their values.
+
+#### POST /api/v1/exercises/[id]/start
+With `sessionEnrollmentId`: **409** when the enrolment has ended (`"Your tutor has finished this session for you."`) or
+the session isn't `LIVE` (`"The session is not running"`). Nothing is created or recorded.
+
+#### POST /api/v1/exercises/[id]/submit
+**400** for more than 500 `answers`, a `timeSpent` that isn't a number ≥ 0, or `questionTimes` that isn't a list (≤ 500).
+An attempt whose enrolment has ended (or whose session isn't `LIVE`) is still saved and graded, but writes no
+`EXERCISE_SUBMIT` work record and leaves the session's plan items as they are. Homework attempts are unaffected.
+
+---
+
 ## Review 2 changes (R2-1, promotion readiness)
 
 #### PATCH /api/v1/student-placements/[id]

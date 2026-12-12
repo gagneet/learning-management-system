@@ -1,6 +1,6 @@
 // @featuretrace:tutoring-work-record — Start an exercise attempt; in a session it is added to the work record.
 // Layer: router
-// Data flow: student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
+// Data flow: student exercise player → POST /api/v1/exercises/[id]/start → studentCanWork (409 ENDED_FOR_STUDENT) → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
 // Related: lib/tutoring/work-record.ts
 // Table: ExerciseAttempt, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { canUseExercise, EXERCISE_OWNER_SELECT } from "@/lib/exercises";
+import { ENDED_FOR_STUDENT, studentCanWork } from "@/lib/tutoring/session-end";
 
 // POST /api/v1/exercises/:id/start - Start an exercise attempt
 export async function POST(
@@ -66,10 +67,15 @@ export async function POST(
     if (sessionEnrollmentId) {
       const enrollment = await prisma.studentSessionEnrollment.findUnique({
         where: { id: sessionEnrollmentId },
-        select: { studentId: true },
+        select: { studentId: true, endedAt: true, session: { select: { status: true } } },
       });
       if (!enrollment || enrollment.studentId !== user.id) {
         return NextResponse.json({ success: false, error: "Invalid sessionEnrollmentId" }, { status: 403 });
+      }
+      // AUD-security-7: no new work in a session that isn't running or has ended for this student.
+      if (!studentCanWork(enrollment.session, enrollment.endedAt)) {
+        const error = enrollment.endedAt ? ENDED_FOR_STUDENT : "The session is not running";
+        return NextResponse.json({ success: false, error }, { status: 409 });
       }
     }
     if (homeworkAssignmentId) {

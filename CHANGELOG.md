@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- AUD-security-7 (C-M2, C-M3, C-L6, C-L11): a student can no longer move a handed-in, marked or completed level lesson back
+  to Submitted or In progress (`409`, row unchanged; the write is conditional, so a mark landing at the same moment wins),
+  so marked work, mastery and promotion readiness can't regress and the tutor gets one notice per hand-in. Grader fields
+  are checked (`score` a number from 0 to the row's maximum, `feedback` text, `timeSpentMinutes` a whole number, `sessionId`
+  in the placement's centre, staff only); `COMPLETED` now goes through the marking-ownership check; marking no longer
+  wipes the student's time spent. Exercise **start** with a session enrolment refuses `409` once the session ended for the
+  student (`ENDED_FOR_STUDENT`) or isn't running; **submit** still saves the attempt but no longer writes the session's
+  work record or ticks its plan items; `answers` ≤ 500, `timeSpent` ≥ 0, `questionTimes` a list. No migration.
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).

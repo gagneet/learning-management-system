@@ -11,6 +11,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork, WORK_EVENTS } from "@/lib/tutoring/work-record";
+import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
 import { POST as startExercise } from "@/app/api/v1/exercises/[id]/start/route";
 import { POST as submitExercise } from "@/app/api/v1/exercises/[id]/submit/route";
 import { POST as requestHelp } from "@/app/api/academic/help-requests/route";
@@ -84,7 +85,7 @@ const lastRow = (): Record<string, unknown> => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  db.studentSessionEnrollment.findUnique.mockResolvedValue({ id: "e1", studentId: "st1", centreId: "c1" });
+  db.studentSessionEnrollment.findUnique.mockResolvedValue({ id: "e1", studentId: "st1", centreId: "c1", endedAt: null, session: { status: "LIVE" } });
   db.activityLog.createMany.mockResolvedValue({ count: 1 });
 });
 
@@ -165,6 +166,7 @@ describe("routes write to the work record", () => {
       status: "IN_PROGRESS",
       sessionEnrollmentId: "e1",
       homeworkAssignmentId: null,
+      sessionEnrollment: { endedAt: null, session: { status: "LIVE" } },
       exercise: { id: "x1", title: "T", exerciseType: "NUMERICAL", expectedAnswers: [{ answer: "4" }], maxScore: 10 },
     });
     db.exerciseAttempt.updateMany.mockResolvedValue({ count: 1 });
@@ -182,6 +184,84 @@ describe("routes write to the work record", () => {
       where: { enrollmentId: "e1", exerciseId: "x1", kind: "COMPUTER", status: { in: ["TODO", "IN_PROGRESS"] } },
       data: { status: "DONE" },
     });
+  });
+
+  // AUD-security-7 (C-M3): once the session has ended for the student, exercises no longer write into it.
+  describe("after the session ended for the student", () => {
+    const exercise = { id: "x1", maxScore: 10, isActive: true, lesson: null, ageLesson: { title: "Fractions", centreId: null } };
+    const endedAttempt = (sessionEnrollment: unknown) => ({
+      id: "a1",
+      studentId: "st1",
+      exerciseId: "x1",
+      status: "IN_PROGRESS",
+      sessionEnrollmentId: "e1",
+      homeworkAssignmentId: null,
+      sessionEnrollment,
+      exercise: { id: "x1", title: "T", exerciseType: "NUMERICAL", expectedAnswers: [{ answer: "4" }], maxScore: 10 },
+    });
+
+    it("start with an ended enrolment gets 409 ENDED_FOR_STUDENT and writes nothing", async () => {
+      asUser("STUDENT", "st1");
+      db.exercise.findUnique.mockResolvedValue(exercise);
+      db.studentSessionEnrollment.findUnique.mockResolvedValue({ studentId: "st1", endedAt: new Date(), session: { status: "LIVE" } });
+      const res = await startExercise(req("/api/v1/exercises/x1/start", { sessionEnrollmentId: "e1" }), params("x1"));
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toBe(ENDED_FOR_STUDENT);
+      expect(db.exerciseAttempt.create).not.toHaveBeenCalled();
+      expect(db.activityLog.createMany).not.toHaveBeenCalled();
+      expect(db.sessionPlanItem.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("start in a session that is not running gets 409", async () => {
+      asUser("STUDENT", "st1");
+      db.exercise.findUnique.mockResolvedValue(exercise);
+      db.studentSessionEnrollment.findUnique.mockResolvedValue({ studentId: "st1", endedAt: null, session: { status: "COMPLETED" } });
+      const res = await startExercise(req("/api/v1/exercises/x1/start", { sessionEnrollmentId: "e1" }), params("x1"));
+      expect(res.status).toBe(409);
+      expect(db.exerciseAttempt.create).not.toHaveBeenCalled();
+    });
+
+    it("submit after the end saves the attempt but writes no work record and no plan item DONE", async () => {
+      asUser("STUDENT", "st1");
+      db.exerciseAttempt.findUnique.mockResolvedValue(endedAttempt({ endedAt: new Date(), session: { status: "LIVE" } }));
+      db.exerciseAttempt.updateMany.mockResolvedValue({ count: 1 });
+      const res = await submitExercise(
+        req("/api/v1/exercises/x1/submit", { attemptId: "a1", answers: [{ questionIndex: 0, answer: "4" }] }),
+        params("x1"),
+      );
+      expect(res.status).toBe(200);
+      expect(db.exerciseAttempt.updateMany).toHaveBeenCalled();
+      expect(db.activityLog.createMany).not.toHaveBeenCalled();
+      expect(db.sessionPlanItem.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("homework without an enrolment is unaffected", async () => {
+      asUser("STUDENT", "st1");
+      db.exerciseAttempt.findUnique.mockResolvedValue({ ...endedAttempt(null), sessionEnrollmentId: null, homeworkAssignmentId: "hw1" });
+      db.exerciseAttempt.updateMany.mockResolvedValue({ count: 1 });
+      db.homeworkExercise.count.mockResolvedValue(0);
+      const res = await submitExercise(
+        req("/api/v1/exercises/x1/submit", { attemptId: "a1", answers: [{ questionIndex: 0, answer: "4" }] }),
+        params("x1"),
+      );
+      expect(res.status).toBe(200);
+      expect((prisma as unknown as { homeworkAssignment: Model }).homeworkAssignment.updateMany).toHaveBeenCalled();
+    });
+  });
+
+  // C-L11: submitted client JSON is checked before it is stored.
+  it.each([
+    ["a negative timeSpent", { timeSpent: -5 }],
+    ["too many answers", { answers: Array.from({ length: 501 }, (_, i) => ({ questionIndex: i })) }],
+    ["questionTimes that is not a list", { questionTimes: "lots" }],
+  ])("submit with %s gets 400", async (_label, extra) => {
+    asUser("STUDENT", "st1");
+    const res = await submitExercise(
+      req("/api/v1/exercises/x1/submit", { attemptId: "a1", answers: [{ questionIndex: 0, answer: "4" }], ...extra }),
+      params("x1"),
+    );
+    expect(res.status).toBe(400);
+    expect(db.exerciseAttempt.updateMany).not.toHaveBeenCalled();
   });
 
   it("a help request records HELP_REQUESTED", async () => {
