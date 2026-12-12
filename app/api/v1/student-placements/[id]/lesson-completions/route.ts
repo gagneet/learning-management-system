@@ -2,7 +2,7 @@ import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { notify } from "@/lib/notifications-db";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import type { Prisma, Role } from "@prisma/client";
