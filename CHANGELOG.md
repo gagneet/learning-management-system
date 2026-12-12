@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
+
 ### Fixed
 - **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
   Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
