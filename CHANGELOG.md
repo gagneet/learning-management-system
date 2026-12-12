@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
+  the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
+  column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows
+  short amounts such as "$12.3k"; the note above it keeps the exact totals); an invoice's line items scroll in their own
+  region. No migration.
 - **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
   Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
   correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
