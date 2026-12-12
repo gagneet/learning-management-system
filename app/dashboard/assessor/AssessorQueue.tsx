@@ -109,7 +109,7 @@ export default function AssessorQueue({
                     >
                       <span className="flex w-full items-center gap-2">
                         <strong className="flex-1 text-sm font-semibold text-ink dark:text-white">{r.studentName}</strong>
-                        <span className={`font-mono text-[11px] ${late ? "text-amber-700 dark:text-amber-300" : "text-ink-3 dark:text-gray-400"}`}>
+                        <span className={`font-mono text-[11px] ${late ? "text-amber-700 dark:text-amber-300" : on ? "text-ink-2 dark:text-gray-300" : "text-ink-3 dark:text-gray-400"}`}>
                           {ageLabel(new Date(r.submittedAt), now)}
                           {late && <span className="sr-only"> (past the 48 hour SLA)</span>}
                         </span>
@@ -121,7 +121,7 @@ export default function AssessorQueue({
                           {r.type}
                         </span>
                         {showOwner && <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-2 dark:border-gray-600 dark:text-gray-300">{OWNER_LABEL[r.owner]}</span>}
-                        {r.tutorName && <span className="text-[11px] text-ink-3 dark:text-gray-400">{r.tutorName}</span>}
+                        {r.tutorName && <span className={`text-[11px] ${on ? "text-ink-2 dark:text-gray-300" : "text-ink-3 dark:text-gray-400"}`}>{r.tutorName}</span>}
                         {r.heldBy ? (
                           <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">{beingMarkedBy({ markerName: r.heldBy })}</span>
                         ) : (

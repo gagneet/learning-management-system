@@ -2,6 +2,7 @@
 // Layer: frontend
 // Related: components/charts/scale.ts (stackPercents, niceMax)
 import type { ReactNode } from "react";
+import { readableOn } from "@/lib/design/tokens";
 import { ChartFrame } from "./ChartFrame";
 import { niceMax, pct, stackPercents } from "./scale";
 
@@ -38,7 +39,7 @@ export function StackedBars({
   /** vertical: monthly columns (revenue). */
   orientation?: "horizontal" | "vertical";
   height?: number;
-  /** Percent labels inside wide horizontal segments (white text; off for light series colours). */
+  /** Percent labels inside wide horizontal segments (ink or white, whichever reads on the series colour). */
   inlineLabels?: boolean;
 }) {
   const totals = rows.map((r) => series.reduce((a, s) => a + (r.values[s.key] ?? 0), 0));
@@ -101,8 +102,8 @@ export function StackedBars({
                 cells[i][j] > 0 ? (
                   <span
                     key={s.key}
-                    className="flex items-center justify-center font-mono text-[10px] text-white"
-                    style={{ width: `${cells[i][j]}%`, background: fill(s) }}
+                    className="flex items-center justify-center font-mono text-[10px]"
+                    style={{ width: `${cells[i][j]}%`, background: fill(s), color: s.hatch ? readableOn(s.color, s.hatch) : readableOn(s.color) }}
                   >
                     {inlineLabels && mode === "percent" && cells[i][j] >= 12 ? `${cells[i][j]}%` : ""}
                   </span>

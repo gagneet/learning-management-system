@@ -22,6 +22,10 @@ export const tokens = {
   mute: "#9AA0A8",
   owl: "#F08A24",
   amberText: "#B45309",
+  /** Orange and green for text on white, paper and the Gray theme card (#ECEEF1), and under white text (≥ 4.6:1).
+   *  #C0601A (4.26:1 on white) and #2E7D4F (4.34:1 on the Gray card) fall short (AUD-wcag-4). */
+  orangeText: "#A8521A",
+  greenText: "#276B43",
   danger: "#B3261E",
 } as const;
 
@@ -103,3 +107,21 @@ export const TIER_SURFACES = {
   tier2: { page: "#F6F8F7", line: "#E2E8E6" },
   tier3: { page: "#F7F7F5", line: "#E8E4DC", sidebar: "#1A1F27", sidebarActive: "#2A313C", sidebarText: "#C9CED6" },
 } as const;
+
+/** WCAG 2.x contrast ratio of two #RRGGBB colours (1–21). */
+export function contrastRatio(a: string, b: string): number {
+  const lum = (hex: string): number => {
+    const [r, g, bl] = [1, 3, 5]
+      .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Ink or white, whichever reads better on every given background (e.g. both stripes of a hatch). */
+export function readableOn(...backgrounds: string[]): string {
+  const worst = (c: string) => Math.min(...backgrounds.map((bg) => contrastRatio(c, bg)));
+  return worst(tokens.ink) >= worst("#FFFFFF") ? tokens.ink : "#FFFFFF";
+}

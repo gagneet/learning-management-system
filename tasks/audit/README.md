@@ -39,7 +39,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-security-3](AUD-security-3.md) | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | In review: PR #249 |
 | P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
 | P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
-| P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
+| P2 | [AUD-wcag-4](AUD-wcag-4.md) | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | In review: PR #TBD |
 | P2 | AUD-wcag-5 | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | Todo |
 | P2 | AUD-performance-2 | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | Todo |
 | P2 | AUD-performance-4 | Tutor Home query shape (P-M5, P-M6) | performance | Todo |
