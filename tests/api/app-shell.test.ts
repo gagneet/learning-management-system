@@ -68,11 +68,11 @@ describe("getNavForRole", () => {
       "My turnaround=/dashboard/assessor/turnaround",
     ]);
   });
-  it("OPS-7: tutors reach the Skill Map and centre admins All Courses from the menu; supervisors and finance don't get them", () => {
+  it("OPS-7: tutors reach the Skill Map and centre admins and supervisors All Courses from the menu; finance doesn't get them", () => {
     const hrefs = (r: Parameters<typeof getNavForRole>[0]) => getNavForRole(r).map((n) => `${n.title}=${n.href}`);
     expect(hrefs("TEACHER")).toContain("Skill Map=/dashboard/tutor/skill-map");
     expect(hrefs("CENTER_ADMIN")).toContain("All Courses=/admin/courses");
-    expect(hrefs("CENTER_SUPERVISOR").some((h) => h.endsWith("=/admin/courses"))).toBe(false);
+    expect(hrefs("CENTER_SUPERVISOR")).toContain("All Courses=/admin/courses");
     expect(hrefs("FINANCE_ADMIN").some((h) => h.endsWith("=/admin/courses") || h.endsWith("skill-map"))).toBe(false);
   });
   it("every item has an icon component", () => {

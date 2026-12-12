@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
+
 ### Removed
 - **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
   a badge; badges now come only from `awardBadgesFor`, effort from tutor stars), `GET /api/v1/assessment-grid` (its search
