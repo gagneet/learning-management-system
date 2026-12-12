@@ -235,10 +235,10 @@ function MarkPanes({ row, opened, canModerate, timeZone, onReleased, onSaved }: 
         ) : (
           <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-2 rounded-[14px] border border-line bg-[repeating-linear-gradient(45deg,#F6F4EF_0_10px,#EFECE5_10px_20px)] p-6 text-center text-sm text-ink-2 dark:border-gray-700 dark:bg-none dark:text-gray-300">
             <ScanLine className="h-7 w-7" aria-hidden="true" />
-            <p>Submitted online.</p>
+            <p>{row.kind === "PROMOTION" ? "Recorded by the tutor." : "Submitted online."}</p>
             {row.autoScore && (
               <p className="font-mono text-xs">
-                Auto-marked: {row.autoScore.score} / {row.autoScore.max}
+                {row.kind === "PROMOTION" ? "Tutor's paper score" : "Auto-marked"}: {row.autoScore.score} / {row.autoScore.max}
               </p>
             )}
           </div>
