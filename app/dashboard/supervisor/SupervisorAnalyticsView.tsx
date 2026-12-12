@@ -189,7 +189,7 @@ function TutorCard({ tutors, href }: { tutors: TutorRow[]; href: string | null }
       {tutors.length === 0 ? (
         <p className="text-sm text-ink-2 dark:text-gray-300">No tutors in this centre yet.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
+        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full min-w-[520px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line-soft dark:border-gray-700">
@@ -289,7 +289,7 @@ function RiskCard({ risk }: { risk: NonNullable<SupervisorView["risk"]> }) {
       {risk.rows.length === 0 ? (
         <p className="py-2 text-sm text-ink-2 dark:text-gray-300">No students are flagged right now.</p>
       ) : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
+        <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full min-w-[760px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line-soft dark:border-gray-700">
@@ -424,9 +424,9 @@ export function SupervisorAnalyticsView({ v }: { v: SupervisorView }) {
         </Banner>
       )}
 
-      <div className={`grid gap-5 ${revenue ? "lg:grid-cols-2" : ""}`}>{charts}</div>
+      <div className={`grid grid-cols-1 gap-5 ${revenue ? "lg:grid-cols-2" : ""}`}>{charts}</div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <TutorCard tutors={v.tutors} href={v.tutorsHref} />
         <BacklogCard backlog={v.backlog} />
       </div>

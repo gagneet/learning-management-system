@@ -87,7 +87,7 @@ export function BackPill({ href, label, size = "md" }: { href: string; label: st
         href={href}
         data-testid="wayfinding-back"
         data-primary
-        className="inline-flex h-16 shrink-0 items-center gap-2 self-start rounded-full border-[3px] border-role-student bg-white pl-3 pr-6 text-xl font-semibold text-role-student dark:bg-gray-800"
+        className="inline-flex h-16 shrink-0 items-center gap-2 self-start rounded-full border-[3px] border-role-student bg-white pl-3 pr-6 text-xl font-semibold text-[#0E6E78] dark:border-teal-400 dark:bg-gray-800 dark:text-teal-200"
       >
         <ArrowLeft className="h-7 w-7" aria-hidden="true" />
         Back<span className="sr-only"> to {label}</span>

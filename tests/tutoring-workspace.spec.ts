@@ -61,7 +61,7 @@ test.describe("TC-6 student workspace", () => {
 
   test("shows the student's own plan with what to do now", async ({ page }) => {
     test.setTimeout(120_000);
-    test.skip(!sessionId, "seed has no scheduled session with an exercise for a demo student");
+    expect(sessionId, "seed must give a demo student a scheduled session with an exercise").toBeTruthy();
     await login(page, who);
     await page.goto(`/dashboard/student/session/${sessionId}`);
     await expect(page.getByRole("heading", { name: "Now" })).toBeVisible();
@@ -75,13 +75,13 @@ test.describe("TC-6 student workspace", () => {
 
   test("finishing the current item moves the student on", async ({ page }) => {
     test.setTimeout(120_000);
-    test.skip(!sessionId, "no seeded session");
+    expect(sessionId, "seed must give a demo student a scheduled session with an exercise").toBeTruthy();
     // Only some items have "I've finished": the tutor finishes "with the tutor", and practice with an exercise finishes
     // when it is handed in (WF-7). Mark the items before the first one the student can finish as done (afterAll
     // restores them), so the test does not depend on where the seeded plan starts.
     const items = await prisma.sessionPlanItem.findMany({ where: { enrollmentId, status: { not: "DONE" } }, orderBy: { order: "asc" }, select: { id: true, kind: true, exerciseId: true } });
     const target = items.findIndex((i) => i.kind !== "TUTOR_LED" && !(i.kind === "COMPUTER" && i.exerciseId));
-    test.skip(target < 0, "no item in the plan that the student finishes themselves");
+    expect(target, "the seeded plan must have an item the student finishes themselves").toBeGreaterThanOrEqual(0);
     await prisma.sessionPlanItem.updateMany({ where: { id: { in: items.slice(0, target).map((i) => i.id) } }, data: { status: "DONE" } });
     await login(page, who);
     await page.goto(`/dashboard/student/session/${sessionId}`);
@@ -98,7 +98,7 @@ test.describe("TC-6 student workspace", () => {
 
   test("asking for help tells the tutor and shows that help is coming", async ({ page }) => {
     test.setTimeout(120_000);
-    test.skip(!sessionId, "no seeded session");
+    expect(sessionId, "seed must give a demo student a scheduled session with an exercise").toBeTruthy();
     await prisma.helpRequest.updateMany({
       where: { sessionId: sessionId!, status: { in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] } },
       data: { status: "RESOLVED", resolvedAt: new Date() },
@@ -114,7 +114,7 @@ test.describe("TC-6 student workspace", () => {
 
   test("another student's session is not found", async ({ page }) => {
     test.setTimeout(120_000);
-    test.skip(!otherSessionId, "every seeded session includes this student");
+    expect(otherSessionId, "seed must have a session this student is not in").toBeTruthy();
     await login(page, who);
     const res = await page.goto(`/dashboard/student/session/${otherSessionId}`);
     expect(res?.status()).toBe(404);

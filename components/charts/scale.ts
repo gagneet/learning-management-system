@@ -7,7 +7,7 @@
 //          components/charts/LineChart.tsx
 //          components/ui/SeatBar.tsx
 // Tests: tests/api/charts-scale.test.ts
-import { SERIES } from "@/lib/design/tokens";
+import { SERIES, tokens } from "@/lib/design/tokens";
 
 // Tops that split into 4 clean ticks.
 const NICE = [1, 1.2, 1.6, 2, 2.5, 4, 5, 6, 8, 10];
@@ -56,8 +56,8 @@ export function diverging(value: number, limit: number): { left: number; width: 
 /** Level vs age (years): red at ≤ −1, orange below 0, green at 0 or more. */
 export function gapTone(gap: number): string {
   if (gap <= -1) return "#C2362B";
-  if (gap < 0) return "#C0601A";
-  return "#2E7D4F";
+  if (gap < 0) return tokens.orangeText;
+  return tokens.greenText;
 }
 
 export type GapBucket = "behind2" | "behind1" | "within" | "ahead";

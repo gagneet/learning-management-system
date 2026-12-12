@@ -24,7 +24,7 @@ test("one session shows the centre's start time on every screen", async ({ brows
     where: { student: { email: { in: STUDENTS.map((k) => USERS[k][0]) } }, session: { status: "LIVE", tutor: { email: USERS.teacher[0] } } },
     select: { student: { select: { email: true } }, session: { select: { id: true, startTime: true, centre: { select: { timezone: true } } } } },
   });
-  test.skip(!enrolment, "No seeded LIVE session for teacher@lms.com with a demo student: run npm run db:seed");
+  expect(enrolment, "seed must give teacher@ a LIVE session with a demo student: run npm run db:seed").toBeTruthy();
   if (!enrolment) return;
   const { id, startTime, centre } = enrolment.session;
   // "4:25 pm": compare without the space ICU may put before am/pm.
