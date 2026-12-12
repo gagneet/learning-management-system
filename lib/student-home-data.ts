@@ -15,6 +15,7 @@ import { studentTier, type StudentTier } from "@/lib/student-band";
 import { groupGoalForStudent, type GroupGoalView } from "@/lib/rewards/load";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import {
+  HANDED_IN,
   SUBJECT_NAME,
   dueThisWeek,
   focusSession,
@@ -131,8 +132,9 @@ export async function loadStudentHome(
       orderBy: { startTime: "asc" },
       take: 5,
     }),
+    // P-L8: all open work (however overdue) plus work due in the last 14 days; open first (enum order), then soonest due.
     prisma.homeworkAssignment.findMany({
-      where: { studentId: user.id, centreId },
+      where: { studentId: user.id, centreId, OR: [{ status: { notIn: HANDED_IN } }, { dueDate: { gte: new Date(now.getTime() - 14 * 86_400_000) } }] },
       select: {
         id: true, status: true, dueDate: true, totalScore: true, totalMaxScore: true,
         exercise: { select: { id: true, title: true } },
@@ -140,7 +142,7 @@ export async function loadStudentHome(
         assignedBy: { select: { name: true } },
         exercises: { select: { isCompleted: true } },
       },
-      orderBy: { dueDate: "asc" },
+      orderBy: [{ status: "asc" }, { dueDate: "asc" }],
       take: 30,
     }),
     prisma.studentAgeAssessment.findMany({

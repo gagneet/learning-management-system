@@ -37,7 +37,8 @@ a draft) or "Being marked by" and a name (someone else has it open).
 ## Marking an item from start to finish
 
 1. Click an item in the queue. Opening it claims it, so nobody else marks it at the same time. Others see
-   "Being marked by" and your name.
+   "Being marked by" and your name. The oldest item shows when the page loads, but it isn't claimed until you click
+   it (or save a draft).
 2. Look at the work in the middle. Paper work shows the scan. Online work shows the student's answers, and the
    auto-marked score if there is one.
 3. In **Rubric**, score each criterion from 0 to 4. The running total shows beside the heading. For auto-marked work
