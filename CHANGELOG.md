@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
+  exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
+  target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor
+  queue. A test fails if a dashboard or admin page renders without the target.
+
 - AUD-simplify-4 (simplify M2): a browser that kept a 1.x `ageTier` no longer shows every page in large text, for
   any user; the stale value is cleared on the next visit. The dead 1.x age-tier module (`lib/design/age-tiers.ts`) and
   the theme's unused tier and font-size state are gone. Student shells keep their text sizes (now scoped to the shell

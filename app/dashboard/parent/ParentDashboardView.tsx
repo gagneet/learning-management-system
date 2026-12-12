@@ -103,7 +103,7 @@ function Subject({ s }: { s: SubjectCard }) {
     <li className="flex flex-col gap-3 rounded-[14px] bg-[#F8F7FD] px-5 py-[18px] dark:bg-gray-700">
       <div className="flex items-center gap-2 text-ink dark:text-white">
         <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
-        <h3 className="flex-1 text-[15px] font-semibold">{s.name}</h3>
+        <h2 className="flex-1 text-[15px] font-semibold">{s.name}</h2>
         {tag && (
           <span className="rounded-full px-2.5 py-[3px] text-xs font-semibold" style={{ background: tag.bg, color: tag.ink }}>
             {tag.label}
