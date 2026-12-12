@@ -41,6 +41,7 @@ describe("Promotion Test Seed Shape", () => {
   const [row] = levelTestRows({ "8-1": "age-8" }).filter((r) => r.subject === "ENGLISH");
 
   test("Year 3 English Level Test has the shape the seed creates", () => {
+    expect(row, "seed must build a Year 3 English Level Test").toBeDefined();
     const questions = row.questions as { id: string; marks: number; type: string; correctAnswer: string }[];
 
     expect(row.title).toBe("Level Test: English, Year 3");
@@ -53,6 +54,7 @@ describe("Promotion Test Seed Shape", () => {
   });
 
   test("Jane's seeded promotion attempt (10 of 12) promotes under the seeded marks", () => {
+    expect(row, "seed must build a Year 3 English Level Test").toBeDefined();
     expect(outcomeFor((10 / 12) * 100, row)).toBe("PROMOTED");
   });
 });
