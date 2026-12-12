@@ -171,9 +171,9 @@ describe("DELETE /api/v1/absences: a notice", () => {
   it("withdrawCheck: a notice may be taken back until the start; a marked record may not", () => {
     const s = { status: "SCHEDULED" as const, startTime: START };
     const before = new Date(START.getTime() - 60_000);
-    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: "ONLINE" }, before)).toEqual({ ok: true });
-    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: null }, before).ok).toBe(false);
-    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: "LATE" }, new Date(START.getTime() + 1)).ok).toBe(false);
+    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: "ONLINE" }, before, "p1")).toEqual({ ok: true });
+    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: null }, before, "p1").ok).toBe(false);
+    expect(withdrawCheck(s, { status: "PENDING", notes: null, parentNotice: "LATE" }, new Date(START.getTime() + 1), "p1").ok).toBe(false);
   });
 });
 
@@ -182,7 +182,7 @@ describe("what the parent and the tutor see", () => {
     enrollmentId: "e1", studentId: "s1", name: "Jane Johnson", attendance, planItems: [], outcomes: [], notes: [], report: null,
   });
   it("parent session page: the notice is reported and can be taken back, not reported again", () => {
-    const d = childDetail(child({ status: "PENDING", notes: "Reported by parent", parentNotice: "LATE", lateMinutes: 15 }), "upcoming", "Australia/Sydney");
+    const d = childDetail(child({ status: "PENDING", notes: "Reported by parent", parentNotice: "LATE", lateMinutes: 15 }), "upcoming", "Australia/Sydney", "p1");
     expect(d).toMatchObject({ canReport: false, canWithdraw: true, notice: "Late ~15 min", attendance: { label: "Late ~15 min reported" } });
   });
   it("parent sessions list: notice and the online option", () => {

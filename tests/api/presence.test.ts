@@ -38,6 +38,8 @@ describe("/api/academic/sessions/presence", () => {
       centreId: "center-1",
       lastActiveAt: lastActive,
       activeMs: 1000,
+      endedAt: null,
+      session: { status: "LIVE" },
     };
 
     (prisma.studentSessionEnrollment.findUnique as Mock).mockResolvedValue(mockEnrollment);

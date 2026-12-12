@@ -1,4 +1,7 @@
-import { TuitionSubject } from "@prisma/client";
+import { TuitionSubject, type Role } from "@prisma/client";
+import { createAuditLog } from "@/lib/audit";
+import { clientIp } from "@/lib/request-ip";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 import { centreTimezone, isOneOf } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import { NextRequest, NextResponse } from "next/server";
@@ -34,6 +37,8 @@ export async function GET(request: NextRequest) {
           user.role !== "SUPER_ADMIN" ? (user.centerId ?? undefined) : undefined,
         status: statusFilter ?? { not: "ARCHIVED" },
         subject: subjectFilter ? (subjectFilter as TuitionSubject) : undefined,
+        // The same students the grid shows (a tutor only their own while the centre says so, AUD-logic-3).
+        student: await studentReadWhere(user),
       },
       include: {
         student: {
@@ -117,6 +122,19 @@ export async function GET(request: NextRequest) {
 
     const csv = [headers.join(","), ...rows].join("\n");
     const filename = `assessment-export-${new Date().toISOString().slice(0, 10)}.csv`;
+
+    // AUD-security-9 (C-L13): a bulk export of names, emails and birth dates is recorded (who, when, how many rows).
+    await createAuditLog({
+      userId: user.id,
+      userName: user.name || user.email || "Unknown",
+      userRole: user.role as Role,
+      action: "CREATE",
+      resourceType: "AssessmentExport",
+      resourceId: filename,
+      afterState: { rows: rows.length, subject: subjectFilter, status: statusFilter },
+      centreId: user.centerId,
+      ipAddress: clientIp(request),
+    });
 
     return new NextResponse(csv, {
       headers: {

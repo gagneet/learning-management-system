@@ -27,6 +27,17 @@ export function parseDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
+/** AUD-security-9 (B-L8): a link staff type (meeting, recording) is an absolute http(s) URL; anything else (javascript:, data:) is refused. */
+export function isHttpUrl(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 2048) return false;
+  try {
+    const { protocol } = new URL(value.trim());
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 /** Maps lib/tenancy errors to 401/403; returns null for anything else. */
 export function tenancyErrorResponse(error: unknown): NextResponse | null {
   const message = error instanceof Error ? error.message : "";

@@ -186,9 +186,9 @@ export async function DELETE(request: NextRequest) {
 
   const record = await prisma.attendanceRecord.findUnique({
     where: { sessionId_studentId: { sessionId, studentId } },
-    select: { id: true, status: true, notes: true, parentNotice: true, lateMinutes: true },
+    select: { id: true, status: true, notes: true, markedById: true, parentNotice: true, lateMinutes: true },
   });
-  const check = withdrawCheck(s, record, new Date());
+  const check = withdrawCheck(s, record, new Date(), user.id);
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
   const rec = record!;
 

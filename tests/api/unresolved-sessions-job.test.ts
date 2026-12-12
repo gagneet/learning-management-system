@@ -72,7 +72,7 @@ describe("remindUnresolvedSessions", () => {
     db.session.findMany.mockResolvedValue([session({ id: "s1", ...old }), session({ id: "s2", tutorId: "t2", ...old })]);
     const r = await remindUnresolvedSessions(NOW);
     expect(db.user.findMany).toHaveBeenCalledWith({
-      where: { role: { in: ["CENTER_ADMIN", "CENTER_SUPERVISOR"] }, centerId: { in: ["c1"] } },
+      where: { role: { in: ["CENTER_ADMIN", "CENTER_SUPERVISOR"] }, centerId: { in: ["c1"] }, deactivatedAt: null },
       select: { id: true, centerId: true },
     });
     const leaders = sent().filter((n) => n.type === "SESSIONS_UNRESOLVED_CENTRE");

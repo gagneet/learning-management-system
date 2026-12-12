@@ -33,7 +33,7 @@ export default async function ParentSessionPage({ params }: { params: Promise<{ 
     select: {
       id: true, title: true, status: true, startTime: true, endTime: true, duration: true, sessionMode: true, meetingLink: true, centreId: true,
       tutor: { select: { name: true } },
-      attendanceRecords: { where: mine, select: { studentId: true, status: true, notes: true, parentNotice: true, lateMinutes: true } },
+      attendanceRecords: { where: mine, select: { studentId: true, status: true, notes: true, markedById: true, parentNotice: true, lateMinutes: true } },
       studentEnrollments: {
         where: mine,
         orderBy: { student: { name: "asc" } },
@@ -70,6 +70,7 @@ export default async function ParentSessionPage({ params }: { params: Promise<{ 
       },
       phase,
       tz,
+      user.id,
     ),
   );
 

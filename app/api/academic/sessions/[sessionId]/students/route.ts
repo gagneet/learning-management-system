@@ -316,7 +316,7 @@ export async function POST(
         lessonId,
         ...(overlapAccepted.length > 0 && { overlapAccepted }),
       },
-      user.centerId,
+      liveSession.centreId,
       clientIp(request)
     );
 

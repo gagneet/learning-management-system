@@ -51,8 +51,9 @@ export async function ensureCatchUpForAbsence(attendanceId: string) {
   const enrollment = session.studentEnrollments.find((e) => e.studentId === record.studentId);
   const missedAt = session.startTime.getTime();
 
+  let created;
   try {
-    return await prisma.catchUpPackage.create({
+    created = await prisma.catchUpPackage.create({
       data: {
         studentId: record.studentId,
         sessionId: record.sessionId,
@@ -70,6 +71,10 @@ export async function ensureCatchUpForAbsence(attendanceId: string) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
     throw error;
   }
+  // AUD-security-9 (B-L10): a Present/Late correction that landed between the read above and the create found no
+  // package to withdraw. Re-check now (the correction writes its status before it withdraws, so one of us sees the other).
+  if (await withdrawCatchUpForAttendance(record.id)) return null;
+  return created;
 }
 
 /**

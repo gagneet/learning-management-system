@@ -42,7 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   m(prisma.user.findFirst).mockResolvedValue({ id: "s1", name: "Jane Johnson", role: "STUDENT", parentId: "p1" });
   m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({ session: session() });
-  m(prisma.attendanceRecord.findUnique).mockResolvedValue({ id: "att1", status: "ABSENT", notes: "Reported by parent: dentist" });
+  m(prisma.attendanceRecord.findUnique).mockResolvedValue({ id: "att1", status: "ABSENT", notes: "Reported by parent: dentist", markedById: "p1" });
   m(prisma.attendanceRecord.update).mockResolvedValue({ id: "att1" });
   m(withdrawCatchUpForAttendance).mockResolvedValue({ id: "cu1", status: "PENDING", studentId: "s1", sessionId: "se1" });
   m(prisma.catchUpPackage.count).mockResolvedValue(0);

@@ -32,7 +32,7 @@ export interface ChildInput {
   studentId: string;
   name: string;
   /** WF-14b: parentNotice / lateMinutes = the parent said late or joining online. */
-  attendance: { status: AttendanceStatus; notes: string | null; parentNotice?: ParentNotice | null; lateMinutes?: number | null } | null;
+  attendance: { status: AttendanceStatus; notes: string | null; markedById?: string | null; parentNotice?: ParentNotice | null; lateMinutes?: number | null } | null;
   planItems: { title: string; status: PlanItemStatus; ageLessonId: string | null }[];
   outcomes: { ageLessonId: string | null; outcome: SessionOutcomeKind }[];
   /** EXTERNAL notes only: the page never loads INTERNAL ones. */
@@ -57,14 +57,19 @@ export interface ChildDetail {
 
 const NEUTRAL = { bg: "#F3F1EC", ink: "#4A5260" };
 const ITEM_WORD: Record<PlanItemStatus, string> = { DONE: "Done", IN_PROGRESS: "Started", TODO: "Not reached", SKIPPED: "Skipped" };
-const PARENT_NOTE = /^Reported by parent/;
+/**
+ * AUD-security-9 (B-L7): the parent made this absence report themselves: it is Absent and they marked it last. Once the
+ * centre re-marks it (the register stamps the tutor in markedById) it is the centre's, whatever the note still says.
+ */
+const parentReported = (a: { status: AttendanceStatus; markedById?: string | null } | null | undefined, parentId: string): boolean =>
+  a?.status === "ABSENT" && !!a.markedById && a.markedById === parentId;
 /** What happens next for a lesson, from the tutor's outcome; nothing when there is no decided change. */
 const nextTime = (o: SessionOutcomeKind | undefined): string | null => (o && o !== "NOT_ASSESSED" ? NEXT_TIME[o] : null);
 const firstName = (name: string) => name.split(" ")[0] || name;
 
-export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): ChildDetail {
+export function childDetail(c: ChildInput, phase: ParentPhase, tz: string, parentId: string): ChildDetail {
   const status = c.attendance?.status ?? null;
-  const parentReported = status === "ABSENT" && PARENT_NOTE.test(c.attendance?.notes ?? "");
+  const byParent = parentReported(c.attendance, parentId);
   const absent = status === "ABSENT" || status === "EXCUSED";
   const notice = noticeLabel(c.attendance);
   const attendance: Tone | null =
@@ -102,7 +107,7 @@ export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): Chil
     notes: c.notes.map((n) => ({ text: n.content, by: n.tutorName ?? "Your tutor", when: formatInZone(n.createdAt, tz, "dayDate") })),
     report: c.report,
     canReport: phase === "upcoming" && !absent && !notice,
-    canWithdraw: phase === "upcoming" && (parentReported || notice !== null),
+    canWithdraw: phase === "upcoming" && (byParent || notice !== null),
     notice,
   };
 }
@@ -112,14 +117,15 @@ export type WithdrawResult = { ok: true } | { ok: false; status: 409; error: str
 /** A parent may take back their own absence report until the session starts. */
 export function withdrawCheck(
   s: { status: SessionStatus; startTime: Date },
-  record: { status: AttendanceStatus; notes: string | null; parentNotice?: ParentNotice | null } | null,
+  record: { status: AttendanceStatus; notes: string | null; markedById?: string | null; parentNotice?: ParentNotice | null } | null,
   now: Date,
+  parentId: string,
 ): WithdrawResult {
   // WF-14b: a late / joining-online notice (not marked yet) may be taken back the same way.
   const notice = record?.status === "PENDING" && !!record.parentNotice;
   if (notice) return s.status !== "SCHEDULED" || s.startTime <= now ? { ok: false, status: 409, error: "The session has started. Please ask the centre." } : { ok: true };
   if (!record || record.status !== "ABSENT") return { ok: false, status: 409, error: "There is no absence report to withdraw." };
-  if (!PARENT_NOTE.test(record.notes ?? "")) return { ok: false, status: 409, error: "The centre recorded this absence. Please ask the centre to change it." };
+  if (!parentReported(record, parentId)) return { ok: false, status: 409, error: "The centre recorded this absence. Please ask the centre to change it." };
   if (s.status !== "SCHEDULED" || s.startTime <= now) return { ok: false, status: 409, error: "The session has started. Please ask the centre." };
   return { ok: true };
 }

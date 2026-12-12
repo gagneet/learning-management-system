@@ -25,6 +25,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ les
   const lesson = await suggestableLesson(lessonId, centreId);
   if (!lesson) return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
 
+  // AUD-security-9 (A-L10): one waiting suggestion per tutor per lesson, so leaders aren't flooded with notices.
+  const waiting = await prisma.approvalRequest.count({
+    where: { type: "LESSON_SUGGESTION", status: "PENDING", requestedById: u.id, resourceId: lesson.id, centreId, expiresAt: { gt: new Date() } },
+  });
+  if (waiting > 0) {
+    return NextResponse.json({ error: "You already have a suggestion for this lesson waiting for a decision" }, { status: 409 });
+  }
+
   const body: unknown = await request.json().catch(() => null);
   const parsed = parseCentreLessonInput(body, lesson.estimatedMinutes);
   const note = parseNote((body as { note?: unknown } | null)?.note);

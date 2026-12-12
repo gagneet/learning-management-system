@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
+import { createAuditLog } from "@/lib/audit";
+import { clientIp } from "@/lib/request-ip";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import {
@@ -84,6 +86,7 @@ export async function POST(request: NextRequest) {
       select: {
         id: true,
         slug: true,
+        centerId: true,
       },
     });
 
@@ -235,6 +238,19 @@ export async function POST(request: NextRequest) {
         },
         plan,
       };
+    });
+
+    // AUD-security-9 (C-L10): a lesson and its plan written from the builder are audited like any other content change.
+    await createAuditLog({
+      userId: user.id,
+      userName: user.name || user.email || "Unknown",
+      userRole: user.role as Role,
+      action: lessonId ? "UPDATE" : "CREATE",
+      resourceType: "Lesson",
+      resourceId: lessonPlan.lesson.id,
+      afterState: { courseId: course.id, moduleId: lessonPlan.lesson.moduleId, title: lessonPlan.lesson.title, planType },
+      centreId: course.centerId,
+      ipAddress: clientIp(request),
     });
 
     return NextResponse.json(

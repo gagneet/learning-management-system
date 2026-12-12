@@ -225,6 +225,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
     }
 
+    // AUD-security-9 (C-L5): a course named on the note is the student's centre's (its title comes back in the reply).
+    if (courseId !== undefined && courseId !== null) {
+      const course = typeof courseId === "string"
+        ? await prisma.course.findFirst({ where: { id: courseId, centerId: student.centerId }, select: { id: true } })
+        : null;
+      if (!course) return NextResponse.json({ success: false, error: "Course not found" }, { status: 404 });
+    }
+
     // Verify enrollment if provided
     if (enrollmentId) {
       const enrollmentExists = await prisma.studentSessionEnrollment.findUnique({

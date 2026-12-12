@@ -21,7 +21,7 @@ vi.mock("@/lib/curriculum/centre-lessons-db", () => ({ copyLessonToCentre: vi.fn
 vi.mock("@/lib/prisma", () => {
   const p = {
     ageAssessmentLesson: { findFirst: vi.fn() },
-    approvalRequest: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    approvalRequest: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn(), count: vi.fn(async () => 0) },
     user: { findMany: vi.fn(async () => []) },
     refund: { updateMany: vi.fn() },
     $transaction: vi.fn(),

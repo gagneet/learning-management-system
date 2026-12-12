@@ -5,7 +5,7 @@
 //          app/api/academic/attendance/bulk/route.ts
 import type { Mock } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { ensureCatchUpsForSessions, withdrawCatchUpForAttendance } from "@/lib/catchups";
+import { ensureCatchUpForAbsence, ensureCatchUpsForSessions, withdrawCatchUpForAttendance } from "@/lib/catchups";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: { attendanceRecord: { findUnique: vi.fn(), findMany: vi.fn() }, catchUpPackage: { deleteMany: vi.fn(), create: vi.fn() } },
@@ -88,5 +88,23 @@ describe("ensureCatchUpsForSessions", () => {
     m(prisma.attendanceRecord.findUnique).mockResolvedValue({ ...absentRecord("a1"), status: "LATE" });
     expect(await ensureCatchUpsForSessions(["s1"])).toEqual([]);
     expect(prisma.catchUpPackage.create).not.toHaveBeenCalled();
+  });
+
+  it("edge (AUD-security-9, B-L10): corrected to Late between the read and the create → the new package is withdrawn at once", async () => {
+    m(prisma.attendanceRecord.findUnique)
+      .mockResolvedValueOnce(absentRecord("a1"))
+      .mockResolvedValueOnce({ status: "LATE", catchUpPackage: pkg("PENDING") });
+    m(prisma.catchUpPackage.create).mockResolvedValue(pkg("PENDING"));
+    expect(await ensureCatchUpForAbsence("a1")).toBeNull();
+    expect(prisma.catchUpPackage.deleteMany).toHaveBeenCalledWith({ where: { id: "cu1", status: "PENDING" } });
+  });
+
+  it("positive: still Absent after the create → the package stays", async () => {
+    m(prisma.attendanceRecord.findUnique)
+      .mockResolvedValueOnce(absentRecord("a1"))
+      .mockResolvedValueOnce({ status: "ABSENT", catchUpPackage: pkg("PENDING") });
+    m(prisma.catchUpPackage.create).mockResolvedValue(pkg("PENDING"));
+    expect(await ensureCatchUpForAbsence("a1")).toEqual(pkg("PENDING"));
+    expect(prisma.catchUpPackage.deleteMany).not.toHaveBeenCalled();
   });
 });
