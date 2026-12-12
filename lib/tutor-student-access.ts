@@ -70,7 +70,8 @@ export async function canReadStudent(user: Reader, studentId: string): Promise<b
 export async function canReadStudentRecord(user: Reader, record: { centreId: string; studentId: string }): Promise<boolean> {
   if (user.role === "SUPER_ADMIN") return true;
   if (!user.centerId || record.centreId !== user.centerId) return false;
-  const throughStudent =
-    user.role === "STUDENT" || user.role === "PARENT" || (user.role === "TEACHER" && (await tutorsOwnOnlyFor(user.centerId)));
-  return throughStudent ? canReadStudent(user, record.studentId) : true;
+  if (user.role === "STUDENT" || user.role === "PARENT") return canReadStudent(user, record.studentId);
+  // studentReadWhere's tutor branch, without reading the switch twice.
+  if (user.role === "TEACHER" && (await tutorsOwnOnlyFor(user.centerId))) return isTutorsStudent(user.id, user.centerId, record.studentId);
+  return true;
 }
