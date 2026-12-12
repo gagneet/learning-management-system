@@ -27,7 +27,7 @@ test.describe("TC-7 tutor console", () => {
   });
 
   test("shows one tile per student and opens focus mode, recording a visit", async ({ page }) => {
-    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    expect(sessionId, "seed must give teacher@ a scheduled session").toBeTruthy();
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/sessions/${sessionId}/live`);
     const tiles = page.getByTestId("console-tile");
@@ -45,7 +45,7 @@ test.describe("TC-7 tutor console", () => {
   });
 
   test("the In room / Online switch splits the same tiles by where students are", async ({ page }) => {
-    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    expect(sessionId, "seed must give teacher@ a scheduled session").toBeTruthy();
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/sessions/${sessionId}/live`);
     await expect(page.getByRole("heading", { name: "Needs you now" })).toBeVisible();
@@ -59,7 +59,7 @@ test.describe("TC-7 tutor console", () => {
   });
 
   test("another tutor's session is not found", async ({ page }) => {
-    test.skip(!otherSessionId, "seed has no session for teacher2");
+    expect(otherSessionId, "seed must give teacher2@ a session").toBeTruthy();
     await login(page, "teacher");
     const res = await page.goto(`/dashboard/tutor/sessions/${otherSessionId}/live`);
     expect(res?.status()).toBe(404);

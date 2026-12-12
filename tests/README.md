@@ -133,8 +133,7 @@ npx playwright test tests/assessment-api.spec.ts   # API integration tests
 
 | File | Coverage |
 |------|----------|
-| `db/assessment-schema.test.ts` | **Phase 2** Prisma type-shape tests for all 7 new models; age-gap/band calculation logic; promotion readiness; lesson status state machine |
-| `db/assessment-phase3.test.ts` | **Phase 3** Promotion outcome classification; seed data age-band expectations for all 4 students; analytics aggregation; CSV export shape; promotion test structure |
+| `db/assessment-phase3.test.ts` | **Phase 3** Seeded placements land in the right age band (`lib/assessment-grid.ts`); Level Test seed shape and Jane's pass (`outcomeFor`); level lesson count |
 
 ## Demo Credentials
 
