@@ -305,7 +305,7 @@ describe("My Day charts (redesign)", () => {
     m(prisma.session.findMany)
       .mockResolvedValueOnce([]) // today
       .mockResolvedValueOnce([
-        { startTime: new Date("2026-11-30T05:00:00Z"), studentEnrollments: [{ studentId: "a" }, { studentId: "b" }] },
+        { startTime: new Date("2026-11-30T05:00:00Z"), _count: { studentEnrollments: 2 } },
       ]);
     const d = await getTutorMyDayData("t1", "c1");
     const week = m(prisma.session.findMany).mock.calls[1][0];
@@ -324,7 +324,7 @@ describe("My Day charts (redesign)", () => {
     const d = await getTutorMyDayData("t1", "c1");
     const q = m(prisma.studentAgeAssessment.findMany).mock.calls[0][0];
     expect(q.where).toMatchObject({ centreId: "c1", subject: "MATHEMATICS" });
-    expect([...q.where.studentId.in].sort()).toEqual(["s1", "s2"]);
+    expect(q.where.student).toEqual(tutorStudentWhere("t1", "c1"));
     expect(m(prisma.user.findMany).mock.calls[0][0].where).toEqual(tutorStudentWhere("t1", "c1"));
     expect(d.stats.totalStudents).toBe(2);
     expect(d.levelGaps).toHaveLength(1);

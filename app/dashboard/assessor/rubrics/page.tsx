@@ -23,7 +23,7 @@ export default async function RubricsPage() {
       title="Rubrics"
       description={`The rubric the marking queue uses for each subject. Every criterion is scored 0 to ${RUBRIC_MAX}. These are built in and can't be edited here yet.`}
     >
-      <ul className="grid gap-5 xl:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {RUBRIC_LIBRARY.map((r) => (
           <li key={r.name}>
             <section aria-labelledby={`rubric-${r.name}`} className="flex flex-col gap-3 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800">

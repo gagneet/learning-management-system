@@ -13,6 +13,7 @@ import { classSubjectGap, gapCounts } from "@/lib/supervisor/assessment-analytic
 import { AnalyticsPage, DataTable, TD, TH, type Kpi } from "@/components/templates";
 import { StackedBars } from "@/components/charts/StackedBars";
 import { GAP_BUCKETS } from "@/components/charts/scale";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 const BASE = "/dashboard/supervisor/class-assessment";
 
@@ -49,9 +50,10 @@ export default async function ClassAssessmentIndexPage() {
   });
 
   const now = new Date();
+  const tz = await centreTimezone(user.centerId);
   // R2-14: a levelled class reads its own subject only; a course class ("Computer science") shows n/a.
   const rows = classes.map((c) => {
-    const gaps = c.members.map(({ student: s }) => classSubjectGap(c.subject, s.dateOfBirth, s.studentAgeAssessments, now));
+    const gaps = c.members.map(({ student: s }) => classSubjectGap(c.subject, s.dateOfBirth, s.studentAgeAssessments, now, tz));
     const levelled = gaps.length === 0 || gaps[0].levelled;
     const g = gaps.map((x) => x.gap);
     return { ...c, levelled, students: c.members.length, counts: gapCounts(g), placed: g.filter((x) => x !== null).length };

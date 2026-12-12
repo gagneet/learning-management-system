@@ -11,7 +11,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { FAMILY_MANAGERS } from "@/lib/people";
 import type { Role } from "@prisma/client";
 
@@ -20,6 +20,8 @@ export interface FamilyRequest {
   body: Record<string, unknown>;
   /** The centre's today, "YYYY-MM-DD". */
   todayKey: string;
+  /** The centre's zone (centreTimezone()). */
+  timeZone: string;
 }
 
 const fail = (error: string, status: number) => ({ res: NextResponse.json({ error }, { status }) });
@@ -42,8 +44,8 @@ export async function familyRequest(request: Request, managers: readonly Role[] 
   } catch {
     return fail("The centre comes from your sign-in, not the request.", 400);
   }
-  const todayKey = dayKey(new Date(), await centreTimezone(session.user.centerId));
-  return { ok: { user: { ...session.user, role }, body: body as Record<string, unknown>, todayKey } };
+  const timeZone = await centreTimezone(session.user.centerId);
+  return { ok: { user: { ...session.user, role }, body: body as Record<string, unknown>, todayKey: dayKeyInZone(new Date(), timeZone), timeZone } };
 }
 
 /**

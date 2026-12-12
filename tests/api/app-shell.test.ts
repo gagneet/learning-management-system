@@ -18,18 +18,18 @@ const dob = (iso: string) => new Date(iso);
 
 describe("studentTier", () => {
   it("maps age to the three tiers: 5–8, 9–13, 14+", () => {
-    expect(studentTier(dob("2019-01-01"), NOW)).toBe("tier1"); // 7
-    expect(studentTier(dob("2018-01-05"), NOW)).toBe("tier1"); // 8.9
-    expect(studentTier(dob("2017-12-01"), NOW)).toBe("tier2"); // 9 yesterday
-    expect(studentTier(dob("2013-01-01"), NOW)).toBe("tier2"); // 13
-    expect(studentTier(dob("2012-12-02"), NOW)).toBe("tier3"); // 14 today
-    expect(studentTier(dob("2004-05-05"), NOW)).toBe("tier3"); // adult
+    expect(studentTier(dob("2019-01-01"), NOW, "Australia/Sydney")).toBe("tier1"); // 7
+    expect(studentTier(dob("2018-01-05"), NOW, "Australia/Sydney")).toBe("tier1"); // 8.9
+    expect(studentTier(dob("2017-12-01"), NOW, "Australia/Sydney")).toBe("tier2"); // 9 yesterday
+    expect(studentTier(dob("2013-01-01"), NOW, "Australia/Sydney")).toBe("tier2"); // 13
+    expect(studentTier(dob("2012-12-02"), NOW, "Australia/Sydney")).toBe("tier3"); // 14 today
+    expect(studentTier(dob("2004-05-05"), NOW, "Australia/Sydney")).toBe("tier3"); // adult
   });
   it("never guesses a child is younger: missing, invalid or future DOB → tier3", () => {
-    expect(studentTier(null, NOW)).toBe("tier3");
-    expect(studentTier(undefined, NOW)).toBe("tier3");
-    expect(studentTier(new Date("nope"), NOW)).toBe("tier3");
-    expect(studentTier(dob("2030-01-01"), NOW)).toBe("tier3");
+    expect(studentTier(null, NOW, "Australia/Sydney")).toBe("tier3");
+    expect(studentTier(undefined, NOW, "Australia/Sydney")).toBe("tier3");
+    expect(studentTier(new Date("nope"), NOW, "Australia/Sydney")).toBe("tier3");
+    expect(studentTier(dob("2030-01-01"), NOW, "Australia/Sydney")).toBe("tier3");
   });
 });
 

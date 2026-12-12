@@ -73,12 +73,12 @@ describe("class level gaps (R2-14 #4)", () => {
   const now = new Date("2026-12-08");
   const ps = [{ subject: "ENGLISH", currentAge: { ageYear: 8, ageMonth: 0 } }];
   it("negative: a course class ('Computer science') gets no English/Maths gap", () => {
-    expect(classSubjectGap("Computer science", dob, ps, now)).toEqual({ levelled: false, gap: null });
+    expect(classSubjectGap("Computer science", dob, ps, now, "Australia/Sydney")).toEqual({ levelled: false, gap: null });
   });
   it("positive/edge: a Maths class uses Maths only (no fallback to English); no subject → every placement", () => {
-    expect(classSubjectGap("Mathematics", dob, ps, now)).toEqual({ levelled: true, gap: null });
-    expect(classSubjectGap("English", dob, ps, now).gap).toBeLessThan(0);
-    expect(classSubjectGap(null, dob, ps, now).gap).toBeLessThan(0);
+    expect(classSubjectGap("Mathematics", dob, ps, now, "Australia/Sydney")).toEqual({ levelled: true, gap: null });
+    expect(classSubjectGap("English", dob, ps, now, "Australia/Sydney").gap).toBeLessThan(0);
+    expect(classSubjectGap(null, dob, ps, now, "Australia/Sydney").gap).toBeLessThan(0);
   });
 });
 

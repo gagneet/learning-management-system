@@ -55,7 +55,7 @@ export default function GuideMarkdown({ blocks }: { blocks: Block[] }) {
     if (b.kind === "p") return <p key={i}>{md(b.text)}</p>;
     if (b.kind === "list") return <ListView key={i} list={b} />;
     return (
-      <div key={i} className="max-w-full overflow-x-auto rounded-[12px] border border-line dark:border-gray-700">
+      <div key={i} className="relative max-w-full overflow-x-auto rounded-[12px] border border-line dark:border-gray-700">
         <table className="w-full min-w-[480px] border-collapse text-left text-sm">
           <thead className="bg-subtle dark:bg-gray-900">
             <tr>{b.head.map((c, j) => <th key={j} scope="col" className="px-3 py-2 font-semibold">{md(c)}</th>)}</tr>

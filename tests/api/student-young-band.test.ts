@@ -192,8 +192,8 @@ describe("item 6: Courses in the menu", () => {
 
   it("edge: the band comes from the date of birth at each render, so it changes on the 9th birthday", () => {
     const dob = new Date("2017-12-10T00:00:00Z");
-    expect(studentTier(dob, new Date("2026-12-09T12:00:00Z"))).toBe("tier1");
-    expect(studentTier(dob, new Date("2026-12-10T00:00:00Z"))).toBe("tier2");
+    expect(studentTier(dob, new Date("2026-12-09T12:00:00Z"), "Australia/Sydney")).toBe("tier1");
+    expect(studentTier(dob, new Date("2026-12-10T00:00:00Z"), "Australia/Sydney")).toBe("tier2");
   });
 });
 

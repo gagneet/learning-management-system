@@ -17,7 +17,7 @@ import { XP_AWARDS } from "@/lib/config/gamification";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { canCreateGoals, goalFields, type GoalFields } from "@/lib/student-pages";
 import { studentTier } from "@/lib/student-band";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import type { Role } from "@prisma/client";
 import { auditDelete, auditUpdate } from "@/lib/audit";
 import { canReadStudent } from "@/lib/tutor-student-access";
@@ -108,12 +108,13 @@ export async function PATCH(
     if (isAchieved !== undefined && typeof isAchieved !== "boolean") {
       return NextResponse.json({ error: "isAchieved must be a boolean" }, { status: 400 });
     }
-    const fields = goalFields(body, dayKey(new Date(), await centreTimezone(existingGoal.student.centerId)), false);
+    const tz = await centreTimezone(existingGoal.student.centerId);
+    const fields = goalFields(body, dayKeyInZone(new Date(), tz), false);
     if ("error" in fields) {
       return NextResponse.json({ error: fields.error }, { status: 400 });
     }
     // Under 14 the tutor sets the goal with the student: they may tick it off, not rewrite it.
-    if (user.role === "STUDENT" && Object.keys(fields.data).length > 0 && !canCreateGoals(studentTier(existingGoal.student.dateOfBirth))) {
+    if (user.role === "STUDENT" && Object.keys(fields.data).length > 0 && !canCreateGoals(studentTier(existingGoal.student.dateOfBirth, new Date(), tz))) {
       return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
     }
 
@@ -192,7 +193,7 @@ export async function DELETE(
         { status: 404 }
       );
     }
-    if (user.role === "STUDENT" && !canCreateGoals(studentTier(existing.student.dateOfBirth))) {
+    if (user.role === "STUDENT" && !canCreateGoals(studentTier(existing.student.dateOfBirth, new Date(), await centreTimezone(existing.student.centerId)))) {
       return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
     }
 

@@ -470,7 +470,7 @@ export function ImportForm() {
           <p role="status" className="text-sm text-ink dark:text-white">
             {applied ? "Imported." : "Nothing is saved yet."} {results.length} row{results.length === 1 ? "" : "s"}, {errors} with an error{errors ? ": fix them and check again." : "."}
           </p>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Import result per row">
+          <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Import result per row">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Import result per row</caption>
               <thead>

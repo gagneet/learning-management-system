@@ -31,6 +31,7 @@ import YoungBackRow from "@/components/shell/YoungBackRow";
 import ParentNav from "@/components/shell/ParentNav";
 import type { ShellUser } from "@/components/shell/AccountMenu";
 import { supervisorMoneyFor } from "@/lib/supervisor-money";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function AppShell({ children }: { children: ReactNode }) {
   const session = await auth();
@@ -42,12 +43,13 @@ export default async function AppShell({ children }: { children: ReactNode }) {
   let kids: ChildRef[] = [];
   let selectedId: string | null = null;
   if (u.role === "STUDENT") {
-    const [me, settings] = await Promise.all([
+    const [me, settings, tz] = await Promise.all([
       prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } }),
       gamificationFor(u.centerId),
+      centreTimezone(u.centerId),
     ]);
     // The band is worked out from the date of birth on every render, so it moves on the 9th birthday (next page load).
-    tier = studentTier(me?.dateOfBirth);
+    tier = studentTier(me?.dateOfBirth, new Date(), tz);
     user.avatar = me?.avatar;
     user.rewards = settings.enabled;
     // R2-9: ages 5–8 see Courses only when enrolled in one; older students keep the catalogue.

@@ -797,6 +797,16 @@ Every type has an in-app `link`. `HOMEWORK_ASSIGNED` (AUD-ui-1): a tutor set hom
 
 ---
 
+## AUD-performance-4 changes (Tutor Home reads only what it shows)
+
+#### GET /api/academic/tutor/my-day
+- `todaySessions[]` is now `id`, `title`, `status`, `startTime`, `endTime`, `duration`, `sessionMode`,
+  `physicalLocation` and `_count.studentEnrollments`. Removed: the other Session columns, `studentEnrollments`
+  (with student email and avatar) and `attendanceRecords`.
+- `helpRequests[]` is now `id`, `createdAt`, `message`, `student.name`, `exercise.title`, `session.title`.
+- `stats.studentsNeedingAttention`: "absent last session" counts only the tutor's sessions that started in the last
+  8 weeks (the same rule on My Students).
+
 ## AUD-security-5 changes (ended sessions keep their students and times)
 
 #### POST /api/academic/sessions/[sessionId]/students

@@ -14,6 +14,7 @@ import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
 import { DEFAULT_RULES } from "@/lib/tutoring/mastery-rules";
 import { lessonMap, promotionText } from "@/lib/student-pages";
 import AssessmentView, { type SubjectMap } from "@/components/student-pages/AssessmentView";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function StudentAssessmentPage() {
   const session = await auth();
@@ -22,8 +23,9 @@ export default async function StudentAssessmentPage() {
   if (user.role !== "STUDENT") redirect("/dashboard");
 
   const now = new Date();
-  const [me, placements] = await Promise.all([
+  const [me, tz, placements] = await Promise.all([
     prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }),
+    centreTimezone(user.centerId),
     prisma.studentAgeAssessment.findMany({
       where: { studentId: user.id, centreId: user.centerId ?? undefined, status: { notIn: ["ARCHIVED", "COMPLETED"] } },
       select: {
@@ -51,7 +53,7 @@ export default async function StudentAssessmentPage() {
 
   // R2-1: a level needs every lesson it has, each at the student's pass mark.
   const passMark = user.centerId ? ((await masteryRulesFor(user.centerId, [user.id])).get(user.id) ?? DEFAULT_RULES).passMark : DEFAULT_RULES.passMark;
-  const levels = subjectLevels(placements.map((p, i) => ({ ...p, lessonsRequired: lessonsByPlacement[i].length })), dob, now);
+  const levels = subjectLevels(placements.map((p, i) => ({ ...p, lessonsRequired: lessonsByPlacement[i].length })), dob, now, tz);
   const subjects: SubjectMap[] = levels.map((l, i) => {
     const p = placements[i];
     return {
@@ -61,5 +63,5 @@ export default async function StudentAssessmentPage() {
     };
   });
 
-  return <AssessmentView tier={studentTier(dob, now)} subjects={subjects} />;
+  return <AssessmentView tier={studentTier(dob, now, tz)} subjects={subjects} />;
 }

@@ -43,17 +43,17 @@ describe("FormSection as a section", () => {
 describe("profile rules", () => {
   const now = new Date("2026-12-02T00:00:00Z");
   it("age in whole years from the date of birth", () => {
-    expect(ageInYears(new Date("2011-12-02"), now)).toBe(15);
-    expect(ageInYears(new Date("2011-12-03"), now)).toBe(14);
-    expect(ageInYears(null, now)).toBeNull();
+    expect(ageInYears(new Date("2011-12-02"), now, "Australia/Sydney")).toBe(15);
+    expect(ageInYears(new Date("2011-12-03"), now, "Australia/Sydney")).toBe(14);
+    expect(ageInYears(null, now, "Australia/Sydney")).toBeNull();
   });
   it("students under 15 (or with no date of birth) get no free text; staff and parents always do", () => {
     expect(FREE_TEXT_MIN_AGE).toBe(15);
-    expect(studentMayWriteFreeText("STUDENT", new Date("2011-12-02"), now)).toBe(true);
-    expect(studentMayWriteFreeText("STUDENT", new Date("2016-01-01"), now)).toBe(false);
-    expect(studentMayWriteFreeText("STUDENT", null, now)).toBe(false);
-    expect(studentMayWriteFreeText("TEACHER", null, now)).toBe(true);
-    expect(studentMayWriteFreeText("PARENT", new Date("2016-01-01"), now)).toBe(true);
+    expect(studentMayWriteFreeText("STUDENT", new Date("2011-12-02"), now, "Australia/Sydney")).toBe(true);
+    expect(studentMayWriteFreeText("STUDENT", new Date("2016-01-01"), now, "Australia/Sydney")).toBe(false);
+    expect(studentMayWriteFreeText("STUDENT", null, now, "Australia/Sydney")).toBe(false);
+    expect(studentMayWriteFreeText("TEACHER", null, now, "Australia/Sydney")).toBe(true);
+    expect(studentMayWriteFreeText("PARENT", new Date("2016-01-01"), now, "Australia/Sydney")).toBe(true);
   });
 });
 

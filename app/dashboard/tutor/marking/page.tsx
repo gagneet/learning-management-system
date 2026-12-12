@@ -161,7 +161,7 @@ function StudentsToCheck({ attention, attentionTotal, notStarted, notStartedTota
           {capped(notStarted.length, notStartedTotal)}
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {notStarted.map((e) => (
-              <li key={e.id} className="flex items-center gap-3 rounded-card border border-line bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
+              <li key={e.id} className="flex min-w-0 items-center gap-3 rounded-card border border-line bg-white px-4 py-2 dark:border-gray-700 dark:bg-gray-800">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink dark:text-white">{e.name}</span>
                   <span className="block truncate text-xs text-ink-2 dark:text-gray-300">

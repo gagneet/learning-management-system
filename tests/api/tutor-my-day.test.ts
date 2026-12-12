@@ -126,6 +126,7 @@ describe("charts", () => {
         { name: "No Dob", dateOfBirth: null, ageYear: 8, ageMonth: 1 },
       ],
       new Date("2026-12-02T00:00:00Z"),
+      TZ,
     );
     expect(rows).toEqual([
       { label: "Leo Martin", value: -1.3 },
@@ -134,7 +135,7 @@ describe("charts", () => {
   });
   it("limits to the requested number of rows", () => {
     const many = Array.from({ length: 14 }, (_, i) => ({ name: `S${i}`, dateOfBirth: new Date("2018-01-01"), ageYear: 7, ageMonth: i % 12 }));
-    expect(levelGapRows(many, now, 10)).toHaveLength(10);
+    expect(levelGapRows(many, now, TZ, 10)).toHaveLength(10);
   });
   it("weekly load: one bar per session in time order, labelled by weekday in the zone", () => {
     expect(
@@ -162,7 +163,7 @@ describe("MyDayView", () => {
     tutorName: "Priya Sharma",
     data: {
       todaySessions: [
-        { id: "s1", title: "Year 3–6 Maths", status: "LIVE", startTime: at("16:00"), endTime: at("17:30"), sessionMode: "HYBRID", physicalLocation: "Room 2", studentEnrollments: Array.from({ length: 8 }, () => ({})) },
+        { id: "s1", title: "Year 3–6 Maths", status: "LIVE", startTime: at("16:00"), endTime: at("17:30"), sessionMode: "HYBRID", physicalLocation: "Room 2", _count: { studentEnrollments: 8 } },
       ],
       helpRequests: [
         { id: "h1", createdAt: new Date(now.getTime() - 4 * 60_000), message: "I don't get carrying the 1", student: { name: "Aarav Patel" }, exercise: null, session: { title: "Year 3–6 Maths" } },

@@ -6,7 +6,7 @@
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          lib/tutoring/levels.ts (levelLabel FAMILY)
 // Tests: tests/api/parent-overview.test.ts
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import { subjectLabel } from "@/lib/subjects";
 import { zonedParts } from "@/lib/academic/route-helpers";
 import { expectedSchoolYear, termEnd, termStart, termsFor } from "@/lib/academic/school-terms";
@@ -86,11 +86,10 @@ export function expectedByTerm(
 }
 
 const fmt = (tz: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, ...o });
-const dayKey = (d: Date, tz: string) => fmt(tz, { year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 
 /** "Today" or "Mon 30 Nov" in centre time. */
 export function dayLabel(d: Date, now: Date, tz: string): string {
-  if (dayKey(d, tz) === dayKey(now, tz)) return "Today";
+  if (dayKeyInZone(d, tz) === dayKeyInZone(now, tz)) return "Today";
   return formatInZone(d, tz, "dayDate");
 }
 

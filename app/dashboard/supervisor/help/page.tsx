@@ -5,13 +5,13 @@
 // Related: lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx (the tutor inbox, same filters),
 //          components/help/HelpRequestActions.tsx, components/templates/QueueLayout.tsx
 // Tests: tests/help-inbox.spec.ts
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PageCrumb from "@/components/navigation/PageCrumb";
-import { centreTimezone, dayRangeInZone, zonedParts } from "@/lib/academic/route-helpers";
+import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
 import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import ListToolbar, { field, fieldLabel, textLink } from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
@@ -31,11 +31,6 @@ const PRIORITY_CHIP: Record<string, string> = {
   LOW: "bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200",
 };
 const CHIP = "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold";
-const isoDay = (d: Date, tz: string) => {
-  const p = zonedParts(d, tz);
-  return `${p.year}-${String(p.month + 1).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
-};
-
 export default async function SupervisorHelpQueuePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -72,7 +67,7 @@ export default async function SupervisorHelpQueuePage({ searchParams }: { search
 
   const { current, filtered, stateKey } = listState(p, HELP_LIST_SPEC);
   const medianAck = median(ackedToday.map((r) => r.acknowledgedAt!.getTime() - r.createdAt.getTime()));
-  const todayIso = isoDay(now, tz);
+  const todayIso = dayKeyInZone(now, tz);
   const wanted = typeof sp.id === "string" ? sp.id : undefined;
   const sel = rows.find((r) => r.id === wanted) ?? rows[0] ?? null;
   const isOpen = (s: string) => (OPEN_HELP_STATUSES as readonly string[]).includes(s);

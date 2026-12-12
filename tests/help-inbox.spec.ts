@@ -58,7 +58,8 @@ test.afterAll(async () => {
 const search = (base: string, extra = "") => `${base}?q=${TAG}&status=all${extra}`;
 
 test("negative: a tutor sees only their own sessions' requests", async ({ page }) => {
-  test.skip(!ids.mine || !ids.otherTutor, "needs enrolments in both teachers' sessions");
+  expect(ids.mine, "seed must give teacher@ an enrolment in a session still to come").toBeTruthy();
+  expect(ids.otherTutor, "seed must give teacher2@ an enrolment").toBeTruthy();
   await login(page, "teacher");
   await page.goto(search("/dashboard/tutor/help"));
   const queue = page.getByRole("region", { name: "Help queue" }); // template D: the selected request also shows on the right
@@ -67,7 +68,7 @@ test("negative: a tutor sees only their own sessions' requests", async ({ page }
 });
 
 test("negative: a supervisor sees none of another centre's requests", async ({ page }) => {
-  test.skip(!ids.otherCentre, "no enrolment in a second centre");
+  expect(ids.otherCentre, "seed must provide a second centre").toBeTruthy();
   await login(page, "supervisor");
   await page.goto(search("/dashboard/supervisor/help"));
   await expect(page.getByText(`${TAG} fractions`)).toBeVisible();
@@ -82,7 +83,7 @@ test("negative: an unknown status falls back to open", async ({ page }) => {
 });
 
 test("positive: default view is open requests, waited longest first; a row opens its detail", async ({ page }) => {
-  test.skip(!ids.mine, "no seeded enrolment");
+  expect(ids.mine, "seed must give teacher@ an enrolment in a session still to come").toBeTruthy();
   await login(page, "teacher");
   await page.goto(`/dashboard/tutor/help?q=${TAG}`);
   await expect(page.getByRole("status").filter({ hasText: "request" })).toHaveText("1 request");
@@ -97,7 +98,7 @@ test("positive: default view is open requests, waited longest first; a row opens
 });
 
 test("positive: filter Helped + newest first, via the form", async ({ page }) => {
-  test.skip(!ids.resolved, "no seeded enrolment");
+  expect(ids.resolved, "seed must give teacher@ an enrolment").toBeTruthy();
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/help");
   await page.getByLabel("Search student or message").fill(TAG);
@@ -110,7 +111,7 @@ test("positive: filter Helped + newest first, via the form", async ({ page }) =>
 });
 
 test("edge: a request with no message and no exercise still renders", async ({ page }) => {
-  test.skip(!ids.silent, "no enrolment for room4 in a session still to come");
+  expect(ids.silent, "seed must give room4@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/help?sort=created&dir=desc");
   await expect(page.getByRole("listitem").filter({ hasText: "No message — just asked for help." }).first().getByRole("link")).toBeVisible();
@@ -130,7 +131,7 @@ test("edge: no matches offers Clear; a tutor with nothing open sees All clear", 
 });
 
 test("positive: supervisor sees response times, and the tiles link to filtered lists", async ({ page }) => {
-  test.skip(!ids.resolved, "no seeded enrolment");
+  expect(ids.resolved, "seed must give teacher@ an enrolment").toBeTruthy();
   await login(page, "supervisor");
   await page.goto(search("/dashboard/supervisor/help", "&status=RESOLVED"));
   await expect(page.getByRole("listitem").filter({ hasText: `${TAG} resolved` })).toContainText("Acknowledged in 10 min · Resolved in 1 h");

@@ -94,7 +94,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
       email: s.email,
       year: schoolYearLabel(s.dateOfBirth, s.foundationYear, zonedParts(now, timeZone).year),
       levels: s.studentAgeAssessments.map((a) => ({ subject: subjectShort(a.subject), label: a.currentAge.displayLabel })),
-      gap: averageGap(s.dateOfBirth, s.studentAgeAssessments.map((a) => a.currentAge), now),
+      gap: averageGap(s.dateOfBirth, s.studentAgeAssessments.map((a) => a.currentAge), now, timeZone),
       last,
       flags: flagsFor(s, s.studentAgeAssessments.some((a) => a.readyForPromotion)),
     };

@@ -18,6 +18,8 @@ import { PromoteStudentClient } from "./PromoteStudentClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { FormPage } from "@/components/templates";
 import { Banner } from "@/components/ui/Banner";
+import { ageOneDecimal } from "@/lib/profile-rules";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -97,14 +99,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
   }));
 
   // Chronological age for display
-  const today = new Date();
-  const chronoAge = student.dateOfBirth
-    ? Math.round(
-        ((today.getTime() - new Date(student.dateOfBirth).getTime()) /
-          (365.25 * 24 * 60 * 60 * 1000)) *
-          10
-      ) / 10
-    : null;
+  const chronoAge = ageOneDecimal(student.dateOfBirth, new Date(), await centreTimezone(student.centerId));
 
   // questions is a JSON column holding the test's question list.
   type ClientTest = ComponentProps<typeof PromoteStudentClient>["promotionTests"][number];

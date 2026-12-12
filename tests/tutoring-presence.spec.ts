@@ -35,7 +35,7 @@ test.describe("TC-3 presence", () => {
 
   test("student page sends JOIN for the live enrolment", async ({ page }) => {
     test.setTimeout(120_000);
-    test.skip(!sessionId, "seed has no scheduled session for student@lms.com");
+    expect(sessionId, "seed must give student@ a live or scheduled session").toBeTruthy();
     const join = page.waitForRequest(
       (r) => r.url().endsWith("/api/academic/sessions/presence") && r.postDataJSON()?.event === "JOIN",
       { timeout: 60_000 },

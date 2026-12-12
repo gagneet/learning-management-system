@@ -8,12 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
+  sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
+  fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
+  now looks at the tutor's sessions in the last 8 weeks, not the whole history.
+
+- AUD-performance-8 (P-M8): a dashboard page shows a light placeholder ("Loading…" for screen readers, no pulse under
+  reduced motion) inside the sidebar and header while it renders. The public pages stay dynamic on purpose (signed-in
+  header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. No migration.
+
+- AUD-simplify-9 (M8, M9): tests check the real code and the seed. `assessment-schema.test.ts` (it tested its own
+  literals) is gone; the Phase 3 test imports the age-band and Level Test rules. 41 E2E skips on seeded data, the
+  cross-centre and cross-tutor checks among them, now fail with "seed must …" instead of passing silently.
 - AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
   on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
   `updatedAt`). The student News card's unread read uses the same index. **Migration:**
   `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
 
 ### Fixed
+- AUD-simplify-5 (M3): one rule for a child's age. Every age (profile, student shell band, level gaps, assessment
+  grid and export, parent and tutor pages) now comes from `ageInYears`/`decimalAge` in `lib/profile-rules.ts`: the
+  exact birthday, with today in the centre's zone (a 29 Feb birthday counts on 1 Mar). Before, three rules (UTC
+  birthday, 365.25-day years rounded or floored) could give one child two ages, and a decimal age could reach the next
+  year a day early. "Today" as a date key has one helper, `dayKeyInZone`, and local date formatters use `formatInZone`.
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
 
 ### Security
@@ -36,6 +53,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- **Contrast** (AUD-wcag-4, M4, M8, Low 1, Low 3): chart percent labels pick ink or white by contrast (white on the light
+  greens and oranges was 2.0–2.2:1); the 5–8 **Help** button is the need-help red (5.45:1) and the young **Back** pill
+  reads in Gray and Dark; the assessor queue's selected row and the exercise player's incorrect answer letter reach
+  4.5:1; level-gap values use text-safe orange and green tokens. Contrast helpers in `lib/design/tokens.ts`.
+
+- Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
+  the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
+  column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows
+  short amounts such as "$12.3k"; the note above it keeps the exact totals); an invoice's line items scroll in their own
+  region. No migration.
+
 - **Lighter pages** (AUD-performance-2, P-M2, P-M3, P-L6): Inter (never used) is gone and Atkinson is no longer
   preloaded, so 2 fonts are preloaded instead of 5 (71 KB, was 152 KB). The header logo is 8 KB (was 157 KB), the small
   mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and

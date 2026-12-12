@@ -16,7 +16,9 @@ and **Class Assessment**.
 Home is your workload at a glance. It refreshes itself every minute while its tab is showing. If you were away from the tab for longer than that, it refreshes as soon as you come back.
 
 - **Four tiles**: **Sessions today**, **Help requests** (with how long the longest has waited), **To mark** (and how
-  many are past 48 hours) and **Need attention** (out of all your students). Each tile opens its list.
+  many are past 48 hours) and **Need attention** (out of all your students). Each tile opens its list. A student
+  needs attention when they are asking for help, have homework overdue, or were absent from your last session with
+  them in the past 8 weeks.
 - **Up next**: the session running now, or due and not yet started, and the next one to start. The button on each
   says what to do: **Open console** for a live session, **Review plans** for one still to come. **Today's sessions**
   opens the whole day.

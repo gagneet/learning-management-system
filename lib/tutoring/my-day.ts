@@ -8,6 +8,7 @@
 import { formatInZone } from "@/lib/academic/timezone";
 import type { SessionMode, SessionStatus, TuitionSubject } from "@prisma/client";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
+import { decimalAge } from "@/lib/profile-rules";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -153,8 +154,6 @@ export interface GapRow {
   value: number;
 }
 
-const YEAR_MS = 365.25 * DAY;
-
 /**
  * Numeracy assessment age minus actual age (years, 1 dp), most behind first. Assessment age follows the
  * assessment grid's convention (ageYear + ageMonth / 12). Students without a birth date are left out.
@@ -162,12 +161,13 @@ const YEAR_MS = 365.25 * DAY;
 export function levelGapRows(
   rows: { name: string; dateOfBirth: Date | null; ageYear: number; ageMonth: number }[],
   now: Date,
+  timeZone: string,
   limit = 10,
 ): GapRow[] {
   return rows
     .flatMap((r) => {
-      if (!r.dateOfBirth) return [];
-      const actual = (now.getTime() - r.dateOfBirth.getTime()) / YEAR_MS;
+      const actual = decimalAge(r.dateOfBirth, now, timeZone);
+      if (actual === null) return [];
       const value = Math.round((r.ageYear + r.ageMonth / 12 - actual) * 10) / 10;
       return [{ label: r.name, value: Object.is(value, -0) ? 0 : value }];
     })

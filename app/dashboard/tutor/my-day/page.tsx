@@ -107,7 +107,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-ink dark:text-white">
             Who&apos;s booked ({count})
           </summary>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Students booked into ${s.title}`}>
+          <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={`Students booked into ${s.title}`}>
             <table className="w-full text-left text-sm">
               <thead className="text-xs text-ink-3 dark:text-gray-400">
                 <tr>

@@ -7,7 +7,7 @@
 //          app/dashboard/tutor/sessions/page.tsx
 //          app/dashboard/tutor/sessions/[id]/page.tsx
 // Tests: tests/api/tutor-session-views.test.ts
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import type { AttendanceLocation, PlanItemKind, SessionMode } from "@prisma/client";
 import { buildStudentPlan, type PlanItemDraft } from "@/lib/tutoring/plan";
 import { groupByLocation, studentLocation, type ConsoleLocation } from "@/lib/tutoring/console";
@@ -81,9 +81,6 @@ export interface CalendarDay<S> {
 const ymd = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 /** "YYYY-MM-DD" of an instant in a zone (kept free of server imports so the planner can use this module). */
-const localDay = (instant: Date, timeZone: string): string =>
-  new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(instant);
-
 /** "2026-12" for the ?month= param (month is 0-based). */
 export const monthParam = (year: number, month: number): string => `${year}-${String(month + 1).padStart(2, "0")}`;
 
@@ -105,10 +102,10 @@ export function monthGrid<S extends { startTime: Date }>(
 ): { label: string; weeks: CalendarDay<S>[][] } {
   const byDay = new Map<string, S[]>();
   for (const s of [...sessions].sort((a, b) => a.startTime.getTime() - b.startTime.getTime())) {
-    const k = localDay(s.startTime, timeZone);
+    const k = dayKeyInZone(s.startTime, timeZone);
     byDay.set(k, [...(byDay.get(k) ?? []), s]);
   }
-  const today = localDay(now, timeZone);
+  const today = dayKeyInZone(now, timeZone);
 
   const first = new Date(Date.UTC(year, month, 1));
   const lead = (first.getUTCDay() + 6) % 7; // Monday = 0
