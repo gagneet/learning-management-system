@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-performance-8 (P-M8): a dashboard page shows a light placeholder ("Loading…" for screen readers, no pulse under
+  reduced motion) inside the sidebar and header while it renders. The public pages stay dynamic on purpose (signed-in
+  header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. No migration.
 - AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
   on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
   `updatedAt`). The student News card's unread read uses the same index. **Migration:**

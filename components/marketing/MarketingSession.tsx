@@ -6,7 +6,12 @@ import type { ReactNode } from "react";
 import { SessionProvider } from "next-auth/react";
 import { visitorSession } from "@/lib/visitor-session";
 
-/** Nested inside the root SessionProvider; scoped to the public pages, which are already dynamic. */
+/**
+ * Nested inside the root SessionProvider. Reading the cookie makes every public page dynamic: kept on purpose
+ * (AUD-performance-8, P-M8). Static pages would show a signed-in visitor the signed-out header until JS loads,
+ * and could not hide a deactivated user's old cookie. The cost is 46–80 ms of server time with no database
+ * query unless a cookie is present.
+ */
 export async function MarketingSession({ children }: { children: ReactNode }) {
   return <SessionProvider session={await visitorSession()}>{children}</SessionProvider>;
 }
