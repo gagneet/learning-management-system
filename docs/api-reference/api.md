@@ -834,6 +834,10 @@ centre (403 otherwise, a super admin any centre). Publishing a course with no le
 Audited (`Course`, before/after status). `centreId` in the body → 403.
 
 #### POST /api/academic/classes · PATCH /api/academic/classes/:id
+Who (AUD-simplify-6, `lib/rbac`): create `CLASS_CREATE`, edit and add a schedule rule `CLASS_UPDATE`, add or remove a member
+`CLASS_MANAGE_MEMBERS`: centre admins and super admins; anyone else 403. A supervisor could create a class through the API
+before (the screen was already admins only); now 403. In finance, governance and ticket routes a refused centre check now answers
+`{ "error": "Forbidden" }` (was `"FORBIDDEN"`), and a body `centreId` `{ "error": "centreId cannot be provided in request body" }`.
 `gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
 strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
 PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".

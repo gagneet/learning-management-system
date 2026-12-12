@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { parseDate } from "@/lib/academic/route-helpers";
 import { parseYearRange } from "@/lib/admin/class-years";
 
@@ -75,8 +76,8 @@ export async function POST(request: NextRequest) {
 
   const { user } = session;
 
-  // Authorization: Only admins can create classes
-  if (!["CENTER_ADMIN", "SUPER_ADMIN", "CENTER_SUPERVISOR"].includes(user.role)) {
+  // Centre admins create classes (the only screen for it, /admin/classes/create, was theirs alone)
+  if (!hasPermission(session, Permissions.CLASS_CREATE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

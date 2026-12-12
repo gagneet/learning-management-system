@@ -3,6 +3,7 @@
 // Data flow: auth() (admins, centre-scoped) → class + members, the centre's tutors and students → EditClassForm + StudentManagement
 // Related: app/admin/classes/[id]/edit/EditClassForm.tsx, app/admin/classes/[id]/edit/StudentManagement.tsx
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PageBody } from "@/components/templates";
@@ -24,7 +25,7 @@ export default async function EditClassPage({
 
   const { user } = session;
 
-  if (!["SUPER_ADMIN", "CENTER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_UPDATE)) {
     redirect("/dashboard");
   }
 

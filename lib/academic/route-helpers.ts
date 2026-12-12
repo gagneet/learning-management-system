@@ -38,6 +38,17 @@ export function isHttpUrl(value: unknown): value is string {
   }
 }
 
+/** The JSON body, or a 400 when it isn't JSON (moved from lib/api-utils, AUD-simplify-6). */
+export async function parseRequestBody<T = Record<string, unknown>>(
+  request: Request
+): Promise<{ body: T } | { error: NextResponse }> {
+  try {
+    return { body: (await request.json()) as T };
+  } catch {
+    return { error: NextResponse.json({ success: false, error: "Invalid JSON in request body" }, { status: 400 }) };
+  }
+}
+
 /** Maps lib/tenancy errors to 401/403; returns null for anything else. */
 export function tenancyErrorResponse(error: unknown): NextResponse | null {
   const message = error instanceof Error ? error.message : "";

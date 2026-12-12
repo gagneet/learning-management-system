@@ -12,6 +12,7 @@ import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { RecurrenceType, type Prisma } from "@prisma/client";
 import { acceptedWarnings, bookingsFor, conflictRefusal, conflictsWithAny } from "@/lib/tutoring/booking-conflicts";
 import {
@@ -39,6 +40,11 @@ export async function GET(
   }
 
   const { user } = session;
+
+  // Staff only, like GET /api/academic/classes (AUD-simplify-6 review)
+  if (user.role === "STUDENT" || user.role === "PARENT") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   try {
     // Verify class exists and check center access
@@ -84,7 +90,7 @@ export async function POST(
 
   const { user } = session;
 
-  if (!["CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_UPDATE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

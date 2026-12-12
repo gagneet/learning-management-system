@@ -14,19 +14,16 @@ import { NextResponse } from "next/server";
 import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auditApprove, auditReject } from "@/lib/audit";
+import { tenancyErrorResponse } from "@/lib/academic/route-helpers";
 
 export class BadRequestError extends Error {}
 
-/** Map thrown errors to HTTP responses without leaking internals. */
+/** Map thrown errors to HTTP responses without leaking internals (401/403 worded as every other route: tenancyErrorResponse). */
 export function errorToResponse(error: unknown, context: string) {
   console.error(`Error ${context}:`, error);
+  const tenancy = tenancyErrorResponse(error);
+  if (tenancy) return tenancy;
   const message = error instanceof Error ? error.message : "";
-  if (message === "UNAUTHORIZED") {
-    return NextResponse.json({ error: message }, { status: 401 });
-  }
-  if (message === "FORBIDDEN" || message.startsWith("SECURITY_VIOLATION")) {
-    return NextResponse.json({ error: message }, { status: 403 });
-  }
   if (
     error instanceof BadRequestError ||
     error instanceof SyntaxError ||

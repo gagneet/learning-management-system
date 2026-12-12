@@ -10,7 +10,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection, validateCentreAccess } from "@/lib/tenancy";
-import { parseRequestBody } from "@/lib/api-utils";
+import { parseRequestBody } from "@/lib/academic/route-helpers";
 import { clientIp, errorToResponse, rejectRefund } from "@/app/api/finance/_lib/shared";
 
 const MAX_REASON = 500;

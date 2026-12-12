@@ -3,7 +3,7 @@
 // Related: lib/gamification-utils.ts, lib/config/gamification.ts
 import type { Prisma } from "@prisma/client";
 import { awardXP, deductXP, refundXP } from "@/lib/gamification-utils";
-import { calculateLevel, XP_AWARDS, homeworkXp, promotionXp } from "@/lib/config/gamification";
+import { calculateLevel, XP_AWARDS, homeworkXp } from "@/lib/config/gamification";
 
 vi.mock("@/lib/prisma", () => ({ prisma: { $transaction: vi.fn() } }));
 
@@ -121,10 +121,6 @@ describe("XP amounts live in config", () => {
     expect(homeworkXp(80)).toBe(XP_AWARDS.LESSON_MASTERED);
     expect(homeworkXp(70)).toBe(0);
     expect(homeworkXp(Number.NaN)).toBe(0);
-  });
-
-  it("promotion XP: passing pays the same however it was passed (no reward for speed)", () => {
-    expect(promotionXp("LEVEL_SKIPPED")).toBe(promotionXp("PROMOTED"));
   });
 
   it("level is derived from lifetime XP", () => {

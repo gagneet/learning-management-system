@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-6 (M4): one guard stack. `lib/api-middleware` and `lib/api-utils` are gone (`student-goals/[id]` uses
+  `auth()`; `parseRequestBody` moved to `lib/academic/route-helpers`), and so are the rbac helpers nobody called. Of the 17
+  permissions nothing checked, the three class ones now guard the class routes and screens; the other 14 are deleted. A
+  supervisor can no longer create a class through the API (the screen was already admins only). Finance error replies use
+  the same wording as every other route. No migration.
+
 - AUD-wcag-7: the accessibility check (`tests/a11y.spec.ts`) now covers every demo role, including the assessor, finance
   and the three student age bands, at 1440, 390 and 320 px in Light, Gray and Dark, and checks reflow at 320 px. It no
   longer changes anyone's saved theme. The young level path is a list again for screen readers (wcag Low 2), and the

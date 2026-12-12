@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { parseDate, tenancyErrorResponse } from "@/lib/academic/route-helpers";
 import { parseYearRange } from "@/lib/admin/class-years";
@@ -23,7 +24,7 @@ export async function PATCH(
 
   const { user } = session;
 
-  if (!["CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_UPDATE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
