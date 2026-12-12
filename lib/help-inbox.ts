@@ -1,7 +1,7 @@
 // @featuretrace:help-inbox — The inbox query (scope, filters, sort) and response-time maths. Server-only (pulls in route-helpers).
 // Layer: domain
 // Data flow: ListParams → helpInboxWhere / helpInboxOrderBy → prisma.helpRequest (centre/tutor-scoped)
-// Related: lib/list-params.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx
+// Related: lib/list-params.ts, lib/help-requests.ts, components/help/HelpQueue.tsx
 // Tests: tests/api/help-inbox.test.ts
 import type { HelpRequestPriority, HelpRequestStatus, Prisma } from "@prisma/client";
 import { zonedTimeToUtc } from "@/lib/academic/route-helpers";

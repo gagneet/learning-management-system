@@ -149,12 +149,3 @@ export function lessonPlanFromSource(source?: Partial<Record<string, unknown>> |
     mathExpressions: normalizeMathExpressions(source?.mathExpressions),
   };
 }
-
-export function hasLessonPlanContent(values: LessonPlanFormValues): boolean {
-  return (
-    values.objectives.length > 0 ||
-    values.mathExpressions.length > 0 ||
-    LESSON_PLAN_SECTION_ORDER.some((key) => values[key].trim().length > 0) ||
-    values.teacherNotes.trim().length > 0
-  );
-}

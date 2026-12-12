@@ -2,10 +2,8 @@
  * Video Conferencing Service
  * 
  * Provides abstraction layer for video conferencing using Daily.co
- * Handles room creation, token generation, and recording management
+ * Creates rooms and meeting tokens (recording is a room setting, gated by guardian consent on the video page)
  */
-
-import { createHmac, timingSafeEqual } from 'crypto';
 
 interface DailyRoomConfig {
   name: string;
@@ -49,26 +47,6 @@ interface DailyTokenConfig {
 
 interface DailyTokenResponse {
   token: string;
-}
-
-interface RecordingConfig {
-  room_name: string;
-  instance_id?: string;
-}
-
-/** Response of the room-level recording start/stop endpoints. */
-interface RecordingCommandResponse {
-  status: string;
-}
-
-interface RecordingResponse {
-  id: string;
-  room_name: string;
-  start_ts: number;
-  status: 'started' | 'finished' | 'processing' | 'ready' | 'error';
-  max_participants?: number;
-  duration?: number;
-  share_token?: string;
 }
 
 /**
@@ -154,49 +132,6 @@ export class VideoService {
   }
 
   /**
-   * Get video room details
-   */
-  async getRoom(roomName: string): Promise<DailyRoomResponse> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const response = await fetch(`${this.baseUrl}/rooms/${roomName}`, {
-      headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to get video room: ${error}`);
-    }
-
-    return response.json();
-  }
-
-  /**
-   * Delete a video room
-   */
-  async deleteRoom(roomName: string): Promise<void> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const response = await fetch(`${this.baseUrl}/rooms/${roomName}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to delete video room: ${error}`);
-    }
-  }
-
-  /**
    * Generate a meeting token for a user
    */
   async generateToken(config: {
@@ -243,159 +178,6 @@ export class VideoService {
     const data: DailyTokenResponse = await response.json();
     return data.token;
   }
-
-  /**
-   * Start recording a session
-   */
-  async startRecording(sessionId: string): Promise<RecordingCommandResponse> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const roomName = `session-${sessionId}`;
-
-    // Daily REST: POST /rooms/:name/recordings/start -> { status: "sent" }
-    const response = await fetch(`${this.baseUrl}/rooms/${encodeURIComponent(roomName)}/recordings/start`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to start recording: ${error}`);
-    }
-
-    return response.json();
-  }
-
-  /**
-   * Stop recording a session
-   */
-  async stopRecording(sessionId: string): Promise<RecordingCommandResponse> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const roomName = `session-${sessionId}`;
-
-    // Daily REST: POST /rooms/:name/recordings/stop -> { status: "sent" }
-    const response = await fetch(`${this.baseUrl}/rooms/${encodeURIComponent(roomName)}/recordings/stop`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to stop recording: ${error}`);
-    }
-
-    return response.json();
-  }
-
-  /**
-   * Get recording details
-   */
-  async getRecording(recordingId: string): Promise<RecordingResponse> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const response = await fetch(`${this.baseUrl}/recordings/${recordingId}`, {
-      headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to get recording: ${error}`);
-    }
-
-    return response.json();
-  }
-
-  /**
-   * List recordings for a room
-   */
-  async listRecordings(sessionId: string): Promise<RecordingResponse[]> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const roomName = `session-${sessionId}`;
-
-    const response = await fetch(
-      `${this.baseUrl}/recordings?room_name=${encodeURIComponent(roomName)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to list recordings: ${error}`);
-    }
-
-    const data = await response.json();
-    return data.data || [];
-  }
-
-  /**
-   * Delete a recording
-   */
-  async deleteRecording(recordingId: string): Promise<void> {
-    if (!this.isConfigured()) {
-      throw new Error('Video service not configured');
-    }
-
-    const response = await fetch(`${this.baseUrl}/recordings/${recordingId}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${this.apiKey}`,
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Failed to delete recording: ${error}`);
-    }
-  }
-
-  /**
-   * Get room URL for a session
-   */
-  getRoomUrl(sessionId: string): string {
-    if (!this.domain) {
-      throw new Error('DAILY_DOMAIN not configured');
-    }
-    return `https://${this.domain}/session-${sessionId}`;
-  }
-
-  /**
-   * Validate webhook signature (for webhook endpoint security)
-   */
-  validateWebhookSignature(
-    payload: string,
-    signature: string,
-    secret: string
-  ): boolean {
-    // Daily.co uses HMAC-SHA256 for webhook signatures
-    const expectedSignature = createHmac('sha256', secret)
-      .update(payload)
-      .digest('hex');
-
-    const a = Buffer.from(signature);
-    const b = Buffer.from(expectedSignature);
-    return a.length === b.length && timingSafeEqual(a, b);
-  }
 }
 
 // Export singleton instance
@@ -406,7 +188,4 @@ export type {
   DailyRoomConfig,
   DailyRoomResponse,
   DailyTokenConfig,
-  RecordingConfig,
-  RecordingResponse,
-  RecordingCommandResponse,
 };

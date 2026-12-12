@@ -10,6 +10,7 @@ import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { PlanItemKind, SessionMode, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
+import { studentMe } from "@/lib/request-cache";
 import { formatInZone } from "@/lib/academic/timezone";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { studentTier, type StudentTier } from "@/lib/student-band";
@@ -106,7 +107,7 @@ export async function loadStudentHome(
 ): Promise<StudentHomeView> {
   const centreId = user.centerId ?? undefined;
   const [me, tz, settings] = await Promise.all([
-    prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true, name: true } }),
+    studentMe(user.id),
     centreTimezone(centreId),
     gamificationFor(centreId),
   ]);
