@@ -200,7 +200,7 @@ export default async function AssessmentLevelDetailPage({
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label={level.australianYear ? `${level.displayLabel} (${level.australianYear})` : level.displayLabel} />
-      <main className="container mx-auto px-4 py-8">
+      <main id="main-content" className="scroll-mt-20 container mx-auto px-4 py-8">
         <AssessmentLevelDetailClient
           level={levelData}
           canWriteLessons={user.role !== "SUPER_ADMIN" && editorCentre(session) !== null}

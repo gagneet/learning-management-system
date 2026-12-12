@@ -62,7 +62,7 @@ export default async function CentreLessonPage({ params, searchParams }: {
   );
 
   return (
-    <main className="container mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8">
+    <main id="main-content" className="scroll-mt-20 container mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8">
       <PageCrumb label={row.title} />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>

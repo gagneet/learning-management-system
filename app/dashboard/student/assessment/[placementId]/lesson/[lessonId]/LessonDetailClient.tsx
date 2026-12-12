@@ -218,7 +218,7 @@ export function LessonDetailClient({
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
+    <main id="main-content" className="scroll-mt-20 mx-auto flex w-full max-w-[1360px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
       {notice && <Banner tone={notice.type === "success" ? "success" : "danger"}>{notice.message}</Banner>}
 
       <PlayerHeader

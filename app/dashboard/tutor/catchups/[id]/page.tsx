@@ -35,7 +35,7 @@ export default async function TutorCatchUpPage({ params }: { params: Promise<{ i
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
       <PageCrumb label={pkg.student.name} />
-      <main className="container mx-auto px-4 py-8 flex-1 max-w-3xl space-y-6">
+      <main id="main-content" className="scroll-mt-20 container mx-auto px-4 py-8 flex-1 max-w-3xl space-y-6">
         <CatchUpDetail
           studentName={pkg.student.name}
           sessionTitle={pkg.session.title}

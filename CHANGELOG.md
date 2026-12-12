@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
+  exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
+  target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor
+  queue. A test fails if a dashboard or admin page renders without the target.
 - **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
   Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
   correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.

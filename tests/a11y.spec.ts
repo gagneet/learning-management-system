@@ -26,9 +26,22 @@ const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 async function audit(page: Page, url: string): Promise<string[]> {
   await page.goto(url);
   await page.waitForLoadState("networkidle");
+  // AUD-wcag-5: the root layout's "Skip to content" link needs its target, on the main landmark.
+  if ((await page.locator("main#main-content").count()) !== 1) return [`skip-target ${url} :: no single <main id="main-content">`];
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze();
   return violations.flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}) ${url} :: ${n.target.join(" ")} — ${n.failureSummary?.split("\n")[1]?.trim() ?? ""} :: ${n.html.slice(0, 160)}`));
 }
+
+// AUD-wcag-5: the skip link works on the assessor queue (no <main> before) and the next Tab lands inside main.
+test("skip link moves focus into main", async ({ page }) => {
+  await login(page, "assessor");
+  await page.goto("/dashboard/assessor");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => !!document.activeElement?.closest("main#main-content"))).toBe(true);
+});
 
 for (const theme of THEMES) {
   test.describe(`WCAG 2.2 AA — ${theme}`, () => {
