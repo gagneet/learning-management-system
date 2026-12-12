@@ -76,7 +76,7 @@ describe("getNavForRole", () => {
     expect(hrefs("FINANCE_ADMIN").some((h) => h.endsWith("=/admin/courses") || h.endsWith("skill-map"))).toBe(false);
   });
   it("every item has an icon component", () => {
-    for (const r of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN", "ASSESSOR"] as const) {
+    for (const r of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "CENTER_SUPERVISOR", "FINANCE_ADMIN", "SUPER_ADMIN", "ASSESSOR"] as const) {
       for (const n of getNavForRole(r)) expect(typeof n.Icon === "function" || typeof n.Icon === "object", `${r} ${n.title}`).toBe(true);
     }
   });
