@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-1 (L1, L2, L10, M7 part): about 23.9k lines of dead code and docs removed: five unused files
+  (`lib/query-helpers.ts`, `CollapsibleSection`, `HelpRequestList`, `lib/config/constants.ts`, the `Wayfinding`
+  shim), seven unused exports, the unused recording half of `lib/video-service.ts`, the `@daily-co/daily-react`
+  package, and four stale docs (`docs/lms.md`, `TEST_RESULTS.md`, `DEPLOYMENT_SUMMARY.md`,
+  `docs/CODE_REFACTORING_SUMMARY.md`). No behaviour change, no migration.
 - AUD-simplify-10 (docs drift, L3): CLAUDE.md names only paths that exist (project tree, docs links, lint and test
   lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
   video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again

@@ -1,7 +1,7 @@
 // @featuretrace:help-inbox — URL state for server-rendered lists: whitelisted search, sort, filters and page.
 // Layer: domain
 // Data flow: page searchParams → parseListParams (whitelist) → Prisma where/orderBy; listHref → toolbar/pager links (global)
-// Related: lib/help-inbox.ts, components/help/HelpRequestList.tsx
+// Related: lib/help-inbox.ts, components/help/HelpQueue.tsx
 // Tests: tests/api/help-inbox.test.ts
 // ponytail: the UX-4 subset of UX-2 — search, sort, filters, pager. Auto-submit, SortHeader and EmptyState come with UX-2.
 

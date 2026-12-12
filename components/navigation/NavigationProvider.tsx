@@ -3,7 +3,7 @@
 // Layer: frontend
 // Data flow: <PageCrumb label> → setName(href, label) → names → Wayfinding → crumbsFor (global)
 // Related: components/navigation/PageCrumb.tsx
-//          components/navigation/Wayfinding.tsx
+//          components/shell/Breadcrumbs.tsx
 //          app/dashboard/layout.tsx
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 

@@ -2,7 +2,7 @@
 // with the selected request (?id=) in the middle and the staff steps (On my way / Helping now / Helped + reply) on the right.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (centre) → queue rows → HelpRequestActions
-// Related: lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx (the tutor inbox, same filters),
+// Related: lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpQueue.tsx (the tutor inbox, same filters),
 //          components/help/HelpRequestActions.tsx, components/templates/QueueLayout.tsx
 // Tests: tests/help-inbox.spec.ts
 import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
