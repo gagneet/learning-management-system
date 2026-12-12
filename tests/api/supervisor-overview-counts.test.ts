@@ -38,7 +38,7 @@ const session = (role = "CENTER_SUPERVISOR") =>
 const kpi = (v: Awaited<ReturnType<typeof loadSupervisorOverview>>, label: string) => v.kpis.find((k) => k.label === label);
 
 beforeEach(() => {
-  for (const m of Object.keys(db)) for (const fn of Object.values(db[m])) fn.mockClear();
+  vi.clearAllMocks();
 });
 
 describe("attendanceRateFromCounts", () => {
