@@ -324,9 +324,19 @@ const MARKED = new Set(["PRESENT", "LATE", "ABSENT", "EXCUSED"]);
 
 /** Share of marked attendance records that were present or late, in percent (one decimal). Null when none are marked. */
 export function attendanceRate(statuses: string[]): number | null {
-  const marked = statuses.filter((s) => MARKED.has(s));
-  if (marked.length === 0) return null;
-  return Math.round((marked.filter((s) => PRESENT.has(s)).length / marked.length) * 1000) / 10;
+  return attendanceRateFromCounts(statuses.map((status) => ({ status, _count: 1 })));
+}
+
+/** attendanceRate from `groupBy({ by: ["status"], _count: true })` rows (AUD-performance-5): same rule, no rows pulled. */
+export function attendanceRateFromCounts(counts: { status: string; _count: number }[]): number | null {
+  let marked = 0;
+  let present = 0;
+  for (const c of counts) {
+    if (MARKED.has(c.status)) marked += c._count;
+    if (PRESENT.has(c.status)) present += c._count;
+  }
+  if (marked === 0) return null;
+  return Math.round((present / marked) * 1000) / 10;
 }
 
 /** One week of the attendance strip: attended, missed, or a school-holiday week the student wasn't there (R2-4). */
