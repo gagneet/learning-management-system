@@ -8,6 +8,9 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ExplainerVideos, explainerVideos, TRANSCRIPTS } from "@/components/marketing/ExplainerVideos";
 import { FormMessage } from "@/components/ui/Banner";
+import { InviteButton, ResetButton, ImportForm } from "@/app/admin/users/PeopleForms";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 const read = (p: string) => readFileSync(p, "utf8");
 const BOTH = { EXPLAINER_CHILDREN_URL: "/v/kids.mp4", EXPLAINER_PARENTS_URL: "/v/parents.mp4" };
@@ -99,5 +102,30 @@ describe("read-aloud buttons (Low 9)", () => {
 
   it("edge: the young button stops speech when it unmounts", () => {
     expect(young).toMatch(/useEffect\(\s*\(\)\s*=>\s*\(\)\s*=>\s*\{?\s*if \(hasSpeech\(\)\) window\.speechSynthesis\.cancel\(\)/);
+  });
+});
+
+// AUD-wcag-7: an invitation's outcome used to mount with its text already in its own role="status" (not reliably read).
+describe("invitation outcome is announced (4.1.3)", () => {
+  it("neg: before anything is sent, the invite and reset buttons already have an empty status region", () => {
+    for (const el of [h(InviteButton, { personId: "p1", name: "Ann", again: false, passwordSet: false }), h(ResetButton, { personId: "p1", name: "Ann" })]) {
+      expect(renderToStaticMarkup(el)).toMatch(/<div role="status"[^>]*><\/div>/);
+    }
+  });
+  it("pos: the empty region takes no space (no gap under the button) and is not display:none", () => {
+    const html = renderToStaticMarkup(h(ResetButton, { personId: "p1", name: "Ann" }));
+    expect(html).toContain('<div role="status" class="absolute h-0 w-0 overflow-hidden"></div>');
+  });
+  it("pos: the import form's invitation results have a status region mounted from the start", () => {
+    expect(renderToStaticMarkup(h(ImportForm))).toMatch(/<div role="status"[^>]*><\/div>/);
+  });
+  it("edge: the outcome itself sets no live role, so nothing is announced twice", () => {
+    const src = read("app/admin/users/PeopleForms.tsx");
+    const outcome = src.slice(src.indexOf("function InviteOutcome"), src.indexOf("function OutcomeRegion"));
+    expect(outcome).not.toMatch(/role=|FormMessage/);
+    // The region stays mounted and only its content changes: every use of the outcome sits inside one.
+    const uses = src.match(/<InviteOutcome /g) ?? [];
+    expect(uses).toHaveLength(3);
+    expect(src.match(/<OutcomeRegion>\{(result && |invites\.map\(\(r\) => )<InviteOutcome /g) ?? []).toHaveLength(3);
   });
 });

@@ -5,7 +5,7 @@
 // Data flow: form → POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover → router (centre-scoped)
 // Related: app/admin/users/families/new/page.tsx, app/admin/users/[id]/page.tsx, lib/people.ts
 // Tests: tests/api/people.test.ts (routes and rules)
-import { useId, useState, type FormEvent } from "react";
+import { Children, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
 import { SCHOOL_YEAR_MAX, schoolYearWord } from "@/lib/people";
@@ -336,13 +336,16 @@ async function sendInvite(personId: string, name: string): Promise<InviteResult>
   return res.ok && json.data ? { name, ...json.data } : { name, emailed: false, error: json.error ?? "That didn't send. Try again." };
 }
 
-/** What happened to one invitation: emailed, or the link to copy (shown once) when email isn't set up. */
+/**
+ * What happened to one invitation: emailed, or the link to copy (shown once) when email isn't set up. It sets no live
+ * role itself: it renders inside an `OutcomeRegion` that is mounted before the result arrives (AUD-wcag-7, 4.1.3).
+ */
 function InviteOutcome({ r }: { r: InviteResult }) {
   const [copied, setCopied] = useState(false);
-  if (r.error) return <FormMessage>{`${r.name}: ${r.error}`}</FormMessage>;
-  if (r.emailed) return <FormMessage tone="done">Link emailed to {r.name}. It works once, for 7 days.</FormMessage>;
+  if (r.error) return <p className="text-sm text-notice-danger-ink dark:text-red-300">{`${r.name}: ${r.error}`}</p>;
+  if (r.emailed) return <p className="text-sm text-notice-success-ink dark:text-green-300">Link emailed to {r.name}. It works once, for 7 days.</p>;
   return (
-    <div role="status" className="flex flex-col gap-1.5 text-sm">
+    <div className="flex flex-col gap-1.5 text-sm">
       <p className="text-ink dark:text-white">
         {r.reset
           ? <>Give this link to {r.name} yourself, through a channel you know is theirs. It works once, for 7 days, and isn&apos;t shown again.</>
@@ -356,6 +359,12 @@ function InviteOutcome({ r }: { r: InviteResult }) {
       </span>
     </div>
   );
+}
+
+/** A status region that stays mounted (zero-size while empty, as an empty done message), so the outcome is announced. */
+function OutcomeRegion({ children }: { children?: ReactNode }) {
+  const empty = Children.toArray(children).length === 0;
+  return <div role="status" className={empty ? "absolute h-0 w-0 overflow-hidden" : "flex flex-col gap-2"}>{children}</div>;
 }
 
 /**
@@ -375,7 +384,7 @@ export function InviteButton({ personId, name, again, passwordSet }: { personId:
   return (
     <div className="flex flex-col gap-2">
       <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : passwordSet ? "Email a new link" : again ? "Send a new link" : "Send invitation"}</button></div>
-      {result && <InviteOutcome r={result} />}
+      <OutcomeRegion>{result && <InviteOutcome r={result} />}</OutcomeRegion>
     </div>
   );
 }
@@ -396,7 +405,7 @@ export function ResetButton({ personId, name }: { personId: string; name: string
   return (
     <div className="flex flex-col gap-2">
       <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Creating…" : "Create a reset link"}</button></div>
-      {result && <InviteOutcome r={result} />}
+      <OutcomeRegion>{result && <InviteOutcome r={result} />}</OutcomeRegion>
     </div>
   );
 }
@@ -500,7 +509,7 @@ export function ImportForm() {
       {applied && newParents.length > 0 && invites.length === 0 && (
         <div><button type="button" disabled={busy} onClick={inviteAll} className={primaryButton}>{busy ? "Sending…" : `Send invitations to the ${newParents.length} new parent${newParents.length === 1 ? "" : "s"}`}</button></div>
       )}
-      {invites.map((r) => <InviteOutcome key={r.name + (r.link ?? "")} r={r} />)}
+      <OutcomeRegion>{invites.map((r) => <InviteOutcome key={r.name + (r.link ?? "")} r={r} />)}</OutcomeRegion>
     </div>
   );
 }

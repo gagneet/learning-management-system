@@ -80,6 +80,17 @@ describe("LevelProgress", () => {
     const path = renderToStaticMarkup(h(LevelProgress, { done: 2, total: 8, label: "Reading path", variant: "path" }));
     for (const t of path.match(/<li data-seg="(todo|current)"[^>]*>/g) ?? []) expect(t).toMatch(/dark:bg-gray-800/);
   });
+  it("AUD-wcag-7 (wcag Low 2): the stepping-stone list keeps its semantics; the meter is a wrapper", () => {
+    const html = renderToStaticMarkup(h(LevelProgress, { done: 2, total: 8, label: "Reading path", variant: "path" }));
+    expect(html).not.toMatch(/<ol[^>]*role=/); // a role on the <ol> orphans its <li>s (axe listitem)
+    expect(html).toMatch(/^<div role="meter" aria-label="Reading path"[^>]*><ol aria-hidden="true"/);
+    expect(html).toContain('aria-valuetext="2 of 8 lessons"');
+  });
+  it("edge (Low 2): a level with no lessons still renders a meter and an empty list", () => {
+    const html = renderToStaticMarkup(h(LevelProgress, { done: 0, total: 0, label: "Empty", variant: "path" }));
+    expect(html).toContain('aria-valuemax="0"');
+    expect(html).not.toContain("<li");
+  });
   it("edge: on a coloured card the light segments are unchanged", () => {
     const bar = renderToStaticMarkup(h(LevelProgress, { done: 1, total: 2, label: "L", onDark: true }));
     expect(bar).toContain("background:rgba(255,255,255,.3)");

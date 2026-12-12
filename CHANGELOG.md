@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-wcag-7: the accessibility check (`tests/a11y.spec.ts`) now covers every demo role, including the assessor, finance
+  and the three student age bands, at 1440, 390 and 320 px in Light, Gray and Dark, and checks reflow at 320 px. It no
+  longer changes anyone's saved theme. The young level path is a list again for screen readers (wcag Low 2), and the
+  result of **Send invitation** or **Create a reset link** is announced.
+
 - AUD-simplify-8 (M6): one help queue. **Help Requests** for centre leaders is the tutor's queue with the centre's
   requests, the **Open now** and **Median time to acknowledge today** tiles and response times on each row. A request
   opens in the queue with its timeline (same URLs). The selected request is checked with `canReadStudentRecord`.
