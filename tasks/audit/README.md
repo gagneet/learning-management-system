@@ -53,9 +53,9 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-simplify-10](AUD-simplify-10.md) | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | In review: PR #267 |
 | P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
 | P3 | AUD-security-9 | Remaining validation and audit-log gaps (Lows) | security | Todo |
-| P3 | AUD-wcag-6 | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | Todo |
+| P3 | [AUD-wcag-6](AUD-wcag-6.md) | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | In review: PR #270 |
 | P3 | AUD-wcag-7 | Widen `tests/a11y.spec.ts` (widths, roles, themes) | wcag | Todo |
-| P3 | AUD-performance-7 | Per-render memoisation (P-L4) | performance | Todo |
+| P3 | [AUD-performance-7](AUD-performance-7.md) | Per-render memoisation (P-L4) | performance | In review: PR #268 |
 | P3 | [AUD-simplify-1](AUD-simplify-1.md) | Delete dead files and exports (~23k lines, mostly docs) | simplify | In review: PR #271 (on AUD-simplify-10) |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |

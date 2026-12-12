@@ -2,7 +2,7 @@
 // Layer: service
 // Data flow: Center.settings.gamification → readGamificationSettings → pages hide rewards / award routes refuse
 // Related: app/api/academic/centre-settings/gamification/route.ts, app/admin/settings/page.tsx
-import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 
 export interface GamificationSettings {
   /** Rewards are shown and can be awarded. Off: hidden from students and parents; XP still accrues silently. */
@@ -37,6 +37,6 @@ export function parseGamificationSettingsInput(input: unknown): GamificationSett
 /** The switch for one centre (no centre: defaults). */
 export async function gamificationFor(centreId: string | null | undefined): Promise<GamificationSettings> {
   if (!centreId) return { ...DEFAULT_GAMIFICATION_SETTINGS };
-  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+  const centre = await centreRow(centreId);
   return readGamificationSettings(centre?.settings ?? null);
 }

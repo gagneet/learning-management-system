@@ -11,6 +11,7 @@
 import type { Prisma } from "@prisma/client";
 import type { Session } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 import { tutorStudentWhere } from "@/lib/tutor-students";
 
 /** True when the student is in one of the tutor's courses or booked into one of their sessions, in their centre. */
@@ -34,7 +35,7 @@ export function parseTutorsOwnOnlyInput(input: unknown): { ok: true; value: bool
 /** The centre switch for one centre (no centre: off). */
 export async function tutorsOwnOnlyFor(centreId: string | null | undefined): Promise<boolean> {
   if (!centreId) return false;
-  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+  const centre = await centreRow(centreId);
   return readTutorsOwnOnly(centre?.settings ?? null);
 }
 

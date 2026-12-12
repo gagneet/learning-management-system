@@ -512,11 +512,10 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                   </button>
                 ))}
               </div>
-              {starGiven?.enrollmentId === focused.enrollmentId && (
-                <FormMessage tone="done" size="xs">
-                  Star given: {starGiven.label}. {focused.studentName.split(" ")[0]} will see it straight away.
-                </FormMessage>
-              )}
+              <FormMessage tone="done" size="xs">
+                {starGiven?.enrollmentId === focused.enrollmentId &&
+                  `Star given: ${starGiven.label}. ${focused.studentName.split(" ")[0]} will see it straight away.`}
+              </FormMessage>
             </div>
 
             <form onSubmit={addNote} className="flex flex-col gap-2">
