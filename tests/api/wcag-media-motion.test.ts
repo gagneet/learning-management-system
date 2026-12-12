@@ -20,7 +20,8 @@ describe("explainer transcripts (M9)", () => {
     expect(figures).toHaveLength(2);
     for (const f of figures) {
       expect(f).toMatch(/<video/);
-      expect(f).toMatch(/<details[\s\S]*<summary[^>]*>Read what the film shows/);
+      // Each fragment runs only to the next "<figure", so this is this video's own transcript.
+      expect(f).toMatch(/<\/figure><details[^>]*><summary[^>]*>Read what the film shows/);
     }
   });
 
@@ -37,7 +38,9 @@ describe("explainer transcripts (M9)", () => {
   it("edge: the end card's title and line are in the transcript, and times run in order", () => {
     for (const key of ["CHILDREN", "PARENTS"] as const) {
       const end = read(`media/explainers/${key.toLowerCase()}/compositions/endcard.html`);
-      const line = decode(end.match(/id="end-line">([^<]+)</)![1]);
+      const match = end.match(/id="end-line">([^<]+)</);
+      expect(match, `${key}: endcard.html has no id="end-line"`).not.toBeNull();
+      const line = decode(match![1]);
       expect(TRANSCRIPTS[key].some((l) => l.words?.includes(line) || l.shows.includes(line))).toBe(true);
       const secs = TRANSCRIPTS[key].map((l) => l.at);
       expect([...secs].sort((a, b) => a - b)).toEqual(secs);
