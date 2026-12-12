@@ -50,7 +50,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-simplify-5](AUD-simplify-5.md) | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | In review: PR #265 |
 | P2 | [AUD-simplify-7](AUD-simplify-7.md) | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | In review: PR #266 |
 | P2 | [AUD-simplify-9](AUD-simplify-9.md) | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | In review: PR #262 |
-| P2 | AUD-simplify-10 | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | Todo |
+| P2 | [AUD-simplify-10](AUD-simplify-10.md) | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | In review: PR #267 |
 | P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
 | P3 | AUD-security-9 | Remaining validation and audit-log gaps (Lows) | security | Todo |
 | P3 | AUD-wcag-6 | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | Todo |

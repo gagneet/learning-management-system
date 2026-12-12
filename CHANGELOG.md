@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-10 (docs drift, L3): CLAUDE.md names only paths that exist (project tree, docs links, lint and test
+  lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
+  video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again
+  (carry-over is an allowed plan writer). No migration.
 - AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
   sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
   fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
