@@ -24,7 +24,7 @@ revalidated on every navigation.
   `favicon.ico` 16/32 px, 4.2 KB (layout points at `/favicon.ico`); screenshots 1120 px wide, 65 KB and 41 KB.
   Same file names, so no component changes beyond the screenshots' width/height.
 - Unused files deleted (list above).
-- `next.config.ts` `headers()`: `/aetherlearn-:file`, `/marketing/:file+` and `/favicon.ico` get
+- `next.config.ts` `headers()`: `/aetherlearn-*.png|ico`, `/marketing/*.jpg|png|webp` (image extensions only, so no future page can match) and `/favicon.ico` get
   `public, max-age=604800, stale-while-revalidate=86400`. Not `immutable`: names carry no hash, so a changed file shows
   within a week (rename it if it must show at once). Next's static server only sets its own `max-age=0` when no
   Cache-Control is set, and Nginx passes the header through, so `config/nginx/lms` is unchanged. CloudFlare caches these

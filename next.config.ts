@@ -14,8 +14,8 @@ const nextConfig: NextConfig = {
   async headers() {
     const week = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }];
     return [
-      { source: "/aetherlearn-:file", headers: week },
-      { source: "/marketing/:file+", headers: week },
+      { source: "/aetherlearn-:file(.+\\.(?:png|ico))", headers: week },
+      { source: "/marketing/:file(.+\\.(?:jpg|png|webp))", headers: week },
       { source: "/favicon.ico", headers: week },
     ];
   },

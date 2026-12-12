@@ -3,6 +3,7 @@
 // Related: app/fonts.ts, app/layout.tsx, next.config.ts, public/
 import { existsSync, readFileSync, statSync } from "node:fs";
 import nextConfig from "@/next.config";
+// Next's own matcher for headers() sources (internal path: if a Next upgrade moves it, tsc and this test fail loudly).
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 
 const read = (p: string) => readFileSync(p, "utf8");
@@ -17,6 +18,7 @@ const jpegWidth = (p: string) => {
   const b = readFileSync(p);
   for (let i = 2; i < b.length; ) {
     const marker = b[i + 1];
+    if (b[i] !== 0xff || marker === 0xda) break; // SOF comes before the scan; length-less markers only appear after it
     if (marker === 0xc0 || marker === 0xc2) return b.readUInt16BE(i + 7);
     i += 2 + b.readUInt16BE(i + 2);
   }
@@ -52,7 +54,8 @@ describe("logo, favicon and screenshots (P-M3, P-L6)", () => {
 
   it("the favicon is a small .ico, and the layout points at it", () => {
     expect(size("public/favicon.ico")).toBeLessThan(5_000);
-    expect(readFileSync("public/favicon.ico").readUInt16BE(2)).toBe(0x0100); // ICO header, not a renamed PNG
+    const ico = readFileSync("public/favicon.ico"); // ICO header (reserved 0, type 1), not a renamed PNG
+    expect([ico.readUInt16LE(0), ico.readUInt16LE(2)]).toEqual([0, 1]);
     expect(read("app/layout.tsx")).toContain("icon: '/favicon.ico'");
   });
 
@@ -75,7 +78,7 @@ describe("logo, favicon and screenshots (P-M3, P-L6)", () => {
 describe("cache headers for public images (P-M3)", () => {
   it("logo, favicon and marketing images are cached for a week, not revalidated every visit", async () => {
     const rules = (await nextConfig.headers?.()) ?? [];
-    for (const source of ["/aetherlearn-:file", "/marketing/:file+", "/favicon.ico"]) {
+    for (const source of ["/aetherlearn-:file(.+\\.(?:png|ico))", "/marketing/:file(.+\\.(?:jpg|png|webp))", "/favicon.ico"]) {
       const rule = rules.find((r) => r.source === source);
       const cc = rule?.headers.find((h) => h.key === "Cache-Control")?.value ?? "";
       expect(cc, source).toMatch(/max-age=604800/);
@@ -89,7 +92,7 @@ describe("cache headers for public images (P-M3)", () => {
     for (const p of ["/aetherlearn-header-logo.png", "/aetherlearn-favicon.png", "/favicon.ico", "/marketing/parent-session.jpg"]) {
       expect(cached(p), p).toBe(true);
     }
-    for (const p of ["/", "/dashboard", "/api/health", "/aetherlearn", "/marketing", "/features/aetherlearn-x"]) {
+    for (const p of ["/", "/dashboard", "/api/health", "/aetherlearn", "/marketing", "/features/aetherlearn-x", "/aetherlearn-login", "/marketing/page"]) {
       expect(cached(p), p).toBe(false);
     }
   });
