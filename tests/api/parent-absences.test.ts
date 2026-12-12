@@ -22,7 +22,7 @@ vi.mock("@/lib/academic/route-helpers", async (orig) => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn() },
+    user: { findFirst: vi.fn() }, // the own-child check: studentReadWhere (AUD-simplify-7)
     studentSessionEnrollment: { findUnique: vi.fn() },
     attendanceRecord: { findUnique: vi.fn(), upsert: vi.fn() },
     notification: { create: vi.fn() },
@@ -35,7 +35,7 @@ const as = (role = "PARENT", id = "p1") => m(auth).mockResolvedValueOnce({ user:
 const post = (body: unknown) =>
   new NextRequest("http://x/api/v1/absences", { method: "POST", body: JSON.stringify(body), headers: { "x-forwarded-for": "203.0.113.9" } });
 const student = (over: Record<string, unknown> = {}) =>
-  m(prisma.user.findUnique).mockResolvedValueOnce({ id: "s1", name: "Aarav Patel", role: "STUDENT", parentId: "p1", centerId: "c1", ...over });
+  m(prisma.user.findFirst).mockResolvedValueOnce({ id: "s1", name: "Aarav Patel", role: "STUDENT", parentId: "p1", centerId: "c1", ...over });
 const enrolled = (over: Record<string, unknown> = {}) =>
   m(prisma.studentSessionEnrollment.findUnique).mockResolvedValueOnce({
     session: { id: "se1", title: "Maths & Reading", status: "SCHEDULED", startTime: new Date(Date.now() + 3 * DAY), centreId: "c1", tutorId: "t1", ...over },
@@ -119,7 +119,7 @@ describe("POST /api/v1/absences", () => {
 
   it("negative: another parent's child is not found", async () => {
     as();
-    student({ parentId: "p2" });
+    m(prisma.user.findFirst).mockResolvedValueOnce(null); // not this parent's child
     expect((await POST(post(BODY))).status).toBe(404);
     expect(prisma.attendanceRecord.upsert).not.toHaveBeenCalled();
   });

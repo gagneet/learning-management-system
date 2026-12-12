@@ -4,6 +4,9 @@
 // Related: lib/tutoring/consent.ts
 //          components/tutoring/ConsentSettings.tsx
 // Tests: tests/api/tutoring-consent.test.ts
+// @featuretrace:tutor-student-scope — POST: the student through studentReadWhere (parent: own child; leaders: centre) (AUD-simplify-7).
+// Layer: router
+// Data flow: POST /api/v1/consents → studentReadWhere → GuardianConsent (centre-scoped)
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { ConsentKind, Role } from "@prisma/client";
@@ -12,6 +15,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { isOneOf } from "@/lib/academic/route-helpers";
 import { CONSENT_KINDS, CONSENT_POLICY_VERSION, activeConsentWhere } from "@/lib/tutoring/consent";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 
 const CENTRE_STAFF = new Set(["CENTER_ADMIN", "CENTER_SUPERVISOR"]);
 
@@ -49,12 +53,12 @@ export async function POST(request: NextRequest) {
   }
   if (!isOneOf(CONSENT_KINDS, kind)) return NextResponse.json({ error: `kind must be one of ${CONSENT_KINDS.join(", ")}` }, { status: 400 });
 
-  const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true, parentId: true, centerId: true } });
-  const mine =
-    student?.role === "STUDENT" &&
-    student.centerId &&
-    (user.role === "PARENT" ? student.parentId === user.id : user.role === "SUPER_ADMIN" || student.centerId === user.centerId);
-  if (!student || !mine || !student.centerId) return NextResponse.json({ error: "Student not found" }, { status: 404 });
+  // A parent their own child; centre leaders their centre's; super admin any (studentReadWhere, AUD-simplify-7).
+  const student = await prisma.user.findFirst({
+    where: { AND: [await studentReadWhere(user), { id: studentId }] },
+    select: { id: true, name: true, parentId: true, centerId: true },
+  });
+  if (!student || !student.centerId) return NextResponse.json({ error: "Student not found" }, { status: 404 });
   if (!student.parentId) return NextResponse.json({ error: "This student has no parent or guardian on record to give consent" }, { status: 409 });
   const centreId = student.centerId;
   const guardianId = student.parentId;

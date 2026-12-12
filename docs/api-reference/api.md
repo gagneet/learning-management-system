@@ -590,6 +590,18 @@ hand out. Unchanged (already the tutor's own): session routes that check the ses
 the marking queue, and the write routes that already use `isTutorsStudent` (homework assign, Starting Point checks, a
 student's pass mark).
 
+**One owner for every student read (AUD-simplify-7).** The same guard also decides students and parents: a student reads
+only themselves, a parent only their own children, both in their own centre. The hand-written copies are gone, so these
+answer **404** (not 403) for a student the caller may not read: `GET /api/v1/assessments`, `GET /api/v1/student-traits`,
+`GET/PATCH/DELETE /api/v1/student-goals/[id]`, `GET /api/v1/tutor-notes/[id]` (families: `EXTERNAL` notes only),
+`GET /api/v1/homework/[id]`, `GET /api/v1/tutor-stars`, `POST /api/v1/assessments`, `POST /api/v1/student-traits`, and the
+own-child checks of `POST/DELETE /api/v1/absences`, `POST /api/v1/consents` and `POST /api/tickets` (Ask about this
+session). Records that keep their own centre (`GET /api/academic/help-requests/[id]`, `GET /api/v1/student-placements/[id]`
+and its `lesson-completions`) use `canReadStudentRecord`: staff of the record's centre keep reading it after the student
+moves centre, a tutor needs the student to be theirs while the switch is on, families go through `canReadStudent`; else
+404. With the switch on, a tutor now gets 404 for another tutor's student's homework, help request, placement and lesson
+completions too.
+
 ### Centre settings: school terms (R2-4)
 
 #### GET /api/academic/centre-settings/terms

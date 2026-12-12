@@ -40,19 +40,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Multi-tenant authorization check
-    if (user.role !== "SUPER_ADMIN") {
-      const student = await prisma.user.findUnique({
-        where: { id: studentId },
-        select: { centerId: true },
-      });
-
-      if (!student || student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden: Student not in your center" }, { status: 403 });
-      }
-      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
-      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
-    }
+    // Another centre, or another tutor's student while the centre keeps tutors to their own: as if there were none.
+    if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
 
     const [targetStudent, course] = await Promise.all([
       prisma.user.findUnique({ where: { id: studentId }, select: { role: true, centerId: true } }),
@@ -155,24 +144,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "studentId is required" }, { status: 400 });
     }
 
-    // Students: self only. Parents: own children only. Staff: own centre.
-    if (user.role === "STUDENT" && studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-    if (user.role !== "SUPER_ADMIN") {
-      const student = await prisma.user.findUnique({
-        where: { id: studentId },
-        select: { centerId: true, parentId: true },
-      });
-
-      if (!student || student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      if (user.role === "PARENT" && student.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
-    }
+    // Students: self. Parents: own children. Staff: own centre (tutors their own, if the centre says so). Else 404.
+    if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
 
     const assessments = await prisma.subjectAssessment.findMany({
       where: { studentId },

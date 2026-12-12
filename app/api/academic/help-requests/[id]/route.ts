@@ -3,7 +3,10 @@
 // Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)
 // Related: lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx
 // @featuretrace:status-compare-and-set — AUD-security-4 (B-M3): the write is conditional on the status validated; 409 if it changed meanwhile.
-// Tests: tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts
+// @featuretrace:tutor-student-scope — GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+// Layer: router
+// Data flow: GET /api/academic/help-requests/[id] → canReadStudentRecord → HelpRequest (centre-scoped)
+// Tests: tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts, tests/api/student-read-owner.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
@@ -13,6 +16,7 @@ import { auth } from "@/lib/auth";
 import { privacyFor } from "@/lib/centre-privacy";
 import { ALLOWED_TRANSITIONS, HELP_STAFF_ROLES, MAX_HELP_REPLY } from "@/lib/help-requests";
 import { moveHelpRequests } from "@/lib/help-requests-db";
+import { canReadStudentRecord } from "@/lib/tutor-student-access";
 
 // GET /api/v1/help-requests/:id - Get specific help request
 export async function GET(
@@ -72,28 +76,14 @@ export async function GET(
       );
     }
 
-    // Authorization
-    if (user.role === "STUDENT" && helpRequest.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    if (user.role === "PARENT") {
-      // Own centre only, and the centre must allow it (default off). 404, not 403: don't reveal that the request exists.
-      if (helpRequest.centreId !== user.centerId || !(await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests) {
-        return NextResponse.json({ success: false, error: "Help request not found" }, { status: 404 });
-      }
-      if (helpRequest.student.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    }
-
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      !["STUDENT", "PARENT"].includes(user.role)
-    ) {
-      if (helpRequest.centreId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+    // The request's own centre (staff keep it after the student moves, UX-3); self, own child, or a tutor's own student
+    // while the centre says so (canReadStudentRecord). Parents only when the centre allows it (default off). 404: don't
+    // reveal that it exists.
+    const readable =
+      (await canReadStudentRecord(user, helpRequest)) &&
+      (user.role !== "PARENT" || (await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests);
+    if (!readable) {
+      return NextResponse.json({ success: false, error: "Help request not found" }, { status: 404 });
     }
 
     return NextResponse.json({

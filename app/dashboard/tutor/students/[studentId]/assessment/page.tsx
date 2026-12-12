@@ -62,9 +62,6 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
     notFound();
   }
 
-  if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
-    redirect("/dashboard");
-  }
   if (!(await canReadStudent(user, studentId))) notFound();
   // The student's own centre (a super admin sees every centre).
   const timeZone = await centreTimezone(student.centerId);

@@ -13,7 +13,8 @@ import { PATCH, DELETE } from "@/app/api/v1/student-goals/[id]/route";
 // AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
 vi.mock("@/lib/tutor-student-access", async (orig) => ({
   ...(await orig<object>()),
-  canReadStudent: vi.fn(async () => true),
+  // A student reads only themselves; staff are in the centre (switch off).
+  canReadStudent: vi.fn(async (u: { role: string; id: string }, studentId: string) => u.role !== "STUDENT" || u.id === studentId),
   studentReadWhere: vi.fn(async (u: { centerId: string }) => ({ role: "STUDENT", centerId: u.centerId })),
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));

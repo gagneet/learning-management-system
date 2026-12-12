@@ -11,11 +11,16 @@ import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
 import { awardBadgesFor } from "@/lib/rewards/badges";
 import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
+import { canReadStudentRecord } from "@/lib/tutor-student-access";
 
 // @featuretrace:marking-ownership — Marking a submitted lesson (MARKED / NEEDS_REVISION): refused when the assessor owns it or someone else's draft holds it.
 // Layer: router
 // Data flow: TutorMarkingQueue → POST lesson-completions → markBlock (existing completion) → upsert → releaseClaim (centre-scoped)
 // Related: lib/marking/ownership-db.ts
+// @featuretrace:tutor-student-scope — GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+// Layer: router
+// Data flow: GET /api/v1/student-placements/[id]/lesson-completions → canReadStudentRecord → AgeLessonCompletion (centre-scoped)
+// Tests: tests/api/student-read-owner.test.ts
 // AUD-security-7: a student's write lands only on a row that is still open (never on submitted or marked work).
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
@@ -48,11 +53,6 @@ export async function GET(
         studentId: true,
         centreId: true,
         subject: true,
-        student: {
-          select: {
-            parentId: true,
-          },
-        },
       },
     });
 
@@ -63,22 +63,10 @@ export async function GET(
       );
     }
 
-    // Multi-tenancy: non-SUPER_ADMIN must be in the same centre
-    if (user.role !== "SUPER_ADMIN" && placement.centreId !== user.centerId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    // STUDENT: can only view their own placement completions
-    if (user.role === "STUDENT" && placement.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    // PARENT: can only view their children's completions
-    if (user.role === "PARENT") {
-      const isChild = placement.student?.parentId === user.id;
-      if (!isChild) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+    // The placement's own centre; self, own child, or a tutor's own student while the centre says so. Else as if there
+    // were none.
+    if (!(await canReadStudentRecord(user, placement))) {
+      return NextResponse.json({ success: false, error: "Placement not found" }, { status: 404 });
     }
 
     const completions = await prisma.ageLessonCompletion.findMany({

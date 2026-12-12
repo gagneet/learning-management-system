@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
 
 ### Security
+- AUD-simplify-7 (simplify M5): one owner decides who may read a student: `studentReadWhere` / `canReadStudent` (and
+  `canReadStudentRecord` for help requests and placements) in `lib/tutor-student-access.ts`. Fourteen hand-written
+  copies are gone. Same or stricter for every role: parents and students are now held to their own centre, a tutor with
+  "Tutors see only their own students" on no longer reads another tutor's student's homework, help request, placement or
+  lesson completions, and a student or user the caller may not read answers 404 (was 403 in most). Registered as the
+  repolens concept `student-read-access`.
 - AUD-security-7 (C-M2, C-M3, C-L6, C-L11): a student can no longer move a handed-in, marked or completed level lesson back
   to Submitted or In progress (`409`, row unchanged; the write is conditional, so a mark landing at the same moment wins),
   so marked work, mastery and promotion readiness can't regress and the tutor gets one notice per hand-in. Grader fields

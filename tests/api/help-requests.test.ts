@@ -33,6 +33,7 @@ vi.mock("@/lib/prisma", () => {
     paperWork: { count: vi.fn() },
     studentAgeAssessment: { findMany: vi.fn() },
     user: { findMany: vi.fn(), count: vi.fn(async () => 0) },
+    center: { findUnique: vi.fn(async () => ({ settings: null })) }, // the "own students only" switch: off
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
@@ -100,10 +101,10 @@ describe("GET — centre comes from the request, not the student's current centr
     existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
     expect((await get()).status).toBe(200);
   });
-  it("staff of the student's new centre cannot read the old centre's request", async () => {
+  it("staff of the student's new centre cannot read the old centre's request (404, AUD-simplify-7)", async () => {
     as("TEACHER", "c2");
     existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
-    expect((await get()).status).toBe(403);
+    expect((await get()).status).toBe(404);
   });
 });
 

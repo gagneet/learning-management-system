@@ -1,7 +1,7 @@
-// @featuretrace:tutor-student-scope — One note: staff outside studentReadWhere get 404 (AUD-logic-3).
+// @featuretrace:tutor-student-scope — One note: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).
 // Layer: router
 // Data flow: GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)
-// Tests: tests/api/tutor-student-scope.test.ts
+// Tests: tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts
 // @featuretrace:tutor-note-edit — PATCH: the author edits; DELETE: the author or a centre leader; same centre, canReadStudent
 // (404 otherwise); audited with the client IP, note text never copied (AUD-ui-4).
 // Layer: router
@@ -82,29 +82,11 @@ export async function GET(
       );
     }
 
-    // Authorization
-    if (user.role === "PARENT") {
-      // Parents can only see EXTERNAL notes for their children
-      if (
-        note.visibility !== "EXTERNAL" ||
-        note.student.parentId !== user.id
-      ) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    } else if (user.role === "STUDENT") {
-      // Students can only see EXTERNAL notes about themselves
-      if (note.visibility !== "EXTERNAL" || note.studentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    } else if (user.role !== "SUPER_ADMIN") {
-      // Teachers, supervisors, admins - check center access
-      if (note.student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own → as if there were no note.
-      if (!(await canReadStudent(user, note.studentId))) {
-        return NextResponse.json({ success: false, error: "Note not found" }, { status: 404 });
-      }
+    // A student or parent may read the student (self / own child) but only the EXTERNAL notes; staff their centre's
+    // (tutors their own, if the centre says so). Anything else: as if there were no note.
+    const family = user.role === "PARENT" || user.role === "STUDENT";
+    if ((family && note.visibility !== "EXTERNAL") || !(await canReadStudent(user, note.studentId))) {
+      return NextResponse.json({ success: false, error: "Note not found" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -133,7 +115,6 @@ async function noteToChange(user: Changer, noteId: string) {
   });
   const notFound = NextResponse.json({ success: false, error: "Note not found" }, { status: 404 });
   if (!note) return { error: notFound };
-  if (user.role !== "SUPER_ADMIN" && note.student.centerId !== user.centerId) return { error: notFound };
   if (!(await canReadStudent(user, note.studentId))) return { error: notFound };
   return { note };
 }

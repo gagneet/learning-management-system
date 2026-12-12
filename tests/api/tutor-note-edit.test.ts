@@ -34,7 +34,8 @@ const del = () => DELETE(new NextRequest("http://x/api/v1/tutor-notes/n1", { met
 beforeEach(() => {
   vi.clearAllMocks();
   m(prisma.center.findUnique).mockResolvedValue({ settings: {} });
-  m(prisma.user.count).mockResolvedValue(1);
+  // canReadStudent: the note's student is in c1, so a reader from c2 doesn't find them.
+  m(prisma.user.count).mockImplementation(async ({ where }: { where: object }) => (JSON.stringify(where).includes('"centerId":"c2"') ? 0 : 1));
   m(prisma.tutorNote.findUnique).mockResolvedValue(note);
   m(prisma.tutorNote.update).mockImplementation(({ data }: { data: object }) => Promise.resolve({ ...note, ...data }));
   m(prisma.tutorNote.delete).mockResolvedValue(note);

@@ -38,7 +38,12 @@ const post = (body: object) => setConsent(new NextRequest("http://x/api/v1/conse
 
 beforeEach(() => {
   vi.clearAllMocks();
-  db.user.findUnique.mockResolvedValue({ id: "s1", name: "Sam", role: "STUDENT", parentId: "p1", centerId: "c1" });
+  // Sam (s1, c1, child of p1) when studentReadWhere lets the user see him.
+  db.user.findFirst.mockImplementation(async ({ where }: { where: { AND: [{ parentId?: string; centerId?: string }] } }) => {
+    const [scope] = where.AND;
+    const sees = (scope.parentId === undefined || scope.parentId === "p1") && (scope.centerId === undefined || scope.centerId === "c1");
+    return sees ? { id: "s1", name: "Sam", parentId: "p1", centerId: "c1" } : null;
+  });
   db.guardianConsent.findMany.mockResolvedValue([]);
   db.guardianConsent.create.mockImplementation(({ data }) => Promise.resolve({ id: "gc1", ...data }));
   db.guardianConsent.updateMany.mockResolvedValue({ count: 1 });
@@ -114,7 +119,7 @@ describe("POST /api/v1/consents", () => {
     as("STUDENT", "s1");
     expect((await post({ studentId: "s1", kind: "RECORDING", granted: true })).status).toBe(403);
     as("CENTER_ADMIN", "a1");
-    db.user.findUnique.mockResolvedValueOnce({ id: "s1", name: "Sam", role: "STUDENT", parentId: null, centerId: "c1" });
+    db.user.findFirst.mockResolvedValueOnce({ id: "s1", name: "Sam", parentId: null, centerId: "c1" });
     expect((await post({ studentId: "s1", kind: "RECORDING", granted: true })).status).toBe(409);
     expect((await post({ studentId: "s1", kind: "SELFIES", granted: true })).status).toBe(400);
     expect((await post({ studentId: "s1", kind: "RECORDING", granted: "yes" })).status).toBe(400);

@@ -20,18 +20,24 @@ flowchart LR
 
     subgraph n_router["🔌 Router"]
         n_app_api_academic_centre_settings_tutor_student_scope_route_ts["route.ts<br/><small>Read/update the AUD-logic-3 switch: do tutors see …</small>"]
+        n_app_api_academic_help_requests__id__route_ts["route.ts<br/><small>GET: canReadStudentRecord, else 404 (AUD-simplify-…</small>"]
         n_app_api_academic_sessions__sessionId__route_ts["route.ts<br/><small>A session's roster: a tutor reads another tutor's …</small>"]
+        n_app_api_tickets_route_ts["route.ts<br/><small>Ask about this session: the own child through stud…</small>"]
+        n_app_api_v1_absences_route_ts["route.ts<br/><small>POST/DELETE: the own child through studentReadWher…</small>"]
         n_app_api_v1_assessments_route_ts["route.ts<br/><small>Subject assessments: staff outside studentReadWher…</small>"]
         n_app_api_v1_award_redemptions__id__route_ts["route.ts<br/><small>One redemption (GET/PATCH) through redemptionWhere…</small>"]
         n_app_api_v1_award_redemptions_route_ts["route.ts<br/><small>Redemptions list: staff see the students studentRe…</small>"]
         n_app_api_v1_awards_route_ts["route.ts<br/><small>Award redemptions in the catalogue: staff see the …</small>"]
+        n_app_api_v1_consents_route_ts["route.ts<br/><small>POST: the student through studentReadWhere (parent…</small>"]
+        n_app_api_v1_homework__id__route_ts["route.ts<br/><small>GET: the student through canReadStudent, else 404 …</small>"]
         n_app_api_v1_promotion_tests__id__attempts_route_ts["route.ts<br/><small>Level Test attempts: staff see and record for the …</small>"]
-        n_app_api_v1_student_goals__id__route_ts["route.ts<br/><small>One goal: staff outside studentReadWhere get 404 (…</small>"]
+        n_app_api_v1_student_goals__id__route_ts["route.ts<br/><small>One goal: anyone outside studentReadWhere gets 404…</small>"]
         n_app_api_v1_student_goals_route_ts["route.ts<br/><small>Goals list and create: staff read the students stu…</small>"]
+        n_app_api_v1_student_placements__id__lesson_completions_route_ts["route.ts<br/><small>GET: canReadStudentRecord, else 404 (AUD-simplify-…</small>"]
+        n_app_api_v1_student_placements__id__route_ts["route.ts<br/><small>GET: canReadStudentRecord, else 404 (AUD-simplify-…</small>"]
         n_app_api_v1_student_placements_bulk_route_ts["route.ts<br/><small>Bulk placement: staff place only the students stud…</small>"]
         n_app_api_v1_student_traits_route_ts["route.ts<br/><small>Strengths and weaknesses: staff outside studentRea…</small>"]
-        n_app_api_v1_students__id__assessments_route_ts["route.ts<br/><small>A student's subject assessments: staff outside stu…</small>"]
-        n_app_api_v1_tutor_notes__id__route_ts["route.ts<br/><small>One note: staff outside studentReadWhere get 404 (…</small>"]
+        n_app_api_v1_tutor_notes__id__route_ts["route.ts<br/><small>One note: anyone outside studentReadWhere gets 404…</small>"]
         n_app_api_v1_tutor_notes_route_ts["route.ts<br/><small>Notes list and create: staff read the students stu…</small>"]
         n_app_api_v1_tutor_stars_route_ts["route.ts<br/><small>Stars: staff outside studentReadWhere get 404 (AUD…</small>"]
     end
@@ -43,6 +49,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_student_read_owner_test_ts["student-read-owner.test.ts<br/><small>AUD-simplify-7 (M5): every 'may this user read thi…</small>"]
         n_tests_api_tutor_student_scope_test_ts["tutor-student-scope.test.ts<br/><small>AUD-logic-3: tutors read every student in the cent…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -66,11 +73,26 @@ flowchart LR
     n_flow_n_app_api_academic_centre_settings_tutor_stude_653c79a6["Center.settings.tutorsSeeOwnStudentsOnly (centre-scoped)"]
     n_flow_n_app_api_academic_centre_settings_tutor_stude_7941fe8e --> n_flow_n_app_api_academic_centre_settings_tutor_stude_653c79a6
     n_flow_n_app_api_academic_centre_settings_tutor_stude_653c79a6 --> n_tbl_Center
+    n_flow_n_app_api_academic_help_requests__id__route_ts_0["GET /api/academic/help-requests/[id]"]
+    n_flow_n_app_api_academic_help_requests__id__route_ts_1["canReadStudentRecord"]
+    n_flow_n_app_api_academic_help_requests__id__route_ts_0 --> n_flow_n_app_api_academic_help_requests__id__route_ts_1
+    n_flow_n_app_api_academic_help_requests__id__route_ts_2["HelpRequest (centre-scoped)"]
+    n_flow_n_app_api_academic_help_requests__id__route_ts_1 --> n_flow_n_app_api_academic_help_requests__id__route_ts_2
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_0["GET /api/academic/sessions/[sessionId]"]
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_1["tutorsOwnOnlyFor"]
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_0 --> n_flow_n_app_api_academic_sessions__sessionId__route_ts_1
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_2["Session + enrolments (centre-scoped)"]
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_1 --> n_flow_n_app_api_academic_sessions__sessionId__route_ts_2
+    n_flow_n_app_api_tickets_route_ts_0["POST /api/tickets {sessionId, studentId}"]
+    n_flow_n_app_api_tickets_route_ts_1["studentReadWhere (PARENT)"]
+    n_flow_n_app_api_tickets_route_ts_0 --> n_flow_n_app_api_tickets_route_ts_1
+    n_flow_n_app_api_tickets_route_ts_2["enrolment (centre-scoped)"]
+    n_flow_n_app_api_tickets_route_ts_1 --> n_flow_n_app_api_tickets_route_ts_2
+    n_flow_n_app_api_v1_absences_route_ts_0["POST/DELETE /api/v1/absences"]
+    n_flow_n_app_api_v1_absences_route_ts_1["studentReadWhere (PARENT)"]
+    n_flow_n_app_api_v1_absences_route_ts_0 --> n_flow_n_app_api_v1_absences_route_ts_1
+    n_flow_n_app_api_v1_absences_route_ts_2["enrolment (centre-scoped)"]
+    n_flow_n_app_api_v1_absences_route_ts_1 --> n_flow_n_app_api_v1_absences_route_ts_2
     n_flow_n_app_api_v1_assessments_route_ts_0["GET/POST /api/v1/assessments"]
     n_flow_n_app_api_v1_assessments_route_ts_1["canReadStudent"]
     n_flow_n_app_api_v1_assessments_route_ts_0 --> n_flow_n_app_api_v1_assessments_route_ts_1
@@ -93,12 +115,22 @@ flowchart LR
     n_flow_n_app_api_v1_awards_route_ts_0 --> n_flow_n_app_api_v1_awards_route_ts_1
     n_flow_n_app_api_v1_awards_route_ts_2["AwardRedemption (centre-scoped)"]
     n_flow_n_app_api_v1_awards_route_ts_1 --> n_flow_n_app_api_v1_awards_route_ts_2
+    n_flow_n_app_api_v1_consents_route_ts_0["POST /api/v1/consents"]
+    n_flow_n_app_api_v1_consents_route_ts_1["studentReadWhere"]
+    n_flow_n_app_api_v1_consents_route_ts_0 --> n_flow_n_app_api_v1_consents_route_ts_1
+    n_flow_n_app_api_v1_consents_route_ts_2["GuardianConsent (centre-scoped)"]
+    n_flow_n_app_api_v1_consents_route_ts_1 --> n_flow_n_app_api_v1_consents_route_ts_2
+    n_flow_n_app_api_v1_homework__id__route_ts_0["GET /api/v1/homework/[id]"]
+    n_flow_n_app_api_v1_homework__id__route_ts_1["canReadStudent"]
+    n_flow_n_app_api_v1_homework__id__route_ts_0 --> n_flow_n_app_api_v1_homework__id__route_ts_1
+    n_flow_n_app_api_v1_homework__id__route_ts_2["HomeworkAssignment (centre-scoped)"]
+    n_flow_n_app_api_v1_homework__id__route_ts_1 --> n_flow_n_app_api_v1_homework__id__route_ts_2
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0["GET/POST /api/v1/promotion-tests/[id]/attempts"]
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1["studentReadWhere / canReadStudent"]
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2["AgePromotionAttempt (centre-scoped)"]
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2
-    n_flow_n_app_api_v1_student_goals__id__route_ts_0["GET/PATCH /api/v1/student-goals/[id]"]
+    n_flow_n_app_api_v1_student_goals__id__route_ts_0["GET/PATCH/DELETE /api/v1/student-goals/[id]"]
     n_flow_n_app_api_v1_student_goals__id__route_ts_1["canReadStudent"]
     n_flow_n_app_api_v1_student_goals__id__route_ts_0 --> n_flow_n_app_api_v1_student_goals__id__route_ts_1
     n_flow_n_app_api_v1_student_goals__id__route_ts_2["StudentGoal (centre-scoped)"]
@@ -108,6 +140,16 @@ flowchart LR
     n_flow_n_app_api_v1_student_goals_route_ts_0 --> n_flow_n_app_api_v1_student_goals_route_ts_1
     n_flow_n_app_api_v1_student_goals_route_ts_2["StudentGoal (centre-scoped)"]
     n_flow_n_app_api_v1_student_goals_route_ts_1 --> n_flow_n_app_api_v1_student_goals_route_ts_2
+    n_flow_n_app_api_v1_student_placements__id__lesson_co_6f1ac168["GET /api/v1/student-placements/[id]/lesson-completions"]
+    n_flow_n_app_api_v1_student_placements__id__lesson_co_7e0d7787["canReadStudentRecord"]
+    n_flow_n_app_api_v1_student_placements__id__lesson_co_6f1ac168 --> n_flow_n_app_api_v1_student_placements__id__lesson_co_7e0d7787
+    n_flow_n_app_api_v1_student_placements__id__lesson_co_da82d8da["AgeLessonCompletion (centre-scoped)"]
+    n_flow_n_app_api_v1_student_placements__id__lesson_co_7e0d7787 --> n_flow_n_app_api_v1_student_placements__id__lesson_co_da82d8da
+    n_flow_n_app_api_v1_student_placements__id__route_ts_0["GET /api/v1/student-placements/[id]"]
+    n_flow_n_app_api_v1_student_placements__id__route_ts_1["canReadStudentRecord"]
+    n_flow_n_app_api_v1_student_placements__id__route_ts_0 --> n_flow_n_app_api_v1_student_placements__id__route_ts_1
+    n_flow_n_app_api_v1_student_placements__id__route_ts_2["StudentAgeAssessment (centre-scoped)"]
+    n_flow_n_app_api_v1_student_placements__id__route_ts_1 --> n_flow_n_app_api_v1_student_placements__id__route_ts_2
     n_flow_n_app_api_v1_student_placements_bulk_route_ts_0["POST /api/v1/student-placements/bulk"]
     n_flow_n_app_api_v1_student_placements_bulk_route_ts_1["canReadStudent"]
     n_flow_n_app_api_v1_student_placements_bulk_route_ts_0 --> n_flow_n_app_api_v1_student_placements_bulk_route_ts_1
@@ -118,11 +160,6 @@ flowchart LR
     n_flow_n_app_api_v1_student_traits_route_ts_0 --> n_flow_n_app_api_v1_student_traits_route_ts_1
     n_flow_n_app_api_v1_student_traits_route_ts_2["StudentStrengthWeakness (centre-scoped)"]
     n_flow_n_app_api_v1_student_traits_route_ts_1 --> n_flow_n_app_api_v1_student_traits_route_ts_2
-    n_flow_n_app_api_v1_students__id__assessments_route_ts_0["GET/POST/PATCH /api/v1/students/[id]/assessments"]
-    n_flow_n_app_api_v1_students__id__assessments_route_ts_1["canReadStudent"]
-    n_flow_n_app_api_v1_students__id__assessments_route_ts_0 --> n_flow_n_app_api_v1_students__id__assessments_route_ts_1
-    n_flow_n_app_api_v1_students__id__assessments_route_ts_2["SubjectAssessment (centre-scoped)"]
-    n_flow_n_app_api_v1_students__id__assessments_route_ts_1 --> n_flow_n_app_api_v1_students__id__assessments_route_ts_2
     n_flow_n_app_api_v1_tutor_notes__id__route_ts_0["GET /api/v1/tutor-notes/[id]"]
     n_flow_n_app_api_v1_tutor_notes__id__route_ts_1["canReadStudent"]
     n_flow_n_app_api_v1_tutor_notes__id__route_ts_0 --> n_flow_n_app_api_v1_tutor_notes__id__route_ts_1
@@ -164,6 +201,9 @@ flowchart LR
     n_flow_n_lib_tutor_student_access_ts_0["tutorId + centreId + studentId"]
     n_flow_n_lib_tutor_student_access_ts_1["prisma.user.count(tutorStudentWhere ∧ id);"]
     n_flow_n_lib_tutor_student_access_ts_0 --> n_flow_n_lib_tutor_student_access_ts_1
+    n_flow_n_tests_api_student_read_owner_test_ts_0["tests"]
+    n_flow_n_tests_api_student_read_owner_test_ts_1["GET routes (assessments, traits, goal, note, help request, homework, stars, placement, lesson completions)"]
+    n_flow_n_tests_api_student_read_owner_test_ts_0 --> n_flow_n_tests_api_student_read_owner_test_ts_1
     n_flow_n_tests_api_tutor_student_scope_test_ts_0["tests"]
     n_flow_n_tests_api_tutor_student_scope_test_ts_1["studentReadWhere / canReadStudent · PUT tutor-student-scope · GET homework / student-goals / tutor-notes (centre-scoped)"]
     n_flow_n_tests_api_tutor_student_scope_test_ts_0 --> n_flow_n_tests_api_tutor_student_scope_test_ts_1
@@ -171,14 +211,15 @@ flowchart LR
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_tutor_students__studentId__assessment_page_tsx -.- n_app_dashboard_tutor_students__studentId__assessment_report_page_tsx
     n_lib_tutor_student_access_ts -.- n_app_dashboard_tutor_students__studentId__page_tsx
+    n_tests_api_student_read_owner_test_ts -.- n_lib_tutor_student_access_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_admin_settings_page_tsx,n_app_dashboard_tutor_assessment_page_tsx,n_app_dashboard_tutor_students__studentId__assessment_page_tsx,n_app_dashboard_tutor_students__studentId__assessment_report_page_tsx,n_app_dashboard_tutor_students__studentId__page_tsx,n_app_dashboard_tutor_students__studentId__promote_page_tsx,n_app_dashboard_tutor_students_page_tsx,n_components_TutorStudentScopeForm_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_centre_settings_tutor_student_scope_route_ts,n_app_api_academic_sessions__sessionId__route_ts,n_app_api_v1_assessments_route_ts,n_app_api_v1_award_redemptions__id__route_ts,n_app_api_v1_award_redemptions_route_ts,n_app_api_v1_awards_route_ts,n_app_api_v1_promotion_tests__id__attempts_route_ts,n_app_api_v1_student_goals__id__route_ts,n_app_api_v1_student_goals_route_ts,n_app_api_v1_student_placements_bulk_route_ts,n_app_api_v1_student_traits_route_ts,n_app_api_v1_students__id__assessments_route_ts,n_app_api_v1_tutor_notes__id__route_ts,n_app_api_v1_tutor_notes_route_ts,n_app_api_v1_tutor_stars_route_ts routerClass
+    class n_app_api_academic_centre_settings_tutor_student_scope_route_ts,n_app_api_academic_help_requests__id__route_ts,n_app_api_academic_sessions__sessionId__route_ts,n_app_api_tickets_route_ts,n_app_api_v1_absences_route_ts,n_app_api_v1_assessments_route_ts,n_app_api_v1_award_redemptions__id__route_ts,n_app_api_v1_award_redemptions_route_ts,n_app_api_v1_awards_route_ts,n_app_api_v1_consents_route_ts,n_app_api_v1_homework__id__route_ts,n_app_api_v1_promotion_tests__id__attempts_route_ts,n_app_api_v1_student_goals__id__route_ts,n_app_api_v1_student_goals_route_ts,n_app_api_v1_student_placements__id__lesson_completions_route_ts,n_app_api_v1_student_placements__id__route_ts,n_app_api_v1_student_placements_bulk_route_ts,n_app_api_v1_student_traits_route_ts,n_app_api_v1_tutor_notes__id__route_ts,n_app_api_v1_tutor_notes_route_ts,n_app_api_v1_tutor_stars_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_tutor_student_access_ts serviceClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_tutor_student_scope_test_ts testClass
+    class n_tests_api_student_read_owner_test_ts,n_tests_api_tutor_student_scope_test_ts testClass
 ```

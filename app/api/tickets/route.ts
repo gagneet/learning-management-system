@@ -4,6 +4,9 @@
 // Data flow: AskAboutSession / TicketCreateForm → POST /api/tickets → Ticket (centre from the session) → Notification TICKET_ASKED → audit (centre-scoped)
 // Related: lib/parent-session.ts, components/parent/AskAboutSession.tsx, components/tickets/ticketUi.ts
 // Tests: tests/api/parent-session-ticket.test.ts
+// @featuretrace:tutor-student-scope — Ask about this session: the own child through studentReadWhere (AUD-simplify-7).
+// Layer: router
+// Data flow: POST /api/tickets {sessionId, studentId} → studentReadWhere (PARENT) → enrolment (centre-scoped)
 import { clientIp } from "@/lib/request-ip";
 /**
  * Tickets API - Operations Support Ticketing System
@@ -27,6 +30,7 @@ import { whenLabel } from "@/lib/parent-overview";
 import { sessionTicketText } from "@/lib/parent-session";
 import { notify } from "@/lib/notifications-db";
 import { PARENT_TICKET_TYPES } from "@/components/tickets/ticketUi";
+import { studentReadWhere } from "@/lib/tutor-student-access";
 
 /** Longest question a parent sends with "Ask about this session" (the server adds a line naming the session). */
 const ASK_MAX = 1500;
@@ -195,14 +199,17 @@ export async function POST(request: NextRequest) {
       if (description.length < 10 || description.length > ASK_MAX) {
         return NextResponse.json({ error: `Write between 10 and ${ASK_MAX} characters.` }, { status: 400 });
       }
-      const student = await prisma.user.findUnique({ where: { id: body.studentId }, select: { name: true, role: true, parentId: true } });
-      const enrolment =
-        student && student.role === "STUDENT" && student.parentId === session.user.id
-          ? await prisma.studentSessionEnrollment.findUnique({
-              where: { sessionId_studentId: { sessionId: body.sessionId, studentId: body.studentId } },
-              select: { session: { select: { title: true, startTime: true, centreId: true, tutorId: true, tutor: { select: { name: true } } } } },
-            })
-          : null;
+      // The parent's own child in their centre: studentReadWhere (AUD-simplify-7).
+      const student = await prisma.user.findFirst({
+        where: { AND: [await studentReadWhere(session.user), { id: body.studentId }] },
+        select: { name: true },
+      });
+      const enrolment = student
+        ? await prisma.studentSessionEnrollment.findUnique({
+            where: { sessionId_studentId: { sessionId: body.sessionId, studentId: body.studentId } },
+            select: { session: { select: { title: true, startTime: true, centreId: true, tutorId: true, tutor: { select: { name: true } } } } },
+          })
+        : null;
       if (!student || !enrolment || enrolment.session.centreId !== session.user.centerId) {
         return NextResponse.json({ error: "Not found" }, { status: 404 });
       }

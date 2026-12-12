@@ -80,10 +80,10 @@ describe("studentReadWhere", () => {
     }
     expect(prisma.center.findUnique).not.toHaveBeenCalled();
   });
-  it("super admin: every student; a student: themselves; a parent: their children; no centre: nobody", async () => {
+  it("super admin: every student; a student: themselves; a parent: their children (in their centre); no centre: nobody", async () => {
     expect(await studentReadWhere(user("SUPER_ADMIN"))).toEqual({ role: "STUDENT" });
-    expect(await studentReadWhere(user("STUDENT"))).toEqual({ role: "STUDENT", id: "t1" });
-    expect(await studentReadWhere(user("PARENT"))).toEqual({ role: "STUDENT", parentId: "t1" });
+    expect(await studentReadWhere(user("STUDENT"))).toEqual({ role: "STUDENT", id: "t1", centerId: "c1" });
+    expect(await studentReadWhere(user("PARENT"))).toEqual({ role: "STUDENT", parentId: "t1", centerId: "c1" });
     expect(await studentReadWhere({ id: "t1", role: "TEACHER", centerId: "" })).toEqual({ id: { in: [] } });
   });
   it("canReadStudent counts that filter for one student", async () => {
@@ -238,6 +238,6 @@ describe("routes use the guard", () => {
     as("STUDENT");
     m(prisma.awardRedemption.findFirst).mockResolvedValueOnce({ id: "r1" });
     expect((await readRedemption(get("/api/v1/award-redemptions/r1"), params)).status).toBe(200);
-    expect(m(prisma.awardRedemption.findFirst).mock.calls[1][0].where).toEqual({ id: "r1", student: { role: "STUDENT", id: "t1" } });
+    expect(m(prisma.awardRedemption.findFirst).mock.calls[1][0].where).toEqual({ id: "r1", student: { role: "STUDENT", id: "t1", centerId: "c1" } });
   });
 });

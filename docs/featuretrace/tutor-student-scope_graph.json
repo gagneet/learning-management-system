@@ -1,7 +1,7 @@
 {
   "tag": "tutor-student-scope",
   "generated_by": "repolens featuretrace map",
-  "node_count": 25,
+  "node_count": 32,
   "nodes": [
     {
       "file": "app/admin/settings/page.tsx",
@@ -41,6 +41,21 @@
       "line_no": 1
     },
     {
+      "file": "app/api/academic/help-requests/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "GET: canReadStudentRecord, else 404 (AUD-simplify-7).",
+      "data_flow": "GET /api/academic/help-requests/[id] → canReadStudentRecord → HelpRequest (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts, tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 6
+    },
+    {
       "file": "app/api/academic/sessions/[sessionId]/route.ts",
       "tag": "tutor-student-scope",
       "layer": "router",
@@ -56,9 +71,39 @@
       "tables": [],
       "tests": [
         "tests/api/tutor-student-scope.test.ts",
-        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,",
+        "tests/api/status-compare-and-set.test.ts"
       ],
       "line_no": 1
+    },
+    {
+      "file": "app/api/tickets/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "Ask about this session: the own child through studentReadWhere (AUD-simplify-7).",
+      "data_flow": "POST /api/tickets {sessionId, studentId} → studentReadWhere (PARENT) → enrolment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "app/api/v1/absences/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "POST/DELETE: the own child through studentReadWhere (AUD-simplify-7).",
+      "data_flow": "POST/DELETE /api/v1/absences → studentReadWhere (PARENT) → enrolment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts,",
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 15
     },
     {
       "file": "app/api/v1/assessments/route.ts",
@@ -121,6 +166,34 @@
       "line_no": 1
     },
     {
+      "file": "app/api/v1/consents/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "POST: the student through studentReadWhere (parent: own child; leaders: centre) (AUD-simplify-7).",
+      "data_flow": "POST /api/v1/consents → studentReadWhere → GuardianConsent (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "app/api/v1/homework/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "GET: the student through canReadStudent, else 404 (AUD-simplify-7).",
+      "data_flow": "GET /api/v1/homework/[id] → canReadStudent → HomeworkAssignment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
       "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "tag": "tutor-student-scope",
       "layer": "router",
@@ -139,14 +212,14 @@
       "file": "app/api/v1/student-goals/[id]/route.ts",
       "tag": "tutor-student-scope",
       "layer": "router",
-      "description": "One goal: staff outside studentReadWhere get 404 (AUD-logic-3).",
-      "data_flow": "GET/PATCH /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)",
+      "description": "One goal: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).",
+      "data_flow": "GET/PATCH/DELETE /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)",
       "related": [],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-scope.test.ts"
+        "tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts"
       ],
       "line_no": 1
     },
@@ -164,6 +237,36 @@
         "tests/api/tutor-student-scope.test.ts"
       ],
       "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "GET: canReadStudentRecord, else 404 (AUD-simplify-7).",
+      "data_flow": "GET /api/v1/student-placements/[id]/lesson-completions → canReadStudentRecord → AgeLessonCompletion (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 20
+    },
+    {
+      "file": "app/api/v1/student-placements/[id]/route.ts",
+      "tag": "tutor-student-scope",
+      "layer": "router",
+      "description": "GET: canReadStudentRecord, else 404 (AUD-simplify-7).",
+      "data_flow": "GET /api/v1/student-placements/[id] → canReadStudentRecord → StudentAgeAssessment (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 6
     },
     {
       "file": "app/api/v1/student-placements/bulk/route.ts",
@@ -196,25 +299,10 @@
       "line_no": 1
     },
     {
-      "file": "app/api/v1/students/[id]/assessments/route.ts",
-      "tag": "tutor-student-scope",
-      "layer": "router",
-      "description": "A student's subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).",
-      "data_flow": "GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent → SubjectAssessment (centre-scoped)",
-      "related": [],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/tutor-student-scope.test.ts"
-      ],
-      "line_no": 1
-    },
-    {
       "file": "app/api/v1/tutor-notes/[id]/route.ts",
       "tag": "tutor-student-scope",
       "layer": "router",
-      "description": "One note: staff outside studentReadWhere get 404 (AUD-logic-3).",
+      "description": "One note: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).",
       "data_flow": "GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)",
       "related": [
         "lib/tutor-notes.ts"
@@ -223,7 +311,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-scope.test.ts",
+        "tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts",
         "tests/api/tutor-note-edit.test.ts"
       ],
       "line_no": 1
@@ -386,9 +474,24 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts"
+        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts"
       ],
       "line_no": 2
+    },
+    {
+      "file": "tests/api/student-read-owner.test.ts",
+      "tag": "tutor-student-scope",
+      "layer": "test",
+      "description": "AUD-simplify-7 (M5): every \"may this user read this student\" check goes through",
+      "data_flow": "tests → GET routes (assessments, traits, goal, note, help request, homework, stars, placement, lesson completions)",
+      "related": [
+        "lib/tutor-student-access.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     },
     {
       "file": "tests/api/tutor-student-scope.test.ts",
@@ -468,6 +571,18 @@
       "label": ""
     },
     {
+      "from": "app/api/academic/help-requests/[id]/route.ts",
+      "to": "canReadStudentRecord",
+      "type": "data_flow",
+      "label": "GET /api/academic/help-requests/[id] → canReadStudentRecord"
+    },
+    {
+      "from": "app/api/academic/help-requests/[id]/route.ts",
+      "to": "HelpRequest (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudentRecord → HelpRequest (centre-scoped)"
+    },
+    {
       "from": "app/api/academic/sessions/[sessionId]/route.ts",
       "to": "tutorsOwnOnlyFor",
       "type": "data_flow",
@@ -496,6 +611,30 @@
       "to": "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "studentReadWhere (PARENT)",
+      "type": "data_flow",
+      "label": "POST /api/tickets {sessionId, studentId} → studentReadWhere (PARENT)"
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "enrolment (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere (PARENT) → enrolment (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "studentReadWhere (PARENT)",
+      "type": "data_flow",
+      "label": "POST/DELETE /api/v1/absences → studentReadWhere (PARENT)"
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "enrolment (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere (PARENT) → enrolment (centre-scoped)"
     },
     {
       "from": "app/api/v1/assessments/route.ts",
@@ -558,6 +697,30 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "studentReadWhere",
+      "type": "data_flow",
+      "label": "POST /api/v1/consents → studentReadWhere"
+    },
+    {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "GuardianConsent (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentReadWhere → GuardianConsent (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET /api/v1/homework/[id] → canReadStudent"
+    },
+    {
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "HomeworkAssignment (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudent → HomeworkAssignment (centre-scoped)"
+    },
+    {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "to": "studentReadWhere / canReadStudent",
       "type": "data_flow",
@@ -573,7 +736,7 @@
       "from": "app/api/v1/student-goals/[id]/route.ts",
       "to": "canReadStudent",
       "type": "data_flow",
-      "label": "GET/PATCH /api/v1/student-goals/[id] → canReadStudent"
+      "label": "GET/PATCH/DELETE /api/v1/student-goals/[id] → canReadStudent"
     },
     {
       "from": "app/api/v1/student-goals/[id]/route.ts",
@@ -592,6 +755,30 @@
       "to": "StudentGoal (centre-scoped)",
       "type": "data_flow",
       "label": "studentReadWhere / canReadStudent → StudentGoal (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "canReadStudentRecord",
+      "type": "data_flow",
+      "label": "GET /api/v1/student-placements/[id]/lesson-completions → canReadStudentRecord"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "AgeLessonCompletion (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudentRecord → AgeLessonCompletion (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/route.ts",
+      "to": "canReadStudentRecord",
+      "type": "data_flow",
+      "label": "GET /api/v1/student-placements/[id] → canReadStudentRecord"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/route.ts",
+      "to": "StudentAgeAssessment (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudentRecord → StudentAgeAssessment (centre-scoped)"
     },
     {
       "from": "app/api/v1/student-placements/bulk/route.ts",
@@ -616,18 +803,6 @@
       "to": "StudentStrengthWeakness (centre-scoped)",
       "type": "data_flow",
       "label": "canReadStudent → StudentStrengthWeakness (centre-scoped)"
-    },
-    {
-      "from": "app/api/v1/students/[id]/assessments/route.ts",
-      "to": "canReadStudent",
-      "type": "data_flow",
-      "label": "GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent"
-    },
-    {
-      "from": "app/api/v1/students/[id]/assessments/route.ts",
-      "to": "SubjectAssessment (centre-scoped)",
-      "type": "data_flow",
-      "label": "canReadStudent → SubjectAssessment (centre-scoped)"
     },
     {
       "from": "app/api/v1/tutor-notes/[id]/route.ts",
@@ -830,6 +1005,18 @@
     {
       "from": "lib/tutor-student-access.ts",
       "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-read-owner.test.ts",
+      "to": "GET routes (assessments, traits, goal, note, help request, homework, stars, placement, lesson completions)",
+      "type": "data_flow",
+      "label": "tests → GET routes (assessments, traits, goal, note, help request, homework, stars, placement, lesson completions)"
+    },
+    {
+      "from": "tests/api/student-read-owner.test.ts",
+      "to": "lib/tutor-student-access.ts",
       "type": "related",
       "label": ""
     },

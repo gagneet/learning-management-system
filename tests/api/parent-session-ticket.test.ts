@@ -17,7 +17,7 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), createAuditLog: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn() },
+    user: { findUnique: vi.fn(), findFirst: vi.fn() },
     studentSessionEnrollment: { findUnique: vi.fn() },
     center: { findUnique: vi.fn() },
     sLAConfig: { findFirst: vi.fn() },
@@ -36,6 +36,7 @@ const SESSION = { id: "se1", title: "Maths", startTime: new Date("2026-12-09T05:
 beforeEach(() => {
   vi.clearAllMocks();
   m(prisma.user.findUnique).mockResolvedValue({ id: "s1", name: "Jane Johnson", role: "STUDENT", parentId: "p1" });
+  m(prisma.user.findFirst).mockResolvedValue({ name: "Jane Johnson" }); // the parent's own child (studentReadWhere)
   m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({ session: SESSION });
   m(prisma.center.findUnique).mockResolvedValue({ timezone: "Australia/Sydney" });
   m(prisma.sLAConfig.findFirst).mockResolvedValue(null);
@@ -65,7 +66,7 @@ describe("POST /api/tickets: Ask about this session", () => {
 
   it("negative: another family's child, or a session the child isn't in → 404; no ticket", async () => {
     as();
-    m(prisma.user.findUnique).mockResolvedValueOnce({ id: "s1", name: "X", role: "STUDENT", parentId: "p2" });
+    m(prisma.user.findFirst).mockResolvedValueOnce(null); // another family's child
     expect((await createTicket(req("http://x/api/tickets", ASK))).status).toBe(404);
     m(prisma.studentSessionEnrollment.findUnique).mockResolvedValueOnce(null);
     expect((await createTicket(req("http://x/api/tickets", ASK))).status).toBe(404);

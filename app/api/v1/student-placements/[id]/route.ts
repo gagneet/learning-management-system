@@ -3,6 +3,10 @@
 // Data flow: GET placement → promotionAttempts through publicAttempt for students and parents (centre-scoped)
 // Related: lib/academic/promotion-attempt.ts
 // Tests: tests/api/level-test-integrity.test.ts
+// @featuretrace:tutor-student-scope — GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+// Layer: router
+// Data flow: GET /api/v1/student-placements/[id] → canReadStudentRecord → StudentAgeAssessment (centre-scoped)
+// Tests: tests/api/student-read-owner.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -11,6 +15,7 @@ import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { publicAttempt } from "@/lib/academic/promotion-attempt";
+import { canReadStudentRecord } from "@/lib/tutor-student-access";
 
 // GET /api/v1/student-placements/:id - Get single placement with full details
 export async function GET(
@@ -167,22 +172,10 @@ export async function GET(
       );
     }
 
-    // Multi-tenancy: non-SUPER_ADMIN must be in the same centre
-    if (user.role !== "SUPER_ADMIN" && placement.centreId !== user.centerId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    // Role-based access: STUDENT can only see own placements
-    if (user.role === "STUDENT" && placement.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    // PARENT can only see their children's placements
-    if (user.role === "PARENT") {
-      const isChild = placement.student?.parentId === user.id;
-      if (!isChild) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+    // The placement's own centre; self, own child, or a tutor's own student while the centre says so. Else as if there
+    // were none.
+    if (!(await canReadStudentRecord(user, placement))) {
+      return NextResponse.json({ success: false, error: "Placement not found" }, { status: 404 });
     }
 
     // Students and parents never see per-question marking of a Level Test (audit C-M1).
