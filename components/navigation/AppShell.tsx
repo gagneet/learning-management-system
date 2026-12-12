@@ -32,6 +32,7 @@ import ParentNav from "@/components/shell/ParentNav";
 import type { ShellUser } from "@/components/shell/AccountMenu";
 import { supervisorMoneyFor } from "@/lib/supervisor-money";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { studentMe } from "@/lib/request-cache";
 
 export default async function AppShell({ children }: { children: ReactNode }) {
   const session = await auth();
@@ -44,7 +45,7 @@ export default async function AppShell({ children }: { children: ReactNode }) {
   let selectedId: string | null = null;
   if (u.role === "STUDENT") {
     const [me, settings, tz] = await Promise.all([
-      prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } }),
+      studentMe(u.id),
       gamificationFor(u.centerId),
       centreTimezone(u.centerId),
     ]);

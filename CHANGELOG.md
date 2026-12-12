@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   requests, the **Open now** and **Median time to acknowledge today** tiles and response times on each row. A request
   opens in the queue with its timeline (same URLs). The selected request is checked with `canReadStudentRecord`.
   Removed the unused `HelpRequestList` and the old detail page. No migration.
+- AUD-performance-7 (P-L4): one server render reads the centre's row, the signed-in student's own row and the session
+  once (React `cache()`, `lib/request-cache.ts`, `auth` in `lib/auth.ts`). Supervisor Today read the centre 5 times per
+  refresh, Student Home the student 3 times. No visible change, no migration.
+
 - AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
   sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
   fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
