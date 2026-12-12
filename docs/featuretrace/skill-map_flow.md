@@ -7,12 +7,14 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
+        n_app_admin_courses_page_tsx["page.tsx<br/><small>AUD-ui-7: a note above the list says English and M…</small>"]
         n_app_admin_skill_map_StepEditor_tsx["StepEditor.tsx<br/><small>Platform admin's inline editor for one step: title…</small>"]
         n_app_admin_skill_map_page_tsx["page.tsx<br/><small>Platform admin's Skill Map: every step by subject …</small>"]
         n_app_dashboard_tutor_skill_map_page_tsx["page.tsx<br/><small>Tutor Skill Map: browse every step by subject and …</small>"]
         n_app_dashboard_tutor_students__studentId__checks_ListenInForm_tsx["ListenInForm.tsx<br/><small>Listen-in Check: the tutor taps each item right or…</small>"]
         n_app_dashboard_tutor_students__studentId__checks_StartingPointForm_tsx["StartingPointForm.tsx<br/><small>Starting Point Check on screen: the student answer…</small>"]
         n_app_dashboard_tutor_students__studentId__checks_page_tsx["page.tsx<br/><small>A student's checks: give a Starting Point Check or…</small>"]
+        n_components_curriculum_SkillMapNote_tsx["SkillMapNote.tsx<br/><small>AUD-ui-7: All Courses says English and Maths F–10 …</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -54,10 +56,18 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_skill_map_bands_test_ts["skill-map-bands.test.ts<br/><small>CUR-12: Science, Reading, Writing and STEM band le…</small>"]
+        n_tests_api_skill_map_note_test_ts["skill-map-note.test.ts<br/><small>AUD-ui-7: All Courses says English and Maths F–10 …</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_admin_courses_page_tsx_0["searchParams"]
+    n_flow_n_app_admin_courses_page_tsx_1["parseListParams(ADMIN_COURSES_SPEC)"]
+    n_flow_n_app_admin_courses_page_tsx_0 --> n_flow_n_app_admin_courses_page_tsx_1
+    n_flow_n_app_admin_courses_page_tsx_2["adminCoursesWhere (centre)"]
+    n_flow_n_app_admin_courses_page_tsx_1 --> n_flow_n_app_admin_courses_page_tsx_2
+    n_flow_n_app_admin_courses_page_tsx_3["list"]
+    n_flow_n_app_admin_courses_page_tsx_2 --> n_flow_n_app_admin_courses_page_tsx_3
     n_flow_n_app_admin_skill_map_StepEditor_tsx_0["form"]
     n_flow_n_app_admin_skill_map_StepEditor_tsx_1["PATCH /api/v1/skill-steps/[code]"]
     n_flow_n_app_admin_skill_map_StepEditor_tsx_0 --> n_flow_n_app_admin_skill_map_StepEditor_tsx_1
@@ -116,6 +126,9 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_students__studentId__che_8220b3bb --> n_flow_n_app_dashboard_tutor_students__studentId__che_d0599022
     n_flow_n_app_dashboard_tutor_students__studentId__che_05abca1d["forms POST /api/v1/skill-checks (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_students__studentId__che_d0599022 --> n_flow_n_app_dashboard_tutor_students__studentId__che_05abca1d
+    n_flow_n_components_curriculum_SkillMapNote_tsx_0["session role"]
+    n_flow_n_components_curriculum_SkillMapNote_tsx_1["which Skill Map page the role can open (/admin/skill-map super admin, /dashboard/tutor/skill-map other staff) (global)"]
+    n_flow_n_components_curriculum_SkillMapNote_tsx_0 --> n_flow_n_components_curriculum_SkillMapNote_tsx_1
     n_flow_n_lib_curriculum_ac9_ts_0["ac9-content.json"]
     n_flow_n_lib_curriculum_ac9_ts_1["describeCode / isKnownCode / codeSpan"]
     n_flow_n_lib_curriculum_ac9_ts_0 --> n_flow_n_lib_curriculum_ac9_ts_1
@@ -211,6 +224,9 @@ flowchart LR
     n_app_dashboard_tutor_students__studentId__checks_StartingPointForm_tsx -.- n_app_dashboard_tutor_students__studentId__checks_page_tsx
     n_app_dashboard_tutor_students__studentId__checks_page_tsx -.- n_lib_curriculum_papers_ts
     n_app_dashboard_tutor_students__studentId__checks_page_tsx -.- n_lib_curriculum_listen_in_ts
+    n_components_curriculum_SkillMapNote_tsx -.- n_app_admin_courses_page_tsx
+    n_components_curriculum_SkillMapNote_tsx -.- n_app_admin_skill_map_page_tsx
+    n_components_curriculum_SkillMapNote_tsx -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_lib_curriculum_ac9_ts -.- n_lib_curriculum_skill_map_ts
     n_lib_curriculum_bands_ts -.- n_prisma_seed_level_exercises_ts
     n_lib_curriculum_bands_ts -.- n_prisma_seed_curriculum_ts
@@ -236,10 +252,12 @@ flowchart LR
     n_prisma_seed_skill_tutors_ts -.- n_lib_curriculum_check_results_ts
     n_tests_api_skill_map_bands_test_ts -.- n_lib_curriculum_bands_ts
     n_tests_api_skill_map_bands_test_ts -.- n_prisma_seed_level_exercises_ts
+    n_tests_api_skill_map_note_test_ts -.- n_components_curriculum_SkillMapNote_tsx
+    n_tests_api_skill_map_note_test_ts -.- n_app_admin_courses_page_tsx
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_admin_skill_map_StepEditor_tsx,n_app_admin_skill_map_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_app_dashboard_tutor_students__studentId__checks_ListenInForm_tsx,n_app_dashboard_tutor_students__studentId__checks_StartingPointForm_tsx,n_app_dashboard_tutor_students__studentId__checks_page_tsx frontendClass
+    class n_app_admin_courses_page_tsx,n_app_admin_skill_map_StepEditor_tsx,n_app_admin_skill_map_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_app_dashboard_tutor_students__studentId__checks_ListenInForm_tsx,n_app_dashboard_tutor_students__studentId__checks_StartingPointForm_tsx,n_app_dashboard_tutor_students__studentId__checks_page_tsx,n_components_curriculum_SkillMapNote_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_skill_checks_route_ts,n_app_api_v1_skill_steps__code__route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
@@ -247,7 +265,7 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_curriculum_ac9_ts,n_lib_curriculum_bands_ts,n_lib_curriculum_english_ts,n_lib_curriculum_index_ts,n_lib_curriculum_listen_in_ts,n_lib_curriculum_maths_ts,n_lib_curriculum_papers_ts,n_lib_curriculum_skill_map_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_skill_map_bands_test_ts testClass
+    class n_tests_api_skill_map_bands_test_ts,n_tests_api_skill_map_note_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_curriculum_ts,n_prisma_seed_level_exercises_ts,n_prisma_seed_skill_tutors_ts seedClass
     classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a

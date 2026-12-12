@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
-| Files in chain | 22 |
+| Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/dashboard-loading.test.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
+| Files in chain | 23 |
 
 ---
 
@@ -18,7 +18,18 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `app/login/SignedIn.tsx`
+**Step 1** — `app/dashboard/loading.tsx`
+
+> AUD-performance-8 (P-M8): a light placeholder while a dashboard page renders on the server.
+
+**Data flow:** navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell) → the page (global)
+
+**Related files:**
+- `app/dashboard/layout.tsx, app/dashboard/error.tsx`
+
+---
+
+**Step 2** — `app/login/SignedIn.tsx`
 
 > WEB-9: /login for someone already signed in: who they are, the way to their dashboard, and Sign out. No form.
 
@@ -29,7 +40,7 @@
 
 ---
 
-**Step 2** — `components/Footer.tsx`
+**Step 3** — `components/Footer.tsx`
 
 > Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.
 
@@ -42,7 +53,7 @@
 
 ---
 
-**Step 3** — `components/Header.tsx`
+**Step 4** — `components/Header.tsx`
 
 > Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 
@@ -55,7 +66,7 @@
 
 ---
 
-**Step 4** — `components/dashboard/config/dashboardActions.ts`
+**Step 5** — `components/dashboard/config/dashboardActions.ts`
 
 > Role action cards; getShortcutsForRole picks the header shortcuts from them (same titles).
 
@@ -66,7 +77,7 @@
 
 ---
 
-**Step 5** — `components/marketing/DashboardOr.tsx`
+**Step 6** — `components/marketing/DashboardOr.tsx`
 
 > WEB-9: a public-site call to action that becomes "Go to dashboard" for a signed-in visitor.
 
@@ -77,7 +88,7 @@
 
 ---
 
-**Step 6** — `components/marketing/MarketingSession.tsx`
+**Step 7** — `components/marketing/MarketingSession.tsx`
 
 > WEB-9: the public site renders the visitor's state on the server (no flash, works without JS).
 
@@ -88,7 +99,7 @@
 
 ---
 
-**Step 7** — `components/navigation/AppShell.tsx`
+**Step 8** — `components/navigation/AppShell.tsx`
 
 > Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.
 
@@ -107,7 +118,7 @@
 
 ---
 
-**Step 8** — `components/navigation/NavigationProvider.tsx`
+**Step 9** — `components/navigation/NavigationProvider.tsx`
 
 > Holds record names pages supply (<PageCrumb>) so the header trail can show them.
 
@@ -115,12 +126,12 @@
 
 **Related files:**
 - `components/navigation/PageCrumb.tsx`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 - `app/dashboard/layout.tsx`
 
 ---
 
-**Step 9** — `components/navigation/PageCrumb.tsx`
+**Step 10** — `components/navigation/PageCrumb.tsx`
 
 > A page names its record in the header trail ("Ava Smith" instead of "Student").
 
@@ -129,15 +140,6 @@
 **Related files:**
 - `components/navigation/NavigationProvider.tsx`
 - `lib/navigation.ts`
-
----
-
-**Step 10** — `components/navigation/Wayfinding.tsx`
-
-> Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.
-
-**Related files:**
-- `components/shell/Breadcrumbs.tsx`
 
 ---
 
@@ -224,7 +226,7 @@
 **Data flow:** usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)
 
 **Related files:**
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 - `components/navigation/PageCrumb.tsx`
 - `components/Header.tsx`
 
@@ -232,7 +234,18 @@
 
 ### 🧪 Test Layer
 
-**Step 18** — `tests/api/marketing-session.test.ts`
+**Step 18** — `tests/api/dashboard-loading.test.ts`
+
+> AUD-performance-8 (P-M8): the dashboard's loading shell while a page renders on the server.
+
+**Data flow:** app/dashboard/loading.tsx → static markup (global)
+
+**Related files:**
+- `app/dashboard/loading.tsx`
+
+---
+
+**Step 19** — `tests/api/marketing-session.test.ts`
 
 > WEB-9: the public header's server HTML already shows the visitor's state (no flash, works without JS).
 
@@ -243,7 +256,7 @@
 
 ---
 
-**Step 19** — `tests/api/navigation.test.ts`
+**Step 20** — `tests/api/navigation.test.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -251,11 +264,11 @@
 
 **Related files:**
 - `lib/navigation.ts`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 
 ---
 
-**Step 20** — `tests/api/signed-in-visitors.test.ts`
+**Step 21** — `tests/api/signed-in-visitors.test.ts`
 
 > WEB-9: signed-in visitors on the public site (header, account menu, /login, demo buttons).
 
@@ -266,7 +279,7 @@
 
 ---
 
-**Step 21** — `tests/dead-ends.spec.ts`
+**Step 22** — `tests/dead-ends.spec.ts`
 
 > UX-8: nothing on a dashboard links somewhere the role can't go.
 
@@ -277,7 +290,7 @@
 
 ---
 
-**Step 22** — `tests/navigation-wayfinding.spec.ts`
+**Step 23** — `tests/navigation-wayfinding.spec.ts`
 
 > Every signed-in page, every role: one header, a Home-first trail, a named back pill.
 
@@ -285,6 +298,6 @@
 
 **Related files:**
 - `lib/navigation.ts`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 
 ---

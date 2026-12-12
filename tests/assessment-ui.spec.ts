@@ -25,6 +25,7 @@ async function loginAs(
   email: string,
   password: string
 ): Promise<void> {
+  await page.context().clearCookies(); // a signed-in /login has no form (WEB-9)
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);

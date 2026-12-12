@@ -35,8 +35,6 @@
 
 > D4 base band for student UI: "young" (5–8) gets bigger targets and one-tap help.
 
-**Data flow:** User.dateOfBirth (server only) → studentBand → data-band on the student layout
-
 **Related files:**
 - `app/dashboard/student/layout.tsx, app/globals.css`
 

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/student-home-views.test.ts`, `tests/api/student-home-views.test.ts, tests/api/student-young-band.test.ts`, `tests/api/student-home.test.ts`, `tests/api/student-young-band.test.ts (loadOpenHelp)` |
-| Files in chain | 9 |
+| Test files | `tests/api/student-home-views.test.ts`, `tests/api/student-home-views.test.ts, tests/api/student-young-band.test.ts`, `tests/api/student-home.test.ts`, `tests/api/student-young-band.test.ts (loadOpenHelp)`, `tests/api/wcag-media-motion.test.ts (no aria-pressed; cancels on unmount)` |
+| Files in chain | 10 |
 
 ---
 
@@ -117,7 +117,18 @@
 
 ### 🧪 Test Layer
 
-**Step 8** — `tests/api/student-home-views.test.ts`
+**Step 8** — `tests/api/student-home-homework-window.test.ts`
+
+> AUD-logic-1 (P-L8): Student Home's homework list keeps current work, not the 30 oldest.
+
+**Data flow:** in-memory homework rows → mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take) → loadStudentHome (centre-scoped)
+
+**Related files:**
+- `lib/student-home-data.ts, lib/student-home.ts`
+
+---
+
+**Step 9** — `tests/api/student-home-views.test.ts`
 
 > The three student homes render the designed sections from a view, with no XP, ranks or streaks.
 
@@ -128,7 +139,7 @@
 
 ---
 
-**Step 9** — `tests/api/student-home.test.ts`
+**Step 10** — `tests/api/student-home.test.ts`
 
 > Pure shaping for the three student homes: plan steps, homework rows, levels, weekly run, chart.
 

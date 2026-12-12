@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/level-test-edit.test.ts` |
-| Files in chain | 4 |
+| Test files | `tests/api/level-test-create.test.ts`, `tests/api/level-test-edit.test.ts` |
+| Files in chain | 6 |
 
 ---
 
@@ -20,12 +20,13 @@
 
 **Step 1** — `app/admin/assessments/[levelId]/LevelTestEditForm.tsx`
 
-> Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
+> Add or edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
 
-**Data flow:** level page → Edit → PATCH /api/v1/promotion-tests/[id] → the test, or the centre's new copy (centre-scoped)
+**Data flow:** level page → Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id]) → the test, or the centre's new copy (centre-scoped)
 
 **Related files:**
 - `app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx`
+- `app/api/v1/promotion-tests/route.ts`
 - `app/api/v1/promotion-tests/[id]/route.ts`
 
 ---
@@ -44,13 +45,25 @@
 
 ---
 
+**Step 3** — `app/api/v1/promotion-tests/route.ts`
+
+> Add a Level Test: super admin for the platform, centre leaders for their centre (AUD-logic-4).
+
+**Data flow:** Add form → POST → validateLevelTestCreate → agePromotionTest.create, owner from the session (centre-scoped)
+
+**Related files:**
+- `lib/academic/level-test-edit.ts`
+- `app/admin/assessments/[levelId]/LevelTestEditForm.tsx`
+
+---
+
 ### 🏛 Domain Layer
 
-**Step 3** — `lib/academic/level-test-edit.ts`
+**Step 4** — `lib/academic/level-test-edit.ts`
 
 > Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
 
-**Data flow:** PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)
+**Data flow:** POST body → validateLevelTestCreate, PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)
 
 **Related files:**
 - `app/api/v1/promotion-tests/[id]/route.ts`
@@ -60,7 +73,19 @@
 
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/level-test-edit.test.ts`
+**Step 5** — `tests/api/level-test-create.test.ts`
+
+> Add a Level Test: super admin for the platform, centre leaders for their centre (AUD-logic-4).
+
+**Data flow:** mocked prisma → POST /api/v1/promotion-tests → validateLevelTestCreate (centre-scoped)
+
+**Related files:**
+- `lib/academic/level-test-edit.ts`
+- `app/api/v1/promotion-tests/route.ts`
+
+---
+
+**Step 6** — `tests/api/level-test-edit.test.ts`
 
 > Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
 

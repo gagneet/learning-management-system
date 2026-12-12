@@ -12,6 +12,7 @@ flowchart LR
     style n_config fill:#99f6e4,color:#134e4a
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_contrast_tokens_test_ts["contrast-tokens.test.ts<br/><small>AUD-wcag-4: text colour pairs meet 4.5:1 (WCAG 1.4…</small>"]
         n_tests_api_design_tokens_test_ts["design-tokens.test.ts<br/><small>The AetherLearn redesign tokens (handoff README §D…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -20,13 +21,16 @@ flowchart LR
     n_flow_n_lib_design_tokens_ts_0["tokens"]
     n_flow_n_lib_design_tokens_ts_1["tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)"]
     n_flow_n_lib_design_tokens_ts_0 --> n_flow_n_lib_design_tokens_ts_1
+    n_flow_n_tests_api_contrast_tokens_test_ts_0["tests"]
+    n_flow_n_tests_api_contrast_tokens_test_ts_0 --> n_lib_design_tokens_ts
 
     %% ── Related (weak) edges ─────────────────────────
+    n_tests_api_contrast_tokens_test_ts -.- n_lib_design_tokens_ts
     n_tests_api_design_tokens_test_ts -.- n_lib_design_tokens_ts
 
     %% ── Node style classes ───────────────────────────
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_design_tokens_test_ts testClass
+    class n_tests_api_contrast_tokens_test_ts,n_tests_api_design_tokens_test_ts testClass
     classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a
     class n_lib_design_tokens_ts configClass
 ```

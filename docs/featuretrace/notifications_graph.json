@@ -1,7 +1,7 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 20,
+  "node_count": 21,
   "nodes": [
     {
       "file": "app/api/notifications/route.ts",
@@ -16,7 +16,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/notifications-helper.test.ts"
+        "tests/api/notifications-helper.test.ts, tests/api/notifications-poll.test.ts"
       ],
       "line_no": 1
     },
@@ -126,7 +126,8 @@
       "tables": [],
       "tests": [
         "tests/api/ui-primitives.test.ts",
-        "tests/api/notice-tones.test.ts"
+        "tests/api/notice-tones.test.ts",
+        "tests/api/wcag-media-motion.test.ts (done message stays mounted)"
       ],
       "line_no": 1
     },
@@ -335,6 +336,22 @@
       "related": [
         "lib/notifications-db.ts",
         "lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notifications-poll.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "AUD-performance-6 (P-M9): the bell's poll reads only the fields the bell shows, newest 50, on a [userId, createdAt] index.",
+      "data_flow": "tests → app/api/notifications/route.ts GET (mocked auth and Prisma) · prisma/schema.prisma, prisma/migrations (static) (global)",
+      "related": [
+        "app/api/notifications/route.ts",
+        "components/NotificationBell.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -797,6 +814,24 @@
     {
       "from": "tests/api/notifications-helper.test.ts",
       "to": "lib/notifications.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-poll.test.ts",
+      "to": "app/api/notifications/route.ts GET (mocked auth and Prisma) · prisma/schema.prisma, prisma/migrations (static) (global)",
+      "type": "data_flow",
+      "label": "tests → app/api/notifications/route.ts GET (mocked auth and Prisma) · prisma/schema.prisma, prisma/migrations (static) (global)"
+    },
+    {
+      "from": "tests/api/notifications-poll.test.ts",
+      "to": "app/api/notifications/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-poll.test.ts",
+      "to": "components/NotificationBell.tsx",
       "type": "related",
       "label": ""
     },

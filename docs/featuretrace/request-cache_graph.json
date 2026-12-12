@@ -1,0 +1,70 @@
+{
+  "tag": "request-cache",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/request-cache.ts",
+      "tag": "request-cache",
+      "layer": "service",
+      "description": "AUD-performance-7 (P-L4): rows that several parts of one server render read are read once.",
+      "data_flow": "centreId → Center (timezone, settings) for centreTimezone, closeSettingsFor, supervisorMoneyFor, gamificationFor,",
+      "related": [
+        "lib/academic/route-helpers.ts, lib/tutoring/close-settings.ts, lib/supervisor-money.ts, lib/auth.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/request-cache.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/request-cache.test.ts",
+      "tag": "request-cache",
+      "layer": "test",
+      "description": "AUD-performance-7 (P-L4): one Center row and one \"me\" row per server render.",
+      "data_flow": "tests → lib/request-cache.ts (centreRow, studentMe) via centreTimezone, closeSettingsFor, supervisorMoneyFor,",
+      "related": [
+        "lib/request-cache.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/request-cache.ts",
+      "to": "Center (timezone, settings) for centreTimezone, closeSettingsFor, supervisorMoneyFor, gamificationFor,",
+      "type": "data_flow",
+      "label": "centreId → Center (timezone, settings) for centreTimezone, closeSettingsFor, supervisorMoneyFor, gamificationFor,"
+    },
+    {
+      "from": "lib/request-cache.ts",
+      "to": "lib/academic/route-helpers.ts, lib/tutoring/close-settings.ts, lib/supervisor-money.ts, lib/auth.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/request-cache.test.ts",
+      "to": "lib/request-cache.ts (centreRow, studentMe) via centreTimezone, closeSettingsFor, supervisorMoneyFor,",
+      "type": "data_flow",
+      "label": "tests → lib/request-cache.ts (centreRow, studentMe) via centreTimezone, closeSettingsFor, supervisorMoneyFor,"
+    },
+    {
+      "from": "tests/api/request-cache.test.ts",
+      "to": "lib/request-cache.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

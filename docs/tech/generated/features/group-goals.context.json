@@ -42,10 +42,6 @@
       "layer": "frontend"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
@@ -54,7 +50,7 @@
       "layer": "service"
     },
     {
-      "path": "lib/tutor-student-access.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -87,6 +83,10 @@
     },
     {
       "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
       "layer": "model"
     },
     {

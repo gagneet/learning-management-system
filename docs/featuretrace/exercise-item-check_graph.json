@@ -142,7 +142,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/lesson-player.test.ts"
+        "tests/api/lesson-player.test.ts, tests/api/wcag-media-motion.test.ts (no aria-pressed: the name already says Stop)"
       ],
       "line_no": 2
     },

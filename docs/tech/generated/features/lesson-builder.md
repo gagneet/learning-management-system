@@ -12,24 +12,27 @@ mindmap
       m2["POST /api/lesson-builder"]
     m3["Code: router"]
       m4["app/api/lesson-builder/route.ts"]
-    m5["Code: model"]
-      m6["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m7["prisma/migrations/20260412233000_add_lesson_plans/migration.sql"]
-      m8["prisma/schema.prisma"]
-    m9["Code: frontend"]
-      m10["app/dashboard/tutor/lessons/LessonBuilderClient.tsx"]
-    m11["Stores"]
-      m12["Course (PostgreSQL table)"]
-      m13["Module (PostgreSQL table)"]
-      m14["Lesson (PostgreSQL table)"]
-      m15["LessonPlan (PostgreSQL table)"]
+    m5["Code: service"]
+      m6["lib/audit.ts"]
+    m7["Code: model"]
+      m8["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m9["prisma/migrations/20260412233000_add_lesson_plans/migration.sql"]
+      m10["prisma/schema.prisma"]
+    m11["Code: frontend"]
+      m12["app/dashboard/tutor/lessons/LessonBuilderClient.tsx"]
+    m13["Stores"]
+      m14["Module (PostgreSQL table)"]
+      m15["Lesson (PostgreSQL table)"]
+      m16["LessonPlan (PostgreSQL table)"]
+      m17["Course (PostgreSQL table)"]
+      m18["AuditEvent (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/lesson-builder` | app/api/lesson-builder/route.ts:24 | app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249 | Course, Lesson, LessonPlan, Module | exact |
+| POST | `/api/lesson-builder` | app/api/lesson-builder/route.ts:26 | app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249 | AuditEvent, Course, Lesson, LessonPlan, Module | exact |
 
 ## Pages
 
@@ -41,6 +44,7 @@ None found.
 |---|---|
 | app/api/lesson-builder/route.ts | router |
 | app/dashboard/tutor/lessons/LessonBuilderClient.tsx | frontend |
+| lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412233000_add_lesson_plans/migration.sql | model |
 | prisma/schema.prisma | model |
@@ -57,7 +61,7 @@ Start with `repolens analyze --query lesson-builder`. If you add runtime telemet
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/lesson-builder` | feature endpoint | app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249 → POST /api/lesson-builder → app/api/lesson-builder/route.ts:24 → Course → Lesson → LessonPlan → Module | the client and handler locations, then each store boundary | exact |
+| `POST /api/lesson-builder` | feature endpoint | app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249 → POST /api/lesson-builder → app/api/lesson-builder/route.ts:26 → AuditEvent → Course → Lesson → LessonPlan → Module | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

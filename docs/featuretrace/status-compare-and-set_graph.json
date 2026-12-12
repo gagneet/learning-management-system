@@ -1,0 +1,138 @@
+{
+  "tag": "status-compare-and-set",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/api/academic/help-requests/[id]/route.ts",
+      "tag": "status-compare-and-set",
+      "layer": "router",
+      "description": "AUD-security-4 (B-M3): the write is conditional on the status validated; 409 if it changed meanwhile.",
+      "data_flow": "GET /api/academic/help-requests/[id] → canReadStudentRecord → HelpRequest (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts, tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 5
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/route.ts",
+      "tag": "status-compare-and-set",
+      "layer": "router",
+      "description": "AUD-security-4 (B-M1): the write is conditional on the status validated above; 409 if it changed meanwhile.",
+      "data_flow": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+        "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,",
+        "tests/api/status-compare-and-set.test.ts"
+      ],
+      "line_no": 8
+    },
+    {
+      "file": "tests/api/status-compare-and-set.test.ts",
+      "tag": "status-compare-and-set",
+      "layer": "test",
+      "description": "AUD-security-4 (B-M1, B-M3): the session PUT and the help-request PATCH write only",
+      "data_flow": "tests → PUT sessions/[sessionId], PATCH help-requests/[id] → conditional write on status (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "app/api/academic/help-requests/[id]/route.ts",
+        "lib/help-requests-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/help-requests/[id]/route.ts",
+      "to": "canReadStudentRecord",
+      "type": "data_flow",
+      "label": "GET /api/academic/help-requests/[id] → canReadStudentRecord"
+    },
+    {
+      "from": "app/api/academic/help-requests/[id]/route.ts",
+      "to": "HelpRequest (centre-scoped)",
+      "type": "data_flow",
+      "label": "canReadStudentRecord → HelpRequest (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "findConflicts (the session's tutor, room and students)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "Session (centre-scoped)",
+      "type": "data_flow",
+      "label": "findConflicts (the session's tutor, room and students) → Session (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/status-compare-and-set.test.ts",
+      "to": "PUT sessions/[sessionId], PATCH help-requests/[id]",
+      "type": "data_flow",
+      "label": "tests → PUT sessions/[sessionId], PATCH help-requests/[id]"
+    },
+    {
+      "from": "tests/api/status-compare-and-set.test.ts",
+      "to": "conditional write on status (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT sessions/[sessionId], PATCH help-requests/[id] → conditional write on status (centre-scoped)"
+    },
+    {
+      "from": "tests/api/status-compare-and-set.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/status-compare-and-set.test.ts",
+      "to": "app/api/academic/help-requests/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/status-compare-and-set.test.ts",
+      "to": "lib/help-requests-db.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

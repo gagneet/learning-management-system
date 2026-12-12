@@ -35,12 +35,14 @@
         {
           "symbol": "PUT",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 66
+          "line": 73
         }
       ],
       "callers": [],
       "stores": [
         "AuditEvent",
+        "ClassCohort",
+        "Course",
         "FeePlan"
       ],
       "resolution": [
@@ -55,7 +57,7 @@
         {
           "symbol": "POST",
           "file": "app/api/finance/refunds/route.ts",
-          "line": 97
+          "line": 100
         }
       ],
       "callers": [],
@@ -81,6 +83,7 @@
       ],
       "callers": [],
       "stores": [
+        "ApprovalRequest",
         "AuditEvent",
         "Invoice",
         "Refund",
@@ -103,6 +106,7 @@
       ],
       "callers": [],
       "stores": [
+        "ApprovalRequest",
         "AuditEvent",
         "Refund"
       ],
@@ -118,12 +122,14 @@
         {
           "symbol": "POST",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 68
+          "line": 75
         }
       ],
       "callers": [],
       "stores": [
         "AuditEvent",
+        "ClassCohort",
+        "Course",
         "FeePlan"
       ],
       "resolution": [
@@ -138,14 +144,13 @@
         {
           "symbol": "DELETE",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 145
+          "line": 149
         }
       ],
       "callers": [],
       "stores": [
         "AuditEvent",
-        "FeePlan",
-        "Invoice"
+        "FeePlan"
       ],
       "resolution": [
         "exact"
@@ -159,7 +164,7 @@
         {
           "symbol": "GET",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 23
+          "line": 30
         }
       ],
       "callers": [],
@@ -199,7 +204,7 @@
         {
           "symbol": "POST",
           "file": "app/api/finance/payments/route.ts",
-          "line": 23
+          "line": 25
         }
       ],
       "callers": [],
@@ -240,7 +245,7 @@
         {
           "symbol": "GET",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 23
+          "line": 30
         }
       ],
       "callers": [],
@@ -311,11 +316,11 @@
       "layer": "router"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
+      "path": "lib/audit.ts",
       "layer": "service"
     },
     {
-      "path": "lib/audit.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -324,6 +329,10 @@
     },
     {
       "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
       "layer": "model"
     },
     {
@@ -369,11 +378,23 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassCohort",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Payment",
       "kind": "postgres_table"
     },
     {
       "name": "Refund",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ApprovalRequest",
       "kind": "postgres_table"
     },
     {
@@ -503,16 +524,20 @@
         "static_chain": [
           "no static caller found",
           "PUT /api/finance/fee-plans/{id}",
-          "app/api/finance/fee-plans/[id]/route.ts:66",
+          "app/api/finance/fee-plans/[id]/route.ts:73",
           "AuditEvent",
+          "ClassCohort",
+          "Course",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/[id]/route.ts:66"
+          "app/api/finance/fee-plans/[id]/route.ts:73"
         ],
         "stores": [
           "AuditEvent",
+          "ClassCohort",
+          "Course",
           "FeePlan"
         ],
         "resolution": [
@@ -527,14 +552,14 @@
         "static_chain": [
           "no static caller found",
           "POST /api/finance/refunds",
-          "app/api/finance/refunds/route.ts:97",
+          "app/api/finance/refunds/route.ts:100",
           "AuditEvent",
           "Payment",
           "Refund"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/refunds/route.ts:97"
+          "app/api/finance/refunds/route.ts:100"
         ],
         "stores": [
           "AuditEvent",
@@ -554,6 +579,7 @@
           "no static caller found",
           "POST /api/finance/refunds/{id}/approve",
           "app/api/finance/refunds/[id]/approve/route.ts:18",
+          "ApprovalRequest",
           "AuditEvent",
           "Invoice",
           "Refund",
@@ -564,6 +590,7 @@
           "app/api/finance/refunds/[id]/approve/route.ts:18"
         ],
         "stores": [
+          "ApprovalRequest",
           "AuditEvent",
           "Invoice",
           "Refund",
@@ -582,6 +609,7 @@
           "no static caller found",
           "POST /api/finance/refunds/{id}/reject",
           "app/api/finance/refunds/[id]/reject/route.ts:18",
+          "ApprovalRequest",
           "AuditEvent",
           "Refund"
         ],
@@ -590,6 +618,7 @@
           "app/api/finance/refunds/[id]/reject/route.ts:18"
         ],
         "stores": [
+          "ApprovalRequest",
           "AuditEvent",
           "Refund"
         ],
@@ -605,16 +634,20 @@
         "static_chain": [
           "no static caller found",
           "POST /api/finance/fee-plans",
-          "app/api/finance/fee-plans/route.ts:68",
+          "app/api/finance/fee-plans/route.ts:75",
           "AuditEvent",
+          "ClassCohort",
+          "Course",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/route.ts:68"
+          "app/api/finance/fee-plans/route.ts:75"
         ],
         "stores": [
           "AuditEvent",
+          "ClassCohort",
+          "Course",
           "FeePlan"
         ],
         "resolution": [
@@ -629,19 +662,17 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/finance/fee-plans/{id}",
-          "app/api/finance/fee-plans/[id]/route.ts:145",
+          "app/api/finance/fee-plans/[id]/route.ts:149",
           "AuditEvent",
-          "FeePlan",
-          "Invoice"
+          "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/[id]/route.ts:145"
+          "app/api/finance/fee-plans/[id]/route.ts:149"
         ],
         "stores": [
           "AuditEvent",
-          "FeePlan",
-          "Invoice"
+          "FeePlan"
         ],
         "resolution": [
           "exact"
@@ -655,12 +686,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/finance/fee-plans/{id}",
-          "app/api/finance/fee-plans/[id]/route.ts:23",
+          "app/api/finance/fee-plans/[id]/route.ts:30",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/[id]/route.ts:23"
+          "app/api/finance/fee-plans/[id]/route.ts:30"
         ],
         "stores": [
           "FeePlan"
@@ -703,7 +734,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/finance/payments",
-          "app/api/finance/payments/route.ts:23",
+          "app/api/finance/payments/route.ts:25",
           "AuditEvent",
           "Invoice",
           "Payment",
@@ -711,7 +742,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/payments/route.ts:23"
+          "app/api/finance/payments/route.ts:25"
         ],
         "stores": [
           "AuditEvent",
@@ -753,12 +784,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/finance/fee-plans",
-          "app/api/finance/fee-plans/route.ts:23",
+          "app/api/finance/fee-plans/route.ts:30",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/route.ts:23"
+          "app/api/finance/fee-plans/route.ts:30"
         ],
         "stores": [
           "FeePlan"

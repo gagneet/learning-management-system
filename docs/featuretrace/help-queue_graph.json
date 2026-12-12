@@ -1,8 +1,38 @@
 {
   "tag": "help-queue",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 8,
   "nodes": [
+    {
+      "file": "app/dashboard/supervisor/help/[id]/page.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "One help request for centre leaders: the same queue with this item selected (template D, AUD-simplify-8).",
+      "data_flow": "params.id → HelpQueue (leader roles, centre-scoped; another centre's or a gone id → the list with ?gone=1)",
+      "related": [
+        "components/help/HelpQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/help/page.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "Supervisor route for the one help queue (AUD-simplify-8): every request in the centre, with the KPI tiles.",
+      "data_flow": "searchParams → HelpQueue (leader roles, centre-scoped)",
+      "related": [
+        "components/help/HelpQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
     {
       "file": "app/dashboard/tutor/help/[id]/page.tsx",
       "tag": "help-queue",
@@ -37,11 +67,13 @@
       "file": "components/help/HelpQueue.tsx",
       "tag": "help-queue",
       "layer": "frontend",
-      "description": "Tutor help queue (template D): open requests, longest wait first | the request | steps, reply and timeline.",
-      "data_flow": "searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped) → rows;",
+      "description": "The one help queue (template D), for tutors and centre leaders: open requests, longest wait first |",
+      "data_flow": "searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor: own sessions; leaders: centre;",
       "related": [
         "app/dashboard/tutor/help/page.tsx",
         "app/dashboard/tutor/help/[id]/page.tsx",
+        "app/dashboard/supervisor/help/page.tsx",
+        "app/dashboard/supervisor/help/[id]/page.tsx",
         "components/help/HelpQueueRow.tsx",
         "lib/help-inbox.ts, lib/help-detail.ts, lib/help-requests.ts"
       ],
@@ -49,7 +81,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/help-inbox.spec.ts, tests/help-requests.spec.ts, tests/api/help-queue.test.ts"
+        "tests/help-inbox.spec.ts, tests/help-requests.spec.ts, tests/api/help-queue.test.ts, tests/api/help-queue-leaders.test.ts"
       ],
       "line_no": 1
     },
@@ -57,7 +89,7 @@
       "file": "components/help/HelpQueueRow.tsx",
       "tag": "help-queue",
       "layer": "frontend",
-      "description": "One row of the help queue: student and wait, the message, status / priority / where. The whole row is one link.",
+      "description": "One row of the help queue: student and wait, the message, status / priority / where (+ response",
       "data_flow": "",
       "related": [
         "components/help/HelpQueue.tsx",
@@ -69,6 +101,21 @@
       "tests": [
         "tests/api/help-queue.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/help-queue-leaders.test.ts",
+      "tag": "help-queue",
+      "layer": "test",
+      "description": "AUD-simplify-8 (M6): one help queue. The supervisor page is HelpQueue with the leader roles:",
+      "data_flow": "tests → app/dashboard/supervisor/help/page.tsx → HelpQueue → helpInboxWhere (mocked prisma) · canReadStudentRecord",
+      "related": [
+        "components/help/HelpQueue.tsx, components/help/HelpQueueRow.tsx, lib/help-inbox.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -89,6 +136,36 @@
   ],
   "edges": [
     {
+      "from": "app/dashboard/supervisor/help/[id]/page.tsx",
+      "to": "HelpQueue (leader roles, centre-scoped; another centre's or a gone id",
+      "type": "data_flow",
+      "label": "params.id → HelpQueue (leader roles, centre-scoped; another centre's or a gone id"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/[id]/page.tsx",
+      "to": "the list with ?gone=1)",
+      "type": "data_flow",
+      "label": "HelpQueue (leader roles, centre-scoped; another centre's or a gone id → the list with ?gone=1)"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/[id]/page.tsx",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "HelpQueue (leader roles, centre-scoped)",
+      "type": "data_flow",
+      "label": "searchParams → HelpQueue (leader roles, centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/dashboard/tutor/help/[id]/page.tsx",
       "to": "components/help/HelpQueue.tsx",
       "type": "related",
@@ -108,15 +185,9 @@
     },
     {
       "from": "components/help/HelpQueue.tsx",
-      "to": "helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped)",
+      "to": "helpInboxWhere/OrderBy (tutor: own sessions; leaders: centre;",
       "type": "data_flow",
-      "label": "parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped)"
-    },
-    {
-      "from": "components/help/HelpQueue.tsx",
-      "to": "rows;",
-      "type": "data_flow",
-      "label": "helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped) → rows;"
+      "label": "parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor: own sessions; leaders: centre;"
     },
     {
       "from": "components/help/HelpQueue.tsx",
@@ -127,6 +198,18 @@
     {
       "from": "components/help/HelpQueue.tsx",
       "to": "app/dashboard/tutor/help/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "app/dashboard/supervisor/help/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "app/dashboard/supervisor/help/[id]/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -151,6 +234,30 @@
     {
       "from": "components/help/HelpQueueRow.tsx",
       "to": "components/templates/QueueLayout.tsx (queueRowClass)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/help-queue-leaders.test.ts",
+      "to": "app/dashboard/supervisor/help/page.tsx",
+      "type": "data_flow",
+      "label": "tests → app/dashboard/supervisor/help/page.tsx"
+    },
+    {
+      "from": "tests/api/help-queue-leaders.test.ts",
+      "to": "HelpQueue",
+      "type": "data_flow",
+      "label": "app/dashboard/supervisor/help/page.tsx → HelpQueue"
+    },
+    {
+      "from": "tests/api/help-queue-leaders.test.ts",
+      "to": "helpInboxWhere (mocked prisma) · canReadStudentRecord",
+      "type": "data_flow",
+      "label": "HelpQueue → helpInboxWhere (mocked prisma) · canReadStudentRecord"
+    },
+    {
+      "from": "tests/api/help-queue-leaders.test.ts",
+      "to": "components/help/HelpQueue.tsx, components/help/HelpQueueRow.tsx, lib/help-inbox.ts",
       "type": "related",
       "label": ""
     },

@@ -63,7 +63,8 @@ test("positive: a notification in the open bell shows an outline when tabbed to"
   await login(page, "teacher");
   await page.getByRole("button", { name: /Notifications/ }).click();
   const items = page.locator('div:has(> button[aria-label^="Notifications"]) li > button');
-  expect(await items.count(), "seed must give teacher@ a notification (live room help requests)").toBeGreaterThan(0);
+  // The bell fetches after mount: wait for an item, so a slow fetch isn't read as "the seed gave none".
+  await expect(items.first(), "seed must give teacher@ a notification (live room help requests)").toBeVisible();
   await tabTo(page, 'div:has(> button[aria-label^="Notifications"]) li > button', 10);
   const r = await ringContrast(page);
   expect(r.style).not.toBe("none");

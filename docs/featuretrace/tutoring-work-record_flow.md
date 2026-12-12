@@ -46,16 +46,18 @@ flowchart LR
     n_flow_n_app_api_v1_exercises__id__start_route_ts_0["student exercise player"]
     n_flow_n_app_api_v1_exercises__id__start_route_ts_1["POST /api/v1/exercises/[id]/start"]
     n_flow_n_app_api_v1_exercises__id__start_route_ts_0 --> n_flow_n_app_api_v1_exercises__id__start_route_ts_1
-    n_flow_n_app_api_v1_exercises__id__start_route_ts_2["ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)"]
+    n_flow_n_app_api_v1_exercises__id__start_route_ts_2["studentCanWork (409 ENDED_FOR_STUDENT)"]
     n_flow_n_app_api_v1_exercises__id__start_route_ts_1 --> n_flow_n_app_api_v1_exercises__id__start_route_ts_2
-    n_flow_n_app_api_v1_exercises__id__start_route_ts_2 --> n_tbl_ExerciseAttempt
-    n_flow_n_app_api_v1_exercises__id__start_route_ts_2 --> n_tbl_ActivityLog
+    n_flow_n_app_api_v1_exercises__id__start_route_ts_3["ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)"]
+    n_flow_n_app_api_v1_exercises__id__start_route_ts_2 --> n_flow_n_app_api_v1_exercises__id__start_route_ts_3
+    n_flow_n_app_api_v1_exercises__id__start_route_ts_3 --> n_tbl_ExerciseAttempt
+    n_flow_n_app_api_v1_exercises__id__start_route_ts_3 --> n_tbl_ActivityLog
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_0["student exercise player"]
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_1["POST /api/v1/exercises/[id]/submit"]
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_0 --> n_flow_n_app_api_v1_exercises__id__submit_route_ts_1
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_2["gradeAnswers"]
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_1 --> n_flow_n_app_api_v1_exercises__id__submit_route_ts_2
-    n_flow_n_app_api_v1_exercises__id__submit_route_ts_3["recordWork(EXERCISE_SUBMIT) (centre-scoped)"]
+    n_flow_n_app_api_v1_exercises__id__submit_route_ts_3["recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)"]
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_2 --> n_flow_n_app_api_v1_exercises__id__submit_route_ts_3
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_3 --> n_tbl_ExerciseAttempt
     n_flow_n_app_api_v1_exercises__id__submit_route_ts_3 --> n_tbl_ActivityLog

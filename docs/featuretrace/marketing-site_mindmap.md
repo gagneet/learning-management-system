@@ -104,7 +104,9 @@ mindmap
         m96["WEB-5: Try a question on the home page — one real Quick Chec…"]
       m97["seo.test.ts"]
         m98["WEB-7: robots.txt, sitemap.xml and the root metadata (Open G…"]
-    m99["📦 Unknown"]
-      m100["list-specs.ts"]
-        m101["WEB-3: the super admin's enquiries list (global: enquiries h…"]
+      m99["wcag-media-motion.test.ts"]
+        m100["AUD-wcag-6: explainer transcripts (1.2.3/1.2.5), Pip's finit…"]
+    m101["📦 Unknown"]
+      m102["list-specs.ts"]
+        m103["WEB-3: the super admin's enquiries list (global: enquiries h…"]
 ```

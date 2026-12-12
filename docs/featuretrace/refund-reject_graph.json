@@ -1,22 +1,22 @@
 {
   "tag": "refund-reject",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/api/finance/_lib/shared.ts",
       "tag": "refund-reject",
       "layer": "service",
-      "description": "rejectRefund: PENDING → REJECTED with the reason, then auditReject.",
-      "data_flow": "reject route → rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)",
+      "description": "approveRefund / rejectRefund: the one path that decides a refund; a linked approval request",
+      "data_flow": "refunds approve/reject routes · approvals approve/reject routes (REFUND) → approveRefund / rejectRefund (refund row",
       "related": [
-        "app/api/finance/refunds/[id]/reject/route.ts"
+        "app/api/finance/refunds/[id]/reject/route.ts, app/api/governance/approvals/[id]/approve/route.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/refund-reject.test.ts"
+        "tests/api/refund-reject.test.ts, tests/api/refund-linked-approval.test.ts"
       ],
       "line_no": 1
     },
@@ -82,6 +82,22 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/refund-linked-approval.test.ts",
+      "tag": "refund-reject",
+      "layer": "test",
+      "description": "AUD-security-3: one path decides a refund linked to an approval request (A-M2); approval",
+      "data_flow": "tests → approvals approve/reject · refunds approve/reject · payments POST → approveRefund / rejectRefund (centre-scoped)",
+      "related": [
+        "app/api/finance/_lib/shared.ts, app/api/governance/approvals/[id]/approve/route.ts,",
+        "app/api/governance/approvals/[id]/reject/route.ts, app/api/finance/payments/route.ts, lib/approvals.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/refund-reject.test.ts",
       "tag": "refund-reject",
       "layer": "test",
@@ -100,19 +116,13 @@
   "edges": [
     {
       "from": "app/api/finance/_lib/shared.ts",
-      "to": "rejectRefund (refund row by id, caller already checked the centre)",
+      "to": "approveRefund / rejectRefund (refund row",
       "type": "data_flow",
-      "label": "reject route → rejectRefund (refund row by id, caller already checked the centre)"
+      "label": "refunds approve/reject routes · approvals approve/reject routes (REFUND) → approveRefund / rejectRefund (refund row"
     },
     {
       "from": "app/api/finance/_lib/shared.ts",
-      "to": "auditReject (centre-scoped)",
-      "type": "data_flow",
-      "label": "rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)"
-    },
-    {
-      "from": "app/api/finance/_lib/shared.ts",
-      "to": "app/api/finance/refunds/[id]/reject/route.ts",
+      "to": "app/api/finance/refunds/[id]/reject/route.ts, app/api/governance/approvals/[id]/approve/route.ts",
       "type": "related",
       "label": ""
     },
@@ -185,6 +195,30 @@
     {
       "from": "tests/api/refund-centre-admin.test.ts",
       "to": "lib/rbac.ts, app/api/finance/refunds/[id]/approve/route.ts, app/api/finance/refunds/[id]/reject/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/refund-linked-approval.test.ts",
+      "to": "approvals approve/reject · refunds approve/reject · payments POST",
+      "type": "data_flow",
+      "label": "tests → approvals approve/reject · refunds approve/reject · payments POST"
+    },
+    {
+      "from": "tests/api/refund-linked-approval.test.ts",
+      "to": "approveRefund / rejectRefund (centre-scoped)",
+      "type": "data_flow",
+      "label": "approvals approve/reject · refunds approve/reject · payments POST → approveRefund / rejectRefund (centre-scoped)"
+    },
+    {
+      "from": "tests/api/refund-linked-approval.test.ts",
+      "to": "app/api/finance/_lib/shared.ts, app/api/governance/approvals/[id]/approve/route.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/refund-linked-approval.test.ts",
+      "to": "app/api/governance/approvals/[id]/reject/route.ts, app/api/finance/payments/route.ts, lib/approvals.ts",
       "type": "related",
       "label": ""
     },

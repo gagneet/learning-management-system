@@ -16,6 +16,7 @@ import { test, expect, Page } from "@playwright/test";
 // ─── Login helpers ────────────────────────────────────────────────────────────
 
 async function loginAs(page: Page, email: string, password: string) {
+  await page.context().clearCookies(); // a signed-in /login has no form (WEB-9)
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);

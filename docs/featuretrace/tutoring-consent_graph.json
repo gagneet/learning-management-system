@@ -59,10 +59,10 @@
       "tag": "tutoring-consent",
       "layer": "domain",
       "description": "Whether a guardian's consent is in force, and who blocks a recording or a work photo.",
-      "data_flow": "video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)",
+      "data_flow": "video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)",
       "related": [
         "app/api/v1/consents/route.ts",
-        "app/api/sessions/[id]/video/create/route.ts",
+        "app/dashboard/tutor/sessions/[id]/video/page.tsx",
         "app/api/academic/paper-work/route.ts",
         "app/dashboard/parent/page.tsx (R2-5c: childrenAwaitingConsent, the first-sign-in card)"
       ],
@@ -79,11 +79,11 @@
       "tag": "tutoring-consent",
       "layer": "test",
       "description": "TC-9: parents' consent decides recording and paper-work photos; every change is audited.",
-      "data_flow": "tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)",
+      "data_flow": "tests → lib/tutoring/consent.ts, /api/v1/consents, video page gate, paper-work upload gate (centre-scoped)",
       "related": [
         "lib/tutoring/consent.ts",
         "app/api/v1/consents/route.ts",
-        "app/api/sessions/[id]/video/create/route.ts",
+        "app/dashboard/tutor/sessions/[id]/video/page.tsx",
         "app/api/academic/paper-work/route.ts"
       ],
       "toggle": null,
@@ -204,7 +204,7 @@
       "from": "lib/tutoring/consent.ts",
       "to": "GuardianConsent (centre-scoped)",
       "type": "data_flow",
-      "label": "video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)"
+      "label": "video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)"
     },
     {
       "from": "lib/tutoring/consent.ts",
@@ -214,7 +214,7 @@
     },
     {
       "from": "lib/tutoring/consent.ts",
-      "to": "app/api/sessions/[id]/video/create/route.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -232,9 +232,9 @@
     },
     {
       "from": "tests/api/tutoring-consent.test.ts",
-      "to": "lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)",
+      "to": "lib/tutoring/consent.ts, /api/v1/consents, video page gate, paper-work upload gate (centre-scoped)",
       "type": "data_flow",
-      "label": "tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)"
+      "label": "tests → lib/tutoring/consent.ts, /api/v1/consents, video page gate, paper-work upload gate (centre-scoped)"
     },
     {
       "from": "tests/api/tutoring-consent.test.ts",
@@ -250,7 +250,7 @@
     },
     {
       "from": "tests/api/tutoring-consent.test.ts",
-      "to": "app/api/sessions/[id]/video/create/route.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
       "type": "related",
       "label": ""
     },

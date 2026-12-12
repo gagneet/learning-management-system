@@ -1,7 +1,7 @@
 {
   "tag": "design-tokens",
   "generated_by": "repolens featuretrace map",
-  "node_count": 2,
+  "node_count": 3,
   "nodes": [
     {
       "file": "lib/design/tokens.ts",
@@ -13,6 +13,23 @@
         "tailwind.config.ts",
         "app/globals.css",
         "app/fonts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/contrast-tokens.test.ts",
+      "tag": "design-tokens",
+      "layer": "test",
+      "description": "AUD-wcag-4: text colour pairs meet 4.5:1 (WCAG 1.4.3) in LIGHT, GRAY and DARK.",
+      "data_flow": "tests → lib/design/tokens.ts (contrastRatio, readableOn, SERIES) · components/charts (StackedBars, gapTone) · static scan of young shell (global)",
+      "related": [
+        "lib/design/tokens.ts",
+        "components/charts/StackedBars.tsx",
+        "components/charts/scale.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -61,6 +78,30 @@
     {
       "from": "lib/design/tokens.ts",
       "to": "app/fonts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/contrast-tokens.test.ts",
+      "to": "lib/design/tokens.ts (contrastRatio, readableOn, SERIES) · components/charts (StackedBars, gapTone) · static scan of young shell (global)",
+      "type": "data_flow",
+      "label": "tests → lib/design/tokens.ts (contrastRatio, readableOn, SERIES) · components/charts (StackedBars, gapTone) · static scan of young shell (global)"
+    },
+    {
+      "from": "tests/api/contrast-tokens.test.ts",
+      "to": "lib/design/tokens.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/contrast-tokens.test.ts",
+      "to": "components/charts/StackedBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/contrast-tokens.test.ts",
+      "to": "components/charts/scale.ts",
       "type": "related",
       "label": ""
     },

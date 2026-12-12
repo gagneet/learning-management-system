@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/charts-scale.test.ts` |
-| Files in chain | 9 |
+| Files in chain | 10 |
 
 ---
 
@@ -105,5 +105,16 @@
 
 **Related files:**
 - `components/charts/scale.ts`
+
+---
+
+**Step 10** — `tests/api/reflow-320.test.ts`
+
+> AUD-wcag-2 (WCAG 1.4.10 Reflow): shared tables, charts and the Segmented filter fit a 320 px screen.
+
+**Data flow:** tests → DataTable · StackedBars · BarChart · DivergingBars · Segmented (renderToStaticMarkup) + Tailwind CSS → headless Chromium at 320 px (global)
+
+**Related files:**
+- `components/templates/DataTable.tsx, components/charts/*, components/ui/Segmented.tsx`
 
 ---

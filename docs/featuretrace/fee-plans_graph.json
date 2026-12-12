@@ -1,0 +1,171 @@
+{
+  "tag": "fee-plans",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/api/finance/fee-plans/[id]/route.ts",
+      "tag": "fee-plans",
+      "layer": "router",
+      "description": "AUD-security-9 (A-L4, A-L5): fee plans are checked by parseFeePlan and archived, never deleted.",
+      "data_flow": "body → parseFeePlan → feePlanIdsInCentre → FeePlan → AuditEvent (centre-scoped)",
+      "related": [
+        "lib/finance/fee-plan.ts",
+        "app/api/finance/_lib/shared.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/aud-security-9-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/finance/fee-plans/route.ts",
+      "tag": "fee-plans",
+      "layer": "router",
+      "description": "AUD-security-9 (A-L4, A-L5): fee plans are checked by parseFeePlan and archived, never deleted.",
+      "data_flow": "body → parseFeePlan → feePlanIdsInCentre → FeePlan → AuditEvent (centre-scoped)",
+      "related": [
+        "lib/finance/fee-plan.ts",
+        "app/api/finance/_lib/shared.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/aud-security-9-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/finance/fee-plan.ts",
+      "tag": "fee-plans",
+      "layer": "domain",
+      "description": "AUD-security-9 (A-L4): what a fee plan create or edit may contain.",
+      "data_flow": "POST/PUT /api/finance/fee-plans → parseFeePlan → FeePlan (centre-scoped)",
+      "related": [
+        "app/api/finance/fee-plans/route.ts",
+        "app/api/finance/fee-plans/[id]/route.ts",
+        "app/api/finance/_lib/shared.ts (feePlanIdsInCentre)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/aud-security-9-helpers.test.ts, tests/api/aud-security-9-routes.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "parseFeePlan",
+      "type": "data_flow",
+      "label": "body → parseFeePlan"
+    },
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "feePlanIdsInCentre",
+      "type": "data_flow",
+      "label": "parseFeePlan → feePlanIdsInCentre"
+    },
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "FeePlan",
+      "type": "data_flow",
+      "label": "feePlanIdsInCentre → FeePlan"
+    },
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "AuditEvent (centre-scoped)",
+      "type": "data_flow",
+      "label": "FeePlan → AuditEvent (centre-scoped)"
+    },
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "lib/finance/fee-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/finance/fee-plans/[id]/route.ts",
+      "to": "app/api/finance/_lib/shared.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "parseFeePlan",
+      "type": "data_flow",
+      "label": "body → parseFeePlan"
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "feePlanIdsInCentre",
+      "type": "data_flow",
+      "label": "parseFeePlan → feePlanIdsInCentre"
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "FeePlan",
+      "type": "data_flow",
+      "label": "feePlanIdsInCentre → FeePlan"
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "AuditEvent (centre-scoped)",
+      "type": "data_flow",
+      "label": "FeePlan → AuditEvent (centre-scoped)"
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "lib/finance/fee-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/finance/fee-plans/route.ts",
+      "to": "app/api/finance/_lib/shared.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/finance/fee-plan.ts",
+      "to": "parseFeePlan",
+      "type": "data_flow",
+      "label": "POST/PUT /api/finance/fee-plans → parseFeePlan"
+    },
+    {
+      "from": "lib/finance/fee-plan.ts",
+      "to": "FeePlan (centre-scoped)",
+      "type": "data_flow",
+      "label": "parseFeePlan → FeePlan (centre-scoped)"
+    },
+    {
+      "from": "lib/finance/fee-plan.ts",
+      "to": "app/api/finance/fee-plans/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/finance/fee-plan.ts",
+      "to": "app/api/finance/fee-plans/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/finance/fee-plan.ts",
+      "to": "app/api/finance/_lib/shared.ts (feePlanIdsInCentre)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

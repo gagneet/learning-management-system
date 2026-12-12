@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center` |
-| Test files | `tests/api/gamification-settings.test.ts`, `tests/api/level-test-integrity.test.ts`, `tests/api/tutor-student-scope.test.ts` |
-| Files in chain | 14 |
+| Test files | `tests/api/gamification-settings.test.ts`, `tests/api/level-test-integrity.test.ts`, `tests/api/student-read-owner.test.ts`, `tests/api/tutor-student-scope.test.ts` |
+| Files in chain | 12 |
 
 ---
 
@@ -58,41 +58,22 @@
 
 ---
 
-**Step 4** — `app/api/gamification/award-badge/route.ts`
-
-> Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
-
-**Related files:**
-- `lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx`
-
----
-
-**Step 5** — `app/api/gamification/award-xp/route.ts`
-
-> Staff manual XP award (TUTOR_RECOGNITION), audited.
-
-**Related files:**
-- `lib/gamification-utils.ts`
-
----
-
-**Step 6** — `app/api/v1/homework/[id]/route.ts`
+**Step 4** — `app/api/v1/homework/[id]/route.ts`
 
 > Homework grading pays XP via awardXP (idempotent per homework).
 
-**Data flow:** TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)
+**Data flow:** GET /api/v1/homework/[id] → canReadStudent → HomeworkAssignment (centre-scoped)
 
 **Related files:**
 - `lib/gamification-utils.ts`
-- `lib/marking/ownership-db.ts`
 
 ---
 
-**Step 7** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
+**Step 5** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
 
 > Promotion test pays XP via awardXP (idempotent per attempt).
 
-**Data flow:** tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)
+**Data flow:** tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)
 
 **Related files:**
 - `lib/gamification-utils.ts`
@@ -102,7 +83,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 8** — `lib/gamification-settings.ts`
+**Step 6** — `lib/gamification-settings.ts`
 
 > Centre switch for rewards (XP, levels, badges) and the prize shop.
 
@@ -113,18 +94,18 @@
 
 ---
 
-**Step 9** — `lib/gamification-utils.ts`
+**Step 7** — `lib/gamification-utils.ts`
 
 > The single XP write path (award, spend, refund).
 
 **Related files:**
-- `lib/config/gamification.ts, app/api/gamification/award-xp/route.ts`
+- `lib/config/gamification.ts`
 
 ---
 
 ### 🔧 Config Layer
 
-**Step 10** — `lib/config/gamification.ts`
+**Step 8** — `lib/config/gamification.ts`
 
 > Single source of truth for XP amounts, the badge set (R2-6) and level maths.
 
@@ -135,16 +116,16 @@
 
 ### 🧪 Test Layer
 
-**Step 11** — `tests/api/gamification-routes.test.ts`
+**Step 9** — `tests/api/gamification-routes.test.ts`
 
-> Route rules: one XP write path, badge awards by definition, manual XP source.
+> Route rule: one XP write path (badges and points are never hand-awarded; AUD-simplify-2 removed award-badge/award-xp).
 
 **Related files:**
-- `lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts`
+- `lib/gamification-utils.ts`
 
 ---
 
-**Step 12** — `tests/api/gamification-settings.test.ts`
+**Step 10** — `tests/api/gamification-settings.test.ts`
 
 > Centre switch: rewards on/off and prize shop on/off (GAM-3a, for evaluation with and without gamification).
 
@@ -153,7 +134,7 @@
 
 ---
 
-**Step 13** — `tests/api/gamification-xp.test.ts`
+**Step 11** — `tests/api/gamification-xp.test.ts`
 
 > XP helper rules: one write path, idempotent per (student, source, event).
 
@@ -162,7 +143,7 @@
 
 ---
 
-**Step 14** — `tests/gamification-switch.centre.spec.ts`
+**Step 12** — `tests/gamification-switch.centre.spec.ts`
 
 > E2E: a centre admin turns rewards off and on; students and parents follow the switch.
 

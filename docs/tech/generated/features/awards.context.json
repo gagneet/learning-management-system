@@ -159,10 +159,6 @@
       "layer": "service"
     },
     {
-      "path": "lib/gamification-settings.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/gamification-utils.ts",
       "layer": "service"
     },
@@ -171,7 +167,7 @@
       "layer": "service"
     },
     {
-      "path": "lib/tutor-student-access.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -199,11 +195,19 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
     {
       "name": "User",
       "kind": "postgres_table"
@@ -214,10 +218,6 @@
     },
     {
       "name": "GamificationProfile",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {

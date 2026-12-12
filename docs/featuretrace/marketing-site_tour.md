@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/admin-enquiries.test.ts`, `tests/api/enquiry-form.test.ts`, `tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts`, `tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)`, `tests/api/enquiry.test.ts, tests/api/enquiry-form.test.ts`, `tests/api/explainer-videos.test.ts`, `tests/api/login-sign-in.test.ts`, `tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts`, `tests/api/sample-questions.test.ts`, `tests/api/sample-questions.test.ts, tests/api/marketing-pages.test.ts`, `tests/api/seo.test.ts`, `tests/home.spec.ts`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
-| Files in chain | 47 |
+| Test files | `tests/api/admin-enquiries.test.ts`, `tests/api/enquiry-form.test.ts`, `tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts`, `tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)`, `tests/api/enquiry.test.ts, tests/api/enquiry-form.test.ts`, `tests/api/explainer-videos.test.ts, tests/api/wcag-media-motion.test.ts`, `tests/api/login-sign-in.test.ts`, `tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts`, `tests/api/sample-questions.test.ts`, `tests/api/sample-questions.test.ts, tests/api/marketing-pages.test.ts`, `tests/api/seo.test.ts`, `tests/home.spec.ts`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
+| Files in chain | 48 |
 
 ---
 
@@ -185,10 +185,11 @@
 
 > WEB-6: the two GD-5 explainer videos on the home page; each appears only when its MP4 URL is set.
 
-**Data flow:** EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static) → explainerVideos → <video> (global)
+**Data flow:** EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read per request: the public pages are dynamic, see MarketingSession) → explainerVideos → <video> (global)
 
 **Related files:**
 - `components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md`
+- `media/explainers/*/SPEC.md + compositions/captions.html (the source of TRANSCRIPTS; AUD-wcag-6)`
 
 ---
 
@@ -272,7 +273,7 @@
 **Data flow:** static SVG (decorative) ← components/marketing/HomeContent.tsx (global)
 
 **Related files:**
-- `app/globals.css (.pip-flutter, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md`
+- `app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md`
 
 ---
 
@@ -489,9 +490,20 @@
 
 ---
 
+**Step 47** — `tests/api/wcag-media-motion.test.ts`
+
+> AUD-wcag-6: explainer transcripts (1.2.3/1.2.5), Pip's finite flutter (2.2.2),
+
+**Data flow:** tests → components/marketing/ExplainerVideos.tsx · app/globals.css · components/ui/Banner.tsx · ReadAloud buttons (global)
+
+**Related files:**
+- `tasks/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html`
+
+---
+
 ### 📦 Uncategorised (add `Layer:` to improve this tour)
 
-**Step 47** — `lib/list-specs.ts`
+**Step 48** — `lib/list-specs.ts`
 
 > WEB-3: the super admin's enquiries list (global: enquiries have no centre).
 

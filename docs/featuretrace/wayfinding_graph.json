@@ -1,7 +1,7 @@
 {
   "tag": "wayfinding",
   "generated_by": "repolens featuretrace map",
-  "node_count": 22,
+  "node_count": 23,
   "nodes": [
     {
       "file": "app/admin/layout.tsx",
@@ -46,6 +46,23 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/loading.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "AUD-performance-8 (P-M8): a light placeholder while a dashboard page renders on the server.",
+      "data_flow": "navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell) → the page (global)",
+      "related": [
+        "app/dashboard/layout.tsx, app/dashboard/error.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/dashboard-loading.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -175,7 +192,7 @@
       "data_flow": "<PageCrumb label> → setName(href, label) → names → Wayfinding → crumbsFor (global)",
       "related": [
         "components/navigation/PageCrumb.tsx",
-        "components/navigation/Wayfinding.tsx",
+        "components/shell/Breadcrumbs.tsx",
         "app/dashboard/layout.tsx"
       ],
       "toggle": null,
@@ -199,21 +216,6 @@
       "tables": [],
       "tests": [],
       "line_no": 2
-    },
-    {
-      "file": "components/navigation/Wayfinding.tsx",
-      "tag": "wayfinding",
-      "layer": "frontend",
-      "description": "Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.",
-      "data_flow": "",
-      "related": [
-        "components/shell/Breadcrumbs.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
     },
     {
       "file": "components/navigation/roleTint.ts",
@@ -258,7 +260,7 @@
       "description": "Breadcrumb trail and back target for every page, derived from one route map.",
       "data_flow": "usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)",
       "related": [
-        "components/navigation/Wayfinding.tsx",
+        "components/shell/Breadcrumbs.tsx",
         "components/navigation/PageCrumb.tsx",
         "components/Header.tsx"
       ],
@@ -278,6 +280,21 @@
       "data_flow": "auth() cookie → User row (deactivatedAt) → session | null (global)",
       "related": [
         "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/dashboard-loading.test.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "AUD-performance-8 (P-M8): the dashboard's loading shell while a page renders on the server.",
+      "data_flow": "app/dashboard/loading.tsx → static markup (global)",
+      "related": [
+        "app/dashboard/loading.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -308,7 +325,7 @@
       "data_flow": "tests → lib/navigation.ts (roleHome, crumbsFor, backFor) (global)",
       "related": [
         "lib/navigation.ts",
-        "components/navigation/Wayfinding.tsx"
+        "components/shell/Breadcrumbs.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -354,7 +371,7 @@
       "data_flow": "Playwright → pages → Header/Wayfinding (lib/navigation.ts) (global)",
       "related": [
         "lib/navigation.ts",
-        "components/navigation/Wayfinding.tsx"
+        "components/shell/Breadcrumbs.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -415,6 +432,24 @@
     {
       "from": "app/dashboard/layout.tsx",
       "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/loading.tsx",
+      "to": "this Suspense fallback (inside the dashboard layout's shell)",
+      "type": "data_flow",
+      "label": "navigation under app/dashboard → this Suspense fallback (inside the dashboard layout's shell)"
+    },
+    {
+      "from": "app/dashboard/loading.tsx",
+      "to": "the page (global)",
+      "type": "data_flow",
+      "label": "this Suspense fallback (inside the dashboard layout's shell) → the page (global)"
+    },
+    {
+      "from": "app/dashboard/loading.tsx",
+      "to": "app/dashboard/layout.tsx, app/dashboard/error.tsx",
       "type": "related",
       "label": ""
     },
@@ -642,7 +677,7 @@
     },
     {
       "from": "components/navigation/NavigationProvider.tsx",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -679,12 +714,6 @@
     {
       "from": "components/navigation/PageCrumb.tsx",
       "to": "lib/navigation.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -768,7 +797,7 @@
     },
     {
       "from": "lib/navigation.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -799,6 +828,18 @@
     {
       "from": "lib/visitor-session.ts",
       "to": "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/dashboard-loading.test.ts",
+      "to": "static markup (global)",
+      "type": "data_flow",
+      "label": "app/dashboard/loading.tsx → static markup (global)"
+    },
+    {
+      "from": "tests/api/dashboard-loading.test.ts",
+      "to": "app/dashboard/loading.tsx",
       "type": "related",
       "label": ""
     },
@@ -840,7 +881,7 @@
     },
     {
       "from": "tests/api/navigation.test.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -900,7 +941,7 @@
     },
     {
       "from": "tests/navigation-wayfinding.spec.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     }

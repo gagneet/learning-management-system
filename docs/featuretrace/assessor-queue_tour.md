@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/marking-claim.test.ts`, `tests/api/marking-queue.test.ts` |
-| Files in chain | 14 |
+| Files in chain | 15 |
 
 ---
 
@@ -22,7 +22,7 @@
 
 > Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.
 
-**Data flow:** rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
+**Data flow:** rows (server) → open (click, ?item=, Release & next; not the default first row) → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
 
 **Related files:**
 - `app/dashboard/assessor/page.tsx`
@@ -114,6 +114,7 @@
 - `lib/marking/queue.ts`
 - `lib/marking/rubrics.ts`
 - `lib/academic/lesson-progress.ts`
+- `lib/academic/promotion-attempt-db.ts`
 - `app/api/v1/marking-queue/route.ts`
 - `app/api/v1/marking-queue/marks/route.ts`
 
@@ -158,7 +159,19 @@
 
 ---
 
-**Step 12** — `tests/api/marking-claim.test.ts`
+**Step 12** — `tests/api/marking-claim-on-open.test.ts`
+
+> AUD-logic-1: only opening an item claims it (WF-11); showing the first row on load does not.
+
+**Data flow:** AssessorQueue / TutorMarkingQueue render (effects run inline) → POST /api/v1/marking-queue/claim or not (centre-scoped)
+
+**Related files:**
+- `app/dashboard/assessor/AssessorQueue.tsx`
+- `app/dashboard/tutor/marking/TutorMarkingQueue.tsx`
+
+---
+
+**Step 13** — `tests/api/marking-claim.test.ts`
 
 > A mark is released at most once, even when two releases race (review on #89).
 
@@ -168,7 +181,7 @@
 
 ---
 
-**Step 13** — `tests/api/marking-queue.test.ts`
+**Step 14** — `tests/api/marking-queue.test.ts`
 
 > The Assessor role and its marking queue: who may see it, how it sorts, rubric totals, release.
 
@@ -182,7 +195,7 @@
 
 ---
 
-**Step 14** — `tests/assessor-queue.spec.ts`
+**Step 15** — `tests/assessor-queue.spec.ts`
 
 > E2E: the Assessor signs in to the marking queue; other roles can't open it.
 

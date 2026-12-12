@@ -15,8 +15,8 @@ mindmap
       m5["app/api/v1/tutor-stars/route.ts"]
     m6["Code: service"]
       m7["lib/audit.ts"]
-      m8["lib/gamification-settings.ts"]
-      m9["lib/gamification-utils.ts"]
+      m8["lib/gamification-utils.ts"]
+      m9["lib/request-cache.ts"]
       m10["lib/rewards/load.ts"]
       m11["lib/tutor-student-access.ts"]
     m12["Code: model"]
@@ -31,9 +31,9 @@ mindmap
     m21["Code: frontend"]
       m22["components/tutoring/GiveStar.tsx"]
     m23["Stores"]
-      m24["User (PostgreSQL table)"]
-      m25["TutorStar (PostgreSQL table)"]
-      m26["Center (PostgreSQL table)"]
+      m24["Center (PostgreSQL table)"]
+      m25["User (PostgreSQL table)"]
+      m26["TutorStar (PostgreSQL table)"]
       m27["XPTransaction (PostgreSQL table)"]
       m28["GamificationProfile (PostgreSQL table)"]
       m29["AuditEvent (PostgreSQL table)"]
@@ -59,8 +59,8 @@ None found.
 | app/api/v1/tutor-stars/route.ts | router |
 | components/tutoring/GiveStar.tsx | frontend |
 | lib/audit.ts | service |
-| lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
+| lib/request-cache.ts | service |
 | lib/rewards/load.ts | service |
 | lib/tutor-student-access.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |

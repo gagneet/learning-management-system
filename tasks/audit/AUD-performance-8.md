@@ -1,6 +1,9 @@
 # AUD-performance-8: dashboard loading shell; static vs dynamic public pages (P-M8)
 
-Status: In review: PR #263
+Status: Done (2.12.0, PR #263). The loading shell was withdrawn in the 2.12.0 release: under a `loading.tsx` every page's
+server `redirect()` (the `/dashboard` role redirect, each wrong-role guard) runs after the fallback has streamed, so it
+becomes a late client redirect after a loading flash (found by E2E). Follow-up: move role guards into segment layouts, then
+re-add it. The public-pages decision stands.
 
 ## Goal
 A dashboard navigation shows a placeholder at once instead of nothing until the server render finishes. Decide whether

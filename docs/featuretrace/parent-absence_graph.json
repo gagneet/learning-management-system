@@ -23,7 +23,8 @@
         "AuditEvent"
       ],
       "tests": [
-        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts"
+        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts,",
+        "tests/api/student-read-owner.test.ts"
       ],
       "line_no": 1
     },

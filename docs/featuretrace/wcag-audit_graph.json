@@ -1,7 +1,7 @@
 {
   "tag": "wcag-audit",
   "generated_by": "repolens featuretrace map",
-  "node_count": 3,
+  "node_count": 5,
   "nodes": [
     {
       "file": "tests/a11y-focus.spec.ts",
@@ -22,11 +22,29 @@
       "line_no": 1
     },
     {
+      "file": "tests/a11y-reflow.spec.ts",
+      "tag": "wcag-audit",
+      "layer": "test",
+      "description": "E2E (AUD-wcag-2, WCAG 1.4.10 Reflow): the M3 staff pages do not scroll sideways at 320 px; wide tables scroll inside their region.",
+      "data_flow": "role login → page at 320 px → document scrollWidth, region scrollWidth (global)",
+      "related": [
+        "tests/api/reflow-320.test.ts",
+        "components/templates/DataTable.tsx",
+        "components/ui/Segmented.tsx",
+        "components/charts/StackedBars.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/a11y.spec.ts",
       "tag": "wcag-audit",
       "layer": "test",
-      "description": "E2E: axe-core WCAG 2.2 AA checks on each role's main pages, in Light and Dark.",
-      "data_flow": "role login → page → AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations",
+      "description": "E2E: axe-core WCAG 2.2 AA checks on every demo role's main pages, at 1440, 390 and 320 px, in Light, Gray and Dark.",
+      "data_flow": "role login → page → theme classes on <html> → AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations; 320 px also checks reflow (global)",
       "related": [
         "contexts/ThemeContext.tsx",
         "app/globals.css",
@@ -49,6 +67,23 @@
         "lib/design/tokens.ts",
         "components/navigation/roleTint.ts",
         "components/shell/SideNav.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/skip-link-target.test.ts",
+      "tag": "wcag-audit",
+      "layer": "test",
+      "description": "AUD-wcag-5 (WCAG 2.4.1): the root layout's \"Skip to content\" link points at #main-content, so every signed-in page",
+      "data_flow": "tests → app/layout.tsx (skip link) · every page under app/dashboard and app/admin (global)",
+      "related": [
+        "app/layout.tsx",
+        "components/templates/PageBody.tsx",
+        "app/dashboard/assessor/AssessorQueue.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -101,6 +136,42 @@
       "label": ""
     },
     {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "page at 320 px",
+      "type": "data_flow",
+      "label": "role login → page at 320 px"
+    },
+    {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "document scrollWidth, region scrollWidth (global)",
+      "type": "data_flow",
+      "label": "page at 320 px → document scrollWidth, region scrollWidth (global)"
+    },
+    {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "tests/api/reflow-320.test.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "components/templates/DataTable.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "components/ui/Segmented.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y-reflow.spec.ts",
+      "to": "components/charts/StackedBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/a11y.spec.ts",
       "to": "page",
       "type": "data_flow",
@@ -108,15 +179,21 @@
     },
     {
       "from": "tests/a11y.spec.ts",
-      "to": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa)",
+      "to": "theme classes on <html>",
       "type": "data_flow",
-      "label": "page → AxeBuilder (wcag2a/2aa/21a/21aa/22aa)"
+      "label": "page → theme classes on <html>"
     },
     {
       "from": "tests/a11y.spec.ts",
-      "to": "violations",
+      "to": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa)",
       "type": "data_flow",
-      "label": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations"
+      "label": "theme classes on <html> → AxeBuilder (wcag2a/2aa/21a/21aa/22aa)"
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "violations; 320 px also checks reflow (global)",
+      "type": "data_flow",
+      "label": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations; 320 px also checks reflow (global)"
     },
     {
       "from": "tests/a11y.spec.ts",
@@ -163,6 +240,30 @@
     {
       "from": "tests/api/focus-visible.test.ts",
       "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skip-link-target.test.ts",
+      "to": "app/layout.tsx (skip link) · every page under app/dashboard and app/admin (global)",
+      "type": "data_flow",
+      "label": "tests → app/layout.tsx (skip link) · every page under app/dashboard and app/admin (global)"
+    },
+    {
+      "from": "tests/api/skip-link-target.test.ts",
+      "to": "app/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skip-link-target.test.ts",
+      "to": "components/templates/PageBody.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skip-link-target.test.ts",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx",
       "type": "related",
       "label": ""
     }

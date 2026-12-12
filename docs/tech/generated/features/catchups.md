@@ -14,8 +14,8 @@ mindmap
       m4["app/api/catchups/#91;id#93;/route.ts"]
     m5["Code: service"]
       m6["lib/audit.ts"]
-      m7["lib/gamification-settings.ts"]
-      m8["lib/notifications-db.ts"]
+      m7["lib/notifications-db.ts"]
+      m8["lib/request-cache.ts"]
       m9["lib/rewards/badges.ts"]
       m10["lib/tutoring/mastery-rules-db.ts"]
     m11["Code: model"]
@@ -31,24 +31,25 @@ mindmap
       m21["prisma/migrations/20261210100000_people_management/migration.sql"]
       m22["prisma/migrations/20261214090000_forgot_password/migration.sql"]
       m23["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
-      m24["prisma/schema.prisma"]
-    m25["Code: frontend"]
-      m26["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
-      m27["components/catchups/CatchUpControls.tsx"]
-    m28["Stores"]
-      m29["AgeLessonCompletion (PostgreSQL table)"]
-      m30["StudentAgeAssessment (PostgreSQL table)"]
-      m31["AgeAssessmentHistory (PostgreSQL table)"]
-      m32["CatchUpPackage (PostgreSQL table)"]
-      m33["SessionOutcome (PostgreSQL table)"]
-      m34["AttendanceRecord (PostgreSQL table)"]
-      m35["AcademicProfile (PostgreSQL table)"]
-      m36["Center (PostgreSQL table)"]
-      m37["AuditEvent (PostgreSQL table)"]
-      m38["User (PostgreSQL table)"]
-      m39["BadgeDefinition (PostgreSQL table)"]
-      m40["BadgeAward (PostgreSQL table)"]
-      m41["Notification (PostgreSQL table)"]
+      m24["prisma/migrations/20261217090000_notification_user_created_index/migration.sql"]
+      m25["prisma/schema.prisma"]
+    m26["Code: frontend"]
+      m27["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
+      m28["components/catchups/CatchUpControls.tsx"]
+    m29["Stores"]
+      m30["Center (PostgreSQL table)"]
+      m31["AgeLessonCompletion (PostgreSQL table)"]
+      m32["StudentAgeAssessment (PostgreSQL table)"]
+      m33["AgeAssessmentHistory (PostgreSQL table)"]
+      m34["CatchUpPackage (PostgreSQL table)"]
+      m35["SessionOutcome (PostgreSQL table)"]
+      m36["AttendanceRecord (PostgreSQL table)"]
+      m37["AcademicProfile (PostgreSQL table)"]
+      m38["AuditEvent (PostgreSQL table)"]
+      m39["User (PostgreSQL table)"]
+      m40["BadgeDefinition (PostgreSQL table)"]
+      m41["BadgeAward (PostgreSQL table)"]
+      m42["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -69,8 +70,8 @@ None found.
 | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx | frontend |
 | components/catchups/CatchUpControls.tsx | frontend |
 | lib/audit.ts | service |
-| lib/gamification-settings.ts | service |
 | lib/notifications-db.ts | service |
+| lib/request-cache.ts | service |
 | lib/rewards/badges.ts | service |
 | lib/tutoring/mastery-rules-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -85,6 +86,7 @@ None found.
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
+| prisma/migrations/20261217090000_notification_user_created_index/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

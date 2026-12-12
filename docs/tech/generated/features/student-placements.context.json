@@ -58,13 +58,15 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 21
+          "line": 27
         }
       ],
       "callers": [],
       "stores": [
         "AgeLessonCompletion",
-        "StudentAgeAssessment"
+        "Center",
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -101,12 +103,14 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 16
+          "line": 21
         }
       ],
       "callers": [],
       "stores": [
-        "StudentAgeAssessment"
+        "Center",
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -120,12 +124,12 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 129
+          "line": 121
         }
       ],
       "callers": [
         "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:274"
       ],
       "stores": [
         "AcademicProfile",
@@ -142,6 +146,7 @@
         "GamificationProfile",
         "Notification",
         "PlatformSetting",
+        "Session",
         "SessionOutcome",
         "StudentAgeAssessment",
         "User",
@@ -160,7 +165,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 201
+          "line": 194
         }
       ],
       "callers": [],
@@ -222,10 +227,6 @@
       "layer": "service"
     },
     {
-      "path": "lib/gamification-settings.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/gamification-utils.ts",
       "layer": "service"
     },
@@ -235,6 +236,10 @@
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -263,6 +268,10 @@
     },
     {
       "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
       "layer": "model"
     },
     {
@@ -314,6 +323,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -328,6 +341,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AssessmentAge",
       "kind": "postgres_table"
     },
@@ -337,10 +354,6 @@
     },
     {
       "name": "AgeAssessmentHistory",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -381,6 +394,10 @@
     },
     {
       "name": "PlatformSetting",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Session",
       "kind": "postgres_table"
     },
     {
@@ -496,17 +513,21 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:21",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:27",
           "AgeLessonCompletion",
-          "StudentAgeAssessment"
+          "Center",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:21"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:27"
         ],
         "stores": [
           "AgeLessonCompletion",
-          "StudentAgeAssessment"
+          "Center",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -550,15 +571,19 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements/{id}",
-          "app/api/v1/student-placements/[id]/route.ts:16",
-          "StudentAgeAssessment"
+          "app/api/v1/student-placements/[id]/route.ts:21",
+          "Center",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/route.ts:16"
+          "app/api/v1/student-placements/[id]/route.ts:21"
         ],
         "stores": [
-          "StudentAgeAssessment"
+          "Center",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -571,9 +596,9 @@
         "served": true,
         "static_chain": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:274",
           "POST /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:121",
           "AcademicProfile",
           "AgeAssessmentHistory",
           "AgeAssessmentLesson",
@@ -588,6 +613,7 @@
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "Session",
           "SessionOutcome",
           "StudentAgeAssessment",
           "User",
@@ -596,10 +622,10 @@
         ],
         "caller_locations": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:274"
         ],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:121"
         ],
         "stores": [
           "AcademicProfile",
@@ -616,6 +642,7 @@
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "Session",
           "SessionOutcome",
           "StudentAgeAssessment",
           "User",
@@ -634,7 +661,7 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/student-placements/{id}",
-          "app/api/v1/student-placements/[id]/route.ts:201",
+          "app/api/v1/student-placements/[id]/route.ts:194",
           "AgeAssessmentHistory",
           "AssessmentAge",
           "AuditEvent",
@@ -642,7 +669,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/route.ts:201"
+          "app/api/v1/student-placements/[id]/route.ts:194"
         ],
         "stores": [
           "AgeAssessmentHistory",

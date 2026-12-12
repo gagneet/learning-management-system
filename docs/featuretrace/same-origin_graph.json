@@ -1,0 +1,91 @@
+{
+  "tag": "same-origin",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "lib/same-origin.ts",
+      "tag": "same-origin",
+      "layer": "router",
+      "description": "AUD-security-9 (A-L9): API writes from another site are refused before any route runs.",
+      "data_flow": "proxy.ts → crossSiteWrite(method, path, Origin, Host) → 403 (global)",
+      "related": [
+        "proxy.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/aud-security-9-helpers.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/aud-security-9-helpers.test.ts",
+      "tag": "same-origin",
+      "layer": "test",
+      "description": "AUD-security-9: the pure rules behind the Low validation fixes (links, origins, fee plans,",
+      "data_flow": "isHttpUrl / crossSiteWrite / parseFeePlan / allowedCatchUpMoves / withdrawCheck / childDetail (global)",
+      "related": [
+        "lib/same-origin.ts, lib/finance/fee-plan.ts, lib/academic/route-helpers.ts, components/catchups/transitions.ts, lib/parent-session.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/aud-security-9-routes.test.ts",
+      "tag": "same-origin",
+      "layer": "test",
+      "description": "AUD-security-9: the routes refuse the Low-severity bad inputs and record what they missed.",
+      "data_flow": "route handlers with mocked Prisma (centre-scoped)",
+      "related": [
+        "tasks/audit/AUD-security-9.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/same-origin.ts",
+      "to": "crossSiteWrite(method, path, Origin, Host)",
+      "type": "data_flow",
+      "label": "proxy.ts → crossSiteWrite(method, path, Origin, Host)"
+    },
+    {
+      "from": "lib/same-origin.ts",
+      "to": "403 (global)",
+      "type": "data_flow",
+      "label": "crossSiteWrite(method, path, Origin, Host) → 403 (global)"
+    },
+    {
+      "from": "lib/same-origin.ts",
+      "to": "proxy.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/aud-security-9-helpers.test.ts",
+      "to": "lib/same-origin.ts, lib/finance/fee-plan.ts, lib/academic/route-helpers.ts, components/catchups/transitions.ts, lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/aud-security-9-routes.test.ts",
+      "to": "tasks/audit/AUD-security-9.md",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

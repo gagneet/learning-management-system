@@ -7,12 +7,13 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_admin_assessments__levelId__LevelTestEditForm_tsx["LevelTestEditForm.tsx<br/><small>Edit a Level Test: super admin for the platform te…</small>"]
+        n_app_admin_assessments__levelId__LevelTestEditForm_tsx["LevelTestEditForm.tsx<br/><small>Add or edit a Level Test: super admin for the plat…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
         n_app_api_v1_promotion_tests__id__route_ts["route.ts<br/><small>Edit a Level Test: super admin for the platform te…</small>"]
+        n_app_api_v1_promotion_tests_route_ts["route.ts<br/><small>Add a Level Test: super admin for the platform, ce…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
@@ -22,28 +23,41 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_level_test_create_test_ts["level-test-create.test.ts<br/><small>Add a Level Test: super admin for the platform, ce…</small>"]
         n_tests_api_level_test_edit_test_ts["level-test-edit.test.ts<br/><small>Edit a Level Test: super admin for the platform te…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_admin_assessments__levelId__LevelTestEdi_a4a35fc0["level page"]
-    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_96df1ece["Edit"]
+    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_96df1ece["Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id])"]
     n_flow_n_app_admin_assessments__levelId__LevelTestEdi_a4a35fc0 --> n_flow_n_app_admin_assessments__levelId__LevelTestEdi_96df1ece
-    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_f841ca94["PATCH /api/v1/promotion-tests/[id]"]
+    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_f841ca94["the test, or the centre's new copy (centre-scoped)"]
     n_flow_n_app_admin_assessments__levelId__LevelTestEdi_96df1ece --> n_flow_n_app_admin_assessments__levelId__LevelTestEdi_f841ca94
-    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_e4422d13["the test, or the centre's new copy (centre-scoped)"]
-    n_flow_n_app_admin_assessments__levelId__LevelTestEdi_f841ca94 --> n_flow_n_app_admin_assessments__levelId__LevelTestEdi_e4422d13
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_0["PATCH"]
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_1["validateLevelTestEdit"]
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_0 --> n_flow_n_app_api_v1_promotion_tests__id__route_ts_1
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_2["platform row in place (SUPER_ADMIN) or the centre's copy (centre from the session); audited (centre-scoped)"]
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_1 --> n_flow_n_app_api_v1_promotion_tests__id__route_ts_2
-    n_flow_n_lib_academic_level_test_edit_ts_0["PATCH body"]
-    n_flow_n_lib_academic_level_test_edit_ts_1["validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit)"]
+    n_flow_n_app_api_v1_promotion_tests_route_ts_0["Add form"]
+    n_flow_n_app_api_v1_promotion_tests_route_ts_1["POST"]
+    n_flow_n_app_api_v1_promotion_tests_route_ts_0 --> n_flow_n_app_api_v1_promotion_tests_route_ts_1
+    n_flow_n_app_api_v1_promotion_tests_route_ts_2["validateLevelTestCreate"]
+    n_flow_n_app_api_v1_promotion_tests_route_ts_1 --> n_flow_n_app_api_v1_promotion_tests_route_ts_2
+    n_flow_n_app_api_v1_promotion_tests_route_ts_3["agePromotionTest.create, owner from the session (centre-scoped)"]
+    n_flow_n_app_api_v1_promotion_tests_route_ts_2 --> n_flow_n_app_api_v1_promotion_tests_route_ts_3
+    n_flow_n_lib_academic_level_test_edit_ts_0["POST body"]
+    n_flow_n_lib_academic_level_test_edit_ts_1["validateLevelTestCreate, PATCH body"]
     n_flow_n_lib_academic_level_test_edit_ts_0 --> n_flow_n_lib_academic_level_test_edit_ts_1
-    n_flow_n_lib_academic_level_test_edit_ts_2["route (centre-scoped)"]
+    n_flow_n_lib_academic_level_test_edit_ts_2["validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit)"]
     n_flow_n_lib_academic_level_test_edit_ts_1 --> n_flow_n_lib_academic_level_test_edit_ts_2
+    n_flow_n_lib_academic_level_test_edit_ts_3["route (centre-scoped)"]
+    n_flow_n_lib_academic_level_test_edit_ts_2 --> n_flow_n_lib_academic_level_test_edit_ts_3
+    n_flow_n_tests_api_level_test_create_test_ts_0["mocked prisma"]
+    n_flow_n_tests_api_level_test_create_test_ts_1["POST /api/v1/promotion-tests"]
+    n_flow_n_tests_api_level_test_create_test_ts_0 --> n_flow_n_tests_api_level_test_create_test_ts_1
+    n_flow_n_tests_api_level_test_create_test_ts_2["validateLevelTestCreate (centre-scoped)"]
+    n_flow_n_tests_api_level_test_create_test_ts_1 --> n_flow_n_tests_api_level_test_create_test_ts_2
     n_flow_n_tests_api_level_test_edit_test_ts_0["mocked prisma"]
     n_flow_n_tests_api_level_test_edit_test_ts_1["PATCH /api/v1/promotion-tests/[id]"]
     n_flow_n_tests_api_level_test_edit_test_ts_0 --> n_flow_n_tests_api_level_test_edit_test_ts_1
@@ -51,9 +65,13 @@ flowchart LR
     n_flow_n_tests_api_level_test_edit_test_ts_1 --> n_flow_n_tests_api_level_test_edit_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_admin_assessments__levelId__LevelTestEditForm_tsx -.- n_app_api_v1_promotion_tests_route_ts
     n_app_admin_assessments__levelId__LevelTestEditForm_tsx -.- n_app_api_v1_promotion_tests__id__route_ts
     n_app_api_v1_promotion_tests__id__route_ts -.- n_lib_academic_level_test_edit_ts
+    n_app_api_v1_promotion_tests_route_ts -.- n_lib_academic_level_test_edit_ts
     n_lib_academic_level_test_edit_ts -.- n_app_admin_assessments__levelId__LevelTestEditForm_tsx
+    n_tests_api_level_test_create_test_ts -.- n_lib_academic_level_test_edit_ts
+    n_tests_api_level_test_create_test_ts -.- n_app_api_v1_promotion_tests_route_ts
     n_tests_api_level_test_edit_test_ts -.- n_lib_academic_level_test_edit_ts
     n_tests_api_level_test_edit_test_ts -.- n_app_api_v1_promotion_tests__id__route_ts
 
@@ -61,9 +79,9 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_admin_assessments__levelId__LevelTestEditForm_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_v1_promotion_tests__id__route_ts routerClass
+    class n_app_api_v1_promotion_tests__id__route_ts,n_app_api_v1_promotion_tests_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_academic_level_test_edit_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_level_test_edit_test_ts testClass
+    class n_tests_api_level_test_create_test_ts,n_tests_api_level_test_edit_test_ts testClass
 ```

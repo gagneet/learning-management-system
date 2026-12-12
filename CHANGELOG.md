@@ -7,23 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-12
+
+The rest of the December audit (every slice but AUD-security-8, which waits for go-live), the supervisor All Courses card and the Skill Map note on All Courses. Deploy runs one migration (an index on notifications) and needs `npm ci` (a package was removed).
+
+### Added
+- **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
+
 ### Changed
 - AUD-simplify-6 (M4): one guard stack. `lib/api-middleware` and `lib/api-utils` are gone (`student-goals/[id]` uses
   `auth()`; `parseRequestBody` moved to `lib/academic/route-helpers`), and so are the rbac helpers nobody called. Of the 17
   permissions nothing checked, the three class ones now guard the class routes and screens; the other 14 are deleted. A
   supervisor can no longer create a class through the API (the screen was already admins only). Finance error replies use
   the same wording as every other route. No migration.
-
 - AUD-wcag-7: the accessibility check (`tests/a11y.spec.ts`) now covers every demo role, including the assessor, finance
   and the three student age bands, at 1440, 390 and 320 px in Light, Gray and Dark, and checks reflow at 320 px. It no
   longer changes anyone's saved theme. The young level path is a list again for screen readers (wcag Low 2), and the
   result of **Send invitation** or **Create a reset link** is announced.
-
 - AUD-simplify-8 (M6): one help queue. **Help Requests** for centre leaders is the tutor's queue with the centre's
   requests, the **Open now** and **Median time to acknowledge today** tiles and response times on each row. A request
   opens in the queue with its timeline (same URLs). The selected request is checked with `canReadStudentRecord`.
   Removed the unused `HelpRequestList` and the old detail page. No migration.
-
 - AUD-simplify-1 (L1, L2, L10, M7 part): about 23.9k lines of dead code and docs removed: five unused files
   (`lib/query-helpers.ts`, `CollapsibleSection`, `HelpRequestList`, `lib/config/constants.ts`, the `Wayfinding`
   shim), seven unused exports, the unused recording half of `lib/video-service.ts`, the `@daily-co/daily-react`
@@ -33,25 +37,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
   video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again
   (carry-over is an allowed plan writer). No migration.
-
 - AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
   of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
   ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops
   when the student leaves the page.
-
 - AUD-performance-7 (P-L4): one server render reads the centre's row, the signed-in student's own row and the session
   once (React `cache()`, `lib/request-cache.ts`, `auth` in `lib/auth.ts`). Supervisor Today read the centre 5 times per
   refresh, Student Home the student 3 times. No visible change, no migration.
-
 - AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
   sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
   fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
   now looks at the tutor's sessions in the last 8 weeks, not the whole history.
-
-- AUD-performance-8 (P-M8): a dashboard page shows a light placeholder ("Loading…" for screen readers, no pulse under
-  reduced motion) inside the sidebar and header while it renders. The public pages stay dynamic on purpose (signed-in
-  header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. No migration.
-
+- AUD-performance-8 (P-M8): the public pages stay dynamic on purpose (signed-in
+  header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. The dashboard
+  loading placeholder it added was withdrawn before release: it turned every page's redirect into a late client-side one.
 - AUD-simplify-9 (M8, M9): tests check the real code and the seed. `assessment-schema.test.ts` (it tested its own
   literals) is gone; the Phase 3 test imports the age-band and Level Test rules. 41 E2E skips on seeded data, the
   cross-centre and cross-tutor checks among them, now fail with "seed must …" instead of passing silently.
@@ -59,14 +58,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
   `updatedAt`). The student News card's unread read uses the same index. **Migration:**
   `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
+- AUD-performance-5 (P-M7): the centre overview counts **Active students** and **Attendance** in the database (a student
+  count and an attendance `groupBy` by status) instead of loading every enrolment and attendance row of the period, twice
+  (the Year period loaded two years). The numbers on screen are unchanged. No migration.
+- All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
 
 ### Fixed
+- **Reflow at 320 px (release check)**: a chart's screen-reader table with five or more columns no longer widens the supervisor overview and assessment analytics pages; E2E login waits for the role redirect, and the bell test waits for its notifications.
 - AUD-simplify-5 (M3): one rule for a child's age. Every age (profile, student shell band, level gaps, assessment
   grid and export, parent and tutor pages) now comes from `ageInYears`/`decimalAge` in `lib/profile-rules.ts`: the
   exact birthday, with today in the centre's zone (a 29 Feb birthday counts on 1 Mar). Before, three rules (UTC
   birthday, 365.25-day years rounded or floored) could give one child two ages, and a decimal age could reach the next
   year a day early. "Today" as a date key has one helper, `dayKeyInZone`, and local date formatters use `formatInZone`.
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
+- **Contrast** (AUD-wcag-4, M4, M8, Low 1, Low 3): chart percent labels pick ink or white by contrast (white on the light
+  greens and oranges was 2.0–2.2:1); the 5–8 **Help** button is the need-help red (5.45:1) and the young **Back** pill
+  reads in Gray and Dark; the assessor queue's selected row and the exercise player's incorrect answer letter reach
+  4.5:1; level-gap values use text-safe orange and green tokens. Contrast helpers in `lib/design/tokens.ts`.
+- Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
+  the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
+  column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows
+  short amounts such as "$12.3k"; the note above it keeps the exact totals); an invoice's line items scroll in their own
+  region. No migration.
+- **Lighter pages** (AUD-performance-2, P-M2, P-M3, P-L6): Inter (never used) is gone and Atkinson is no longer
+  preloaded, so 2 fonts are preloaded instead of 5 (71 KB, was 152 KB). The header logo is 8 KB (was 157 KB), the small
+  mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and
+  116 KB). The logo, favicon and `/marketing/*` images are cached for a week instead of revalidated on every page.
+  Unused icons and logo copies deleted. No migration.
+- AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
+  exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
+  target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor
+  queue. A test fails if a dashboard or admin page renders without the target.
+- AUD-simplify-4 (simplify M2): a browser that kept a 1.x `ageTier` no longer shows every page in large text, for
+  any user; the stale value is cleared on the next visit. The dead 1.x age-tier module (`lib/design/age-tiers.ts`) and
+  the theme's unused tier and font-size state are gone. Student shells keep their text sizes (now scoped to the shell
+  frame), and students added in the app or by import store the same age tier the shell shows. No migration.
+- **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
+  Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
+  correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
+  Only staff who can change tests see the button. `POST /api/v1/promotion-tests` checks the body with the edit rules
+  (no `hint`/`explanation`, whole-number marks, total marks from the questions, no `centreId` in the body); defaults now
+  match the schema (pass 70, excellence 90). No migration.
+- Opening Assessor Home or the tutor's Marking Queue no longer claims the first item; only clicking an item (or a link to it) claims it (AUD-logic-1).
+- Student Home's homework list shows all open work and work due in the last 14 days, open first, instead of the 30 oldest assignments (AUD-logic-1, P-L8).
 
 ### Security
 - AUD-security-9 (audit Lows A-L4, A-L5, A-L9, A-L10, B-L1–B-L8, B-L10–B-L12, C-L4, C-L5, C-L7, C-L8, C-L10, C-L12,
@@ -94,51 +128,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wipes the student's time spent. Exercise **start** with a session enrolment refuses `409` once the session ended for the
   student (`ENDED_FOR_STUDENT`) or isn't running; **submit** still saves the attempt but no longer writes the session's
   work record or ticks its plan items; `answers` ≤ 500, `timeSpent` ≥ 0, `questionTimes` a list. No migration.
-
-### Added
-- **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
-
-### Fixed
-- **Contrast** (AUD-wcag-4, M4, M8, Low 1, Low 3): chart percent labels pick ink or white by contrast (white on the light
-  greens and oranges was 2.0–2.2:1); the 5–8 **Help** button is the need-help red (5.45:1) and the young **Back** pill
-  reads in Gray and Dark; the assessor queue's selected row and the exercise player's incorrect answer letter reach
-  4.5:1; level-gap values use text-safe orange and green tokens. Contrast helpers in `lib/design/tokens.ts`.
-
-- Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
-  the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
-  column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows
-  short amounts such as "$12.3k"; the note above it keeps the exact totals); an invoice's line items scroll in their own
-  region. No migration.
-
-- **Lighter pages** (AUD-performance-2, P-M2, P-M3, P-L6): Inter (never used) is gone and Atkinson is no longer
-  preloaded, so 2 fonts are preloaded instead of 5 (71 KB, was 152 KB). The header logo is 8 KB (was 157 KB), the small
-  mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and
-  116 KB). The logo, favicon and `/marketing/*` images are cached for a week instead of revalidated on every page.
-  Unused icons and logo copies deleted. No migration.
-
-- AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
-  exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
-  target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor
-  queue. A test fails if a dashboard or admin page renders without the target.
-
-- AUD-simplify-4 (simplify M2): a browser that kept a 1.x `ageTier` no longer shows every page in large text, for
-  any user; the stale value is cleared on the next visit. The dead 1.x age-tier module (`lib/design/age-tiers.ts`) and
-  the theme's unused tier and font-size state are gone. Student shells keep their text sizes (now scoped to the shell
-  frame), and students added in the app or by import store the same age tier the shell shows. No migration.
-- **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
-  Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
-  correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
-  Only staff who can change tests see the button. `POST /api/v1/promotion-tests` checks the body with the edit rules
-  (no `hint`/`explanation`, whole-number marks, total marks from the questions, no `centreId` in the body); defaults now
-  match the schema (pass 70, excellence 90). No migration.
-
-### Security
 - AUD-security-3 (A-M2, A-L6, A-L7): one path decides a refund. Approving or rejecting a refund request under **Approvals**
   now goes through the same code as **Transactions**, and either one settles the other in the same transaction, so the
   request and the refund can't disagree; the person who asked for a refund can't approve it through someone else's request.
   Fee waivers, tutor overrides and payroll exceptions (nothing applies them) can only be declined. A payment can't land on an
   invoice cancelled a moment earlier; payment reference and notes, refund reason and approval comments are capped at 500
   characters. No migration.
+- Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
+  and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed
+  meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
+  the student's session ended is no longer reopened by a late "Helping now". No migration.
 
 ### Removed
 - **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
@@ -147,22 +146,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `GET /api/v1/students/[id]/next-content`, `/api/v1/students/[id]/assessments`, `/api/sessions/[id]/video/create` and
   `/video/token` (the video page makes the room and token itself, with the same consent gate) and the
   `GET /api/governance/approvals` list (approve and reject stay). Each now answers 404; the screens are unchanged.
-
-### Fixed
-- Opening Assessor Home or the tutor's Marking Queue no longer claims the first item; only clicking an item (or a link to it) claims it (AUD-logic-1).
-- Student Home's homework list shows all open work and work due in the last 14 days, open first, instead of the 30 oldest assignments (AUD-logic-1, P-L8).
-
-### Security
-- Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
-  and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed
-  meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
-  the student's session ended is no longer reopened by a late "Helping now". No migration.
-
-### Changed
-- AUD-performance-5 (P-M7): the centre overview counts **Active students** and **Attendance** in the database (a student
-  count and an attendance `groupBy` by status) instead of loading every enrolment and attendance row of the period, twice
-  (the Year period loaded two years). The numbers on screen are unchanged. No migration.
-- All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
 
 ## [2.11.0] - 2026-12-11
 
@@ -1657,7 +1640,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/gagneet/learning-management-system/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/gagneet/learning-management-system/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/gagneet/learning-management-system/compare/v2.8.1...v2.9.0

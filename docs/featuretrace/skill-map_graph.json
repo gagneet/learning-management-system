@@ -1,8 +1,23 @@
 {
   "tag": "skill-map",
   "generated_by": "repolens featuretrace map",
-  "node_count": 23,
+  "node_count": 26,
   "nodes": [
+    {
+      "file": "app/admin/courses/page.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "AUD-ui-7: a note above the list says English and Maths F–10 are in the Skill Map, with a link.",
+      "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
+      "related": [
+        "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 4
+    },
     {
       "file": "app/admin/skill-map/StepEditor.tsx",
       "tag": "skill-map",
@@ -145,6 +160,25 @@
       "tables": [],
       "tests": [
         "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/curriculum/SkillMapNote.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "AUD-ui-7: All Courses says English and Maths F–10 live in the Skill Map, not in courses, and links there.",
+      "data_flow": "session role → which Skill Map page the role can open (/admin/skill-map super admin, /dashboard/tutor/skill-map other staff) (global)",
+      "related": [
+        "app/admin/courses/page.tsx",
+        "app/admin/skill-map/page.tsx",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map-note.test.ts"
       ],
       "line_no": 1
     },
@@ -430,9 +464,49 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/skill-map-note.test.ts",
+      "tag": "skill-map",
+      "layer": "test",
+      "description": "AUD-ui-7: All Courses says English and Maths F–10 live in the Skill Map, linked for the roles that can open it.",
+      "data_flow": "",
+      "related": [
+        "components/curriculum/SkillMapNote.tsx",
+        "app/admin/courses/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "parseListParams(ADMIN_COURSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_COURSES_SPEC)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "adminCoursesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "list",
+      "type": "data_flow",
+      "label": "adminCoursesWhere (centre) → list"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
     {
       "from": "app/admin/skill-map/StepEditor.tsx",
       "to": "PATCH /api/v1/skill-steps/[code]",
@@ -682,6 +756,30 @@
     {
       "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
       "to": "lib/curriculum/listen-in.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/SkillMapNote.tsx",
+      "to": "which Skill Map page the role can open (/admin/skill-map super admin, /dashboard/tutor/skill-map other staff) (global)",
+      "type": "data_flow",
+      "label": "session role → which Skill Map page the role can open (/admin/skill-map super admin, /dashboard/tutor/skill-map other staff) (global)"
+    },
+    {
+      "from": "components/curriculum/SkillMapNote.tsx",
+      "to": "app/admin/courses/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/SkillMapNote.tsx",
+      "to": "app/admin/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/SkillMapNote.tsx",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -1144,6 +1242,18 @@
     {
       "from": "tests/api/skill-map-bands.test.ts",
       "to": "prisma/seed-level-exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skill-map-note.test.ts",
+      "to": "components/curriculum/SkillMapNote.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skill-map-note.test.ts",
+      "to": "app/admin/courses/page.tsx",
       "type": "related",
       "label": ""
     }

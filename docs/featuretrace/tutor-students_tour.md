@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-students.test.ts` |
+| Test files | `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts`, `tests/api/tutor-students.test.ts` |
 | Files in chain | 6 |
 
 ---

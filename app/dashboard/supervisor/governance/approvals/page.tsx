@@ -203,7 +203,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                 <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>Waiting for {waitingFor}</span>
               )}
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 rounded-card border border-line bg-white p-5 text-[13px] dark:border-gray-700 dark:bg-gray-800">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 [overflow-wrap:anywhere] gap-y-2 rounded-card border border-line bg-white p-5 text-[13px] dark:border-gray-700 dark:bg-gray-800">
               <dt className="text-ink-2 dark:text-gray-300">Requested by</dt>
               <dd className="font-medium text-ink dark:text-white">{a.requestedByName}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Requested</dt>

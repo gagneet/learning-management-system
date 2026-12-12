@@ -12,13 +12,15 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/assessment-export/route.ts",
-          "line": 9
+          "line": 13
         }
       ],
       "callers": [
         "app/dashboard/supervisor/assessment-kpis/page.tsx:98"
       ],
       "stores": [
+        "AuditEvent",
+        "Center",
         "StudentAgeAssessment"
       ],
       "resolution": [
@@ -33,6 +35,18 @@
       "layer": "router"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
       "layer": "model"
     },
@@ -41,11 +55,23 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
     {
       "name": "StudentAgeAssessment",
       "kind": "postgres_table"
@@ -64,16 +90,20 @@
         "static_chain": [
           "app/dashboard/supervisor/assessment-kpis/page.tsx:98",
           "GET /api/v1/assessment-export",
-          "app/api/v1/assessment-export/route.ts:9",
+          "app/api/v1/assessment-export/route.ts:13",
+          "AuditEvent",
+          "Center",
           "StudentAgeAssessment"
         ],
         "caller_locations": [
           "app/dashboard/supervisor/assessment-kpis/page.tsx:98"
         ],
         "handler_locations": [
-          "app/api/v1/assessment-export/route.ts:9"
+          "app/api/v1/assessment-export/route.ts:13"
         ],
         "stores": [
+          "AuditEvent",
+          "Center",
           "StudentAgeAssessment"
         ],
         "resolution": [

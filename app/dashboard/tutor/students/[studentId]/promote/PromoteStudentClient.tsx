@@ -312,7 +312,7 @@ export function PromoteStudentClient({ student, placements, promotionTests, sele
       {step === 1 && selectedPlacement && selectedTest && (
         <>
           <FormSection title="Decision" description="Recording the result grades the test and, on a pass, moves the student up a level. The student is told when they move up. If your centre has an assessor, a test marked on paper goes to them first, and the student moves up when they release the mark.">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-sm">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 [overflow-wrap:anywhere] gap-y-1.5 text-sm">
               <dt className="text-ink-2 dark:text-gray-300">Subject</dt>
               <dd className="text-ink dark:text-white">{words(selectedPlacement.subject)}, level {selectedPlacement.currentAge.displayLabel}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Lessons</dt>

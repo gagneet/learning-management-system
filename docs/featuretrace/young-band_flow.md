@@ -29,11 +29,6 @@ flowchart LR
     n_flow_n_app_dashboard_student_layout_tsx_0 --> n_flow_n_app_dashboard_student_layout_tsx_1
     n_flow_n_app_dashboard_student_layout_tsx_2["PresenceReporter (centre-scoped)"]
     n_flow_n_app_dashboard_student_layout_tsx_1 --> n_flow_n_app_dashboard_student_layout_tsx_2
-    n_flow_n_lib_student_band_ts_0["User.dateOfBirth (server only)"]
-    n_flow_n_lib_student_band_ts_1["studentBand"]
-    n_flow_n_lib_student_band_ts_0 --> n_flow_n_lib_student_band_ts_1
-    n_flow_n_lib_student_band_ts_2["data-band on the student layout"]
-    n_flow_n_lib_student_band_ts_1 --> n_flow_n_lib_student_band_ts_2
     n_flow_n_tests_young_band_spec_ts_0["seeded DOB (student4 = 8, student = 10)"]
     n_flow_n_tests_young_band_spec_ts_1["data-band; centre_device cookie"]
     n_flow_n_tests_young_band_spec_ts_0 --> n_flow_n_tests_young_band_spec_ts_1

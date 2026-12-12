@@ -33,7 +33,7 @@ mindmap
       m23["PasswordResetRequest (PostgreSQL table)"]
       m24["User (PostgreSQL table)"]
     m25["Gaps"]
-      m26["DYNAMIC_HTTP_REQUEST lib/video-service.ts:333"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/auth/#91;...nextauth#93;/route.ts"]
 ```
 
 ## Endpoints
@@ -41,8 +41,8 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/auth/forgot-password` | app/api/auth/forgot-password/route.ts:11 | app/forgot-password/ForgotForm.tsx:20 | AuditEvent, Invitation, PasswordResetRequest, User | exact |
-| POST | `/api/auth/{nextauth}` | app/api/auth/[...nextauth]/route.ts:None | lib/video-service.ts:139, lib/video-service.ts:229, lib/video-service.ts:258, lib/video-service.ts:285 |  | exact |
-| GET | `/api/auth/{nextauth}` | app/api/auth/[...nextauth]/route.ts:None | lib/video-service.ts:164, lib/video-service.ts:309 |  | exact |
+| POST | `/api/auth/{nextauth}` | app/api/auth/[...nextauth]/route.ts:None | lib/video-service.ts:117, lib/video-service.ts:164 |  | exact |
+| GET | `/api/auth/{nextauth}` | app/api/auth/[...nextauth]/route.ts:None | none found |  | exact |
 
 ## Pages
 
@@ -68,7 +68,7 @@ None found.
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
-| DYNAMIC_HTTP_REQUEST | info | lib/video-service.ts:333 | GET /recordings could be served by 18 handlers, more than max_ambiguous_targets (12); the URL is too open to link. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/auth/[...nextauth]/route.ts | No static frontend caller was found for GET /api/auth/{dynamic}. |
 
 ## Debugging plan
 
@@ -79,8 +79,8 @@ Start with `repolens analyze --query auth`. If you add runtime telemetry, carry 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/auth/forgot-password` | feature endpoint | app/forgot-password/ForgotForm.tsx:20 → POST /api/auth/forgot-password → app/api/auth/forgot-password/route.ts:11 → AuditEvent → Invitation → PasswordResetRequest → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/auth/{nextauth}` | feature endpoint | lib/video-service.ts:139 → lib/video-service.ts:229 → lib/video-service.ts:258 → lib/video-service.ts:285 → POST /api/auth/{nextauth} → app/api/auth/[...nextauth]/route.ts:None | the client and handler locations, then each store boundary | exact |
-| `GET /api/auth/{nextauth}` | feature endpoint | lib/video-service.ts:164 → lib/video-service.ts:309 → GET /api/auth/{nextauth} → app/api/auth/[...nextauth]/route.ts:None | the client and handler locations, then each store boundary | exact |
+| `POST /api/auth/{nextauth}` | feature endpoint | lib/video-service.ts:117 → lib/video-service.ts:164 → POST /api/auth/{nextauth} → app/api/auth/[...nextauth]/route.ts:None | the client and handler locations, then each store boundary | exact |
+| `GET /api/auth/{nextauth}` | feature endpoint | no static caller found → GET /api/auth/{nextauth} → app/api/auth/[...nextauth]/route.ts:None | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

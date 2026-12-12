@@ -18,22 +18,21 @@ flowchart LR
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
-        n_app_api_finance__lib_shared_ts("shared.ts<br/><small>rejectRefund: PENDING → REJECTED with the reason, …</small>")
+        n_app_api_finance__lib_shared_ts("shared.ts<br/><small>approveRefund / rejectRefund: the one path that de…</small>")
     end
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_test["🧪 Test"]
         n_tests_api_refund_centre_admin_test_ts["refund-centre-admin.test.ts<br/><small>OPS-13: a centre admin approves and rejects refund…</small>"]
+        n_tests_api_refund_linked_approval_test_ts["refund-linked-approval.test.ts<br/><small>AUD-security-3: one path decides a refund linked t…</small>"]
         n_tests_api_refund_reject_test_ts["refund-reject.test.ts<br/><small>OPS-8: whoever may approve a refund may reject it,…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_api_finance__lib_shared_ts_0["reject route"]
-    n_flow_n_app_api_finance__lib_shared_ts_1["rejectRefund (refund row by id, caller already checked the centre)"]
+    n_flow_n_app_api_finance__lib_shared_ts_0["refunds approve/reject routes · approvals approve/reject routes (REFUND)"]
+    n_flow_n_app_api_finance__lib_shared_ts_1["approveRefund / rejectRefund (refund row"]
     n_flow_n_app_api_finance__lib_shared_ts_0 --> n_flow_n_app_api_finance__lib_shared_ts_1
-    n_flow_n_app_api_finance__lib_shared_ts_2["auditReject (centre-scoped)"]
-    n_flow_n_app_api_finance__lib_shared_ts_1 --> n_flow_n_app_api_finance__lib_shared_ts_2
     n_flow_n_app_api_finance_refunds__id__reject_route_ts_0["Transactions"]
     n_flow_n_app_api_finance_refunds__id__reject_route_ts_1["POST /api/finance/refunds/[id]/reject { reason }"]
     n_flow_n_app_api_finance_refunds__id__reject_route_ts_0 --> n_flow_n_app_api_finance_refunds__id__reject_route_ts_1
@@ -54,6 +53,11 @@ flowchart LR
     n_flow_n_tests_api_refund_centre_admin_test_ts_0 --> n_flow_n_tests_api_refund_centre_admin_test_ts_1
     n_flow_n_tests_api_refund_centre_admin_test_ts_2["approveRefund / rejectRefund (centre-scoped)"]
     n_flow_n_tests_api_refund_centre_admin_test_ts_1 --> n_flow_n_tests_api_refund_centre_admin_test_ts_2
+    n_flow_n_tests_api_refund_linked_approval_test_ts_0["tests"]
+    n_flow_n_tests_api_refund_linked_approval_test_ts_1["approvals approve/reject · refunds approve/reject · payments POST"]
+    n_flow_n_tests_api_refund_linked_approval_test_ts_0 --> n_flow_n_tests_api_refund_linked_approval_test_ts_1
+    n_flow_n_tests_api_refund_linked_approval_test_ts_2["approveRefund / rejectRefund (centre-scoped)"]
+    n_flow_n_tests_api_refund_linked_approval_test_ts_1 --> n_flow_n_tests_api_refund_linked_approval_test_ts_2
     n_flow_n_tests_api_refund_reject_test_ts_0["tests"]
     n_flow_n_tests_api_refund_reject_test_ts_1["POST /api/finance/refunds/[id]/reject"]
     n_flow_n_tests_api_refund_reject_test_ts_0 --> n_flow_n_tests_api_refund_reject_test_ts_1
@@ -61,7 +65,7 @@ flowchart LR
     n_flow_n_tests_api_refund_reject_test_ts_1 --> n_flow_n_tests_api_refund_reject_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
-    n_app_api_finance__lib_shared_ts -.- n_app_api_finance_refunds__id__reject_route_ts
+    n_app_api_finance_refunds__id__reject_route_ts -.- n_app_api_finance__lib_shared_ts
     n_app_api_finance_refunds__id__reject_route_ts -.- n_components_finance_FinanceForms_tsx
 
     %% ── Node style classes ───────────────────────────
@@ -72,5 +76,5 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_app_api_finance__lib_shared_ts serviceClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_refund_centre_admin_test_ts,n_tests_api_refund_reject_test_ts testClass
+    class n_tests_api_refund_centre_admin_test_ts,n_tests_api_refund_linked_approval_test_ts,n_tests_api_refund_reject_test_ts testClass
 ```

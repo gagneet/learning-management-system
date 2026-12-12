@@ -48,7 +48,7 @@ flowchart LR
     n_flow_n_components_tutoring_ConsentSettings_tsx_0 --> n_flow_n_components_tutoring_ConsentSettings_tsx_1
     n_flow_n_components_tutoring_ConsentSettings_tsx_2["router.refresh"]
     n_flow_n_components_tutoring_ConsentSettings_tsx_1 --> n_flow_n_components_tutoring_ConsentSettings_tsx_2
-    n_flow_n_lib_tutoring_consent_ts_0["video create/token, video page, paper-work upload, /api/v1/consents"]
+    n_flow_n_lib_tutoring_consent_ts_0["video page, paper-work upload, /api/v1/consents"]
     n_flow_n_lib_tutoring_consent_ts_1["GuardianConsent (centre-scoped)"]
     n_flow_n_lib_tutoring_consent_ts_0 --> n_flow_n_lib_tutoring_consent_ts_1
     n_flow_n_tests_api_tutoring_consent_test_ts_0["tests"]

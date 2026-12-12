@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Session`, `SessionPlanItem`, `StudentSessionEnrollment` |
-| Test files | `tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts` |
+| Test files | `tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,`, `tests/api/status-compare-and-set.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts` |
 | Files in chain | 12 |
 
 ---

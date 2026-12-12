@@ -42,6 +42,7 @@ flowchart LR
         n_tests_api_notification_bell_test_ts["notification-bell.test.ts<br/><small>NOT-2: the bell's words, icons, severity and new-a…</small>"]
         n_tests_api_notifications_dealt_with_test_ts["notifications-dealt-with.test.ts<br/><small>NOT-10: opening a notice whose item is gone or alr…</small>"]
         n_tests_api_notifications_helper_test_ts["notifications-helper.test.ts<br/><small>NOT-1: every notification row is written by notify…</small>"]
+        n_tests_api_notifications_poll_test_ts["notifications-poll.test.ts<br/><small>AUD-performance-6 (P-M9): the bell's poll reads on…</small>"]
         n_tests_api_notifications_settle_test_ts["notifications-settle.test.ts<br/><small>NOT-10: notices follow the data. Raised by the app…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -131,6 +132,8 @@ flowchart LR
     n_flow_n_tests_api_notifications_dealt_with_test_ts_1 --> n_flow_n_tests_api_notifications_dealt_with_test_ts_2
     n_flow_n_tests_api_notifications_helper_test_ts_0["tests"]
     n_flow_n_tests_api_notifications_helper_test_ts_0 --> n_lib_notifications_db_ts
+    n_flow_n_tests_api_notifications_poll_test_ts_0["tests"]
+    n_flow_n_tests_api_notifications_poll_test_ts_0 --> n_app_api_notifications_route_ts
     n_flow_n_tests_api_notifications_settle_test_ts_0["tests"]
     n_flow_n_tests_api_notifications_settle_test_ts_0 --> n_lib_help_requests_db_ts
 
@@ -154,6 +157,8 @@ flowchart LR
     n_tests_api_notifications_dealt_with_test_ts -.- n_components_NotificationBell_tsx
     n_tests_api_notifications_helper_test_ts -.- n_lib_notifications_db_ts
     n_tests_api_notifications_helper_test_ts -.- n_lib_notifications_ts
+    n_tests_api_notifications_poll_test_ts -.- n_app_api_notifications_route_ts
+    n_tests_api_notifications_poll_test_ts -.- n_components_NotificationBell_tsx
     n_tests_api_notifications_settle_test_ts -.- n_lib_notifications_db_ts
     n_tests_api_notifications_settle_test_ts -.- n_lib_help_requests_db_ts
 
@@ -167,5 +172,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_notifications_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_confirm_button_test_ts,n_tests_api_empty_states_test_ts,n_tests_api_error_pages_test_ts,n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_dealt_with_test_ts,n_tests_api_notifications_helper_test_ts,n_tests_api_notifications_settle_test_ts testClass
+    class n_tests_api_confirm_button_test_ts,n_tests_api_empty_states_test_ts,n_tests_api_error_pages_test_ts,n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_dealt_with_test_ts,n_tests_api_notifications_helper_test_ts,n_tests_api_notifications_poll_test_ts,n_tests_api_notifications_settle_test_ts testClass
 ```

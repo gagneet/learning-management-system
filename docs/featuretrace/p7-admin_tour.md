@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/admin-screens.test.ts`, `tests/api/p7-admin-pages.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/admin-screens.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts` |
+| Test files | `tests/api/admin-screens.test.ts`, `tests/api/age.test.ts, tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts`, `tests/api/p7-admin-pages.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/admin-screens.test.ts` |
 | Files in chain | 26 |
 
 ---
@@ -80,7 +80,7 @@
 **Data flow:** searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
 
 **Related files:**
-- `lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx`
+- `components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx`
 
 ---
 
@@ -287,8 +287,6 @@
 **Step 25** — `lib/profile-rules.ts`
 
 > Profile rules: students under 15 write no free text about themselves (bio); age comes from the date of birth.
-
-**Data flow:** User.dateOfBirth → ageInYears → studentMayWriteFreeText → profile form (fields shown) + PATCH /api/users/me (enforced)
 
 **Related files:**
 - `app/dashboard/profile/ProfileForm.tsx, app/api/users/me/route.ts`

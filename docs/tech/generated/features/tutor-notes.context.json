@@ -16,13 +16,14 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393",
-        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:392",
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:169"
       ],
       "stores": [
         "ActivityLog",
         "AuditEvent",
         "Center",
+        "Course",
         "StudentSessionEnrollment",
         "TutorNote",
         "User"
@@ -39,15 +40,14 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 143
+          "line": 125
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
       ],
       "stores": [
         "AuditEvent",
-        "Center",
         "TutorNote",
         "User"
       ],
@@ -67,7 +67,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
       ],
       "stores": [
         "Center",
@@ -107,15 +107,14 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 181
+          "line": 163
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
       ],
       "stores": [
         "AuditEvent",
-        "Center",
         "TutorNote",
         "User"
       ],
@@ -144,6 +143,10 @@
     },
     {
       "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -189,6 +192,10 @@
   ],
   "stores": [
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "User",
       "kind": "postgres_table"
     },
@@ -201,15 +208,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
       "name": "TutorNote",
       "kind": "postgres_table"
     },
     {
       "name": "AuditEvent",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     }
   ],
@@ -225,7 +232,7 @@
       "code": "DYNAMIC_HTTP_REQUEST",
       "severity": "info",
       "message": "HTTP URL or method requires runtime values.",
-      "evidence": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+      "evidence": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
     }
   ],
   "debugging": {
@@ -237,20 +244,21 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:392",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:169",
           "POST /api/v1/tutor-notes",
           "app/api/v1/tutor-notes/route.ts:150",
           "ActivityLog",
           "AuditEvent",
           "Center",
+          "Course",
           "StudentSessionEnrollment",
           "TutorNote",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:392",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:169"
         ],
         "handler_locations": [
           "app/api/v1/tutor-notes/route.ts:150"
@@ -259,6 +267,7 @@
           "ActivityLog",
           "AuditEvent",
           "Center",
+          "Course",
           "StudentSessionEnrollment",
           "TutorNote",
           "User"
@@ -273,23 +282,21 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012",
           "PATCH /api/v1/tutor-notes/{id}",
-          "app/api/v1/tutor-notes/[id]/route.ts:143",
+          "app/api/v1/tutor-notes/[id]/route.ts:125",
           "AuditEvent",
-          "Center",
           "TutorNote",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "handler_locations": [
-          "app/api/v1/tutor-notes/[id]/route.ts:143"
+          "app/api/v1/tutor-notes/[id]/route.ts:125"
         ],
         "stores": [
           "AuditEvent",
-          "Center",
           "TutorNote",
           "User"
         ],
@@ -303,7 +310,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012",
           "GET /api/v1/tutor-notes/{id}",
           "app/api/v1/tutor-notes/[id]/route.ts:22",
           "Center",
@@ -311,7 +318,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "handler_locations": [
           "app/api/v1/tutor-notes/[id]/route.ts:22"
@@ -357,23 +364,21 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012",
           "DELETE /api/v1/tutor-notes/{id}",
-          "app/api/v1/tutor-notes/[id]/route.ts:181",
+          "app/api/v1/tutor-notes/[id]/route.ts:163",
           "AuditEvent",
-          "Center",
           "TutorNote",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "handler_locations": [
-          "app/api/v1/tutor-notes/[id]/route.ts:181"
+          "app/api/v1/tutor-notes/[id]/route.ts:163"
         ],
         "stores": [
           "AuditEvent",
-          "Center",
           "TutorNote",
           "User"
         ],

@@ -58,11 +58,11 @@
       "layer": "service"
     },
     {
-      "path": "lib/gamification-settings.ts",
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
-      "path": "lib/notifications-db.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -122,11 +122,19 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
     {
       "name": "AgeLessonCompletion",
       "kind": "postgres_table"
@@ -153,10 +161,6 @@
     },
     {
       "name": "AcademicProfile",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {

@@ -67,11 +67,11 @@
       "layer": "service"
     },
     {
-      "path": "lib/gamification-settings.ts",
+      "path": "lib/gamification-utils.ts",
       "layer": "service"
     },
     {
-      "path": "lib/gamification-utils.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -117,15 +117,15 @@
   ],
   "stores": [
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "User",
       "kind": "postgres_table"
     },
     {
       "name": "TutorStar",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Center",
       "kind": "postgres_table"
     },
     {

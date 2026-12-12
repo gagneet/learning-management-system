@@ -1,7 +1,7 @@
 {
   "tag": "student-home",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 10,
   "nodes": [
     {
       "file": "app/dashboard/student/page.tsx",
@@ -53,7 +53,9 @@
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
+      "tests": [
+        "tests/api/wcag-media-motion.test.ts (no aria-pressed; cancels on unmount)"
+      ],
       "line_no": 2
     },
     {
@@ -132,6 +134,21 @@
       "tests": [
         "tests/api/student-home.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-home-homework-window.test.ts",
+      "tag": "student-home",
+      "layer": "test",
+      "description": "AUD-logic-1 (P-L8): Student Home's homework list keeps current work, not the 30 oldest.",
+      "data_flow": "in-memory homework rows → mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take) → loadStudentHome (centre-scoped)",
+      "related": [
+        "lib/student-home-data.ts, lib/student-home.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -388,6 +405,24 @@
     {
       "from": "lib/student-home.ts",
       "to": "lib/tutoring/levels.ts (students see Year levels only)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home-homework-window.test.ts",
+      "to": "mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take)",
+      "type": "data_flow",
+      "label": "in-memory homework rows → mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take)"
+    },
+    {
+      "from": "tests/api/student-home-homework-window.test.ts",
+      "to": "loadStudentHome (centre-scoped)",
+      "type": "data_flow",
+      "label": "mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take) → loadStudentHome (centre-scoped)"
+    },
+    {
+      "from": "tests/api/student-home-homework-window.test.ts",
+      "to": "lib/student-home-data.ts, lib/student-home.ts",
       "type": "related",
       "label": ""
     },

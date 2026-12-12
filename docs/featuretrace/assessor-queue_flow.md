@@ -30,6 +30,7 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_assessor_queue_owner_test_ts["assessor-queue-owner.test.ts<br/><small>R2-11: one owner filter in loadQueue, so the turna…</small>"]
+        n_tests_api_marking_claim_on_open_test_ts["marking-claim-on-open.test.ts<br/><small>AUD-logic-1: only opening an item claims it (WF-11…</small>"]
         n_tests_api_marking_claim_test_ts["marking-claim.test.ts<br/><small>A mark is released at most once, even when two rel…</small>"]
         n_tests_api_marking_queue_test_ts["marking-queue.test.ts<br/><small>The Assessor role and its marking queue: who may s…</small>"]
         n_tests_assessor_queue_spec_ts["assessor-queue.spec.ts<br/><small>E2E: the Assessor signs in to the marking queue; o…</small>"]
@@ -52,7 +53,7 @@ flowchart LR
     n_flow_n_app_api_v1_marking_queue_route_ts_3["{ items, counts, kpis } (centre-scoped)"]
     n_flow_n_app_api_v1_marking_queue_route_ts_2 --> n_flow_n_app_api_v1_marking_queue_route_ts_3
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0["rows (server)"]
-    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1["select"]
+    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1["open (click, ?item=, Release & next; not the default first row)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2["POST /api/v1/marking-queue/claim (WF-11: opening claims)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2
@@ -96,6 +97,9 @@ flowchart LR
     n_flow_n_tests_api_assessor_queue_owner_test_ts_0 --> n_flow_n_tests_api_assessor_queue_owner_test_ts_1
     n_flow_n_tests_api_assessor_queue_owner_test_ts_2["GET /api/v1/marking-queue + My turnaround page (centre-scoped)"]
     n_flow_n_tests_api_assessor_queue_owner_test_ts_1 --> n_flow_n_tests_api_assessor_queue_owner_test_ts_2
+    n_flow_n_tests_api_marking_claim_on_open_test_ts_0["AssessorQueue / TutorMarkingQueue render (effects run inline)"]
+    n_flow_n_tests_api_marking_claim_on_open_test_ts_1["POST /api/v1/marking-queue/claim or not (centre-scoped)"]
+    n_flow_n_tests_api_marking_claim_on_open_test_ts_0 --> n_flow_n_tests_api_marking_claim_on_open_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_v1_marking_queue_marks_route_ts -.- n_lib_marking_load_ts
@@ -113,6 +117,7 @@ flowchart LR
     n_tests_api_assessor_queue_owner_test_ts -.- n_lib_marking_load_ts
     n_tests_api_assessor_queue_owner_test_ts -.- n_app_api_v1_marking_queue_route_ts
     n_tests_api_assessor_queue_owner_test_ts -.- n_app_dashboard_assessor_AssessorQueue_tsx
+    n_tests_api_marking_claim_on_open_test_ts -.- n_app_dashboard_assessor_AssessorQueue_tsx
     n_tests_api_marking_claim_test_ts -.- n_lib_marking_claim_ts
     n_tests_api_marking_claim_test_ts -.- n_lib_marking_load_ts
     n_tests_api_marking_queue_test_ts -.- n_lib_marking_queue_ts
@@ -130,5 +135,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marking_claim_ts,n_lib_marking_load_ts,n_lib_marking_queue_ts,n_lib_marking_rubrics_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_assessor_queue_owner_test_ts,n_tests_api_marking_claim_test_ts,n_tests_api_marking_queue_test_ts,n_tests_assessor_queue_spec_ts testClass
+    class n_tests_api_assessor_queue_owner_test_ts,n_tests_api_marking_claim_on_open_test_ts,n_tests_api_marking_claim_test_ts,n_tests_api_marking_queue_test_ts,n_tests_assessor_queue_spec_ts testClass
 ```

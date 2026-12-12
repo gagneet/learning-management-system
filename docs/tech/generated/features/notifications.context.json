@@ -33,7 +33,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/notifications/route.ts",
-          "line": 38
+          "line": 46
         }
       ],
       "callers": [
@@ -96,7 +96,7 @@
         {
           "symbol": "GET",
           "file": "app/api/notifications/route.ts",
-          "line": 11
+          "line": 18
         }
       ],
       "callers": [
@@ -138,6 +138,10 @@
     },
     {
       "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
       "layer": "model"
     },
     {
@@ -188,14 +192,14 @@
         "static_chain": [
           "components/NotificationProvider.tsx:89",
           "DELETE /api/notifications",
-          "app/api/notifications/route.ts:38",
+          "app/api/notifications/route.ts:46",
           "Notification"
         ],
         "caller_locations": [
           "components/NotificationProvider.tsx:89"
         ],
         "handler_locations": [
-          "app/api/notifications/route.ts:38"
+          "app/api/notifications/route.ts:46"
         ],
         "stores": [
           "Notification"
@@ -260,14 +264,14 @@
         "static_chain": [
           "components/NotificationProvider.tsx:44",
           "GET /api/notifications",
-          "app/api/notifications/route.ts:11",
+          "app/api/notifications/route.ts:18",
           "Notification"
         ],
         "caller_locations": [
           "components/NotificationProvider.tsx:44"
         ],
         "handler_locations": [
-          "app/api/notifications/route.ts:11"
+          "app/api/notifications/route.ts:18"
         ],
         "stores": [
           "Notification"

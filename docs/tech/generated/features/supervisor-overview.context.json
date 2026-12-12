@@ -31,7 +31,6 @@
         "Refund",
         "Session",
         "StudentAgeAssessment",
-        "StudentSessionEnrollment",
         "User"
       ],
       "resolution": [
@@ -54,11 +53,7 @@
       "layer": "service"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
-      "path": "lib/supervisor-money.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -91,14 +86,6 @@
     },
     {
       "path": "prisma/migrations/20261201090000_paper_work/migration.sql",
-      "layer": "model"
-    },
-    {
-      "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
-      "layer": "model"
-    },
-    {
-      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
       "layer": "model"
     },
     {
@@ -136,7 +123,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "StudentSessionEnrollment",
+      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -149,10 +136,6 @@
     },
     {
       "name": "AgeLessonCompletion",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -210,7 +193,6 @@
           "Refund",
           "Session",
           "StudentAgeAssessment",
-          "StudentSessionEnrollment",
           "User"
         ],
         "caller_locations": [
@@ -232,7 +214,6 @@
           "Refund",
           "Session",
           "StudentAgeAssessment",
-          "StudentSessionEnrollment",
           "User"
         ],
         "resolution": [

@@ -1,7 +1,7 @@
 {
   "tag": "app-shell",
   "generated_by": "repolens featuretrace map",
-  "node_count": 19,
+  "node_count": 20,
   "nodes": [
     {
       "file": "components/dashboard/config/dashboardActions.ts",
@@ -14,7 +14,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 636
+      "line_no": 643
     },
     {
       "file": "components/navigation/AppShell.tsx",
@@ -226,7 +226,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 15
+      "line_no": 16
     },
     {
       "file": "tests/a11y-nav-drawer.spec.ts",
@@ -258,6 +258,19 @@
         "components/shell/Breadcrumbs.tsx",
         "components/Footer.tsx"
       ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/legacy-age-tier.test.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "AUD-simplify-4: the 1.x age-tier system is gone; only the student shell sets data-tier.",
+      "data_flow": "tests → source of contexts/ThemeContext.tsx, app/globals.css (global)",
+      "related": [],
       "toggle": null,
       "collections": [],
       "tables": [],
@@ -691,6 +704,12 @@
       "to": "components/Footer.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/legacy-age-tier.test.ts",
+      "to": "source of contexts/ThemeContext.tsx, app/globals.css (global)",
+      "type": "data_flow",
+      "label": "tests → source of contexts/ThemeContext.tsx, app/globals.css (global)"
     },
     {
       "from": "tests/api/nav-drawer.test.ts",

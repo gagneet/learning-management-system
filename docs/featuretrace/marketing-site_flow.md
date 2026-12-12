@@ -73,6 +73,7 @@ flowchart LR
         n_tests_api_marketing_routes_test_ts["marketing-routes.test.ts<br/><small>Every public page renders one main and one h1 in t…</small>"]
         n_tests_api_sample_questions_test_ts["sample-questions.test.ts<br/><small>WEB-5: Try a question on the home page — one real …</small>"]
         n_tests_api_seo_test_ts["seo.test.ts<br/><small>WEB-7: robots.txt, sitemap.xml and the root metada…</small>"]
+        n_tests_api_wcag_media_motion_test_ts["wcag-media-motion.test.ts<br/><small>AUD-wcag-6: explainer transcripts (1.2.3/1.2.5), P…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
@@ -147,7 +148,7 @@ flowchart LR
     n_flow_n_app_sitemap_ts_0["FEATURE_SLUGS + GUIDES + fixed public routes"]
     n_flow_n_app_sitemap_ts_1["MetadataRoute.Sitemap (global)"]
     n_flow_n_app_sitemap_ts_0 --> n_flow_n_app_sitemap_ts_1
-    n_flow_n_components_marketing_ExplainerVideos_tsx_0["EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static)"]
+    n_flow_n_components_marketing_ExplainerVideos_tsx_0["EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read per request: the public pages are dynamic, see MarketingSession)"]
     n_flow_n_components_marketing_ExplainerVideos_tsx_1["explainerVideos"]
     n_flow_n_components_marketing_ExplainerVideos_tsx_0 --> n_flow_n_components_marketing_ExplainerVideos_tsx_1
     n_flow_n_components_marketing_ExplainerVideos_tsx_2["<video> (global)"]
@@ -201,6 +202,8 @@ flowchart LR
     n_flow_n_lib_marketing_site_ts_0 --> n_flow_n_lib_marketing_site_ts_1
     n_flow_n_lib_marketing_site_ts_2["app/{layout,robots,sitemap}.ts (global)"]
     n_flow_n_lib_marketing_site_ts_1 --> n_flow_n_lib_marketing_site_ts_2
+    n_flow_n_tests_api_wcag_media_motion_test_ts_0["tests"]
+    n_flow_n_tests_api_wcag_media_motion_test_ts_0 --> n_components_marketing_ExplainerVideos_tsx
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_admin_enquiries_actions_ts -.- n_app_admin_enquiries_page_tsx
@@ -223,7 +226,7 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marketing_features_ts,n_lib_marketing_sample_questions_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_admin_enquiries_test_ts,n_tests_api_enquiry_form_test_ts,n_tests_api_enquiry_test_ts,n_tests_api_explainer_videos_test_ts,n_tests_api_legal_claims_test_ts,n_tests_api_marketing_pages_test_ts,n_tests_api_marketing_routes_test_ts,n_tests_api_sample_questions_test_ts,n_tests_api_seo_test_ts testClass
+    class n_tests_api_admin_enquiries_test_ts,n_tests_api_enquiry_form_test_ts,n_tests_api_enquiry_test_ts,n_tests_api_explainer_videos_test_ts,n_tests_api_legal_claims_test_ts,n_tests_api_marketing_pages_test_ts,n_tests_api_marketing_routes_test_ts,n_tests_api_sample_questions_test_ts,n_tests_api_seo_test_ts,n_tests_api_wcag_media_motion_test_ts testClass
     classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a
     class n_lib_marketing_site_ts configClass
     classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937

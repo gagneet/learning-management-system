@@ -22,11 +22,12 @@ mindmap
     m12["Code: model"]
       m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m14["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["components/NotificationProvider.tsx"]
-    m18["Stores"]
-      m19["Notification (PostgreSQL table)"]
+      m15["prisma/migrations/20261217090000_notification_user_created_index/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["components/NotificationProvider.tsx"]
+    m19["Stores"]
+      m20["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -34,10 +35,10 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/notifications/read-all` | app/api/notifications/read-all/route.ts:6 | components/NotificationProvider.tsx:71 | Notification | exact |
-| DELETE | `/api/notifications` | app/api/notifications/route.ts:38 | components/NotificationProvider.tsx:89 | Notification | exact |
+| DELETE | `/api/notifications` | app/api/notifications/route.ts:46 | components/NotificationProvider.tsx:89 | Notification | exact |
 | DELETE | `/api/notifications/{id}` | app/api/notifications/[id]/route.ts:6 | components/NotificationProvider.tsx:80 | Notification | exact |
 | POST | `/api/notifications/{id}/read` | app/api/notifications/[id]/read/route.ts:6 | components/NotificationProvider.tsx:60 | Notification | exact |
-| GET | `/api/notifications` | app/api/notifications/route.ts:11 | components/NotificationProvider.tsx:44 | Notification | exact |
+| GET | `/api/notifications` | app/api/notifications/route.ts:18 | components/NotificationProvider.tsx:44 | Notification | exact |
 
 ## Pages
 
@@ -54,6 +55,7 @@ None found.
 | components/NotificationProvider.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
+| prisma/migrations/20261217090000_notification_user_created_index/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -69,10 +71,10 @@ Start with `repolens analyze --query notifications`. If you add runtime telemetr
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/notifications/read-all` | feature endpoint | components/NotificationProvider.tsx:71 → POST /api/notifications/read-all → app/api/notifications/read-all/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:89 → DELETE /api/notifications → app/api/notifications/route.ts:38 → Notification | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:89 → DELETE /api/notifications → app/api/notifications/route.ts:46 → Notification | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/notifications/{id}` | feature endpoint | components/NotificationProvider.tsx:80 → DELETE /api/notifications/{id} → app/api/notifications/[id]/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
 | `POST /api/notifications/{id}/read` | feature endpoint | components/NotificationProvider.tsx:60 → POST /api/notifications/{id}/read → app/api/notifications/[id]/read/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:44 → GET /api/notifications → app/api/notifications/route.ts:11 → Notification | the client and handler locations, then each store boundary | exact |
+| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:44 → GET /api/notifications → app/api/notifications/route.ts:18 → Notification | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

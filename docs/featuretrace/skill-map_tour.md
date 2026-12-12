@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/seed-curriculum.test.ts`, `tests/api/seed-level-exercises.test.ts`, `tests/api/seed-skill-tutors.test.ts`, `tests/api/skill-checks.test.ts`, `tests/api/skill-map-bands.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/skill-steps.test.ts` |
-| Files in chain | 23 |
+| Test files | `tests/api/seed-curriculum.test.ts`, `tests/api/seed-level-exercises.test.ts`, `tests/api/seed-skill-tutors.test.ts`, `tests/api/skill-checks.test.ts`, `tests/api/skill-map-bands.test.ts`, `tests/api/skill-map-note.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/skill-steps.test.ts` |
+| Files in chain | 26 |
 
 ---
 
@@ -18,7 +18,18 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `app/admin/skill-map/StepEditor.tsx`
+**Step 1** — `app/admin/courses/page.tsx`
+
+> AUD-ui-7: a note above the list says English and Maths F–10 are in the Skill Map, with a link.
+
+**Data flow:** searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
+
+**Related files:**
+- `components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx`
+
+---
+
+**Step 2** — `app/admin/skill-map/StepEditor.tsx`
 
 > Platform admin's inline editor for one step: title, goal, curriculum codes, on/off.
 
@@ -29,7 +40,7 @@
 
 ---
 
-**Step 2** — `app/admin/skill-map/page.tsx`
+**Step 3** — `app/admin/skill-map/page.tsx`
 
 > Platform admin's Skill Map: every step by subject and year, with its wording, codes and on/off switch to edit.
 
@@ -41,7 +52,7 @@
 
 ---
 
-**Step 3** — `app/dashboard/tutor/skill-map/page.tsx`
+**Step 4** — `app/dashboard/tutor/skill-map/page.tsx`
 
 > Tutor Skill Map: browse every step by subject and year, open its Quick Check with worked answers, and print Practice Sheets, Starting Point Checks and Level Tests.
 
@@ -54,7 +65,7 @@
 
 ---
 
-**Step 4** — `app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx`
+**Step 5** — `app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx`
 
 > Listen-in Check: the tutor taps each item right or not yet while the student answers aloud.
 
@@ -66,7 +77,7 @@
 
 ---
 
-**Step 5** — `app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx`
+**Step 6** — `app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx`
 
 > Starting Point Check on screen: the student answers, the server marks, the tutor may place from the result.
 
@@ -78,7 +89,7 @@
 
 ---
 
-**Step 6** — `app/dashboard/tutor/students/[studentId]/checks/page.tsx`
+**Step 7** — `app/dashboard/tutor/students/[studentId]/checks/page.tsx`
 
 > A student's checks: give a Starting Point Check or Listen-in Check on screen, see past results.
 
@@ -91,9 +102,22 @@
 
 ---
 
+**Step 8** — `components/curriculum/SkillMapNote.tsx`
+
+> AUD-ui-7: All Courses says English and Maths F–10 live in the Skill Map, not in courses, and links there.
+
+**Data flow:** session role → which Skill Map page the role can open (/admin/skill-map super admin, /dashboard/tutor/skill-map other staff) (global)
+
+**Related files:**
+- `app/admin/courses/page.tsx`
+- `app/admin/skill-map/page.tsx`
+- `app/dashboard/tutor/skill-map/page.tsx`
+
+---
+
 ### 🔌 Router Layer
 
-**Step 7** — `app/api/v1/skill-checks/route.ts`
+**Step 9** — `app/api/v1/skill-checks/route.ts`
 
 > Record a Starting Point Check or Listen-in Check for a student, and optionally place them from it.
 
@@ -105,7 +129,7 @@
 
 ---
 
-**Step 8** — `app/api/v1/skill-steps/[code]/route.ts`
+**Step 10** — `app/api/v1/skill-steps/[code]/route.ts`
 
 > Platform admin edits a step's title, goal, curriculum codes or on/off switch.
 
@@ -119,7 +143,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 9** — `lib/curriculum/check-results.ts`
+**Step 11** — `lib/curriculum/check-results.ts`
 
 > Saving a Starting Point Check or Listen-in Check sitting, and placing a student from one.
 
@@ -132,7 +156,7 @@
 
 ---
 
-**Step 10** — `lib/curriculum/step-store.ts`
+**Step 12** — `lib/curriculum/step-store.ts`
 
 > Steps as edited by the platform admin: the code-defined step with its stored title, goal, codes and on/off switch.
 
@@ -147,7 +171,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 11** — `lib/curriculum/ac9.ts`
+**Step 13** — `lib/curriculum/ac9.ts`
 
 > Official Australian Curriculum v9.0 content descriptions, by code.
 
@@ -159,7 +183,7 @@
 
 ---
 
-**Step 12** — `lib/curriculum/bands.ts`
+**Step 14** — `lib/curriculum/bands.ts`
 
 > CUR-12: Science, Reading, Writing and STEM steps, one per band lesson, with their v9.0 codes.
 
@@ -173,7 +197,7 @@
 
 ---
 
-**Step 13** — `lib/curriculum/english.ts`
+**Step 15** — `lib/curriculum/english.ts`
 
 > English F–10 Skill Map: strands, topics and steps with authored questions and explanations.
 
@@ -186,7 +210,7 @@
 
 ---
 
-**Step 14** — `lib/curriculum/index.ts`
+**Step 16** — `lib/curriculum/index.ts`
 
 > The whole Skill Map in one place: every subject's strands, topics and steps.
 
@@ -199,7 +223,7 @@
 
 ---
 
-**Step 15** — `lib/curriculum/listen-in.ts`
+**Step 17** — `lib/curriculum/listen-in.ts`
 
 > Listen-in Checks: short lists a student reads or answers aloud while the tutor taps right or wrong.
 
@@ -211,7 +235,7 @@
 
 ---
 
-**Step 16** — `lib/curriculum/maths.ts`
+**Step 18** — `lib/curriculum/maths.ts`
 
 > Mathematics F–10 Skill Map: strands, topics and steps with generated questions and worked solutions.
 
@@ -224,7 +248,7 @@
 
 ---
 
-**Step 17** — `lib/curriculum/papers.ts`
+**Step 19** — `lib/curriculum/papers.ts`
 
 > Papers built from the Skill Map: Starting Point Checks (two forms) and Level Tests, and how a check is scored.
 
@@ -236,7 +260,7 @@
 
 ---
 
-**Step 18** — `lib/curriculum/skill-map.ts`
+**Step 20** — `lib/curriculum/skill-map.ts`
 
 > Shapes and pure helpers for the Skill Map (strand → topic → step) and its questions.
 
@@ -252,7 +276,7 @@
 
 ### 🔧 Config Layer
 
-**Step 19** — `lib/curriculum/terms.ts`
+**Step 21** — `lib/curriculum/terms.ts`
 
 > AetherLearn's own names for curriculum things: one place to rename them.
 
@@ -266,7 +290,7 @@
 
 ### 🌱 Seed Layer
 
-**Step 20** — `prisma/seed-curriculum.ts`
+**Step 22** — `prisma/seed-curriculum.ts`
 
 > Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
 
@@ -281,7 +305,7 @@
 
 ---
 
-**Step 21** — `prisma/seed-level-exercises.ts`
+**Step 23** — `prisma/seed-level-exercises.ts`
 
 > CUR-12: bandStepRows / seedBandSteps give each band lesson its Skill Map step (titles from here, codes from lib/curriculum/bands.ts).
 
@@ -295,7 +319,7 @@
 
 ---
 
-**Step 22** — `prisma/seed-skill-tutors.ts`
+**Step 24** — `prisma/seed-skill-tutors.ts`
 
 > Demo intake for the Skill Map: a Mathematics tutor and an English tutor, eleven students from Foundation to Year 10, their Starting Point and Listen-in results, placements and weekly groups.
 
@@ -310,7 +334,7 @@
 
 ### 🧪 Test Layer
 
-**Step 23** — `tests/api/skill-map-bands.test.ts`
+**Step 25** — `tests/api/skill-map-bands.test.ts`
 
 > CUR-12: Science, Reading, Writing and STEM band lessons as Skill Map steps with v9.0 codes.
 
@@ -319,5 +343,15 @@
 **Related files:**
 - `lib/curriculum/bands.ts`
 - `prisma/seed-level-exercises.ts`
+
+---
+
+**Step 26** — `tests/api/skill-map-note.test.ts`
+
+> AUD-ui-7: All Courses says English and Maths F–10 live in the Skill Map, linked for the roles that can open it.
+
+**Related files:**
+- `components/curriculum/SkillMapNote.tsx`
+- `app/admin/courses/page.tsx`
 
 ---

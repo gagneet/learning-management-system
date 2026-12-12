@@ -27,4 +27,6 @@ mindmap
         m19["R2-2: what the charts draw (ticks, edge labels, steps, dots,…"]
       m20["charts-scale.test.ts"]
         m21["Scale maths behind the plain SVG/flex charts (no chart libra…"]
+      m22["reflow-320.test.ts"]
+        m23["AUD-wcag-2 (WCAG 1.4.10 Reflow): shared tables, charts and t…"]
 ```

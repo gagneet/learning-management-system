@@ -25,7 +25,7 @@
       "description": "Admin courses: search title, status filter, sort, pages (UX-7c; was uncapped).",
       "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
       "related": [
-        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+        "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -382,7 +382,7 @@
     },
     {
       "from": "app/admin/courses/page.tsx",
-      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "to": "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
       "type": "related",
       "label": ""
     },

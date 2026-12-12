@@ -22,7 +22,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/attendance/bulk/route.ts",
-          "line": 26
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -873,7 +873,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/classes/route.ts",
-          "line": 16
+          "line": 17
         },
         "x-repolens-resolution": [
           "exact"
@@ -907,7 +907,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/classes/route.ts",
-          "line": 69
+          "line": 70
         },
         "x-repolens-resolution": [
           "exact"
@@ -966,7 +966,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/classes/[id]/route.ts",
-          "line": 13
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
@@ -1026,7 +1026,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/academic/classes/[id]/members/route.ts",
-          "line": 84
+          "line": 85
         },
         "x-repolens-resolution": [
           "exact"
@@ -1079,7 +1079,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/classes/[id]/members/route.ts",
-          "line": 12
+          "line": 13
         },
         "x-repolens-resolution": [
           "exact"
@@ -1139,7 +1139,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 30
+          "line": 31
         },
         "x-repolens-resolution": [
           "exact"
@@ -1186,7 +1186,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 74
+          "line": 80
         },
         "x-repolens-resolution": [
           "exact"
@@ -1288,7 +1288,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 150
+          "line": 153
         },
         "x-repolens-resolution": [
           "exact"
@@ -1349,7 +1349,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 17
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -1362,6 +1362,10 @@
           },
           {
             "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -1396,7 +1400,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 112
+          "line": 106
         },
         "x-repolens-resolution": [
           "exact"
@@ -1517,7 +1521,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:286",
           "components/tutoring/PaperMarkForm.tsx:41"
         ],
         "x-repolens-stores": [
@@ -1586,9 +1590,9 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:190",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:196",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:201"
         ],
         "x-repolens-stores": [
           {
@@ -1881,46 +1885,6 @@
         ]
       }
     },
-    "/api/academic/sessions/by-date": {
-      "get": {
-        "operationId": "get_api_academic_sessions_by_date",
-        "summary": "Handled by GET (app/api/academic/sessions/by-date/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/academic/sessions/by-date/route.ts",
-          "line": 9
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Session",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "response schema"
-        ]
-      }
-    },
     "/api/academic/sessions/manage": {
       "post": {
         "operationId": "post_api_academic_sessions_manage",
@@ -2008,7 +1972,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/presence/route.ts",
-          "line": 20
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
@@ -2059,7 +2023,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 37
+          "line": 39
         },
         "x-repolens-resolution": [
           "exact"
@@ -2110,7 +2074,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 165
+          "line": 167
         },
         "x-repolens-resolution": [
           "exact"
@@ -2525,7 +2489,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 193
+          "line": 211
         },
         "x-repolens-resolution": [
           "exact"
@@ -2583,7 +2547,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 17
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
@@ -3141,10 +3105,7 @@
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [
-          "lib/video-service.ts:164",
-          "lib/video-service.ts:309"
-        ],
+        "x-repolens-callers": [],
         "x-repolens-stores": [],
         "x-repolens-feature": "auth",
         "x-repolens-gaps": [
@@ -3184,10 +3145,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "lib/video-service.ts:139",
-          "lib/video-service.ts:229",
-          "lib/video-service.ts:258",
-          "lib/video-service.ts:285"
+          "lib/video-service.ts:117",
+          "lib/video-service.ts:164"
         ],
         "x-repolens-stores": [],
         "x-repolens-feature": "auth",
@@ -3314,7 +3273,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 23
+          "line": 30
         },
         "x-repolens-resolution": [
           "exact"
@@ -3348,7 +3307,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 68
+          "line": 75
         },
         "x-repolens-resolution": [
           "exact"
@@ -3357,6 +3316,14 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
             "kind": "postgres_table"
           },
           {
@@ -3397,7 +3364,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 145
+          "line": 149
         },
         "x-repolens-resolution": [
           "exact"
@@ -3410,10 +3377,6 @@
           },
           {
             "name": "FeePlan",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Invoice",
             "kind": "postgres_table"
           }
         ],
@@ -3448,7 +3411,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 23
+          "line": 30
         },
         "x-repolens-resolution": [
           "exact"
@@ -3491,7 +3454,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/finance/fee-plans/[id]/route.ts",
-          "line": 66
+          "line": 73
         },
         "x-repolens-resolution": [
           "exact"
@@ -3500,6 +3463,14 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
             "kind": "postgres_table"
           },
           {
@@ -3678,7 +3649,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/finance/payments/route.ts",
-          "line": 23
+          "line": 25
         },
         "x-repolens-resolution": [
           "exact"
@@ -3761,7 +3732,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/finance/refunds/route.ts",
-          "line": 97
+          "line": 100
         },
         "x-repolens-resolution": [
           "exact"
@@ -3822,6 +3793,10 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AuditEvent",
             "kind": "postgres_table"
           },
@@ -3880,6 +3855,10 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AuditEvent",
             "kind": "postgres_table"
           },
@@ -3894,148 +3873,6 @@
           "query parameters",
           "path parameter types",
           "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/gamification/award-badge": {
-      "post": {
-        "operationId": "post_api_gamification_award_badge",
-        "summary": "Handled by POST (app/api/gamification/award-badge/route.ts)",
-        "tags": [
-          "gamification"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/gamification/award-badge/route.ts",
-          "line": 15
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "BadgeAward",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "BadgeDefinition",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "gamification",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/gamification/award-xp": {
-      "post": {
-        "operationId": "post_api_gamification_award_xp",
-        "summary": "Handled by POST (app/api/gamification/award-xp/route.ts)",
-        "tags": [
-          "gamification"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/gamification/award-xp/route.ts",
-          "line": 18
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "GamificationProfile",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "XPTransaction",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "gamification",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/governance/approvals": {
-      "get": {
-        "operationId": "get_api_governance_approvals",
-        "summary": "Handled by GET (app/api/governance/approvals/route.ts)",
-        "tags": [
-          "governance"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/governance/approvals/route.ts",
-          "line": 22
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "ApprovalRequest",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "governance",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
           "response schema"
         ]
       }
@@ -4064,7 +3901,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/approve/route.ts",
-          "line": 26
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -4278,7 +4115,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/lesson-builder/route.ts",
-          "line": 24
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"
@@ -4287,6 +4124,10 @@
           "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249"
         ],
         "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
           {
             "name": "Course",
             "kind": "postgres_table"
@@ -4329,7 +4170,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/notifications/route.ts",
-          "line": 38
+          "line": 46
         },
         "x-repolens-resolution": [
           "exact"
@@ -4365,7 +4206,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/notifications/route.ts",
-          "line": 11
+          "line": 18
         },
         "x-repolens-resolution": [
           "exact"
@@ -4646,160 +4487,6 @@
         ]
       }
     },
-    "/api/sessions/{id}/video/create": {
-      "delete": {
-        "operationId": "delete_api_sessions_id_video_create",
-        "summary": "Handled by DELETE (app/api/sessions/[id]/video/create/route.ts)",
-        "tags": [
-          "sessions"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "DELETE",
-          "file": "app/api/sessions/[id]/video/create/route.ts",
-          "line": 155
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Session",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "sessions",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "response schema"
-        ]
-      },
-      "post": {
-        "operationId": "post_api_sessions_id_video_create",
-        "summary": "Handled by POST (app/api/sessions/[id]/video/create/route.ts)",
-        "tags": [
-          "sessions"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/sessions/[id]/video/create/route.ts",
-          "line": 16
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "GuardianConsent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Session",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "sessions",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/sessions/{id}/video/token": {
-      "get": {
-        "operationId": "get_api_sessions_id_video_token",
-        "summary": "Handled by GET (app/api/sessions/[id]/video/token/route.ts)",
-        "tags": [
-          "sessions"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/sessions/[id]/video/token/route.ts",
-          "line": 13
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "GuardianConsent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Session",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "VideoParticipant",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "sessions",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "response schema"
-        ]
-      }
-    },
     "/api/tickets": {
       "get": {
         "operationId": "get_api_tickets",
@@ -4816,7 +4503,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/tickets/route.ts",
-          "line": 45
+          "line": 49
         },
         "x-repolens-resolution": [
           "exact"
@@ -4850,7 +4537,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/tickets/route.ts",
-          "line": 144
+          "line": 148
         },
         "x-repolens-resolution": [
           "exact"
@@ -5217,7 +4904,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/users/me/route.ts",
-          "line": 8
+          "line": 12
         },
         "x-repolens-resolution": [
           "exact"
@@ -5251,7 +4938,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/users/me/route.ts",
-          "line": 43
+          "line": 47
         },
         "x-repolens-resolution": [
           "exact"
@@ -5260,6 +4947,10 @@
           "app/dashboard/profile/ProfileForm.tsx:57"
         ],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "User",
             "kind": "postgres_table"
@@ -5296,7 +4987,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "contexts/ThemeContext.tsx:129"
+          "contexts/ThemeContext.tsx:119"
         ],
         "x-repolens-stores": [
           {
@@ -5368,7 +5059,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/absences/route.ts",
-          "line": 156
+          "line": 165
         },
         "x-repolens-resolution": [
           "exact"
@@ -5428,7 +5119,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 39
+          "line": 50
         },
         "x-repolens-resolution": [
           "exact"
@@ -5491,7 +5182,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/assessment-export/route.ts",
-          "line": 9
+          "line": 13
         },
         "x-repolens-resolution": [
           "exact"
@@ -5501,103 +5192,19 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentAgeAssessment",
             "kind": "postgres_table"
           }
         ],
         "x-repolens-feature": "assessment-export",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "response schema"
-        ]
-      }
-    },
-    "/api/v1/assessment-grid": {
-      "get": {
-        "operationId": "get_api_v1_assessment_grid",
-        "summary": "Handled by GET (app/api/v1/assessment-grid/route.ts)",
-        "tags": [
-          "assessment-grid"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/v1/assessment-grid/route.ts",
-          "line": 67
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "ClassCohort",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentAgeAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "assessment-grid",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "response schema"
-        ]
-      }
-    },
-    "/api/v1/assessment-kpis": {
-      "get": {
-        "operationId": "get_api_v1_assessment_kpis",
-        "summary": "Handled by GET (app/api/v1/assessment-kpis/route.ts)",
-        "tags": [
-          "assessment-kpis"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/v1/assessment-kpis/route.ts",
-          "line": 6
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AgeLessonCompletion",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "AgePromotionAttempt",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "AssessmentAge",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentAgeAssessment",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "assessment-kpis",
         "x-repolens-gaps": [
           "authentication",
           "query parameters",
@@ -5896,7 +5503,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/assessments/route.ts",
-          "line": 143
+          "line": 132
         },
         "x-repolens-resolution": [
           "exact"
@@ -6471,7 +6078,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/consents/route.ts",
-          "line": 19
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"
@@ -6509,7 +6116,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/consents/route.ts",
-          "line": 37
+          "line": 41
         },
         "x-repolens-resolution": [
           "exact"
@@ -6520,6 +6127,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -6713,7 +6324,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/start/route.ts",
-          "line": 14
+          "line": 15
         },
         "x-repolens-resolution": [
           "exact"
@@ -6781,7 +6392,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/submit/route.ts",
-          "line": 14
+          "line": 18
         },
         "x-repolens-resolution": [
           "exact"
@@ -7108,13 +6719,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/homework/[id]/route.ts",
-          "line": 22
+          "line": 28
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "HomeworkAssignment",
             "kind": "postgres_table"
@@ -7155,13 +6770,13 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/homework/[id]/route.ts",
-          "line": 147
+          "line": 133
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:280"
         ],
         "x-repolens-stores": [
           {
@@ -7357,7 +6972,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:238"
         ],
         "x-repolens-stores": [
           {
@@ -7698,8 +7313,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/assessor/AssessorQueue.tsx:165",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
+          "app/dashboard/assessor/AssessorQueue.tsx:167",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:219"
         ],
         "x-repolens-stores": [
           {
@@ -7762,7 +7377,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:251"
         ],
         "x-repolens-stores": [
           {
@@ -7821,7 +7436,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/assessor/AssessorQueue.tsx:187"
+          "app/dashboard/assessor/AssessorQueue.tsx:189"
         ],
         "x-repolens-stores": [
           {
@@ -7846,6 +7461,10 @@
           },
           {
             "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
             "kind": "postgres_table"
           },
           {
@@ -7944,7 +7563,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:429"
+          "app/admin/users/PeopleForms.tsx:438"
         ],
         "x-repolens-stores": [
           {
@@ -8195,7 +7814,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:390"
+          "app/admin/users/PeopleForms.tsx:399"
         ],
         "x-repolens-stores": [
           {
@@ -8275,14 +7894,12 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/route.ts",
-          "line": 134
+          "line": 129
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:743"
-        ],
+        "x-repolens-callers": [],
         "x-repolens-stores": [
           {
             "name": "AgePromotionTest",
@@ -8378,9 +7995,7 @@
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/LevelTestEditForm.tsx:97"
-        ],
+        "x-repolens-callers": [],
         "x-repolens-stores": [
           {
             "name": "AgePromotionAttempt",
@@ -8429,7 +8044,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 129
+          "line": 99
         },
         "x-repolens-resolution": [
           "exact"
@@ -8484,13 +8099,13 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 263
+          "line": 236
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146"
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:143"
         ],
         "x-repolens-stores": [
           {
@@ -8830,7 +8445,7 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 187
+          "line": 149
         },
         "x-repolens-resolution": [
           "exact"
@@ -8844,7 +8459,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -8879,7 +8502,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 30
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"
@@ -8932,7 +8555,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 93
+          "line": 63
         },
         "x-repolens-resolution": [
           "exact"
@@ -9061,8 +8684,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "lib/video-service.ts:139",
-          "lib/video-service.ts:229"
+          "lib/video-service.ts:117",
+          "lib/video-service.ts:164"
         ],
         "x-repolens-stores": [
           {
@@ -9274,7 +8897,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 16
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
@@ -9282,7 +8905,15 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -9317,7 +8948,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 201
+          "line": 194
         },
         "x-repolens-resolution": [
           "exact"
@@ -9375,7 +9006,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 21
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -9387,7 +9018,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -9422,14 +9061,14 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 129
+          "line": 121
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:274"
         ],
         "x-repolens-stores": [
           {
@@ -9489,6 +9128,10 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
             "name": "SessionOutcome",
             "kind": "postgres_table"
           },
@@ -9535,7 +9178,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-traits/route.ts",
-          "line": 92
+          "line": 89
         },
         "x-repolens-resolution": [
           "exact"
@@ -9583,7 +9226,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:367"
         ],
         "x-repolens-stores": [
           {
@@ -9612,244 +9255,6 @@
           "authentication",
           "query parameters",
           "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/v1/students/{id}/assessments": {
-      "get": {
-        "operationId": "get_api_v1_students_id_assessments",
-        "summary": "Handled by GET (app/api/v1/students/[id]/assessments/route.ts)",
-        "tags": [
-          "students"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 14
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "SubjectAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "students",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "response schema"
-        ]
-      },
-      "patch": {
-        "operationId": "patch_api_v1_students_id_assessments",
-        "summary": "Handled by PATCH (app/api/v1/students/[id]/assessments/route.ts)",
-        "tags": [
-          "students"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "PATCH",
-          "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 255
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AcademicProfileLog",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Course",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "SubjectAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "students",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "request body",
-          "response schema"
-        ]
-      },
-      "post": {
-        "operationId": "post_api_v1_students_id_assessments",
-        "summary": "Handled by POST (app/api/v1/students/[id]/assessments/route.ts)",
-        "tags": [
-          "students"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/v1/students/[id]/assessments/route.ts",
-          "line": 108
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "AcademicProfileLog",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Course",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "SubjectAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "students",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
-    "/api/v1/students/{id}/next-content": {
-      "get": {
-        "operationId": "get_api_v1_students_id_next_content",
-        "summary": "Handled by GET (app/api/v1/students/[id]/next-content/route.ts)",
-        "tags": [
-          "students"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {},
-            "description": "Type not inferred from source"
-          }
-        ],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "GET",
-          "file": "app/api/v1/students/[id]/next-content/route.ts",
-          "line": 6
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "ContentUnit",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "ExerciseAttempt",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "SubjectAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "students",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "path parameter types",
           "response schema"
         ]
       }
@@ -9925,10 +9330,6 @@
           },
           {
             "name": "StudentAgeAssessment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentSessionEnrollment",
             "kind": "postgres_table"
           },
           {
@@ -10008,8 +9409,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:392",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:169"
         ],
         "x-repolens-stores": [
           {
@@ -10022,6 +9423,10 @@
           },
           {
             "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
             "kind": "postgres_table"
           },
           {
@@ -10070,21 +9475,17 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 181
+          "line": 163
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -10133,7 +9534,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "x-repolens-stores": [
           {
@@ -10180,21 +9581,17 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 143
+          "line": 125
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1012"
         ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -10329,12 +9726,6 @@
       "name": "assessment-export"
     },
     {
-      "name": "assessment-grid"
-    },
-    {
-      "name": "assessment-kpis"
-    },
-    {
       "name": "assessment-levels"
     },
     {
@@ -10366,9 +9757,6 @@
     },
     {
       "name": "finance"
-    },
-    {
-      "name": "gamification"
     },
     {
       "name": "governance"
@@ -10434,9 +9822,6 @@
       "name": "student-traits"
     },
     {
-      "name": "students"
-    },
-    {
       "name": "supervisor-overview"
     },
     {
@@ -10455,30 +9840,10 @@
   "x-repolens-build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
   "x-repolens-complete": false,
   "x-repolens-incomplete-reasons": [
-    "JAVASCRIPT_PARSE_ERROR x1 (e.g. tests/api/student-tabs-mobile.test.ts:40)",
+    "JAVASCRIPT_PARSE_ERROR x3 (e.g. tests/api/lesson-suggestion-follow-ups.test.ts:24, tests/api/marking-claim-on-open.test.ts:16, tests/api/student-tabs-mobile.test.ts:40)",
     "SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)"
   ],
   "x-repolens-unserved-calls": [
-    {
-      "method": "DELETE",
-      "path": "/recordings/{param1}",
-      "callers": [
-        "lib/video-service.ts:359"
-      ],
-      "issues": [
-        "No matching backend handler was found for DELETE /recordings/{dynamic}."
-      ]
-    },
-    {
-      "method": "DELETE",
-      "path": "/rooms/{param1}",
-      "callers": [
-        "lib/video-service.ts:186"
-      ],
-      "issues": [
-        "No matching backend handler was found for DELETE /rooms/{dynamic}."
-      ]
-    },
     {
       "method": "POST",
       "path": "/api/v1/help-requests",

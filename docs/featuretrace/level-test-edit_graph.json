@@ -1,16 +1,17 @@
 {
   "tag": "level-test-edit",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
       "tag": "level-test-edit",
       "layer": "frontend",
-      "description": "Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.",
-      "data_flow": "level page → Edit → PATCH /api/v1/promotion-tests/[id] → the test, or the centre's new copy (centre-scoped)",
+      "description": "Add or edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.",
+      "data_flow": "level page → Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id]) → the test, or the centre's new copy (centre-scoped)",
       "related": [
         "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx",
+        "app/api/v1/promotion-tests/route.ts",
         "app/api/v1/promotion-tests/[id]/route.ts"
       ],
       "toggle": null,
@@ -40,11 +41,29 @@
       "line_no": 6
     },
     {
+      "file": "app/api/v1/promotion-tests/route.ts",
+      "tag": "level-test-edit",
+      "layer": "router",
+      "description": "Add a Level Test: super admin for the platform, centre leaders for their centre (AUD-logic-4).",
+      "data_flow": "Add form → POST → validateLevelTestCreate → agePromotionTest.create, owner from the session (centre-scoped)",
+      "related": [
+        "lib/academic/level-test-edit.ts",
+        "app/admin/assessments/[levelId]/LevelTestEditForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-create.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/academic/level-test-edit.ts",
       "tag": "level-test-edit",
       "layer": "domain",
       "description": "Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.",
-      "data_flow": "PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)",
+      "data_flow": "POST body → validateLevelTestCreate, PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)",
       "related": [
         "app/api/v1/promotion-tests/[id]/route.ts",
         "app/admin/assessments/[levelId]/LevelTestEditForm.tsx"
@@ -55,6 +74,22 @@
       "tests": [
         "tests/api/level-test-edit.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/level-test-create.test.ts",
+      "tag": "level-test-edit",
+      "layer": "test",
+      "description": "Add a Level Test: super admin for the platform, centre leaders for their centre (AUD-logic-4).",
+      "data_flow": "mocked prisma → POST /api/v1/promotion-tests → validateLevelTestCreate (centre-scoped)",
+      "related": [
+        "lib/academic/level-test-edit.ts",
+        "app/api/v1/promotion-tests/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -77,25 +112,25 @@
   "edges": [
     {
       "from": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
-      "to": "Edit",
+      "to": "Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id])",
       "type": "data_flow",
-      "label": "level page → Edit"
-    },
-    {
-      "from": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
-      "to": "PATCH /api/v1/promotion-tests/[id]",
-      "type": "data_flow",
-      "label": "Edit → PATCH /api/v1/promotion-tests/[id]"
+      "label": "level page → Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id])"
     },
     {
       "from": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
       "to": "the test, or the centre's new copy (centre-scoped)",
       "type": "data_flow",
-      "label": "PATCH /api/v1/promotion-tests/[id] → the test, or the centre's new copy (centre-scoped)"
+      "label": "Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id]) → the test, or the centre's new copy (centre-scoped)"
     },
     {
       "from": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
       "to": "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
+      "to": "app/api/v1/promotion-tests/route.ts",
       "type": "related",
       "label": ""
     },
@@ -130,10 +165,46 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/promotion-tests/route.ts",
+      "to": "POST",
+      "type": "data_flow",
+      "label": "Add form → POST"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/route.ts",
+      "to": "validateLevelTestCreate",
+      "type": "data_flow",
+      "label": "POST → validateLevelTestCreate"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/route.ts",
+      "to": "agePromotionTest.create, owner from the session (centre-scoped)",
+      "type": "data_flow",
+      "label": "validateLevelTestCreate → agePromotionTest.create, owner from the session (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/route.ts",
+      "to": "lib/academic/level-test-edit.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/route.ts",
+      "to": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/level-test-edit.ts",
+      "to": "validateLevelTestCreate, PATCH body",
+      "type": "data_flow",
+      "label": "POST body → validateLevelTestCreate, PATCH body"
+    },
+    {
       "from": "lib/academic/level-test-edit.ts",
       "to": "validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit)",
       "type": "data_flow",
-      "label": "PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit)"
+      "label": "validateLevelTestCreate, PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit)"
     },
     {
       "from": "lib/academic/level-test-edit.ts",
@@ -150,6 +221,30 @@
     {
       "from": "lib/academic/level-test-edit.ts",
       "to": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/level-test-create.test.ts",
+      "to": "POST /api/v1/promotion-tests",
+      "type": "data_flow",
+      "label": "mocked prisma → POST /api/v1/promotion-tests"
+    },
+    {
+      "from": "tests/api/level-test-create.test.ts",
+      "to": "validateLevelTestCreate (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/promotion-tests → validateLevelTestCreate (centre-scoped)"
+    },
+    {
+      "from": "tests/api/level-test-create.test.ts",
+      "to": "lib/academic/level-test-edit.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/level-test-create.test.ts",
+      "to": "app/api/v1/promotion-tests/route.ts",
       "type": "related",
       "label": ""
     },

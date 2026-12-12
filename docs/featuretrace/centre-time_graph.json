@@ -1,7 +1,7 @@
 {
   "tag": "centre-time",
   "generated_by": "repolens featuretrace map",
-  "node_count": 12,
+  "node_count": 13,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/governance/audit/page.tsx",
@@ -111,6 +111,21 @@
       "line_no": 7
     },
     {
+      "file": "tests/api/age.test.ts",
+      "tag": "centre-time",
+      "layer": "test",
+      "description": "AUD-simplify-5: one age rule. Whole years by the exact birthday, with \"today\" in the centre's",
+      "data_flow": "",
+      "related": [
+        "lib/profile-rules.ts (ageInYears, decimalAge), lib/academic/timezone.ts (dayKeyInZone)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/centre-time-render.test.ts",
       "tag": "centre-time",
       "layer": "test",
@@ -200,6 +215,12 @@
     {
       "from": "components/catchups/CatchUpDetail.tsx",
       "to": "app/dashboard/tutor/catchups/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/age.test.ts",
+      "to": "lib/profile-rules.ts (ageInYears, decimalAge), lib/academic/timezone.ts (dayKeyInZone)",
       "type": "related",
       "label": ""
     },
