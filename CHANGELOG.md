@@ -55,6 +55,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the student's session ended is no longer reopened by a late "Helping now". No migration.
 
 ### Changed
+- AUD-performance-5 (P-M7): the centre overview counts **Active students** and **Attendance** in the database (a student
+  count and an attendance `groupBy` by status) instead of loading every enrolment and attendance row of the period, twice
+  (the Year period loaded two years). The numbers on screen are unchanged. No migration.
 - All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
 
 ## [2.11.0] - 2026-12-11
