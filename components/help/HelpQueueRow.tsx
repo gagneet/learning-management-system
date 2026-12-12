@@ -1,4 +1,5 @@
-// @featuretrace:help-queue — One row of the help queue: student and wait, the message, status / priority / where. The whole row is one link.
+// @featuretrace:help-queue — One row of the help queue: student and wait, the message, status / priority / where (+ response
+// times in the leaders' queue). The whole row is one link.
 // Layer: frontend
 // Related: components/help/HelpQueue.tsx
 //          components/templates/QueueLayout.tsx (queueRowClass)
@@ -32,7 +33,9 @@ const STATUS_CLS: Record<HelpRequestStatus, string> = {
   CANCELLED: "bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200",
 };
 
-export default function HelpQueueRow({ r, href, selected, now, tz }: { r: HelpQueueItem; href: string; selected: boolean; now: Date; tz: string }) {
+export default function HelpQueueRow({
+  r, href, selected, now, tz, times,
+}: { r: HelpQueueItem; href: string; selected: boolean; now: Date; tz: string; times?: string }) {
   const open = (OPEN_HELP_STATUSES as readonly string[]).includes(r.status);
   const wait = now.getTime() - r.createdAt.getTime();
   const long = open && isLongWait(wait);
@@ -60,6 +63,7 @@ export default function HelpQueueRow({ r, href, selected, now, tz }: { r: HelpQu
           {r.exercise && ` · ${r.exercise.title}`}
         </span>
       </span>
+      {times && <span className="text-[11px] text-ink-2 dark:text-gray-300">{times}</span>}
     </Link>
   );
 }

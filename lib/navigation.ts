@@ -2,7 +2,7 @@
 // Layer: domain
 // Data flow: usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)
 // backFor: no Back pill on the exercise / level-lesson players, which have their own Exit (WF-13)
-// Related: components/navigation/Wayfinding.tsx
+// Related: components/shell/Breadcrumbs.tsx
 //          components/navigation/PageCrumb.tsx
 //          components/Header.tsx
 // Tests: tests/api/navigation.test.ts

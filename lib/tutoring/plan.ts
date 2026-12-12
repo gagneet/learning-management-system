@@ -12,9 +12,6 @@ export const MAX_TUTOR_MINUTES = 20;
 export const MIN_TUTOR_MINUTES = 5;
 
 export type PlanWarning = "TUTOR_TIME_SHORT";
-export const PLAN_WARNING_TEXT: Record<PlanWarning, string> = {
-  TUTOR_TIME_SHORT: `Each student gets under ${MIN_TUTOR_MINUTES} minutes with the tutor at this group size.`,
-};
 
 export interface PlanLesson {
   id: string;

@@ -88,10 +88,10 @@ concepts:
     language: javascript
     owner: lib/tutoring/plan.ts
     symbols: [buildStudentPlan, tutorSlotMinutes, planWarnings, canTransition]
-    rule: Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts).
+    rule: Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts), and unfinished Continue work is copied into the next plan only by carryOverInto (lib/tutoring/carry-over.ts, WF-3d).
     why: A tutor can only teach one student at a time; every plan must stagger tutor-led blocks the same way.
     detect: 'sessionPlanItem\.(create|createMany)\('
-    allow: [lib/tutoring/session-plan.ts]
+    allow: [lib/tutoring/session-plan.ts, lib/tutoring/carry-over.ts]
     known_violations: []
     tests: [tests/api/tutoring-plan.test.ts, tests/api/tutoring-session-plan.test.ts, tests/api/tutoring-plan-routes.test.ts, tests/tutoring-plan.spec.ts]
     consumers:

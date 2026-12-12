@@ -13,6 +13,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   longer changes anyone's saved theme. The young level path is a list again for screen readers (wcag Low 2), and the
   result of **Send invitation** or **Create a reset link** is announced.
 
+- AUD-simplify-8 (M6): one help queue. **Help Requests** for centre leaders is the tutor's queue with the centre's
+  requests, the **Open now** and **Median time to acknowledge today** tiles and response times on each row. A request
+  opens in the queue with its timeline (same URLs). The selected request is checked with `canReadStudentRecord`.
+  Removed the unused `HelpRequestList` and the old detail page. No migration.
+
+- AUD-simplify-1 (L1, L2, L10, M7 part): about 23.9k lines of dead code and docs removed: five unused files
+  (`lib/query-helpers.ts`, `CollapsibleSection`, `HelpRequestList`, `lib/config/constants.ts`, the `Wayfinding`
+  shim), seven unused exports, the unused recording half of `lib/video-service.ts`, the `@daily-co/daily-react`
+  package, and four stale docs (`docs/lms.md`, `TEST_RESULTS.md`, `DEPLOYMENT_SUMMARY.md`,
+  `docs/CODE_REFACTORING_SUMMARY.md`). No behaviour change, no migration.
+- AUD-simplify-10 (docs drift, L3): CLAUDE.md names only paths that exist (project tree, docs links, lint and test
+  lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
+  video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again
+  (carry-over is an allowed plan writer). No migration.
+
 - AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
   of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
   ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops

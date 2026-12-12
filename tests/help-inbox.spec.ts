@@ -1,7 +1,7 @@
 // @featuretrace:help-inbox — E2E: tutor and supervisor help inboxes — scope, filters, sort, empty states, tile links.
 // Layer: test
-// Data flow: browser → /dashboard/{tutor,supervisor}/help?… → HelpRequestList → /help/[id]
-// Related: components/help/HelpRequestList.tsx
+// Data flow: browser → /dashboard/{tutor,supervisor}/help?… → HelpQueue → /help/[id]
+// Related: components/help/HelpQueue.tsx
 import { test, expect } from "@playwright/test";
 import type { HelpRequestStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";

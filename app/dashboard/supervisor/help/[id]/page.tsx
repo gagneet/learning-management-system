@@ -1,9 +1,13 @@
-// @featuretrace:help-request — Supervisor route for the shared help-request detail page.
+// @featuretrace:help-queue — One help request for centre leaders: the same queue with this item selected (template D, AUD-simplify-8).
 // Layer: frontend
-// Related: components/help/HelpRequestDetailPage.tsx
-import HelpRequestDetailPage from "@/components/help/HelpRequestDetailPage";
+// Data flow: params.id → HelpQueue (leader roles, centre-scoped; another centre's or a gone id → the list with ?gone=1)
+// Related: components/help/HelpQueue.tsx
+import HelpQueue from "@/components/help/HelpQueue";
+import type { SearchParams } from "@/lib/list-params";
 
-export default async function SupervisorHelpRequestPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SupervisorHelpRequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const { id } = await params;
-  return <HelpRequestDetailPage id={id} allowedRoles={["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"]} />;
+  return (
+    <HelpQueue basePath="/dashboard/supervisor/help" allowedRoles={["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"]} searchParams={await searchParams} selectedId={id} />
+  );
 }

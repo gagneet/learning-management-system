@@ -16,7 +16,6 @@ npm install
 
 The following packages are now included:
 - `@daily-co/daily-js` - Daily.co JavaScript SDK
-- `@daily-co/daily-react` - Daily.co React hooks
 
 ### Step 2: Configure Daily.co
 
@@ -109,7 +108,7 @@ npm run dev
 ✅ **Real-time timers** - Track session and total time per student  
 ✅ **Teach/Observe modes** - Toggle instruction style per student  
 ✅ **Status indicators** - Color-coded student states  
-✅ **Recording** - Built-in cloud recording (API ready, UI pending)  
+✅ **Recording** - Daily.co cloud recording, on only when every student's parent has given recording consent  
 ✅ **Secure** - Token-based authentication, RBAC enforced  
 
 ## 🔧 Development Tips
@@ -131,12 +130,8 @@ npm run dev
    });
    ```
 
-3. **Check token generation:**
-   ```bash
-   # Test token API
-   curl http://localhost:3000/api/sessions/[sessionId]/video/token \
-     -H "Cookie: authjs.session-token=YOUR_SESSION"
-   ```
+3. **Check token generation:** there is no token API; the video page (`app/dashboard/tutor/sessions/[id]/video/page.tsx`)
+   calls `videoService.createRoom` and `generateToken` on the server, so check the server log for their errors.
 
 ### Testing Without Video
 

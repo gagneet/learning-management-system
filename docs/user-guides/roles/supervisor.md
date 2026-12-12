@@ -133,7 +133,7 @@ They can't sign in and they leave the pickers. Nothing is deleted and their hist
 ### Answer a help request
 
 1. Open **Help Requests**. It shows every request in the centre, with **Open now** and **Median time to acknowledge today** at the top.
-2. Choose a request. Move it on with **On my way**, **Helping now** or **Helped**.
+2. Choose a request. It opens with its timeline. Move it on with **On my way**, **Helping now** or **Helped**.
 3. To write back, use **Reply to the student**, then **Send reply**.
 
 ### Handle a support ticket
