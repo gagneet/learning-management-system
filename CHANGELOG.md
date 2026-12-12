@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).

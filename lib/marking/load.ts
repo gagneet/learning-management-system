@@ -5,14 +5,16 @@
 // Related: lib/marking/queue.ts
 //          lib/marking/rubrics.ts
 //          lib/academic/lesson-progress.ts
+//          lib/academic/promotion-attempt-db.ts
 //          app/api/v1/marking-queue/route.ts
 //          app/api/v1/marking-queue/marks/route.ts
-import type { MarkKind, Prisma } from "@prisma/client";
+import type { MarkKind, Prisma, PromotionOutcome } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
 import { awardBadgesFor } from "@/lib/rewards/badges";
+import { settlePaperAttempt } from "@/lib/academic/promotion-attempt-db";
 import { lessonStrand, rubricFor, RUBRIC_MAX, validateRubricMark, type Criterion } from "./rubrics";
 import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
@@ -183,7 +185,7 @@ export interface SaveMarkInput {
 }
 
 export type SaveMarkResult =
-  | { ok: true; markId: string; released: boolean; total: number; max: number }
+  | { ok: true; markId: string; released: boolean; total: number; max: number; outcome?: PromotionOutcome }
   | { ok: false; reason: "not_found" | "already_marked" }
   | { ok: false; reason: "invalid" | "not_owner" | "claimed"; error: string };
 
@@ -293,13 +295,13 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
         await awardBadgesFor(l.placement.studentId, input.centreId);
         break;
       }
-      case "PROMOTION":
-        // The mark and feedback are recorded; the promotion decision (level change) stays with the promote flow.
-        await prisma.agePromotionAttempt.update({
-          where: { id: input.itemId },
-          data: { feedback: input.feedback, gradedById: input.markerId, gradedAt: now },
+      case "PROMOTION": {
+        // AUD-logic-2: the released mark decides the Level Test (pass mark) and promotes on a pass, as an online test does.
+        const settled = await settlePaperAttempt({
+          attemptId: input.itemId, centreId: input.centreId, markerId: input.markerId, total: input.total, max: input.max, feedback: input.feedback,
         });
-        break;
+        return { ok: true, markId: mark.id, released: true, total: input.total, max: input.max, outcome: settled?.outcome };
+      }
     }
   }
 

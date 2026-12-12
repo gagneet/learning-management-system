@@ -2,7 +2,7 @@
 // Layer: router
 // Data flow: auth() → MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)
 // Related: app/dashboard/assessor/page.tsx, app/dashboard/assessor/AssessorQueue.tsx, lib/marking/load.ts
-// The release records the mark and feedback; the level change itself stays with the promote flow (lib/marking/load.ts saveMark).
+// Releasing the mark decides the Level Test by its pass mark and promotes on a pass (AUD-logic-2: saveMark → settlePaperAttempt).
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
