@@ -101,13 +101,13 @@ html:has([data-shell="young"]) { scroll-padding-bottom: 5.5rem; }
 html.theme-gray [data-shell] { background-color: #d9dce1; }
 html.dark [data-shell] { background-color: var(--background); }
 
-/* Age Tier Adaptations (opt-in via data attribute) */
-[data-tier="tier1"] {
+/* Student shell text size by age tier (AppShell sets data-tier from studentTier, lib/student-band.ts) */
+[data-shell][data-tier="tier1"] {
   font-size: 20px;
   line-height: 1.75;
 }
 
-[data-tier="tier2"] {
+[data-shell][data-tier="tier2"] {
   font-size: 17px;
   line-height: 1.6;
 }

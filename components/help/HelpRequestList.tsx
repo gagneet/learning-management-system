@@ -71,7 +71,7 @@ export default async function HelpRequestList({
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label="Help requests" />
-      <main className="container mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <main id="main-content" className="scroll-mt-20 container mx-auto max-w-5xl space-y-6 px-4 py-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Help requests</h1>
           <p className="text-gray-700 dark:text-gray-300">

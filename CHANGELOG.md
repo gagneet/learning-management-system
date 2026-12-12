@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
+  on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
+  `updatedAt`). The student News card's unread read uses the same index. **Migration:**
+  `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
+
+### Fixed
+- A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
+
 ### Security
 - AUD-security-7 (C-M2, C-M3, C-L6, C-L11): a student can no longer move a handed-in, marked or completed level lesson back
   to Submitted or In progress (`409`, row unchanged; the write is conditional, so a mark landing at the same moment wins),
@@ -26,6 +35,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and
   116 KB). The logo, favicon and `/marketing/*` images are cached for a week instead of revalidated on every page.
   Unused icons and logo copies deleted. No migration.
+
+- AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
+  exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
+  target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor
+  queue. A test fails if a dashboard or admin page renders without the target.
+
+- AUD-simplify-4 (simplify M2): a browser that kept a 1.x `ageTier` no longer shows every page in large text, for
+  any user; the stale value is cleared on the next visit. The dead 1.x age-tier module (`lib/design/age-tiers.ts`) and
+  the theme's unused tier and font-size state are gone. Student shells keep their text sizes (now scoped to the shell
+  frame), and students added in the app or by import store the same age tier the shell shows. No migration.
 - **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
   Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
   correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.

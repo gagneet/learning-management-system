@@ -1995,6 +1995,7 @@ model Notification {
   updatedAt DateTime @updatedAt
 
   @@index([userId])
+  @@index([userId, createdAt]) // AUD-performance-6: the bell's poll (newest 50 of one user)
   @@index([read])
   @@index([createdAt])
   @@index([type, settledAt]) // NOT-10: settleNotifications (no user filter)

@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     action: release ? "APPROVE" : "UPDATE",
     resourceType: "WorkMark",
     resourceId: result.markId,
-    afterState: { kind, itemId, total: result.total, max: result.max, moderation, released: release },
+    afterState: { kind, itemId, total: result.total, max: result.max, moderation, released: release, ...(result.outcome && { outcome: result.outcome }) },
     centreId: user.centerId,
     ipAddress: clientIp(request),
   });
