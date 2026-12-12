@@ -38,18 +38,18 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-security-7](AUD-security-7.md) | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | In review: PR #251 |
 | P1 | [AUD-security-3](AUD-security-3.md) | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | In review: PR #249 |
 | P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
-| P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
-| P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
+| P2 | [AUD-wcag-2](AUD-wcag-2.md) | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | In review: PR #261 |
+| P2 | [AUD-wcag-4](AUD-wcag-4.md) | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | In review: PR #259 |
 | P2 | [AUD-wcag-5](AUD-wcag-5.md) | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | In review: PR #256 |
 | P2 | [AUD-performance-2](AUD-performance-2.md) | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | In review: PR #254 |
 | P2 | [AUD-performance-4](AUD-performance-4.md) | Tutor Home query shape (P-M5, P-M6) | performance | In review: PR #264 |
 | P2 | [AUD-performance-5](AUD-performance-5.md) | Supervisor overview counts with groupBy (P-M7) | performance | In review: PR #260 |
 | P2 | [AUD-performance-6](AUD-performance-6.md) | Notifications `[userId, createdAt]` index and select (P-M9) | performance | In review: PR #257 |
-| P2 | AUD-performance-8 | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Todo |
+| P2 | [AUD-performance-8](AUD-performance-8.md) | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | In review: PR #263 |
 | P2 | [AUD-simplify-4](AUD-simplify-4.md) | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | In review: PR #255 |
 | P2 | AUD-simplify-5 | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Todo |
 | P2 | AUD-simplify-7 | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | Todo |
-| P2 | AUD-simplify-9 | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | Todo |
+| P2 | [AUD-simplify-9](AUD-simplify-9.md) | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | In review: PR #262 |
 | P2 | AUD-simplify-10 | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | Todo |
 | P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
 | P3 | AUD-security-9 | Remaining validation and audit-log gaps (Lows) | security | Todo |

@@ -182,7 +182,7 @@ test.describe("Student Help Request Page", () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    test.skip(!sessionId, "student3@lms.com has no scheduled session to make live");
+    expect(sessionId, "seed must give student3@ a scheduled session to make live").toBeTruthy();
     await login(page, "student3"); // not student@: the TC-3 presence spec uses their live sessions
   });
 

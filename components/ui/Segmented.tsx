@@ -27,7 +27,7 @@ export function Segmented<V extends string>({
       on ? "bg-white text-ink shadow-sm dark:bg-gray-900 dark:text-white" : "text-ink-2 hover:text-ink dark:text-gray-300 dark:hover:text-white"
     }`;
   return (
-    <div role="group" aria-label={label} className="inline-flex gap-0.5 rounded-[10px] bg-subtle p-[3px] dark:bg-gray-700">
+    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap gap-0.5 rounded-[10px] bg-subtle p-[3px] dark:bg-gray-700">
       {options.map((o) =>
         o.href ? (
           <Link key={o.value} href={o.href} aria-current={o.value === value ? "true" : undefined} className={cls(o.value === value)} scroll={false}>

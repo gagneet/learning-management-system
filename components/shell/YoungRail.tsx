@@ -72,7 +72,7 @@ export default function YoungRail({ user }: { user: ShellUser }) {
         <Link
           href="/dashboard/student/help"
           data-primary
-          className="flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full bg-[#E5484D] text-[12px] font-semibold text-white shadow-[0_6px_0_#B9343A] md:h-[84px] md:w-[84px] md:text-[13px]"
+          className="flex h-14 w-14 flex-col items-center justify-center gap-0.5 rounded-full bg-need-help text-[12px] font-semibold text-white shadow-[0_6px_0_#9B2A20] md:h-[84px] md:w-[84px] md:text-[13px]"
         >
           <Hand className="h-7 w-7 md:h-[34px] md:w-[34px]" aria-hidden="true" />
           Help
