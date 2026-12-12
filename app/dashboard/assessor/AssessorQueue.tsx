@@ -31,7 +31,7 @@ export default function AssessorQueue({
   /** Leaders see every item, so each row says whose it is (WF-11). */
   showOwner: boolean;
   timeZone: string;
-  /** A filtered view (e.g. Promotion tests) names itself and hides the type pills. */
+  /** A filtered view (e.g. Level Tests) names itself and hides the type pills. */
   title?: string;
   showFilters?: boolean;
   emptyText?: string;

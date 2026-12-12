@@ -83,7 +83,7 @@ describe("lessonVerdict: the same words for student, parent and tutor", () => {
 });
 
 describe("curriculumGap: a level+subject that cannot be completed is flagged", () => {
-  it("no lessons, or no promotion test; otherwise nothing", () => {
+  it("no lessons, or no Level Test; otherwise nothing", () => {
     expect(curriculumGap(0, true)).toBe("No lessons");
     expect(curriculumGap(6, false)).toBe("No test for this level");
     expect(curriculumGap(6, true)).toBeNull();

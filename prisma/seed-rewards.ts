@@ -33,7 +33,7 @@ export async function seedPointsAndBadges(db: Db): Promise<{ students: number; e
       .filter((c) => lessonMasteryXp(c.percentageScore ?? Number.NaN) > 0)
       .map((c) => ({ userId: c.studentId, amount: XP_AWARDS.LESSON_MASTERED, source: 'LESSON_MASTERED' as const, sourceId: c.id, description: `Lesson mastered: ${c.lesson.title}`, createdAt: c.gradedAt ?? undefined })),
     ...goals.map((g) => ({ userId: g.studentId, amount: XP_AWARDS.GOAL_REACHED, source: 'GOAL_COMPLETE' as const, sourceId: g.id, description: `Goal achieved: ${g.goalText}`, createdAt: g.achievedAt ?? undefined })),
-    ...promotions.map((p) => ({ userId: p.studentId, amount: XP_AWARDS.PROMOTION_PASSED, source: 'PROMOTION_PASSED' as const, sourceId: p.id, description: 'Promotion test passed', createdAt: p.gradedAt ?? undefined })),
+    ...promotions.map((p) => ({ userId: p.studentId, amount: XP_AWARDS.PROMOTION_PASSED, source: 'PROMOTION_PASSED' as const, sourceId: p.id, description: 'Level Test passed', createdAt: p.gradedAt ?? undefined })),
     ...stars.map((s) => ({ userId: s.studentId, amount: XP_AWARDS.TUTOR_STAR, source: 'TUTOR_RECOGNITION' as const, sourceId: s.id, description: 'Tutor star', createdAt: s.createdAt })),
     ...redemptions.map((r) => ({ userId: r.studentId, amount: -r.xpSpent, source: 'AWARD_REDEMPTION' as const, sourceId: r.id, description: `Redeemed award: ${r.award.name}`, createdAt: r.redeemedAt })),
   ];

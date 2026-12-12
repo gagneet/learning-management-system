@@ -59,10 +59,10 @@ describe("getNavForRole", () => {
     const primary = getNavForRole("TEACHER").filter((n) => n.primary).map((n) => n.title);
     expect(primary).toEqual(["Home", "Today's Sessions", "My Students", "Marking Queue", "Help Requests"]);
   });
-  it("the assessor's sidebar: the queue (Home), then promotion tests, moderation, rubrics and turnaround", () => {
+  it("the assessor's sidebar: the queue (Home), then Level Tests, moderation, rubrics and turnaround", () => {
     expect(getNavForRole("ASSESSOR").map((n) => `${n.title}=${n.href}`)).toEqual([
       "Home=/dashboard/assessor",
-      "Promotion tests=/dashboard/assessor/promotions",
+      "Level Tests=/dashboard/assessor/promotions",
       "Moderation=/dashboard/assessor/moderation",
       "Rubrics=/dashboard/assessor/rubrics",
       "My turnaround=/dashboard/assessor/turnaround",

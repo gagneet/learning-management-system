@@ -55,7 +55,7 @@ export function queueRowView(i: QueueRow, user: { id: string; role: string }): Q
 
 /**
  * What this viewer may mark in one centre, oldest first, with any saved draft. R2-11: the WF-11 owner filter lives here so
- * the queue, the promotion tests page, the API and the turnaround tile always count the same items.
+ * the queue, the Level Tests page, the API and the turnaround tile always count the same items.
  */
 export async function loadQueue(centreId: string, viewerRole: string): Promise<QueueRow[]> {
   const [papers, homework, lessons, tests] = await Promise.all([
@@ -127,7 +127,7 @@ export async function loadQueue(centreId: string, viewerRole: string): Promise<Q
     })),
     ...tests.map((t): QueueItem => ({
       kind: "PROMOTION", id: t.id, type: "Test", studentId: t.studentId, studentName: t.student.name ?? "Student",
-      title: `Promotion test: ${t.promotionTest.title}`, meta: `${titleCase(t.promotionTest.subject)} · ${t.placement.currentAge.displayLabel}`,
+      title: `Level Test: ${t.promotionTest.title}`, meta: `${titleCase(t.promotionTest.subject)} · ${t.placement.currentAge.displayLabel}`,
       subject: t.promotionTest.subject, submittedAt: t.submittedAt as Date, tutorName: t.placement.placedBy.name ?? null,
       autoScore: t.score !== null ? { score: t.score, max: t.promotionTest.totalMarks } : null,
     })),
@@ -328,7 +328,7 @@ export interface ModerationRow {
   updatedAt: Date;
 }
 
-const KIND_NOUN: Record<MarkKind, string> = { PAPER: "Paper work", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Promotion test" };
+const KIND_NOUN: Record<MarkKind, string> = { PAPER: "Paper work", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Level Test" };
 
 export async function loadModeration(centreId: string): Promise<ModerationRow[]> {
   const marks = await prisma.workMark.findMany({
@@ -352,7 +352,7 @@ export async function loadModeration(centreId: string): Promise<ModerationRow[]>
     ...papers.map((p) => [p.id, p.exercise?.title ?? p.planItem?.title ?? "Paper work"] as [string, string]),
     ...homework.map((h) => [h.id, h.exercise.title] as [string, string]),
     ...lessons.map((l) => [l.id, l.lesson.title] as [string, string]),
-    ...tests.map((t) => [t.id, `Promotion test: ${t.promotionTest.title}`] as [string, string]),
+    ...tests.map((t) => [t.id, `Level Test: ${t.promotionTest.title}`] as [string, string]),
   ]);
   const student = new Map(students.map((s) => [s.id, s.name ?? "Student"]));
   return marks.map((m) => ({

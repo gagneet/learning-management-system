@@ -135,9 +135,9 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   // Phase 4 — Assessment Engine
   ASSESSMENT_READY_FOR_PROMOTION: {
     type: 'ASSESSMENT_READY_FOR_PROMOTION',
-    title: 'Ready for the promotion test',
+    title: 'Ready for the Level Test',
     getMessage: (data) =>
-      `${data.studentName} has completed all lessons in ${data.subject} (${data.levelLabel}) and is ready for a promotion test.`,
+      `${data.studentName} has completed all lessons in ${data.subject} (${data.levelLabel}) and is ready for a Level Test.`,
     getLink: (data) =>
       `/dashboard/tutor/students/${data.studentId}/promote?subject=${data.subject}`,
     priority: 'HIGH',

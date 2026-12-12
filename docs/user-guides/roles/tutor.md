@@ -382,7 +382,7 @@ save. This updates the student's profile.
 - **Pass mark.** The wrap-up suggests **Advance** when the student scores at least the pass mark and finishes computer
   work within the time allowed. The standard is 80% and one and a half times the planned minutes. Your centre may set
   its own, and you can change it for one student.
-- **Who marks what.** If your centre has an assessor, paper work, promotion tests and anything sent to moderation go to
+- **Who marks what.** If your centre has an assessor, paper work, Level Tests and anything sent to moderation go to
   the assessor. You check online lessons and homework. With no assessor, you mark everything. Work someone else is
   marking shows "Being marked by" and their name; you can read it but they finish it.
 - **48 hours.** Work should be marked within 48 hours of hand-in. Home and the Marking queue show how many are past it.

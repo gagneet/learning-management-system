@@ -20,7 +20,7 @@
 
 **Step 1** — `app/dashboard/student/assessment/page.tsx`
 
-> /dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next promotion test.
+> /dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next Level Test.
 
 **Data flow:** auth() → own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)
 
@@ -122,7 +122,7 @@
 
 **Step 10** — `components/student-pages/AssessmentView.tsx`
 
-> My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next promotion test.
+> My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next Level Test.
 
 **Data flow:** app/dashboard/student/assessment/page.tsx (own placements, centre curriculum) → AssessmentView (pure, no hooks)
 

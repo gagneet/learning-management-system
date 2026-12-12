@@ -15,7 +15,7 @@ flowchart LR
         n_app_api_v1_marking_queue_marks_route_ts["route.ts<br/><small>POST a rubric mark: save a draft or release it (wr…</small>"]
         n_app_api_v1_marking_queue_route_ts["route.ts<br/><small>GET the centre's marking queue (optionally one typ…</small>"]
         n_app_dashboard_assessor_page_tsx["page.tsx<br/><small>Assessor home: the centre's marking queue (list | …</small>"]
-        n_app_dashboard_assessor_promotions_page_tsx["page.tsx<br/><small>Promotion tests: the marking queue filtered to sub…</small>"]
+        n_app_dashboard_assessor_promotions_page_tsx["page.tsx<br/><small>Level Tests: the marking queue filtered to submitt…</small>"]
         n_app_dashboard_assessor_rubrics_page_tsx["page.tsx<br/><small>Rubrics library (template B, read-only): each buil…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f

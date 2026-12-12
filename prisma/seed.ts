@@ -3520,7 +3520,7 @@ async function main() {
     timeSpentMinutes: 45,
     gradedById:      teacher1.id,
     gradedAt:        new Date(Date.now() - (27 - idx * 4) * 24 * 60 * 60 * 1000),
-    feedback:        idx < 3 ? 'Good progress. Focus on reading fluency.' : 'Excellent improvement — ready for promotion test.',
+    feedback:        idx < 3 ? 'Good progress. Focus on reading fluency.' : 'Excellent improvement — ready for the Level Test.',
     centreId:        center1.id,
   }));
   await prisma.ageLessonCompletion.createMany({ data: janeCompletions, skipDuplicates: true });
@@ -3613,7 +3613,7 @@ async function main() {
         changedById:  teacher1.id,
         centreId:     center1.id,
         testScore:    promotionAttempt.percentageScore ?? undefined,
-        reason:       `Promoted after scoring ${promotionAttempt.percentageScore}% on promotion test.`,
+        reason:       `Promoted after scoring ${promotionAttempt.percentageScore}% on the Level Test.`,
         createdAt:    new Date(Date.now() - 6 * 24 * 60 * 60 * 1000),
       },
       {

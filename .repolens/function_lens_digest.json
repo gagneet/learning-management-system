@@ -364,7 +364,7 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "7765e70b6ae435aab66897685ea80e6318ccb4087ab1ead6ce1cd5b816bc1982",
+ "content_sha256": "a9f615009de905c7faf511f1fe017bfa6c5b72be3145089776c515b2550c9311",
  "counts": {
   "ambiguous_edges": 1049,
   "duplicate_stable_ids": 0,

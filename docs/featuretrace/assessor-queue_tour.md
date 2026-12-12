@@ -71,7 +71,7 @@
 
 **Step 5** — `app/dashboard/assessor/promotions/page.tsx`
 
-> Promotion tests: the marking queue filtered to submitted promotion tests (same panes, rubric and release).
+> Level Tests: the marking queue filtered to submitted Level Tests (same panes, rubric and release).
 
 **Data flow:** auth() → MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)
 

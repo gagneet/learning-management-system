@@ -409,7 +409,7 @@ function LessonsTab({
   /** LP-5b: a centre leader may write a new lesson for their centre. */
   canWrite: boolean;
   lessonsBySubject: Record<string, Lesson[]>;
-  /** Subjects with a promotion test at this level (R2-1 curriculum check). */
+  /** Subjects with a Level Test at this level (R2-1 curriculum check). */
   testSubjects: string[];
 }) {
   const [lessonsBySubject, setLessonsBySubject] = useState<Record<string, Lesson[]>>(
@@ -474,7 +474,7 @@ function LessonsTab({
         })}
       </div>
 
-      {/* R2-1: what a student needs at this level: every lesson, then the promotion test */}
+      {/* R2-1: what a student needs at this level: every lesson, then the Level Test */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -491,7 +491,7 @@ function LessonsTab({
         )}
         <p className={`text-xs mt-1.5 ${selectedGap ? "text-amber-700 dark:text-amber-300" : "text-gray-500 dark:text-gray-400"}`}>
           {selectedGap ??
-            `A student who masters all ${lessons.length} lesson${lessons.length !== 1 ? "s" : ""} is ready for the promotion test.`}
+            `A student who masters all ${lessons.length} lesson${lessons.length !== 1 ? "s" : ""} is ready for the Level Test.`}
         </p>
       </div>
 
@@ -698,7 +698,7 @@ function PromotionTestsTab({
       {/* Header with Add button */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {tests.length} promotion test{tests.length !== 1 ? "s" : ""} for this level
+          {tests.length} Level Test{tests.length !== 1 ? "s" : ""} for this level
         </p>
         {canEditTests && openSubjects.length > 0 && (
           <button
@@ -707,14 +707,14 @@ function PromotionTestsTab({
             aria-expanded={showForm}
             className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
           >
-            {showForm ? "Cancel" : "Add Promotion Test"}
+            {showForm ? "Cancel" : "Add Level Test"}
           </button>
         )}
       </div>
 
       {showForm && (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-blue-200 dark:border-blue-800 p-5">
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">New Promotion Test</h3>
+          <h3 className="text-base font-semibold text-gray-900 dark:text-white">New Level Test</h3>
           <LevelTestEditForm
             test={NEW_TEST}
             isSuperAdmin={isSuperAdmin}
@@ -730,15 +730,15 @@ function PromotionTestsTab({
         </div>
       )}
 
-      {/* Promotion test list */}
+      {/* Level Test list */}
       {tests.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center">
           <p className="text-sm text-ink-2 dark:text-gray-300">
-            No promotion tests for this level yet.
+            No Level Tests for this level yet.
           </p>
           {canEditTests && (
             <p className="mt-1 text-xs text-ink-2 dark:text-gray-300">
-              Choose &ldquo;Add Promotion Test&rdquo; above to add one.
+              Choose &ldquo;Add Level Test&rdquo; above to add one.
             </p>
           )}
         </div>
@@ -1047,7 +1047,7 @@ export function AssessmentLevelDetailClient({
 
   const tabs: { key: Tab; label: string; count: number }[] = [
     { key: "lessons", label: "Lessons", count: level.totalLessons },
-    { key: "promotionTests", label: "Promotion Tests", count: level.totalPromotionTests },
+    { key: "promotionTests", label: "Level Tests", count: level.totalPromotionTests },
     { key: "students", label: "Students", count: level.totalPlacements },
   ];
 
@@ -1113,7 +1113,7 @@ export function AssessmentLevelDetailClient({
         {/* Per-subject lesson coverage summary */}
         <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700">
           <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-            Lessons and promotion test by subject
+            Lessons and Level Test by subject
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             {SUBJECTS.map((subject) => {

@@ -65,20 +65,20 @@ with a single gentle flutter that stops under reduced motion. No invented number
 
 | Slice | PR | Base | What |
 |---|---|---|---|
-| [WEB-1](WEB-1-enquiry-model.md) | #173 | master | `Enquiry` model, validation, honeypot, per-IP limit, email to the owner |
-| [WEB-2](WEB-2-demo-form.md) | #173 | master (with WEB-1) | Book a demo form on `/contact`, privacy notice, mobile header button |
-| [WEB-3](WEB-3-admin-enquiries.md) | #174 | WEB-1/2 | `/admin/enquiries` list for the super admin, status changes audited |
-| [WEB-4](WEB-4-home-parents-children.md) | #175 | master | Home rewritten for parents and children, Pip, stepper, FAQ, honest buttons |
-| [WEB-5](WEB-5-try-a-question.md) | #176 | WEB-4 | Try a question: one Quick Check item per Year level, checked on the server |
-| [WEB-6](WEB-6-explainer-videos.md) | #177 | WEB-5 | Explainer video slots from env URLs |
-| [WEB-7](WEB-7-seo.md) | #178 | master | robots, sitemap, Open Graph image, root metadata |
-| [WEB-8](WEB-8-legal-claims.md) | #179 | master | Remove FERPA and the 7-year retention claim |
+| [WEB-1](../archive/website/WEB-1-enquiry-model.md) | #173 | master | `Enquiry` model, validation, honeypot, per-IP limit, email to the owner |
+| [WEB-2](../archive/website/WEB-2-demo-form.md) | #173 | master (with WEB-1) | Book a demo form on `/contact`, privacy notice, mobile header button |
+| [WEB-3](../archive/website/WEB-3-admin-enquiries.md) | #174 | WEB-1/2 | `/admin/enquiries` list for the super admin, status changes audited |
+| [WEB-4](../archive/website/WEB-4-home-parents-children.md) | #175 | master | Home rewritten for parents and children, Pip, stepper, FAQ, honest buttons |
+| [WEB-5](../archive/website/WEB-5-try-a-question.md) | #176 | WEB-4 | Try a question: one Quick Check item per Year level, checked on the server |
+| [WEB-6](../archive/website/WEB-6-explainer-videos.md) | #177 | WEB-5 | Explainer video slots from env URLs |
+| [WEB-7](../archive/website/WEB-7-seo.md) | #178 | master | robots, sitemap, Open Graph image, root metadata |
+| [WEB-8](../archive/website/WEB-8-legal-claims.md) | #179 | master | Remove FERPA and the 7-year retention claim |
 
 ### Round 2 (planned 2026-12-11)
 
 | Slice | PR | Base | What |
 |---|---|---|---|
-| [WEB-9](WEB-9-signed-in-visitors.md) | #212 | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users. Done (2.8.0) |
+| [WEB-9](../archive/website/WEB-9-signed-in-visitors.md) | #212 | master | Signed-in visitors: dashboard link on phones, no header flash, `/login` says you're signed in, no "Book a demo" for users. Done (2.8.0) |
 | [WEB-10](WEB-10-feature-screenshots.md) | | after OPS-3 | Real screenshots on the feature pages (with GD-4) |
 | [WEB-11](WEB-11-sample-report.md) | | master | An example session report parents can open |
 
@@ -87,7 +87,7 @@ Signed-in pages: the rest of review 3 (finance and centre admin walkthroughs, gr
 ## Decisions for the owner
 - Where enquiry emails go: `ENQUIRY_NOTIFY_TO` (unset = no email; the list in the app is always there).
 - The video URLs: `EXPLAINER_CHILDREN_URL`, `EXPLAINER_PARENTS_URL` (plus optional `_POSTER`, `_CAPTIONS`), set before the build.
-- Decided 2026-12-10 (`tasks/DECISIONS-2026-12-10.md` 9–11), done in PR #185 (in review):
+- Decided 2026-12-10 (`tasks/archive/DECISIONS-2026-12-10.md` 9–11), done in PR #185 (in review):
   `/gdpr` removed; `/privacy` "Your rights" (`#rights`) covers access (APP 12) and correction (APP 13) under the
   Privacy Act 1988 and how to ask; the footer's "Your privacy rights" links there. Audit logs: "kept for at least
   7 years" (financial records) on `/privacy` and `/terms`. `public/aether-learn.png` deleted.

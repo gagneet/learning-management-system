@@ -7,7 +7,7 @@
 //
 // Concrete → pictorial → abstract: worked example 1 uses objects, 2 a drawing, 3 numbers only. Every calculation's
 // answer carries its number sentence ("381 (246 + 135 = 381)"); the content test re-does every sentence. Prompts never
-// repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/lessons/LP-8-content-year-3.md).
+// repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/archive/lessons/LP-8-content-year-3.md).
 import type { LessonPlan, PracticeItem } from "../lesson-plan";
 
 const q = (prompt: string, answer: string): PracticeItem => ({ prompt, answer });

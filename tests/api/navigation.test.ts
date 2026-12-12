@@ -89,7 +89,7 @@ describe("crumbsFor", () => {
 
   it("names the assessor's pages under the marking queue home", () => {
     const t = (p: string) => crumbsFor(p, "ASSESSOR", {}).map((c) => `${c.label}=${c.href}`);
-    expect(t("/dashboard/assessor/promotions")).toEqual(["Home=/dashboard/assessor", "Promotion tests=/dashboard/assessor/promotions"]);
+    expect(t("/dashboard/assessor/promotions")).toEqual(["Home=/dashboard/assessor", "Level Tests=/dashboard/assessor/promotions"]);
     expect(t("/dashboard/assessor/moderation").at(-1)).toBe("Moderation=/dashboard/assessor/moderation");
     expect(t("/dashboard/assessor/rubrics").at(-1)).toBe("Rubrics=/dashboard/assessor/rubrics");
     expect(t("/dashboard/assessor/turnaround").at(-1)).toBe("My turnaround=/dashboard/assessor/turnaround");

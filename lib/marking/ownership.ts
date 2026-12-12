@@ -28,7 +28,7 @@ export interface Claim {
 const LEADERS: readonly string[] = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"];
 
 /**
- * The simple rule: a centre with no assessor sends everything to the tutor; otherwise paper, promotion tests and anything
+ * The simple rule: a centre with no assessor sends everything to the tutor; otherwise paper, Level Tests and anything
  * flagged for moderation go to the assessor, and online lessons and homework (auto-marked) to the tutor for a check.
  */
 export function markOwner(item: { kind: MarkKind; flagged: boolean }, centreHasAssessor: boolean): MarkOwner {

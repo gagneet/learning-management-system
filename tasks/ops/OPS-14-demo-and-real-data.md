@@ -1,7 +1,7 @@
 # OPS-14 Keep demo data apart from the real organisation
 
 **Status (2026-12-11):** Part 1 done (2.6.0, PR #184); part 2 at the move to production (owner decision 2026-12-11). Decided in
-`tasks/DECISIONS-2026-12-10.md` (13). Labels security, database; milestone 5.
+`tasks/archive/DECISIONS-2026-12-10.md` (13). Labels security, database; milestone 5.
 
 ## Found
 - `prisma/seed.ts` deletes every row of about 50 tables before writing the demo.
@@ -29,6 +29,6 @@ domain and production:
 Until then no real organisation's data goes in: the demo logins, including the super admin, are public.
 
 ## Follow-up after the 2.6.0 re-seed
-- Done in [OPS-15](OPS-15-seed-guard-flag-only.md): the 2.6.0 re-seed marked both production centres, so the slug
+- Done in [OPS-15](../archive/ops/OPS-15-seed-guard-flag-only.md): the 2.6.0 re-seed marked both production centres, so the slug
   fallback (`DEMO_CENTRE_SLUGS`) is gone; only `settings.demo: true` counts as demo.
 - There is no screen to create a centre yet; part 2 needs one (super admin), writing `settings.demo: false`.

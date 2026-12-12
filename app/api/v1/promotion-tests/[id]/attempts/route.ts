@@ -1,4 +1,4 @@
-// @featuretrace:gamification — Promotion test pays XP via awardXP (idempotent per attempt).
+// @featuretrace:gamification — Level Test pays XP via awardXP (idempotent per attempt).
 // Layer: router
 // Related: lib/gamification-utils.ts
 // @featuretrace:level-test-integrity — Staff record a Level Test; one attempt at a time, cooldown after a fail; families never see per-question marking.
@@ -29,7 +29,7 @@ import { centreHasAssessor } from "@/lib/marking/ownership-db";
 // ---------------------------------------------------------------------------
 
 /**
- * Auto-grade a set of student answers against the promotion test questions.
+ * Auto-grade a set of student answers against the Level Test questions.
  * Returns { score, percentageScore }.
  *
  * Each question in the test's `questions` JSON array is expected to have:
@@ -89,7 +89,7 @@ function autoGrade(
 // ---------------------------------------------------------------------------
 
 /**
- * List attempts for a promotion test.
+ * List attempts for a Level Test.
  *
  * - STUDENT: only their own attempts are returned (no permission check beyond auth).
  * - TEACHER / ADMIN (STUDENT_PLACEMENT_VIEW): all attempts for the test, with
@@ -119,7 +119,7 @@ export async function GET(
   }
 
   try {
-    // Verify the promotion test exists
+    // Verify the Level Test exists
     const test = await prisma.agePromotionTest.findUnique({
       where: { id: promotionTestId },
       select: { id: true },
@@ -127,7 +127,7 @@ export async function GET(
 
     if (!test) {
       return NextResponse.json(
-        { success: false, error: "Promotion test not found" },
+        { success: false, error: "Level Test not found" },
         { status: 404 }
       );
     }
@@ -196,7 +196,7 @@ export async function GET(
       total: responseAttempts.length,
     });
   } catch (error) {
-    console.error("Error listing promotion test attempts:", error);
+    console.error("Error listing Level Test attempts:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }
@@ -209,7 +209,7 @@ export async function GET(
 // ---------------------------------------------------------------------------
 
 /**
- * Submit a promotion test attempt.
+ * Submit a Level Test attempt.
  *
  * Body:
  *   placementId  (required) - StudentAgeAssessment.id
@@ -287,7 +287,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: "The paper score is a percentage from 0 to 100." }, { status: 400 });
     }
 
-    // Fetch the promotion test
+    // Fetch the Level Test
     const test = await prisma.agePromotionTest.findUnique({
       where: { id: promotionTestId },
       include: {
@@ -304,14 +304,14 @@ export async function POST(
 
     if (!test) {
       return NextResponse.json(
-        { success: false, error: "Promotion test not found" },
+        { success: false, error: "Level Test not found" },
         { status: 404 }
       );
     }
 
     if (!test.isActive) {
       return NextResponse.json(
-        { success: false, error: "This promotion test is not currently active" },
+        { success: false, error: "This Level Test is not currently active" },
         { status: 400 }
       );
     }
@@ -349,17 +349,17 @@ export async function POST(
     // The test must be for the level the student is currently at
     if (test.assessmentAgeId !== placement.currentAgeId) {
       return NextResponse.json(
-        { success: false, error: "This promotion test is not for the student's current level" },
+        { success: false, error: "This Level Test is not for the student's current level" },
         { status: 400 }
       );
     }
 
-    // Validate promotion test matches placement subject
+    // Validate Level Test matches placement subject
     if (test.subject !== placement.subject) {
       return NextResponse.json(
         {
           success: false,
-          error: `Promotion test subject (${test.subject}) does not match placement subject (${placement.subject})`,
+          error: `Level Test subject (${test.subject}) does not match placement subject (${placement.subject})`,
         },
         { status: 400 }
       );
@@ -369,7 +369,7 @@ export async function POST(
     // superseded by a centre-authored test for the same level+subject.
     if (!(await isEffectiveForCentre("test", test, placement.centreId))) {
       return NextResponse.json(
-        { success: false, error: "This promotion test is not the one used by the student's centre" },
+        { success: false, error: "This Level Test is not the one used by the student's centre" },
         { status: 400 }
       );
     }
@@ -482,7 +482,7 @@ export async function POST(
         const moved = await applyPromotion(tx, {
           attemptId: created.id, studentId, placementId, subject: placement.subject, centreId,
           from: placement.currentAge, to: nextAge, outcome, score: graded.score, percentageScore: graded.percentageScore,
-          changedById: user.id, placedById: user.id, reason: test.isAutoGraded ? "Auto-graded promotion test." : "Level Test marked on paper.",
+          changedById: user.id, placedById: user.id, reason: test.isAutoGraded ? "Auto-graded Level Test." : "Level Test marked on paper.",
         });
         if (!moved) throw new AlreadyPromotedError();
       }
@@ -548,7 +548,7 @@ export async function POST(
     if (error instanceof RetryBlockedError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 409 });
     }
-    console.error("Error submitting promotion test attempt:", error);
+    console.error("Error submitting Level Test attempt:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }

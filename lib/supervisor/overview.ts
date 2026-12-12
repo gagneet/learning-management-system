@@ -282,7 +282,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     const noTest = await levelsWithoutTest(promotionOverdue);
     for (const p of promotionOverdue) {
       if (noTest.has(levelKey(p))) add(p.studentId, `ready in ${subjectWord(p.subject)}, but no test for this level`, p.placedBy.name);
-      else if (p.updatedAt.getTime() < now.getTime() - 7 * DAY) add(p.studentId, `${subjectWord(p.subject)} promotion test overdue`, p.placedBy.name);
+      else if (p.updatedAt.getTime() < now.getTime() - 7 * DAY) add(p.studentId, `${subjectWord(p.subject)} Level Test overdue`, p.placedBy.name);
     }
     const attendanceBy = new Map<string, { at: Date; status: string; tutor: string | null }[]>();
     for (const a of recentAttendance) {

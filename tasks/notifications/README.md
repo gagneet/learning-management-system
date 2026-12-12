@@ -116,17 +116,17 @@ or icon with a text alternative, never colour alone.
 
 | Slice | What | Status |
 |---|---|---|
-| [NOT-1](NOT-1-one-creation-path.md) | One server path for creating notifications; every type has a link; unused types and the open `POST`/`PATCH /api/notifications` removed | Done (2.5.0, PR #151) |
-| [NOT-2](NOT-2-bell.md) | The bell: token colours, icons per type, severity shown, titles reworded, focus and live region, two-step Clear all | Done (2.5.0, PR #156) |
-| [NOT-3](NOT-3-inline-messages.md) | `NOTICE_TONES` token; Banner from tokens; `FormMessage`; the 34 hand-written inline errors and the one toast moved onto them | Done (2.5.0, PR #158) |
-| [NOT-4](NOT-4-confirm.md) | `ConfirmButton` replaces the three `window.confirm` calls | Done (2.7.0) |
-| [NOT-5](NOT-5-error-pages.md) | `app/error.tsx` and `app/not-found.tsx` in the house style | Done (2.7.0) |
-| [NOT-6](NOT-6-student-notices.md) | Students aged 5–13 see what is sent to them: News card | Done (2.6.0) |
+| [NOT-1](../archive/notifications/NOT-1-one-creation-path.md) | One server path for creating notifications; every type has a link; unused types and the open `POST`/`PATCH /api/notifications` removed | Done (2.5.0, PR #151) |
+| [NOT-2](../archive/notifications/NOT-2-bell.md) | The bell: token colours, icons per type, severity shown, titles reworded, focus and live region, two-step Clear all | Done (2.5.0, PR #156) |
+| [NOT-3](../archive/notifications/NOT-3-inline-messages.md) | `NOTICE_TONES` token; Banner from tokens; `FormMessage`; the 34 hand-written inline errors and the one toast moved onto them | Done (2.5.0, PR #158) |
+| [NOT-4](../archive/notifications/NOT-4-confirm.md) | `ConfirmButton` replaces the three `window.confirm` calls | Done (2.7.0) |
+| [NOT-5](../archive/notifications/NOT-5-error-pages.md) | `app/error.tsx` and `app/not-found.tsx` in the house style | Done (2.7.0) |
+| [NOT-6](../archive/notifications/NOT-6-student-notices.md) | Students aged 5–13 see what is sent to them: News card | Done (2.6.0) |
 | [NOT-7](NOT-7-email.md) | Email goes through `notify()`; one plain-text layout | Todo (after OPS-1) |
-| [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
-| [NOT-9 = LP-15](../lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | Done (2.8.0, PR #211) |
-| [NOT-10](NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | Done (2.8.0, PR #215) |
-| [NOT-11](NOT-11-parent-homework-notice.md) | Tell parents when homework is set (`CHILD_HOMEWORK_ASSIGNED`, one per child) | Done (2.10.0, PR #235) |
+| [NOT-8](../archive/notifications/NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
+| [NOT-9 = LP-15](../archive/lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | Done (2.8.0, PR #211) |
+| [NOT-10](../archive/notifications/NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | Done (2.8.0, PR #215) |
+| [NOT-11](../archive/notifications/NOT-11-parent-homework-notice.md) | Tell parents when homework is set (`CHILD_HOMEWORK_ASSIGNED`, one per child) | Done (2.10.0, PR #235) |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.

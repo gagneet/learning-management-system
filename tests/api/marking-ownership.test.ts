@@ -35,7 +35,7 @@ const auth = authFn as unknown as Mock;
 beforeEach(() => vi.clearAllMocks());
 
 describe("who owns an item (the simple rule)", () => {
-  it("positive: paper and promotion tests go to the assessor; online lessons and homework to the tutor", () => {
+  it("positive: paper and Level Tests go to the assessor; online lessons and homework to the tutor", () => {
     expect(markOwner({ kind: "PAPER", flagged: false }, true)).toBe("ASSESSOR");
     expect(markOwner({ kind: "PROMOTION", flagged: false }, true)).toBe("ASSESSOR");
     expect(markOwner({ kind: "LESSON", flagged: false }, true)).toBe("TUTOR");

@@ -254,7 +254,7 @@
       "data_flow": "tests → static scan of app/, components/ (global)",
       "related": [
         "components/list/EmptyState.tsx",
-        "tasks/notifications/NOT-8-empty-states.md"
+        "tasks/archive/notifications/NOT-8-empty-states.md"
       ],
       "toggle": null,
       "collections": [],
@@ -711,7 +711,7 @@
     },
     {
       "from": "tests/api/empty-states.test.ts",
-      "to": "tasks/notifications/NOT-8-empty-states.md",
+      "to": "tasks/archive/notifications/NOT-8-empty-states.md",
       "type": "related",
       "label": ""
     },

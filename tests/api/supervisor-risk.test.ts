@@ -11,14 +11,14 @@ describe("mergeRiskKinds", () => {
   const rows = mergeRiskKinds([
     sig("a", "no-progress", "No numeracy lessons in 14+ days", { tutor: "Priya" }),
     sig("a", "attendance", "Missed 3 sessions"),
-    sig("b", "promotion-overdue", "Reading promotion test overdue", { promoteSubject: "READING" }),
-    sig("b", "promotion-overdue", "Reading promotion test overdue", { promoteSubject: "READING" }),
+    sig("b", "promotion-overdue", "Reading Level Test overdue", { promoteSubject: "READING" }),
+    sig("b", "promotion-overdue", "Reading Level Test overdue", { promoteSubject: "READING" }),
   ]);
 
   it("one row per student, highest risk first, kinds and owner kept", () => {
     expect(rows.map((r) => r.studentId)).toEqual(["a", "b"]);
     expect(rows[0]).toMatchObject({ severity: "high", tutor: "Priya", kinds: ["no-progress", "attendance"] });
-    expect(rows[1]).toMatchObject({ severity: "medium", reasons: ["Reading promotion test overdue"], promote: "READING" });
+    expect(rows[1]).toMatchObject({ severity: "medium", reasons: ["Reading Level Test overdue"], promote: "READING" });
   });
 
   it("counts and filters by kind", () => {

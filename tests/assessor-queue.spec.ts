@@ -38,7 +38,7 @@ test("negative: a tutor can't open the assessor queue", async ({ page }) => {
 test("positive: the assessor's sub-pages are in the sidebar and each opens with its heading", async ({ page }) => {
   await login(page, "assessor");
   for (const [href, h1] of [
-    ["/dashboard/assessor/promotions", "Promotion tests"],
+    ["/dashboard/assessor/promotions", "Level Tests"],
     ["/dashboard/assessor/moderation", "Moderation"],
     ["/dashboard/assessor/rubrics", "Rubrics"],
     ["/dashboard/assessor/turnaround", "My turnaround"],
@@ -48,7 +48,7 @@ test("positive: the assessor's sub-pages are in the sidebar and each opens with 
     await page.goto(href);
     await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
   }
-  // Promotion tests is a filtered queue: no type pills.
+  // Level Tests is a filtered queue: no type pills.
   await page.goto("/dashboard/assessor/promotions");
   await expect(page.getByRole("navigation", { name: "Filter by type" })).toHaveCount(0);
 });

@@ -8,7 +8,7 @@ import { auditUpdate } from "@/lib/audit";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import { withoutPlan } from "@/lib/curriculum/lesson-plan";
 
-// GET /api/v1/assessment-levels/:id - Get a single assessment level with lesson plans and promotion tests
+// GET /api/v1/assessment-levels/:id - Get a single assessment level with lesson plans and Level Tests
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -69,7 +69,7 @@ export async function GET(
       lessonsBySubject[lesson.subject].push(lesson);
     }
 
-    // Group promotion tests by subject
+    // Group Level Tests by subject
     const promotionTestsBySubject: Record<string, typeof level.promotionTests> = {};
     for (const test of level.promotionTests) {
       if (!promotionTestsBySubject[test.subject]) {

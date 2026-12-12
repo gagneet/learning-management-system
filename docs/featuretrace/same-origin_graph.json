@@ -42,7 +42,7 @@
       "description": "AUD-security-9: the routes refuse the Low-severity bad inputs and record what they missed.",
       "data_flow": "route handlers with mocked Prisma (centre-scoped)",
       "related": [
-        "tasks/audit/AUD-security-9.md"
+        "tasks/archive/audit/AUD-security-9.md"
       ],
       "toggle": null,
       "collections": [],
@@ -78,7 +78,7 @@
     },
     {
       "from": "tests/api/aud-security-9-routes.test.ts",
-      "to": "tasks/audit/AUD-security-9.md",
+      "to": "tasks/archive/audit/AUD-security-9.md",
       "type": "related",
       "label": ""
     }

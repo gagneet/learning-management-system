@@ -13,7 +13,7 @@ import { createAuditLog } from "@/lib/audit";
 import { tutorMarkSource } from "@/lib/marking/tutor-load";
 import { centreHasAssessor, flagForModeration } from "@/lib/marking/ownership-db";
 
-// Paper is already the assessor's in a centre with one; promotion tests are never the tutor's.
+// Paper is already the assessor's in a centre with one; Level Tests are never the tutor's.
 const KINDS: MarkKind[] = ["LESSON", "HOMEWORK"];
 
 export async function POST(request: NextRequest) {

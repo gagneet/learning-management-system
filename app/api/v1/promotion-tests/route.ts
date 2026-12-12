@@ -27,7 +27,7 @@ type TuitionSubject = (typeof VALID_SUBJECTS)[number];
 /**
  * GET /api/v1/promotion-tests
  *
- * List promotion tests, optionally filtered by assessmentAgeId, subject, isActive.
+ * List Level Tests, optionally filtered by assessmentAgeId, subject, isActive.
  * Permission: STUDENT_PLACEMENT_VIEW
  *
  * Query params:
@@ -103,7 +103,7 @@ export async function GET(request: NextRequest) {
       total: tests.length,
     });
   } catch (error) {
-    console.error("Error fetching promotion tests:", error);
+    console.error("Error fetching Level Tests:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
     if ((error as { code?: string }).code === "P2003") {
       return NextResponse.json({ success: false, error: "Unknown centreId" }, { status: 400 });
     }
-    console.error("Error creating promotion test:", error);
+    console.error("Error creating Level Test:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }

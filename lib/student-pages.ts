@@ -274,7 +274,7 @@ export function lessonMap<L extends { id: string; lessonNumber: number; title: s
     });
 }
 
-/** What comes next on a level, plus how the latest promotion test went. */
+/** What comes next on a level, plus how the latest Level Test went. */
 export function promotionText(level: { promotionNext: boolean; nextText: string }, lastOutcome: PromotionOutcome | null): string {
   if (lastOutcome === "PENDING" || lastOutcome === "BORDERLINE") return `${TERMS.levelTest} done · waiting for marking`;
   const base = level.promotionNext ? `${level.nextText} · ask your tutor for the date` : level.nextText;

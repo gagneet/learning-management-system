@@ -1,7 +1,7 @@
 // AUD-simplify-2: API routes that nothing in the app called are gone, so Next answers 404 for them.
 // Layer: test
 // Data flow: tests → app/api file tree (global)
-// Related: tasks/audit/AUD-simplify-2.md
+// Related: tasks/archive/audit/AUD-simplify-2.md
 import { existsSync } from "node:fs";
 import path from "node:path";
 

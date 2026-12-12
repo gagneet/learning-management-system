@@ -182,10 +182,10 @@ describe("lessonMap — the level's lessons as a path", () => {
 
 describe("promotionText", () => {
   it("says what comes next, and how the last test went", () => {
-    expect(promotionText({ promotionNext: false, nextText: "3 lessons, then the promotion test" }, null)).toBe("3 lessons, then the promotion test");
+    expect(promotionText({ promotionNext: false, nextText: "3 lessons, then the Level Test" }, null)).toBe("3 lessons, then the Level Test");
     expect(promotionText({ promotionNext: true, nextText: "Level Test next" }, null)).toBe("Level Test next · ask your tutor for the date");
     expect(promotionText({ promotionNext: true, nextText: "Level Test next" }, "PENDING")).toBe("Level Test done · waiting for marking");
-    expect(promotionText({ promotionNext: false, nextText: "25 lessons, then the promotion test" }, "PROMOTED")).toBe("25 lessons, then the promotion test · you passed your last test");
+    expect(promotionText({ promotionNext: false, nextText: "25 lessons, then the Level Test" }, "PROMOTED")).toBe("25 lessons, then the Level Test · you passed your last test");
   });
 });
 

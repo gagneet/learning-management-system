@@ -43,7 +43,7 @@
       "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "tag": "gamification",
       "layer": "router",
-      "description": "Promotion test pays XP via awardXP (idempotent per attempt).",
+      "description": "Level Test pays XP via awardXP (idempotent per attempt).",
       "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)",
       "related": [
         "lib/gamification-utils.ts",

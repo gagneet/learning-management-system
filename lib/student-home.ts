@@ -17,7 +17,7 @@ import { TERMS } from "@/lib/curriculum/terms";
 
 const DAY = 86_400_000;
 
-/** Every assessment level has 25 progressive lessons, then a promotion test. */
+/** Every assessment level has 25 progressive lessons, then a Level Test. */
 
 export const SUBJECT_NAME: Record<TuitionSubject, string> = SUBJECT_LABEL;
 

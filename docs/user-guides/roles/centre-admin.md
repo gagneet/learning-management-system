@@ -153,17 +153,17 @@ in the **Audit Log**.
 2. Choose **Write a new lesson**. Fill in the **Lesson title** and the lesson plan, then choose **Add lesson**.
 3. The lesson takes the next free number and opens in the editor. It is for your centre only.
 
-Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
+Your students at that level now need to master one more lesson before the Level Test. To take the lesson out again,
 open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
 
 ### Add or edit a Level Test for your centre
 
-To add one, open the level's **Promotion Tests** tab and choose **Add Promotion Test**. Pick the **Subject** (only
+To add one, open the level's **Level Tests** tab and choose **Add Level Test**. Pick the **Subject** (only
 subjects your centre has no test of its own for), fill in the fields and **Questions** as in the steps below, and choose
 **Add Level Test**. Your centre's test replaces the platform test for that subject, for your centre only.
 
 
-1. Open **Assessment Levels**, open a level and go to the **Promotion Tests** tab.
+1. Open **Assessment Levels**, open a level and go to the **Level Tests** tab.
 2. Choose **Edit** on a test. Change the **Title**, **Description**, **Pass mark (%)** (1 to 100), **Excellence mark
    (%)** (not under the pass mark), **Time limit (minutes)** (1 to 300) and **Marked automatically**.
 3. Under **Questions**, change each question's text, **Type**, **Answer** and **Marks**. A multiple-choice question

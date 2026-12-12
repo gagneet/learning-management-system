@@ -9,7 +9,7 @@ What you can do:
 - See every centre on your Home, with students, tutors, classes and recent admin sign-ins.
 - List users, classes, courses and admin sign-ins across all centres.
 - Decide approval requests from any centre, including making someone a centre admin.
-- Edit the platform curriculum: the **Skill Map** steps, and the platform lessons and promotion tests under **Assessment Levels**.
+- Edit the platform curriculum: the **Skill Map** steps, and the platform lessons and Level Tests under **Assessment Levels**.
 - Set the organisation defaults for ending sessions and the pass mark.
 - Change any centre's settings: pick the centre at the top of **Settings**.
 - See every centre's fees, payments, refunds, support tickets and audit log.
@@ -101,10 +101,10 @@ The Skill Map is the platform curriculum for English and Mathematics, Foundation
 
 A step's questions, year and order can't be changed here.
 
-### Change the platform lessons and promotion tests
+### Change the platform lessons and Level Tests
 
 1. Open **Assessment Levels** and open a level.
-2. Use the **Lessons**, **Promotion Tests** and **Students** tabs. To add a test, choose **Add Promotion Test**, pick the
+2. Use the **Lessons**, **Level Tests** and **Students** tabs. To add a test, choose **Add Level Test**, pick the
    **Subject** (only subjects with no platform test at this level), fill in the test and its **Questions**, and choose
    **Add Level Test**.
 
@@ -112,7 +112,7 @@ Platform lessons and tests apply to every centre. A centre can add its own lesso
 
 ### Edit a Level Test
 
-1. Open **Assessment Levels**, open a level and go to the **Promotion Tests** tab.
+1. Open **Assessment Levels**, open a level and go to the **Level Tests** tab.
 2. Choose **Edit** on a test. Change the **Title**, **Description**, **Pass mark (%)** (1 to 100), **Excellence mark
    (%)** (not under the pass mark), **Time limit (minutes)** (1 to 300), **Marked automatically** and **Active**.
 3. Under **Questions**, change each question's text, **Type**, **Answer** and **Marks**. A multiple-choice question

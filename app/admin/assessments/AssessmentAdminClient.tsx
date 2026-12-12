@@ -30,7 +30,7 @@ type AssessmentLevel = {
   totalPromotionTests: number;
   totalPlacements: number;
   subjectLessonCounts: Record<string, number>;
-  /** Lessons + promotion tests from the platform vs this centre's own. */
+  /** Lessons + Level Tests from the platform vs this centre's own. */
   ownership: { platform: number; centre: number };
   promotionTests: PromotionTestSummary[];
 };
@@ -157,7 +157,7 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
               <th scope="col" className={TH}>Age</th>
               <th scope="col" className={TH}>Lessons by subject</th>
               <th scope="col" className={TH}>Owner</th>
-              <th scope="col" className={`${TH} text-right`}>Promotion tests</th>
+              <th scope="col" className={`${TH} text-right`}>Level Tests</th>
               <th scope="col" className={`${TH} text-right`}>Placements</th>
               <th scope="col" className={TH}>Status</th>
               <th scope="col" className={`${TH} text-right`}>Actions</th>

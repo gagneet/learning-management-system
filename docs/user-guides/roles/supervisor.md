@@ -11,7 +11,7 @@ What you can do:
 - Add families, import them from a spreadsheet, invite them to sign in, and deactivate them.
 - Look after help requests and support tickets for the whole centre.
 - Read the centre's analytics, assessment figures and students at risk.
-- Manage your centre's own lessons and promotion tests under **Assessment Levels**.
+- Manage your centre's own lessons and Level Tests under **Assessment Levels**.
 - Set how long tutors can reopen a session, how long a wrap-up stays open, and the pass mark.
 - Read the approvals list and the audit log.
 
@@ -154,11 +154,11 @@ Open **All Courses** in your sidebar. It lists every course in your centre with 
 or move it back to draft: a centre admin does that. English and Maths from Foundation to Year 10 are not courses: the
 note at the top links to the Skill Map (**Open the Skill Map**) and to **Assessment Levels**.
 
-### Manage your centre's lessons and promotion tests
+### Manage your centre's lessons and Level Tests
 
 1. Open **Assessment Levels** and open a level.
-2. Use the **Lessons**, **Promotion Tests** and **Students** tabs.
-3. To add a test, choose **Add Promotion Test**. Pick the **Subject** (only subjects your centre has no test of its own
+2. Use the **Lessons**, **Level Tests** and **Students** tabs.
+3. To add a test, choose **Add Level Test**. Pick the **Subject** (only subjects your centre has no test of its own
    for), fill in the test and its **Questions** as for an edit, and choose **Add Level Test**. Your centre's test
    replaces the platform test for that subject, for your centre only.
 4. To change a test, choose **Edit** on it. Editing the platform test and choosing **Save as my centre's copy** makes
@@ -191,7 +191,7 @@ version** and confirm. Your changes stop being used; work already marked keeps i
 2. Choose **Write a new lesson**. Fill in the **Lesson title** and the lesson plan, then choose **Add lesson**.
 3. The lesson takes the next free number and opens in the editor. It is for your centre only.
 
-Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
+Your students at that level now need to master one more lesson before the Level Test. To take the lesson out again,
 open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
 
 ### Accept or decline a tutor's lesson suggestion

@@ -9,6 +9,7 @@ import { Bell } from "lucide-react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 
+import { TERMS } from "@/lib/curriculum/terms";
 import { NOTIFICATION_TEMPLATES, newArrivalsText, severityWord, type Notification, type NotificationType } from "@/lib/notifications";
 import { NotificationItem, iconFor } from "@/components/NotificationBell";
 
@@ -25,7 +26,9 @@ describe("negative", () => {
       const { title } = NOTIFICATION_TEMPLATES[t];
       expect(title, t).not.toMatch(EMOJI);
       expect(title, t).not.toContain("!");
-      expect(title.slice(1), t).toBe(title.slice(1).replace(/\b([A-Z])(?=[a-z])/g, (c) => c.toLowerCase()));
+      // Two-word product names from TERMS (e.g. "Level Test") keep their capitals.
+      const rest = Object.values(TERMS).filter((term): term is string => typeof term === "string" && term.includes(" ")).reduce((acc, term) => acc.replaceAll(term, ""), title.slice(1));
+      expect(rest, t).toBe(rest.replace(/\b([A-Z])(?=[a-z])/g, (c) => c.toLowerCase()));
     }
   });
 

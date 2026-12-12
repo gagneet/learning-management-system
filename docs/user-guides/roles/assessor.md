@@ -5,7 +5,7 @@
 This guide is for assessors. You mark students' work against rubrics and release the marks to students and families.
 You don't run sessions, and you don't manage classes, money or people.
 
-Your sidebar has **Home** (your marking queue), **Promotion tests**, **Moderation**, **Rubrics** and
+Your sidebar has **Home** (your marking queue), **Level Tests**, **Moderation**, **Rubrics** and
 **My turnaround**.
 
 ## What comes to you
@@ -15,7 +15,7 @@ When your centre has an assessor, work is split like this:
 | Work | Who marks it |
 |---|---|
 | Paper work (scanned or photographed worksheets) | You |
-| Promotion tests | You |
+| Level Tests | You |
 | Anything sent to moderation | You |
 | Online lessons and homework | The tutor checks them (most are auto-marked) |
 
@@ -55,9 +55,9 @@ queue after that.
 
 ## How do I…
 
-### Mark promotion tests
+### Mark Level Tests
 
-Open **Promotion tests**. It is the same queue, showing promotion tests only. Mark them in the same way. If the tutor
+Open **Level Tests**. It is the same queue, showing Level Tests only. Mark them in the same way. If the tutor
 entered a score from the paper, it shows as **Tutor's paper score**: leave the rubric blank to release that score, or
 score the rubric to use yours. Releasing decides the test by its pass mark. On a pass the student moves up a level and
 is told.
@@ -113,5 +113,5 @@ anything else, ask your centre supervisor or admin. The Help & Support page (/su
 ## Try it with a demo account
 
 On a demo site, sign in as `assessor@lms.com` (password `admin123`). The queue has scanned paper waiting (one past the
-48-hour target), a lesson and a homework sent to moderation, a promotion test, and four weeks of released marks for the
+48-hour target), a lesson and a homework sent to moderation, a Level Test, and four weeks of released marks for the
 turnaround charts.

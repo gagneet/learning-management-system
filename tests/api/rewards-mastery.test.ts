@@ -27,7 +27,7 @@ describe("XP only for mastery events (rule 1, 3)", () => {
     expect(homeworkXp(70)).toBe(0);
     expect(homeworkXp(Number.NaN)).toBe(0);
   });
-  it("passing a promotion test pays the same however it was passed", () => {
+  it("passing a Level Test pays the same however it was passed", () => {
     expect(XP_AWARDS.PROMOTION_PASSED).toBe(200); // applyPromotion pays this for PROMOTED and LEVEL_SKIPPED alike
   });
 });
