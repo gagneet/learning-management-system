@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
+  on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
+  `updatedAt`). The student News card's unread read uses the same index. **Migration:**
+  `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
+
 ### Fixed
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
 
