@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Opening Assessor Home or the tutor's Marking Queue no longer claims the first item; only clicking an item (or a link to it) claims it (AUD-logic-1).
+- Student Home's homework list shows all open work and work due in the last 14 days, open first, instead of the 30 oldest assignments (AUD-logic-1, P-L8).
+
 ### Security
 - Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
   and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed

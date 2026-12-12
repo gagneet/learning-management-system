@@ -54,7 +54,8 @@ export default function TutorMarkingQueue({
   canSendToAssessor?: boolean;
 }) {
   const router = useRouter();
-  const [selected, setSelected] = useState<string | null>(initialKey && rows.some((r) => rowKey(r) === initialKey) ? initialKey : rows[0] ? rowKey(rows[0]) : null);
+  // Only an opened item (clicked, linked to, or the next after marking) is selected and claimed; the first row shows by default (WF-11).
+  const [selected, setSelected] = useState<string | null>(initialKey && rows.some((r) => rowKey(r) === initialKey) ? initialKey : null);
   const row = rows.find((r) => rowKey(r) === selected) ?? rows[0] ?? null;
   const now = useMemo(() => new Date(), []);
 
@@ -136,7 +137,7 @@ export default function TutorMarkingQueue({
       listLabel="Work to mark"
       list={list}
       preview={row ? <WorkPreview row={row} timeZone={timeZone} /> : <p className="text-sm text-ink-2 dark:text-gray-300">Choose an item to see the work.</p>}
-      panel={row ? <MarkPanel key={rowKey(row)} row={row} onMarked={onMarked} canSendToAssessor={canSendToAssessor} /> : undefined}
+      panel={row ? <MarkPanel key={rowKey(row)} row={row} opened={rowKey(row) === selected} onMarked={onMarked} canSendToAssessor={canSendToAssessor} /> : undefined}
       footer={footer}
     />
   );
@@ -209,18 +210,18 @@ function WorkPreview({ row, timeZone }: { row: TutorMarkRow; timeZone: string })
 
 const MARK_KIND = { lesson: "LESSON", paper: "PAPER", homework: "HOMEWORK" } as const;
 
-function MarkPanel({ row, onMarked, canSendToAssessor }: { row: TutorMarkRow; onMarked: () => void; canSendToAssessor: boolean }) {
+function MarkPanel({ row, opened, onMarked, canSendToAssessor }: { row: TutorMarkRow; opened: boolean; onMarked: () => void; canSendToAssessor: boolean }) {
   const criteria = rubricFor(row.subject, row.strand);
   const [heldBy, setHeldBy] = useState<string | null>(row.heldBy ?? null);
-  // WF-11: opening the item claims it, so the assessor's queue shows "Being marked by …".
+  // WF-11: opening the item claims it, so the assessor's queue shows "Being marked by …". Merely showing it doesn't.
   useEffect(() => {
-    if (row.heldBy) return;
+    if (!opened || row.heldBy) return;
     fetch("/api/v1/marking-queue/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: MARK_KIND[row.kind], itemId: row.id }) })
       .then(async (res) => {
         if (res.status === 409) setHeldBy(((await res.json().catch(() => ({}))) as { markerName?: string }).markerName ?? "someone else");
       })
       .catch(() => undefined);
-  }, [row.kind, row.id, row.heldBy]);
+  }, [opened, row.kind, row.id, row.heldBy]);
   const auto = autoScoreOf(row.work);
   // Lessons are marked as a percentage; homework out of its total; paper out of a total the tutor sets.
   const fixedOutOf = row.kind === "lesson" ? 100 : row.kind === "homework" ? row.homework?.maxScore ?? 100 : null;
