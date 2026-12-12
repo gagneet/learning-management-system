@@ -206,6 +206,10 @@ Update session details.
 - `COMPLETED`: Session has ended
 - `CANCELLED`: Session was cancelled
 
+**Changed meanwhile (AUD-security-4):** the write applies only while the session still has the status the request was
+checked against. If someone else started, ended or cancelled it in between (or the expiry check closed it), the answer is
+**409** `{ "error": "This session changed meanwhile. Reload and try again." }` and nothing is changed.
+
 ---
 
 ## Data Models
@@ -1150,6 +1154,12 @@ in the same transaction once the status leaves `PENDING` (and sets their new `se
 now returns; the bell shows **Done**). A reply alone does not. Responses are otherwise unchanged.
 `PUT /api/academic/sessions/[sessionId]` moving a session off `SCHEDULED` marks its `SESSION_UNRESOLVED` notifications
 read; deciding a lesson suggestion marks its `LESSON_SUGGESTION_RECEIVED` notifications read for every decider.
+
+#### PATCH /api/v1/help-requests/[id]: changed meanwhile (AUD-security-4)
+The change (status and/or reply) is written only while the request still has the status it was checked against. If it
+was cancelled, resolved or moved in between (student cancel, ending the session for the student or for all, the expiry
+check), the answer is **409** `{ "success": false, "error": "This help request changed meanwhile. Reload and try again." }`
+and nothing is changed. A cancelled request is no longer reopened by a late "Helping now".
 
 #### POST /api/v1/help-requests: one already open (R2-9)
 When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also
