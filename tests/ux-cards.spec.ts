@@ -11,7 +11,7 @@ test("positive: clicking a session card's body (not its title) opens the session
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/sessions");
   const link = page.locator('a.card-link[href^="/dashboard/tutor/sessions/"]').first();
-  test.skip((await link.count()) === 0, "no sessions for the demo tutor");
+  expect(await link.count(), "seed must give teacher@ a session").toBeGreaterThan(0);
   const href = (await link.getAttribute("href"))!;
   const card = link.locator("xpath=ancestor::*[contains(@class, 'relative')][1]");
   const box = (await card.boundingBox())!;

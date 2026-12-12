@@ -49,7 +49,7 @@ export default function AssessorQueue({
   const now = useMemo(() => new Date(), []);
 
   return (
-    <div className="flex min-h-[calc(100vh-64px-48px)] flex-col">
+    <main id="main-content" className="flex scroll-mt-20 min-h-[calc(100vh-64px-48px)] flex-col">
       <header className="flex flex-wrap items-center gap-5 border-b border-line bg-white px-7 py-[18px] dark:border-gray-700 dark:bg-gray-800">
         <h1 className="flex-1 text-[22px] font-semibold text-ink dark:text-white">{title}</h1>
         <dl className="flex flex-wrap gap-7 text-[13px] text-ink-2 dark:text-gray-300">
@@ -154,7 +154,7 @@ export default function AssessorQueue({
           <div className="hidden lg:block" />
         )}
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -221,7 +221,7 @@ function MarkPanes({ row, opened, canModerate, timeZone, onReleased, onSaved }: 
                 Auto-marked: {auto.score} / {auto.max}
               </p>
             )}
-            <AttemptReview attempts={row.work} emptyText="" timeZone={timeZone} />
+            <AttemptReview attempts={row.work} emptyText="" timeZone={timeZone} heading="h3" />
           </>
         ) : row.fileUrl ? (
           row.fileMime === "application/pdf" ? (
@@ -235,10 +235,10 @@ function MarkPanes({ row, opened, canModerate, timeZone, onReleased, onSaved }: 
         ) : (
           <div className="flex min-h-[320px] flex-1 flex-col items-center justify-center gap-2 rounded-[14px] border border-line bg-[repeating-linear-gradient(45deg,#F6F4EF_0_10px,#EFECE5_10px_20px)] p-6 text-center text-sm text-ink-2 dark:border-gray-700 dark:bg-none dark:text-gray-300">
             <ScanLine className="h-7 w-7" aria-hidden="true" />
-            <p>Submitted online.</p>
+            <p>{row.kind === "PROMOTION" ? "Recorded by the tutor." : "Submitted online."}</p>
             {row.autoScore && (
               <p className="font-mono text-xs">
-                Auto-marked: {row.autoScore.score} / {row.autoScore.max}
+                {row.kind === "PROMOTION" ? "Tutor's paper score" : "Auto-marked"}: {row.autoScore.score} / {row.autoScore.max}
               </p>
             )}
           </div>

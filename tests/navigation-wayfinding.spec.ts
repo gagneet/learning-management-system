@@ -64,7 +64,7 @@ test("a record page shows the record's name and the back pill climbs one level",
   await page.goto("/dashboard/tutor/sessions");
   const first = page.locator('a[href^="/dashboard/tutor/sessions/"]').first();
   const raw = await first.getAttribute("href");
-  test.skip(!raw, "teacher@lms.com has no sessions");
+  expect(raw, "seed must give teacher@ a session").toBeTruthy();
   const href = `/dashboard/tutor/sessions/${raw!.split("/")[4]}`;
   await page.goto(`${href}/live`);
   const trail = page.getByRole("navigation", { name: "Breadcrumb" });

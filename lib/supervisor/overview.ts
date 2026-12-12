@@ -16,7 +16,7 @@ import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
 import {
-  attendanceRate,
+  attendanceRateFromCounts,
   attendanceWeeks,
   chronoAge,
   compactAud,
@@ -80,14 +80,15 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     activeNow, activePrev, sessionsNow, attendanceNow, attendancePrev, masteredNow, masteredPrev,
     tutors, students, unplaced, submittedLessons, unmarkedPaper, submittedHomework, pendingRefunds, unpaidCount,
   ] = await Promise.all([
-    prisma.studentSessionEnrollment.findMany({ where: { session: sessionsIn(current) }, select: { studentId: true }, distinct: ["studentId"] }),
-    prisma.studentSessionEnrollment.findMany({ where: { session: sessionsIn(previous) }, select: { studentId: true }, distinct: ["studentId"] }),
+    // P-M7: counted in the database; each student once however many sessions they had
+    prisma.user.count({ where: { studentSessionEnrollments: { some: { session: sessionsIn(current) } } } }),
+    prisma.user.count({ where: { studentSessionEnrollments: { some: { session: sessionsIn(previous) } } } }),
     prisma.session.findMany({
       where: sessionsIn(current),
       select: { tutorId: true, duration: true, startTime: true, endTime: true, _count: { select: { studentEnrollments: true } } },
     }),
-    prisma.attendanceRecord.findMany({ where: { session: sessionsIn(current) }, select: { status: true } }),
-    prisma.attendanceRecord.findMany({ where: { session: sessionsIn(previous) }, select: { status: true } }),
+    prisma.attendanceRecord.groupBy({ by: ["status"], where: { session: sessionsIn(current) }, _count: true }),
+    prisma.attendanceRecord.groupBy({ by: ["status"], where: { session: sessionsIn(previous) }, _count: true }),
     prisma.ageLessonCompletion.count({ where: { ...centre, status: "MARKED", gradedAt: inRange(current) } }),
     prisma.ageLessonCompletion.count({ where: { ...centre, status: "MARKED", gradedAt: inRange(previous) } }),
     prisma.user.findMany({ where: { ...userCentre, role: "TEACHER" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
@@ -130,16 +131,16 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
   const seats = sessionsNow.reduce((a, s) => a + s._count.studentEnrollments, 0);
   const groupNow = sessionsNow.length ? seats / sessionsNow.length : null;
   const above = sessionsNow.filter((s) => s._count.studentEnrollments > EFFECTIVE_GROUP_SIZE).length;
-  const rateNow = attendanceRate(attendanceNow.map((a) => a.status));
-  const ratePrev = attendanceRate(attendancePrev.map((a) => a.status));
+  const rateNow = attendanceRateFromCounts(attendanceNow);
+  const ratePrev = attendanceRateFromCounts(attendancePrev);
   const usersHref = (role: "STUDENT" | "TEACHER") => (managesUsers ? `/admin/users?role=${role}` : undefined);
 
   const academicKpis: Kpi[] = [
     {
       label: "Active students",
       hint: METRIC_HINT.activeStudents(ranges.thisLabel),
-      value: String(activeNow.length),
-      delta: countDelta(activeNow.length, activePrev.length, ranges.vsLabel),
+      value: String(activeNow),
+      delta: countDelta(activeNow, activePrev, ranges.vsLabel),
       href: usersHref("STUDENT"),
     },
     { label: "Attendance", value: rateNow === null ? "—" : `${Math.round(rateNow)}%`, delta: pointsDelta(rateNow, ratePrev, ranges.vsLabel) },

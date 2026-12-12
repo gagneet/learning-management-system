@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { auditCreate } from "@/lib/audit";
 import { clientIp } from "@/lib/request-ip";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
-import { getAgeTierFromDateOfBirth } from "@/lib/design/age-tiers";
+import { studentTier } from "@/lib/student-band";
 import { personFields } from "@/lib/people";
 import { familyRequest, unusablePassword } from "@/lib/people-db";
 
@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Someone already uses that email address." }, { status: 409 });
   }
   try {
-    const ageTier = getAgeTierFromDateOfBirth(dateOfBirth).toUpperCase() as AgeTier;
+    const ageTier = studentTier(dateOfBirth).toUpperCase() as AgeTier;
     const student = await prisma.user.create({
       data: { name, email, dateOfBirth, foundationYear, ageTier, role: "STUDENT", parentId: parent.id, centerId: user.centerId, password: await unusablePassword() },
       select: { id: true, name: true, email: true, role: true, parentId: true, centerId: true },

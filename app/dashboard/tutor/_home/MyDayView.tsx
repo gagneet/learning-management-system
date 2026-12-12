@@ -311,7 +311,7 @@ export function MyDayView({ data, toMark, tutorName, now, timeZone }: MyDayViewP
         />
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <SessionsCard sessions={todaySessions} now={now} timeZone={timeZone} />
         <div className="flex flex-col gap-5">
           <HelpCard requests={helpRequests} now={now} />
@@ -319,7 +319,7 @@ export function MyDayView({ data, toMark, tutorName, now, timeZone }: MyDayViewP
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {levelGaps.length > 0 ? (
           <DivergingBars title="My students: level vs age" note="Numeracy assessment age minus actual age, years" rows={levelGaps} />
         ) : (
