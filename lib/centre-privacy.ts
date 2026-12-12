@@ -2,7 +2,7 @@
 // Layer: service
 // Data flow: Center.settings.privacy → readPrivacySettings → help-request routes (parents) / admin settings page
 // Related: app/api/academic/centre-settings/privacy/route.ts, app/api/academic/help-requests/route.ts
-import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 
 export interface PrivacySettings {
   /** Parents may read their own child's help requests. Default off (docs/research/ux-cards-lists-touch.md, D2). */
@@ -32,6 +32,6 @@ export function parsePrivacySettingsInput(input: unknown): { ok: true; value: Pr
 
 export async function privacyFor(centreId: string | null | undefined): Promise<PrivacySettings> {
   if (!centreId) return { ...DEFAULT_PRIVACY_SETTINGS };
-  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+  const centre = await centreRow(centreId);
   return readPrivacySettings(centre?.settings ?? null);
 }

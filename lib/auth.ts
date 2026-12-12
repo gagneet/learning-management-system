@@ -1,4 +1,5 @@
 import NextAuth from "next-auth";
+import { cache } from "react";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { passwordChangedSince, signInBlocked } from "@/lib/people";
@@ -12,7 +13,7 @@ import {
 
 const ROLE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+const nextAuth = NextAuth({
   trustHost: true,
   providers: [
     Credentials({
@@ -136,3 +137,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     signIn: "/login",
   },
 });
+
+export const { handlers, signIn, signOut } = nextAuth;
+/** The session, decoded once per server render (layout, shell and page all ask; P-L4). A pass-through in route handlers. */
+export const auth = cache(nextAuth.auth);
