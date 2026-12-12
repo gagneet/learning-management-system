@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
+  Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
+  correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
+  Only staff who can change tests see the button. `POST /api/v1/promotion-tests` checks the body with the edit rules
+  (no `hint`/`explanation`, whole-number marks, total marks from the questions, no `centreId` in the body); defaults now
+  match the schema (pass 70, excellence 90). No migration.
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).
