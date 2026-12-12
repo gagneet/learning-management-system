@@ -57,9 +57,10 @@ queue after that.
 
 ### Mark promotion tests
 
-Open **Promotion tests**. It is the same queue, showing promotion tests only. Mark them in the same way. Releasing
-records your mark and feedback on the test. Moving the student up a level is a separate step: the tutor or a centre
-leader records the promotion result on the student's record.
+Open **Promotion tests**. It is the same queue, showing promotion tests only. Mark them in the same way. If the tutor
+entered a score from the paper, it shows as **Tutor's paper score**: leave the rubric blank to release that score, or
+score the rubric to use yours. Releasing decides the test by its pass mark. On a pass the student moves up a level and
+is told.
 
 ### Moderate another marker's work
 
