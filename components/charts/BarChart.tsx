@@ -55,15 +55,15 @@ export function BarChart({
         <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">0</span>
         <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">{format(top)}</span>
         {data.map((d, i) => (
-          <div key={`${d.label}-${i}`} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="font-mono text-[11px] text-ink-2 dark:text-gray-300">{format(d.value)}</span>
+          <div key={`${d.label}-${i}`} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+            <span className="whitespace-nowrap font-mono text-[10px] text-ink-2 sm:text-[11px] dark:text-gray-300">{format(d.value)}</span>
             <span className="w-full max-w-[26px] rounded-t-[5px]" style={{ height: `${pct(d.value, top)}%`, background: colorFor?.(d) ?? d.color ?? color }} />
           </div>
         ))}
       </div>
       <div className="flex gap-2.5 pl-7">
         {data.map((d, i) => (
-          <span key={`${d.label}-${i}`} className="flex-1 truncate text-center text-[11px] text-ink-3 dark:text-gray-400">
+          <span key={`${d.label}-${i}`} className="min-w-0 flex-1 truncate text-center text-[11px] text-ink-3 dark:text-gray-400">
             {d.label}
           </span>
         ))}

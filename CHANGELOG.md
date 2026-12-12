@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
+  the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
+  column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows
+  short amounts such as "$12.3k"; the note above it keeps the exact totals); an invoice's line items scroll in their own
+  region. No migration.
+
 - **Lighter pages** (AUD-performance-2, P-M2, P-M3, P-L6): Inter (never used) is gone and Atkinson is no longer
   preloaded, so 2 fonts are preloaded instead of 5 (71 KB, was 152 KB). The header logo is 8 KB (was 157 KB), the small
   mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and

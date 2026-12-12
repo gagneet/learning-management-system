@@ -38,7 +38,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-security-7](AUD-security-7.md) | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | In review: PR #251 |
 | P1 | [AUD-security-3](AUD-security-3.md) | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | In review: PR #249 |
 | P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
-| P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
+| P2 | [AUD-wcag-2](AUD-wcag-2.md) | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | In review: PR #261 |
 | P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
 | P2 | [AUD-wcag-5](AUD-wcag-5.md) | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | In review: PR #256 |
 | P2 | [AUD-performance-2](AUD-performance-2.md) | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | In review: PR #254 |

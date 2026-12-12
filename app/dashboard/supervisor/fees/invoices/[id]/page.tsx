@@ -103,34 +103,36 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
         <section aria-labelledby="lines-heading">
           <h2 id="lines-heading">Line items</h2>
-          <table className="mt-2 w-full">
-            <thead className="border-b border-line dark:border-gray-600">
-              <tr>
-                <th scope="col" className={th}>Description</th>
-                <th scope="col" className={`${th} ${num}`}>Qty</th>
-                <th scope="col" className={`${th} ${num}`}>Unit price</th>
-                <th scope="col" className={`${th} ${num}`}>Amount</th>
-              </tr>
-            </thead>
-            <tbody className="[&_tr]:border-b [&_tr]:border-line-soft dark:[&_tr]:border-gray-700">
-              {invoice.lineItems.map((l) => (
-                <tr key={l.id}>
-                  <td className={td}>{l.description}</td>
-                  <td className={`${td} ${num}`}>{l.quantity}</td>
-                  <td className={`${td} ${num}`}>{money(l.unitPrice.toNumber())}</td>
-                  <td className={`${td} ${num}`}>{money(l.amount.toNumber())}</td>
+          <div className="relative mt-2 overflow-x-auto" tabIndex={0} role="region" aria-labelledby="lines-heading">
+            <table className="w-full min-w-[420px]">
+              <thead className="border-b border-line dark:border-gray-600">
+                <tr>
+                  <th scope="col" className={th}>Description</th>
+                  <th scope="col" className={`${th} ${num}`}>Qty</th>
+                  <th scope="col" className={`${th} ${num}`}>Unit price</th>
+                  <th scope="col" className={`${th} ${num}`}>Amount</th>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr><th scope="row" className={`${td} text-right font-normal`} colSpan={3}>Subtotal</th><td className={`${td} ${num}`}>{money(invoice.subtotal.toNumber())}</td></tr>
-              <tr><th scope="row" className={`${td} text-right font-normal`} colSpan={3}>Tax</th><td className={`${td} ${num}`}>{money(invoice.tax.toNumber())}</td></tr>
-              <tr className="border-t-2 border-ink dark:border-gray-300">
-                <th scope="row" className={`${td} text-right font-semibold`} colSpan={3}>Total</th>
-                <td className={`${td} ${num} font-semibold`}>{money(invoice.total.toNumber())}</td>
-              </tr>
-            </tfoot>
-          </table>
+              </thead>
+              <tbody className="[&_tr]:border-b [&_tr]:border-line-soft dark:[&_tr]:border-gray-700">
+                {invoice.lineItems.map((l) => (
+                  <tr key={l.id}>
+                    <td className={td}>{l.description}</td>
+                    <td className={`${td} ${num}`}>{l.quantity}</td>
+                    <td className={`${td} ${num}`}>{money(l.unitPrice.toNumber())}</td>
+                    <td className={`${td} ${num}`}>{money(l.amount.toNumber())}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr><th scope="row" className={`${td} text-right font-normal`} colSpan={3}>Subtotal</th><td className={`${td} ${num}`}>{money(invoice.subtotal.toNumber())}</td></tr>
+                <tr><th scope="row" className={`${td} text-right font-normal`} colSpan={3}>Tax</th><td className={`${td} ${num}`}>{money(invoice.tax.toNumber())}</td></tr>
+                <tr className="border-t-2 border-ink dark:border-gray-300">
+                  <th scope="row" className={`${td} text-right font-semibold`} colSpan={3}>Total</th>
+                  <td className={`${td} ${num} font-semibold`}>{money(invoice.total.toNumber())}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
           {invoice.notes && <p className="mt-3 text-sm text-ink-2 dark:text-gray-300">Notes: {invoice.notes}</p>}
         </section>
 
