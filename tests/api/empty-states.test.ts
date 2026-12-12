@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: tests → static scan of app/, components/ (global)
 // Related: components/list/EmptyState.tsx
-//          tasks/notifications/NOT-8-empty-states.md
+//          tasks/archive/notifications/NOT-8-empty-states.md
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 

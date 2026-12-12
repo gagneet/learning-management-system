@@ -49,6 +49,6 @@
 **Data flow:** route handlers with mocked Prisma (centre-scoped)
 
 **Related files:**
-- `tasks/audit/AUD-security-9.md`
+- `tasks/archive/audit/AUD-security-9.md`
 
 ---

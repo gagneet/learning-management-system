@@ -326,7 +326,7 @@ test.describe("POST /api/v1/student-placements/:id/lesson-completions", () => {
   });
 });
 
-// ─── Promotion Tests ─────────────────────────────────────────────────────────
+// ─── Level Tests ─────────────────────────────────────────────────────────
 
 test.describe("GET /api/v1/promotion-tests", () => {
   test("returns 200 with tests array for teacher", async ({ page, request }) => {

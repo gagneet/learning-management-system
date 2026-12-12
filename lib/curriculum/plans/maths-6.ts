@@ -8,7 +8,7 @@
 // Concrete → pictorial → abstract: worked example 1 uses objects, 2 a drawing, 3 numbers only. Every calculation's
 // answer carries its number sentence ("106° (180 − 74 = 106)"); the content test re-does every sentence. Brackets and
 // degree signs are kept out of the sentences themselves, because the checker reads plain numbers only. Prompts never
-// repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/lessons/LP-11-content-year-6.md).
+// repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/archive/lessons/LP-11-content-year-6.md).
 import type { LessonPlan, PracticeItem } from "../lesson-plan";
 
 const q = (prompt: string, answer: string): PracticeItem => ({ prompt, answer });

@@ -34,6 +34,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | families | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/families.md#debugging-plan) | `repolens analyze --query families` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
 | finance | 13 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/finance.md#debugging-plan) | `repolens analyze --query finance` |
+| for-centres | 0 | none found | [open](features/for-centres.md#debugging-plan) | `repolens analyze --query for-centres` |
 | forgot-password | 1 | none found | [open](features/forgot-password.md#debugging-plan) | `repolens analyze --query forgot-password` |
 | governance | 2 | none found | [open](features/governance.md#debugging-plan) | `repolens analyze --query governance` |
 | group-goals | 1 | none found | [open](features/group-goals.md#debugging-plan) | `repolens analyze --query group-goals` |

@@ -76,7 +76,7 @@
       "file": "app/dashboard/assessor/promotions/page.tsx",
       "tag": "assessor-queue",
       "layer": "router",
-      "description": "Promotion tests: the marking queue filtered to submitted promotion tests (same panes, rubric and release).",
+      "description": "Level Tests: the marking queue filtered to submitted Level Tests (same panes, rubric and release).",
       "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)",
       "related": [
         "app/dashboard/assessor/page.tsx, app/dashboard/assessor/AssessorQueue.tsx, lib/marking/load.ts"

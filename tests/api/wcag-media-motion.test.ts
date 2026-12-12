@@ -2,7 +2,7 @@
 // a done FormMessage that stays mounted (4.1.3), read-aloud buttons without aria-pressed (4.1.2).
 // Layer: test
 // Data flow: tests → components/marketing/ExplainerVideos.tsx · app/globals.css · components/ui/Banner.tsx · ReadAloud buttons (global)
-// Related: tasks/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html
+// Related: tasks/archive/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html
 import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

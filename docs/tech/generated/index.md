@@ -11,8 +11,8 @@ Analysis complete: **no**
 |---|---|---|
 | [openapi.json](openapi.json) | 182 operations, 1 unserved call | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
 | [schema.md](schema.md) ([.mmd](schema.mmd)) | 126 stores | The ER diagram shows only columns declared in scanned `CREATE TABLE`/`ALTER TABLE` DDL or a PostgreSQL Prisma schema, and relationships declared as foreign keys; MongoDB fields are not inferred. SQL files apply in path order, with `DROP TABLE`, `DROP COLUMN`, `RENAME` and `SET`/`DROP NOT NULL` applied; a dropped constraint is not, and `public.t` and `t` are separate tables. |
-| [architecture.md](architecture.md) ([.mmd](architecture.mmd)) | 54 feature groups | Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic. |
-| [debugging.md](debugging.md) | static trace plans for 54 feature groups | Trace points are candidates from static evidence. Repository Lens installs no runtime instrumentation and cannot prove which path executes in production. |
+| [architecture.md](architecture.md) ([.mmd](architecture.mmd)) | 55 feature groups | Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic. |
+| [debugging.md](debugging.md) | static trace plans for 55 feature groups | Trace points are candidates from static evidence. Repository Lens installs no runtime instrumentation and cannot prove which path executes in production. |
 | features/ | one page and one context pack per group | Each group page lists the evidence the scan found and its diagnostics; an empty section means nothing was found, not that nothing exists. |
 
 ## Feature groups
@@ -37,6 +37,7 @@ Analysis complete: **no**
 - [families](features/families.md) ([context](features/families.context.json)): 0 pages, 2 endpoints, 3 stores
 - [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 1 store
 - [finance](features/finance.md) ([context](features/finance.context.json)): 0 pages, 13 endpoints, 11 stores
+- [for-centres](features/for-centres.md) ([context](features/for-centres.context.json)): 1 page, 0 endpoints, 1 store
 - [forgot-password](features/forgot-password.md) ([context](features/forgot-password.context.json)): 1 page, 0 endpoints, 0 stores
 - [governance](features/governance.md) ([context](features/governance.context.json)): 0 pages, 2 endpoints, 10 stores
 - [group-goals](features/group-goals.md) ([context](features/group-goals.context.json)): 0 pages, 1 endpoint, 6 stores

@@ -219,10 +219,10 @@ export function PromoteStudentClient({ student, placements, promotionTests, sele
           </FormSection>
 
           {selectedPlacement && (
-            <FormSection title="Select Promotion Test">
+            <FormSection title="Select Level Test">
               {availableTests.length === 0 ? (
                 <p className="text-sm text-ink-2 dark:text-gray-300">
-                  No promotion tests available for {words(selectedPlacement.subject)} at level {selectedPlacement.currentAge.displayLabel}.
+                  No Level Tests available for {words(selectedPlacement.subject)} at level {selectedPlacement.currentAge.displayLabel}.
                 </p>
               ) : (
                 <div className="flex flex-col gap-2">

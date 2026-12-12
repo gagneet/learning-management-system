@@ -24,7 +24,7 @@
       "file": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
       "tag": "tutor-promotion",
       "layer": "frontend",
-      "description": "Promotion wizard page (template F): centre check, placements, the centre's promotion tests.",
+      "description": "Promotion wizard page (template F): centre check, placements, the centre's Level Tests.",
       "data_flow": "centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient",
       "related": [
         "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",

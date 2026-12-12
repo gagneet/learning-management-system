@@ -1,7 +1,7 @@
 // @featuretrace:same-origin — AUD-security-9: the routes refuse the Low-severity bad inputs and record what they missed.
 // Layer: test
 // Data flow: route handlers with mocked Prisma (centre-scoped)
-// Related: tasks/audit/AUD-security-9.md
+// Related: tasks/archive/audit/AUD-security-9.md
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";

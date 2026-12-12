@@ -17,7 +17,7 @@ mindmap
       m9["route.ts"]
         m10["Homework grading pays XP via awardXP (idempotent per homewor…"]
       m11["route.ts"]
-        m12["Promotion test pays XP via awardXP (idempotent per attempt)."]
+        m12["Level Test pays XP via awardXP (idempotent per attempt)."]
     m13["⚙️ Service"]
       m14["gamification-settings.ts"]
         m15["Centre switch for rewards (XP, levels, badges) and the prize…"]

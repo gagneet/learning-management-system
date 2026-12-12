@@ -50,7 +50,7 @@ describe("certificates", () => {
 
 describe("AwardsView", () => {
   const data = (over: Partial<AwardsViewData> = {}): AwardsViewData => ({
-    levels: [{ placementId: "p", subject: "MATHEMATICS", subjectName: "Maths", yearLabel: "Year 5", done: 3, total: 25, promotionNext: false, nextText: "22 lessons, then the promotion test", vs: null }],
+    levels: [{ placementId: "p", subject: "MATHEMATICS", subjectName: "Maths", yearLabel: "Year 5", done: 3, total: 25, promotionNext: false, nextText: "22 lessons, then the Level Test", vs: null }],
     points: 640,
     badges: [
       { id: "b1", name: "First Steps", criteria: "Complete your first lesson", earned: true, category: "COMPLETION" },

@@ -17,7 +17,7 @@ mindmap
       m9["page.tsx"]
         m10["Assessor home: the centre's marking queue (list | preview | …"]
       m11["page.tsx"]
-        m12["Promotion tests: the marking queue filtered to submitted pro…"]
+        m12["Level Tests: the marking queue filtered to submitted Level T…"]
       m13["page.tsx"]
         m14["Rubrics library (template B, read-only): each built-in rubri…"]
     m15["🏛 Domain"]

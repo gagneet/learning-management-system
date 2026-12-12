@@ -15,7 +15,7 @@ flowchart LR
     subgraph n_router["🔌 Router"]
         n_app_api_academic_centre_settings_gamification_route_ts["route.ts<br/><small>Read/update the centre's rewards switch (rewards o…</small>"]
         n_app_api_v1_homework__id__route_ts["route.ts<br/><small>Homework grading pays XP via awardXP (idempotent p…</small>"]
-        n_app_api_v1_promotion_tests__id__attempts_route_ts["route.ts<br/><small>Promotion test pays XP via awardXP (idempotent per…</small>"]
+        n_app_api_v1_promotion_tests__id__attempts_route_ts["route.ts<br/><small>Level Test pays XP via awardXP (idempotent per att…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 

@@ -70,7 +70,7 @@ export const Permissions = {
   STUDENT_PLACEMENT_VIEW: "tuition:placement:view",             // View placements
   STUDENT_PLACEMENT_VIEW_OWN: "tuition:placement:view_own",     // Student/parent view own
   LESSON_GRADE: "tuition:lesson:grade",                         // Mark/grade lessons
-  PROMOTION_TEST_CREATE: "tuition:promotion_test:create",       // Create promotion tests
+  PROMOTION_TEST_CREATE: "tuition:promotion_test:create",       // Create Level Tests
   ASSESSMENT_GRID_VIEW: "tuition:assessment_grid:view",         // View assessment grid
 
   // Finance

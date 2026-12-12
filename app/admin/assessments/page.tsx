@@ -76,7 +76,7 @@ export default async function AdminAssessmentsPage() {
     <ListPage
       eyebrow="Curriculum"
       title="Assessment Levels"
-      description="Age-band levels with their lessons and promotion tests. Platform curriculum applies everywhere; a centre's own lessons replace the platform ones for that centre."
+      description="Age-band levels with their lessons and Level Tests. Platform curriculum applies everywhere; a centre's own lessons replace the platform ones for that centre."
     >
       <AssessmentAdminClient
         levels={levelsWithStats}

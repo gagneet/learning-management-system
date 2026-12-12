@@ -134,7 +134,7 @@ describe("levels", () => {
     id: "p", subject: "MATHEMATICS" as const, lessonsCompleted: 4, lessonsRequired: 6, status: "ACTIVE", readyForPromotion: false,
     currentAge: { ageYear: 10, ageMonth: 1, australianYear: "Year 5" }, ...over,
   });
-  it("R2-1: students see Year levels, lessons out of the level's own count and the promotion test as the next step", () => {
+  it("R2-1: students see Year levels, lessons out of the level's own count and the Level Test as the next step", () => {
     const [m] = subjectLevels([placement()], dob, NOW, TZ);
     expect(m).toMatchObject({ subjectName: "Maths", yearLabel: "Year 5", done: 4, total: 6, promotionNext: false, nextText: "2 lessons, then the Level Test" });
   });

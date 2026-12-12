@@ -1,6 +1,6 @@
 # NOT-6 Students aged 5–13 see what is sent to them
 
-**Status (2026-12-10):** Done (2.6.0, PR #186). Option (a), a News card (see `tasks/DECISIONS-2026-12-10.md`).
+**Status (2026-12-10):** Done (2.6.0, PR #186). Option (a), a News card (see `tasks/archive/DECISIONS-2026-12-10.md`).
 
 ## Built
 - `takeStudentNews(userId, tier)` (`lib/student-news.ts`): own unread rows, newest first, at most 3, marked read in the

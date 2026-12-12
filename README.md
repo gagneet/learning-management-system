@@ -1,21 +1,28 @@
-# Learning Management System (LMS)
+# AetherLearn
 
-A comprehensive web-based platform for managing courses, users, and learning content. Built with Next.js 16, React 19, TypeScript, Prisma, and PostgreSQL.
+AetherLearn is the software our small-group tutoring centres (AetherLearn centres) run on: English and Maths from Foundation to Year 10 on the Skill Map, live sessions with a per-student workspace, marking and an assessor role, session reports for families, rewards, fees and governance. It is multi-centre and role-based (seven roles), and other tutoring centres can use it by arrangement (`/for-centres`). Built with Next.js 16, React 19, TypeScript 6, Prisma 7 and PostgreSQL 18.
 
 ## Release status
 
-**Current version: `2.12.0`** (released 2026-12-12). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.13.0`** (released 2026-12-12). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0`, `v2.8.1`, `v2.9.0`, `v2.10.0`, `v2.11.0`, `v2.12.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0`, `v2.8.1`, `v2.9.0`, `v2.10.0`, `v2.11.0`, `v2.12.0`, `v2.13.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view, audit fixes, role checks per dashboard area, the public site for our own centres) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
+### New in 2.13.0
+- **Website for our own centres**: the public site now speaks for **AetherLearn centres** ("Tutoring that your child looks forward to"); a new **For tutoring centres** page offers the software to other centres by arrangement. Privacy and Terms no longer mention centre transfers or the old "LMS" name.
+- **Loading screen back, safely**: each dashboard area checks sign-in and role first, so a wrong role gets a real redirect; the loading screen is announced to screen readers.
+- **Accessibility checks on every public page** (WCAG 2.2 AA, three themes, three widths).
+- **Level Test everywhere**: staff screens, the assessor's queue, notifications, risk flags and the role guides now say Level Test, the name families already saw (the API paths keep `promotion-tests`).
+- **Tasks tidied**: finished slices moved to [tasks/archive/](tasks/archive/README.md); [tasks/README.md](tasks/README.md) lists only what is open.
+
 ### New in 2.12.0
-- **Audit fixes**: marking claims an item only when opened; a paper-marked Level Test now decides and promotes; **Add Promotion Test** works; one path decides a refund; a session or help request changed by two people at once answers "changed by someone else"; students can't undo marking or keep working after their session ended.
+- **Audit fixes**: marking claims an item only when opened; a paper-marked Level Test now decides and promotes; **Add Level Test** works; one path decides a refund; a session or help request changed by two people at once answers "changed by someone else"; students can't undo marking or keep working after their session ended.
 - **Supervisors**: an **All Courses** card. **All Courses** notes that English and Maths F–10 live in the Skill Map.
 - **Accessibility**: a skip link on every page, 320 px reflow, better contrast, video transcript, status announcements.
 - **Faster and smaller**: lighter fonts and images, cached assets, fewer queries on Tutor Home and the supervisor overview; about 26,000 lines of unused code and routes removed, one help queue, one owner for ages and dates, one check for who may read a student, one guard stack for API routes.
@@ -146,10 +153,10 @@ From a walkthrough of one live session in every role (`tasks/archive/workflow/`)
 
 **Completing the Assessment Engine with tutor workflows and supervisor oversight:**
 
-- **Promotion Workflow UI**: Tutors can conduct promotion tests directly from the student assessment page — select a placement, choose a promotion test, enter answers/scores, and record the outcome (PROMOTED / LEVEL_SKIPPED / BORDERLINE / FAILED) in one page
+- **Promotion Workflow UI**: Tutors can conduct Level Tests directly from the student assessment page — select a placement, choose a Level Test, enter answers/scores, and record the outcome (PROMOTED / LEVEL_SKIPPED / BORDERLINE / FAILED) in one page
 - **CSV Export**: The Assessment Grid now has an "Export CSV" button to download filtered student×subject data (age levels, age gaps, bands, lesson counts, readiness)
 - **Assessment Analytics** (`/dashboard/supervisor/assessment-analytics`): Centre-wide analytics for supervisors and admins showing KPI cards, age-band distribution bar chart, per-subject breakdown table, and 30-day activity feed
-- **Demo Seed Data**: Phase 3 seeds 9 assessment age levels (Foundation–Year 8), 306 lessons (6 per level × English, Maths, Science, Reading and Writing, plus 4 STEM projects per level), 10 student placements across 4 students showing all 5 age bands, lesson completions, promotion test, and history
+- **Demo Seed Data**: Phase 3 seeds 9 assessment age levels (Foundation–Year 8), 306 lessons (6 per level × English, Maths, Science, Reading and Writing, plus 4 STEM projects per level), 10 student placements across 4 students showing all 5 age bands, lesson completions, Level Test, and history
 
 **New UI Pages (Phase 3):**
 - `/dashboard/tutor/students/[id]/promote` — Promotion Assessment workflow
@@ -166,7 +173,7 @@ The system now includes a complete assessment age level tracking engine modelled
 - **Assessment Age Levels**: Each student is placed at an `AssessmentAge` level (e.g. 7y6m = Year 2) per subject independently
 - **6 tracked subjects**: English, Mathematics, Science, STEM, Reading, Writing
 - **Lessons per level**: Structured curriculum with difficulty scoring and time estimates; a student is ready for the level test once every lesson of the level is mastered at the pass mark
-- **Promotion Engine**: Automated promotion tests with PROMOTED / LEVEL_SKIPPED / FAILED / BORDERLINE outcomes; history fully audited
+- **Promotion Engine**: Automated Level Tests with PROMOTED / LEVEL_SKIPPED / FAILED / BORDERLINE outcomes; history fully audited
 - **Assessment Grid**: Tutor overview of all students × all subjects with age-gap colour bands (Above / On Level / Slightly Below / Below / Significantly Below)
 - **Session Integration**: Lesson completions can be linked to tutoring sessions via `sessionId`
 
@@ -179,9 +186,9 @@ The system now includes a complete assessment age level tracking engine modelled
 - `POST /api/v1/student-placements` — place student at a level
 - `GET/PUT/DELETE /api/v1/student-placements/:id` — manage placement
 - `GET/POST /api/v1/student-placements/:id/lesson-completions` — lesson progress
-- `GET /api/v1/promotion-tests` — list promotion tests
-- `POST /api/v1/promotion-tests` — create promotion test
-- `POST /api/v1/promotion-tests/:id/attempt` — record promotion test attempt
+- `GET /api/v1/promotion-tests` — list Level Tests
+- `POST /api/v1/promotion-tests` — create a Level Test
+- `POST /api/v1/promotion-tests/:id/attempt` — record a Level Test attempt
 
 **New UI Pages (Phase 2):**
 - `/dashboard/tutor/assessment` — Assessment Grid (all students × all subjects)
@@ -320,7 +327,7 @@ flowchart LR
   X["Exercise handed in<br/>(auto-marked)"] --> Q
   PW["Paper photographed<br/>(student or tutor)"] --> Q
   HW["Homework submitted"] --> Q
-  PT["Promotion test"] --> Q
+  PT["Level Test"] --> Q
   Q["Marking queue<br/>tutor: /dashboard/tutor/marking<br/>assessor: /dashboard/assessor"] --> M["Mark: score, rubric by subject, feedback<br/>draft → released once (WorkMark)"]
   M -->|"needs revision"| X
   M --> F["Student and parent see the feedback"]

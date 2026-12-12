@@ -33,7 +33,7 @@
 
 **Step 2** — `app/dashboard/tutor/students/[studentId]/promote/page.tsx`
 
-> Promotion wizard page (template F): centre check, placements, the centre's promotion tests.
+> Promotion wizard page (template F): centre check, placements, the centre's Level Tests.
 
 **Data flow:** centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient
 

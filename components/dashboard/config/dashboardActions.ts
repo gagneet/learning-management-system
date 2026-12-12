@@ -307,7 +307,7 @@ export function getActionCardsForRole(
         },
         {
           title: "Assessment Levels",
-          description: "Manage age-band levels, lessons and promotion tests",
+          description: "Manage age-band levels, lessons and Level Tests",
           icon: createElement(Grid3x3, { className: "w-6 h-6" }),
           href: "/admin/assessments",
         },
@@ -492,7 +492,7 @@ export function getActionCardsForRole(
         },
         {
           title: "Assessment Levels",
-          description: "Manage age-band levels, lessons and promotion tests",
+          description: "Manage age-band levels, lessons and Level Tests",
           icon: createElement(Grid3x3, { className: "w-6 h-6" }),
           href: "/admin/assessments",
         },
@@ -555,8 +555,8 @@ export function getActionCardsForRole(
     case "ASSESSOR":
       return [
         {
-          title: "Promotion tests",
-          description: "Promotion tests waiting to be marked",
+          title: "Level Tests",
+          description: "Level Tests waiting to be marked",
           icon: createElement(TrendingUp, { className: "w-6 h-6" }),
           href: "/dashboard/assessor/promotions",
         },

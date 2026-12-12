@@ -178,7 +178,7 @@ describe("GET attempts", () => {
   });
 });
 
-describe("GET promotion test (C-L1)", () => {
+describe("GET Level Test (C-L1)", () => {
   it("a student gets no answer, hint or explanation", async () => {
     as("STUDENT", "s1");
     (prisma.agePromotionTest.findUnique as Mock).mockResolvedValue(TEST);

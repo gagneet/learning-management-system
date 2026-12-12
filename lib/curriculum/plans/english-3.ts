@@ -7,7 +7,7 @@
 //
 // I do, we do, you do: the tutor models in "teach", the group practises together in "guided", each student works alone in
 // "independent". Four plans read the Year 3 passage (wombats, EN-COMP-3A). Prompts never repeat a Quick Check question.
-// Not yet reviewed by a teacher (see tasks/lessons/LP-8-content-year-3.md).
+// Not yet reviewed by a teacher (see tasks/archive/lessons/LP-8-content-year-3.md).
 import type { LessonPlan, PracticeItem } from "../lesson-plan";
 
 const q = (prompt: string, answer: string): PracticeItem => ({ prompt, answer });

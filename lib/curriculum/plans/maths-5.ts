@@ -8,7 +8,7 @@
 // Concrete → pictorial → abstract: worked example 1 uses objects (MAB, tiles, fraction strips, coins, a clock), 2 a drawing,
 // 3 numbers only. Every calculation's answer carries its number sentence; the content test re-does every sentence.
 // Remainders are written in words ("8 remainder 3 (7 × 8 + 3 = 59)"), never "= 8 r 3", so the sentence stays true.
-// Prompts never repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/lessons/LP-10-content-year-5.md).
+// Prompts never repeat a Quick Check question. Not yet reviewed by a teacher (see tasks/archive/lessons/LP-10-content-year-5.md).
 import type { LessonPlan, PracticeItem } from "../lesson-plan";
 
 const q = (prompt: string, answer: string): PracticeItem => ({ prompt, answer });

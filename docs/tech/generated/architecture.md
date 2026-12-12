@@ -3,7 +3,7 @@
 
 Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic.
 
-14 smaller groups are not drawn; raise `--max-groups` to include them.
+15 smaller groups are not drawn; raise `--max-groups` to include them.
 
 ```mermaid
 flowchart LR
@@ -638,7 +638,7 @@ flowchart LR
   c8 --> s0
   c8 --> s1
   %% 19 more edges not drawn (Mermaid draws at most 500)
-  %% 14 more groups not drawn (--max-groups 40)
+  %% 15 more groups not drawn (--max-groups 40)
   %% 7 more stores not drawn
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter
 ```

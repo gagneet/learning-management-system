@@ -1,7 +1,7 @@
 // @featuretrace:tutor-student-scope — Promote a student: 404 outside studentReadWhere (AUD-logic-3).
 // Layer: frontend
 // Data flow: canReadStudent → placements (centre-scoped)
-// @featuretrace:tutor-promotion — Promotion wizard page (template F): centre check, placements, the centre's promotion tests.
+// @featuretrace:tutor-promotion — Promotion wizard page (template F): centre check, placements, the centre's Level Tests.
 // Layer: frontend
 // Data flow: centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient
 // Related: app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx
@@ -80,7 +80,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
     orderBy: { subject: "asc" },
   });
 
-  // Load available promotion tests for the relevant age levels
+  // Load available Level Tests for the relevant age levels
   const ageIds = [...new Set(placements.map((p) => p.currentAgeId))];
   // The student's centre curriculum: platform tests unless the centre authored its own.
   const promotionTests = resolvePromotionTests(await prisma.agePromotionTest.findMany({
@@ -114,13 +114,13 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
       <FormPage
         eyebrow={student.name}
         title="Promotion Assessment"
-        description={`Record a promotion test result for ${student.name}${chronoAge ? ` (age ${chronoAge})` : ""}.`}
+        description={`Record a Level Test result for ${student.name}${chronoAge ? ` (age ${chronoAge})` : ""}.`}
       >
         {placements.length === 0 ? (
           <Banner tone="info">No active placements found for this student.</Banner>
         ) : promotionTests.length === 0 ? (
-          <Banner tone="warning" title="No promotion tests available.">
-            No active promotion tests exist for the student&apos;s current assessment levels. Ask your administrator to create promotion tests first.
+          <Banner tone="warning" title="No Level Tests available.">
+            No active Level Tests exist for the student&apos;s current assessment levels. Ask your administrator to create Level Tests first.
           </Banner>
         ) : (
           <PromoteStudentClient

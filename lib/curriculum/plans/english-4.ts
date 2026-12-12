@@ -7,7 +7,7 @@
 //
 // I do, we do, you do: the tutor models in "teach", the group practises together in "guided", each student works alone in
 // "independent". Three plans read the Year 4 passage (the frogs and the dry creek, EN-COMP-4A). Prompts never repeat a
-// Quick Check question. Not yet reviewed by a teacher (see tasks/lessons/LP-9-content-year-4.md).
+// Quick Check question. Not yet reviewed by a teacher (see tasks/archive/lessons/LP-9-content-year-4.md).
 import type { LessonPlan, PracticeItem } from "../lesson-plan";
 
 const q = (prompt: string, answer: string): PracticeItem => ({ prompt, answer });

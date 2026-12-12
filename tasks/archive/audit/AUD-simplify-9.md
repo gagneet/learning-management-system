@@ -5,7 +5,7 @@ Status: In review: PR #262
 ## Goal
 Tests fail when the code or the seed breaks, instead of passing on their own copies or skipping.
 
-## Findings (tasks/audit/reports/simplify.md)
+## Findings (tasks/archive/audit/reports/simplify.md)
 - **M8** (confirmed): `tests/db/assessment-schema.test.ts` asserted fields on object literals it built itself, plus local
   copies of the age-gap rule, an 80 % readiness rule the app no longer uses (R2-1: every lesson mastered) and a lesson
   state machine. `tests/db/assessment-phase3.test.ts` re-declared `ageGap`/`ageBand`, a `classifyOutcome` with a

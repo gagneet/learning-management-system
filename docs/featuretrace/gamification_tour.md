@@ -71,7 +71,7 @@
 
 **Step 5** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
 
-> Promotion test pays XP via awardXP (idempotent per attempt).
+> Level Test pays XP via awardXP (idempotent per attempt).
 
 **Data flow:** tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)
 

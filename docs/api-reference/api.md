@@ -1084,7 +1084,7 @@ marker, which moves the item to the assessor. Audited (`UPDATE WorkMark`, `after
 
 ## v2 Changes (2.0.0-beta.9: WF-11, marking ownership)
 
-Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, promotion tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.
+Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, Level Tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.
 
 #### POST /api/v1/marking-queue/claim
 Opening an item to mark. Body `{ kind: "PAPER" | "HOMEWORK" | "LESSON" | "PROMOTION", itemId }` (no `centreId`: 400). A `TEACHER` may claim only items in their own queue; others need `MARKING_QUEUE_VIEW`. The owner role gets an empty draft `WorkMark` (or takes over a draft whose marker's role no longer owns the item); leaders don't claim on opening. Audited as `UPDATE WorkMark` when a claim is taken.

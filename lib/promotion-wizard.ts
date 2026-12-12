@@ -15,9 +15,9 @@ export function familyMessage(r: { firstName: string; subject: string; outcome: 
   const subj = subjectWord(r.subject);
   const pct = `${Math.round(r.percentage)}%`;
   if (r.outcome === "PROMOTED" || r.outcome === "LEVEL_SKIPPED")
-    return `${r.firstName} passed the ${subj} promotion test (${pct}) and has moved up${r.toLevel ? ` to level ${r.toLevel}` : ""}. Well done on the steady work.`;
+    return `${r.firstName} passed the ${subj} Level Test (${pct}) and has moved up${r.toLevel ? ` to level ${r.toLevel}` : ""}. Well done on the steady work.`;
   if (r.outcome === "BORDERLINE")
-    return `${r.firstName} sat the ${subj} promotion test and was close (${pct}). We'll practise the tricky parts in the next sessions and try again soon.`;
-  if (r.outcome === "PENDING") return `${r.firstName} sat the ${subj} promotion test. We'll let you know the result once it's marked.`;
-  return `${r.firstName} sat the ${subj} promotion test (${pct}). They're not quite ready to move up yet; we'll keep working at this level and try again when they are.`;
+    return `${r.firstName} sat the ${subj} Level Test and was close (${pct}). We'll practise the tricky parts in the next sessions and try again soon.`;
+  if (r.outcome === "PENDING") return `${r.firstName} sat the ${subj} Level Test. We'll let you know the result once it's marked.`;
+  return `${r.firstName} sat the ${subj} Level Test (${pct}). They're not quite ready to move up yet; we'll keep working at this level and try again when they are.`;
 }

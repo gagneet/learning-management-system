@@ -71,7 +71,7 @@ export async function loadRisk(centreId: string | undefined, now: Date, timeZone
   }
   for (const p of noProgress) add(p.studentId, "no-progress", `no ${subjectWord(p.subject)} lessons in 14+ days`, p.placedBy.name);
   for (const c of needsRevision) add(c.studentId, "needs-revision", `${subjectWord(c.lesson.subject)} lesson needs revision`, c.placement?.placedBy.name ?? null);
-  for (const p of promotionOverdue) add(p.studentId, "promotion-overdue", `${subjectWord(p.subject)} promotion test overdue`, p.placedBy.name, p.subject);
+  for (const p of promotionOverdue) add(p.studentId, "promotion-overdue", `${subjectWord(p.subject)} Level Test overdue`, p.placedBy.name, p.subject);
 
   const attendanceBy = new Map<string, { at: Date; status: string; tutor: string | null }[]>();
   for (const a of recentAttendance) {

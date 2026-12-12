@@ -7,7 +7,7 @@
       "file": "app/dashboard/student/assessment/page.tsx",
       "tag": "student-pages",
       "layer": "frontend",
-      "description": "/dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next promotion test.",
+      "description": "/dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next Level Test.",
       "data_flow": "auth() → own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)",
       "related": [
         "components/student-pages/AssessmentView.tsx",
@@ -145,7 +145,7 @@
       "file": "components/student-pages/AssessmentView.tsx",
       "tag": "student-pages",
       "layer": "frontend",
-      "description": "My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next promotion test.",
+      "description": "My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next Level Test.",
       "data_flow": "app/dashboard/student/assessment/page.tsx (own placements, centre curriculum) → AssessmentView (pure, no hooks)",
       "related": [
         "lib/student-home.ts (subjectLevels, pathWindow), lib/student-pages.ts (lessonMap, promotionText)",

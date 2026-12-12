@@ -37,7 +37,7 @@ describe("Age band of each seeded placement", () => {
   });
 });
 
-describe("Promotion Test Seed Shape", () => {
+describe("Level Test Seed Shape", () => {
   const [row] = levelTestRows({ "8-1": "age-8" }).filter((r) => r.subject === "ENGLISH");
 
   test("Year 3 English Level Test has the shape the seed creates", () => {

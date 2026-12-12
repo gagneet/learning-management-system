@@ -193,7 +193,7 @@ function PlacementCard({
               className="inline-flex items-center gap-1 bg-purple-600 hover:bg-purple-700 text-white text-xs font-medium px-2.5 py-1 rounded-full transition-colors"
             >
               <Trophy className="w-3 h-3" />
-              Conduct Promotion Test
+              Conduct Level Test
             </Link>
           )}
         </div>

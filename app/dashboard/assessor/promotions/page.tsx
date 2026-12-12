@@ -1,4 +1,4 @@
-// @featuretrace:assessor-queue — Promotion tests: the marking queue filtered to submitted promotion tests (same panes, rubric and release).
+// @featuretrace:assessor-queue — Level Tests: the marking queue filtered to submitted Level Tests (same panes, rubric and release).
 // Layer: router
 // Data flow: auth() → MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)
 // Related: app/dashboard/assessor/page.tsx, app/dashboard/assessor/AssessorQueue.tsx, lib/marking/load.ts
@@ -27,9 +27,9 @@ export default async function PromotionTestsPage({ searchParams }: { searchParam
 
   return (
     <AssessorQueue
-      title="Promotion tests"
+      title="Level Tests"
       showFilters={false}
-      emptyText="No promotion tests waiting. They appear here when a student submits one."
+      emptyText="No Level Tests waiting. They appear here when a student submits one."
       rows={rows}
       counts={typeCounts(tests)}
       kpis={queueKpis(tests, turnaround)}

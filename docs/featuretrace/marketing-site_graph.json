@@ -350,7 +350,7 @@
       "description": "WEB-6: the two GD-5 explainer videos on the home page; each appears only when its MP4 URL is set.",
       "data_flow": "EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read per request: the public pages are dynamic, see MarketingSession) → explainerVideos → <video> (global)",
       "related": [
-        "components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md",
+        "components/marketing/HomeContent.tsx, .env.production.template, tasks/archive/guides/GD-5-explainer-videos.md",
         "media/explainers/*/SPEC.md + compositions/captions.html (the source of TRANSCRIPTS; AUD-wcag-6)"
       ],
       "toggle": null,
@@ -485,7 +485,7 @@
       "description": "Pip, the paper-kite mascot from the children's explainer (media/explainers/children/compositions/pip.html), as a still SVG.",
       "data_flow": "static SVG (decorative) ← components/marketing/HomeContent.tsx (global)",
       "related": [
-        "app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md"
+        "app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/archive/guides/GD-5-storylines.md"
       ],
       "toggle": null,
       "collections": [],
@@ -782,7 +782,7 @@
       "description": "AUD-wcag-6: explainer transcripts (1.2.3/1.2.5), Pip's finite flutter (2.2.2),",
       "data_flow": "tests → components/marketing/ExplainerVideos.tsx · app/globals.css · components/ui/Banner.tsx · ReadAloud buttons (global)",
       "related": [
-        "tasks/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html"
+        "tasks/archive/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html"
       ],
       "toggle": null,
       "collections": [],
@@ -1106,7 +1106,7 @@
     },
     {
       "from": "components/marketing/ExplainerVideos.tsx",
-      "to": "components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md",
+      "to": "components/marketing/HomeContent.tsx, .env.production.template, tasks/archive/guides/GD-5-explainer-videos.md",
       "type": "related",
       "label": ""
     },
@@ -1202,7 +1202,7 @@
     },
     {
       "from": "components/marketing/Pip.tsx",
-      "to": "app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md",
+      "to": "app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/archive/guides/GD-5-storylines.md",
       "type": "related",
       "label": ""
     },
@@ -1412,7 +1412,7 @@
     },
     {
       "from": "tests/api/wcag-media-motion.test.ts",
-      "to": "tasks/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html",
+      "to": "tasks/archive/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html",
       "type": "related",
       "label": ""
     }

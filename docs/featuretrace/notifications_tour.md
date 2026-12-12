@@ -196,7 +196,7 @@
 
 **Related files:**
 - `components/list/EmptyState.tsx`
-- `tasks/notifications/NOT-8-empty-states.md`
+- `tasks/archive/notifications/NOT-8-empty-states.md`
 
 ---
 

@@ -39,7 +39,7 @@ export async function withLessonsRequired<T extends LevelRef>(placements: T[]): 
   return placements.map((p) => ({ ...p, lessonsRequired: levels.get(levelKey(p))?.size ?? 0 }));
 }
 
-/** levelKeys (of `refs`) whose level+subject has no active promotion test the centre can see. */
+/** levelKeys (of `refs`) whose level+subject has no active Level Test the centre can see. */
 export async function levelsWithoutTest(refs: LevelRef[]): Promise<Set<string>> {
   const missing = new Set(refs.map(levelKey));
   for (const centreId of new Set(refs.map((r) => r.centreId))) {

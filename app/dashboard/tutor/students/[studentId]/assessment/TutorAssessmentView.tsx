@@ -104,7 +104,7 @@ function SubjectCard({ p, chronoAge, studentId, timeZone }: { p: Placement; chro
             href={`/dashboard/tutor/students/${studentId}/promote?placementId=${p.id}&subject=${p.subject}`}
             className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-[10px] bg-[var(--role-ink,#1C2430)] px-4 text-sm font-semibold text-white hover:brightness-110 dark:bg-white dark:text-ink"
           >
-            Conduct Promotion Test
+            Conduct Level Test
           </Link>
         )}
       </div>

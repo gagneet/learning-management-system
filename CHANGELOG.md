@@ -7,29 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.0] - 2026-12-12
+
+Area guards and the loading screen back, the public site for our own AetherLearn centres with a page for other centres, Level Test on staff screens, tasks archived, and WCAG checks on every public page. No migration.
+
 ### Added
 - **Loading screen back, after the role checks**: each dashboard area (student, parent, tutor, supervisor, assessor) checks
   sign-in and its roles in its own layout (`guardArea`, `lib/area-guard.ts`), and its loading screen sits below that layout.
   A wrong role or a signed-out visit gets a real redirect before anything is sent; `/dashboard` itself still sends each role
   Home with a real redirect. Pages keep their own, narrower checks. The tutor area is staff only: a parent no longer opens a
   tutor's assessment report (parents have **Year levels & progress**).
-
-### Fixed
-- **Loading screen announced (WCAG 4.1.3)**: the loading status no longer carries `aria-busy`, which held back the
-  "Loading…" announcement.
-
-### Changed
-- **Public site speaks for our own centres** (owner, 2026-12-12): the home page, About, Features, Contact and the footer
-  present **AetherLearn centres** to families ("AetherLearn is how our tutoring centres run small-group English and
-  Maths…"); the FAQ now says AetherLearn runs its own centres. Headline: "Tutoring that your child looks forward to".
-
-### Added
 - **For tutoring centres** (`/for-centres`, in the header, footer and sitemap): the software our centres run on, offered to
   other tutoring centres by arrangement under a written agreement; no prices or clauses on the site. A draft outline of the
   agreement's topics for the owner's lawyer: `tasks/site/for-centres-agreement-outline.md` (not published).
 - The WCAG 2.2 AA E2E check now covers every public page, not only the home and sign-in pages.
 
+### Changed
+- **Level Test on staff screens too** (owner, 2026-12-12): the assessor's queue and sidebar, Assessment Levels, the promote page, marking titles, notifications, risk flags, seed text and the role guides say Level Test, the name families already saw (OPS-9). API paths and enum values keep `promotion`.
+- **Tasks tidied**: finished slices (the 2.8.0 audit, review 3, the 2026-12-10 decisions and done slices of active features) moved to `tasks/archive/`; `tasks/README.md` lists only open work; AUD-security-8 now sits with the go-live items in `tasks/ops/`.
+- **README** describes AetherLearn as the software our own centres run on.
+- **Public site speaks for our own centres** (owner, 2026-12-12): the home page, About, Features, Contact and the footer
+  present **AetherLearn centres** to families ("AetherLearn is how our tutoring centres run small-group English and
+  Maths…"); the FAQ now says AetherLearn runs its own centres. Headline: "Tutoring that your child looks forward to".
+
 ### Fixed
+- **Loading screen announced (WCAG 4.1.3)**: the loading status no longer carries `aria-busy`, which held back the
+  "Loading…" announcement.
 - **Public copy**: Privacy and Terms no longer describe centre transfers (there is no such feature) or call the service
   "Learning Management System (LMS)"; Terms say changes are audited, not every view; family pages say **Level Test**, not
   "promotion test"; the finance page says supervisors see money only when the centre allows it.
@@ -1667,7 +1670,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.12.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.13.0...HEAD
+[2.13.0]: https://github.com/gagneet/learning-management-system/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/gagneet/learning-management-system/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/gagneet/learning-management-system/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/gagneet/learning-management-system/compare/v2.9.0...v2.10.0

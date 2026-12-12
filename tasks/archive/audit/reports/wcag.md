@@ -116,7 +116,7 @@ Measured `document.scrollingElement.scrollWidth` at a 320 px viewport (the 390 p
 
 ### M9. The explainer videos have no text alternative or audio description (1.2.3 Audio Description or Media Alternative (A), 1.2.5 Audio Description (AA))
 - **Where:** `components/marketing/ExplainerVideos.tsx`, on the public home page.
-- **Evidence:** both MP4s (67 s and 89 s) have an audio track. The GD-5 plan (`tasks/guides/GD-5-explainer-videos.md:19`) says "music and sound… captions on, no voiceover". The frame at 20 s has burned-in captions ("How Jane is going: her Year level…"). No `<track>` is served (`EXPLAINER_*_CAPTIONS` is unset), and the page has no transcript.
+- **Evidence:** both MP4s (67 s and 89 s) have an audio track. The GD-5 plan (`tasks/archive/guides/GD-5-explainer-videos.md:19`) says "music and sound… captions on, no voiceover". The frame at 20 s has burned-in captions ("How Jane is going: her Year level…"). No `<track>` is served (`EXPLAINER_*_CAPTIONS` is unset), and the page has no transcript.
 - **Why it matters:** the burned-in captions are part of the picture. A blind parent hears music only, so all the information in the film is lost.
 - **Smallest fix:** add a "Read what the film shows" `<details>` transcript under each video (this meets 1.2.3, and 1.2.5 when it is described as an extended text alternative). Optionally also ship a WebVTT `descriptions` track.
 

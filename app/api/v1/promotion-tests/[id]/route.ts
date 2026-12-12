@@ -24,7 +24,7 @@ import { publicQuestions } from "@/lib/exercises";
 /**
  * GET /api/v1/promotion-tests/:id
  *
- * Returns a promotion test by ID.
+ * Returns a Level Test by ID.
  * - STUDENT / PARENT: answer-key fields (correctAnswer, hint, explanation …) are stripped via publicQuestions()
  * - TEACHER / ADMIN: full question data including correct answers
  *
@@ -77,7 +77,7 @@ export async function GET(
     const visible = user.role === "SUPER_ADMIN" || test?.centreId == null || test.centreId === user.centerId;
     if (!test || !visible) {
       return NextResponse.json(
-        { success: false, error: "Promotion test not found" },
+        { success: false, error: "Level Test not found" },
         { status: 404 }
       );
     }
@@ -93,7 +93,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: responseData });
   } catch (error) {
-    console.error("Error fetching promotion test:", error);
+    console.error("Error fetching Level Test:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }
@@ -140,7 +140,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const existing = await prisma.agePromotionTest.findUnique({ where: { id } });
     // Another centre's own tests are invisible.
     if (!existing || (u.role !== "SUPER_ADMIN" && existing.centreId !== null && existing.centreId !== u.centerId)) {
-      return NextResponse.json({ success: false, error: "Promotion test not found" }, { status: 404 });
+      return NextResponse.json({ success: false, error: "Level Test not found" }, { status: 404 });
     }
 
     // A centre user editing the platform test edits their centre's copy instead.
@@ -226,7 +226,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (isUniqueViolation(error)) {
       return NextResponse.json({ success: false, error: "Your centre's copy was just made. Reload and edit it." }, { status: 409 });
     }
-    console.error("Error updating promotion test:", error);
+    console.error("Error updating Level Test:", error);
     return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });
   }
 }

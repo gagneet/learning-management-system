@@ -15,7 +15,7 @@ const GAMIFICATION_CONFIG = {
 export const XP_AWARDS = {
   LESSON_MASTERED: 50, // a level lesson or homework set completed to the mastery threshold
   GOAL_REACHED: 150, // any goal achieved, whatever its category
-  PROMOTION_PASSED: 200, // promotion test passed (skipping a level pays the same: no extra for speed)
+  PROMOTION_PASSED: 200, // Level Test passed (skipping a level pays the same: no extra for speed)
   TUTOR_STAR: 50, // recognition never pays more than one lesson mastered
 } as const;
 

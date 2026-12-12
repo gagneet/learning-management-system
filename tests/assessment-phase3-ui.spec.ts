@@ -7,7 +7,7 @@ import { test, expect, Page } from "./helpers/test";
  *   • Promotion Workflow UI (/dashboard/tutor/students/[id]/promote)
  *   • Assessment Analytics  (/dashboard/supervisor/assessment-analytics)
  *   • CSV Export button on Assessment Grid
- *   • "Conduct Promotion Test" link on student assessment detail
+ *   • "Conduct Level Test" link on student assessment detail
  *   • Assessment Analytics action card in supervisor dashboard
  *
  * Prerequisites: npm run db:seed
@@ -80,7 +80,7 @@ test.describe("Promotion Workflow UI", () => {
     await loginAsTeacher(page);
   });
 
-  test("Conduct Promotion Test link visible for student with readyForPromotion", async ({ page }) => {
+  test("Conduct Level Test link visible for student with readyForPromotion", async ({ page }) => {
     await page.goto("/dashboard/tutor/assessment");
     // Find a Profile link to navigate to assessment detail
     const profileLink = page.getByRole("link", { name: /Profile/i }).first();
@@ -90,8 +90,8 @@ test.describe("Promotion Workflow UI", () => {
       if (studentId) {
         await page.goto(`/dashboard/tutor/students/${studentId}/assessment`);
         await expectNoServerError(page);
-        // Check if any Conduct Promotion Test button exists (only for ready students)
-        const promoteLink = page.getByRole("link", { name: /Conduct Promotion Test/i }).first();
+        // Check if any Conduct Level Test button exists (only for ready students)
+        const promoteLink = page.getByRole("link", { name: /Conduct Level Test/i }).first();
         // It's OK if not visible — not all students are readyForPromotion
         const isVisible = await promoteLink.isVisible().catch(() => false);
         if (isVisible) {
@@ -144,7 +144,7 @@ test.describe("Promotion Workflow UI", () => {
         // Template F wizard: the section title is shown once and also names its fieldset (sr-only legend).
         const step1 = page.getByText(/Select Subject Placement/i).first();
         const noPlacement = page.getByText(/No active placements/i);
-        const noTests = page.getByText(/No promotion tests available/i); // the level has no promotion test yet
+        const noTests = page.getByText(/No Level Tests available/i); // the level has no Level Test yet
         await expect(step1.or(noPlacement).or(noTests).first()).toBeVisible();
         await expectNoServerError(page);
       }

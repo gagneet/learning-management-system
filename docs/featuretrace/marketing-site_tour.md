@@ -199,7 +199,7 @@
 **Data flow:** EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read per request: the public pages are dynamic, see MarketingSession) → explainerVideos → <video> (global)
 
 **Related files:**
-- `components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md`
+- `components/marketing/HomeContent.tsx, .env.production.template, tasks/archive/guides/GD-5-explainer-videos.md`
 - `media/explainers/*/SPEC.md + compositions/captions.html (the source of TRANSCRIPTS; AUD-wcag-6)`
 
 ---
@@ -284,7 +284,7 @@
 **Data flow:** static SVG (decorative) ← components/marketing/HomeContent.tsx (global)
 
 **Related files:**
-- `app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md`
+- `app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/archive/guides/GD-5-storylines.md`
 
 ---
 
@@ -508,7 +508,7 @@
 **Data flow:** tests → components/marketing/ExplainerVideos.tsx · app/globals.css · components/ui/Banner.tsx · ReadAloud buttons (global)
 
 **Related files:**
-- `tasks/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html`
+- `tasks/archive/audit/AUD-wcag-6.md, media/explainers/*/compositions/captions.html`
 
 ---
 

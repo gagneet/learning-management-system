@@ -18,7 +18,7 @@ export interface QueueItem {
   type: QueueType;
   studentId: string;
   studentName: string;
-  /** "Persuasive paragraph", "Promotion test: Level 10". */
+  /** "Persuasive paragraph", "Level Test: Level 10". */
   title: string;
   /** "Writing · Level 6 · Lesson 3". */
   meta: string;

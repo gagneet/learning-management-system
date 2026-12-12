@@ -36,7 +36,7 @@ SEED_CHECK_ALLOW_PROD=1 npm run seed:check
 ```
 
 The seeded live rooms end 90 and 60 minutes after the seed runs, and a full run takes about 25 minutes, so seed just
-before the run. Last full run: see `tasks/ops/OPS-3-e2e-throwaway-db.md`.
+before the run. Last full run: see `tasks/archive/ops/OPS-3-e2e-throwaway-db.md`.
 
 ## Running Tests
 
@@ -114,7 +114,7 @@ npx playwright test tests/assessment-api.spec.ts   # API integration tests
 | `video-sessions.spec.ts` | Multi-student video conferencing: Daily.co integration, RBAC, navigation, API auth, session details |
 | `supervisor-pages.spec.ts` | Supervisor dashboard, financial page, finance admin access, redirect behaviours, action cards |
 | `assessment-ui.spec.ts` | **Phase 2** Assessment Grid (tutor), Student Assessment Progress, Parent Assessment, RBAC redirects, action card links |
-| `assessment-api.spec.ts` | **Phase 2** All assessment API endpoints: levels, placements, lesson-completions, promotion tests, grid — auth, RBAC, validation, response shapes |
+| `assessment-api.spec.ts` | **Phase 2** All assessment API endpoints: levels, placements, lesson-completions, Level Tests, grid — auth, RBAC, validation, response shapes |
 | `assessment-phase3-ui.spec.ts` | **Phase 3** Promotion Workflow UI, Assessment Analytics page, CSV Export button, seed data verification, RBAC guards |
 
 ### API Tests (Vitest - `tests/api/`)

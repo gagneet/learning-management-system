@@ -1,6 +1,6 @@
 # OPS-11 Forgot password
 
-**Status (2026-12-10):** Done (2.6.0, PR #187). Design approved (see `tasks/DECISIONS-2026-12-10.md`); ships switched off until email works (OPS-4). Labels security, enhancement; milestone 5.
+**Status (2026-12-10):** Done (2.6.0, PR #187). Design approved (see `tasks/archive/DECISIONS-2026-12-10.md`); ships switched off until email works (OPS-4). Labels security, enhancement; milestone 5.
 
 ## Seen (2026-12-10)
 The sign-in page has no "Forgot password". A person who forgets asks the centre for a new invitation link.

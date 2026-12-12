@@ -1,4 +1,4 @@
-// @featuretrace:student-pages — /dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next promotion test.
+// @featuretrace:student-pages — /dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next Level Test.
 // Layer: frontend
 // Data flow: auth() → own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)
 //            → subjectLevels / lessonMap / promotionText → AssessmentView

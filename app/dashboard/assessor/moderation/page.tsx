@@ -15,7 +15,7 @@ import { Chip } from "@/components/ui/Chip";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 
-const KIND: Record<string, string> = { PAPER: "Paper", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Promotion test" };
+const KIND: Record<string, string> = { PAPER: "Paper", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Level Test" };
 
 export default async function ModerationPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const session = await auth();

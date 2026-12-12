@@ -1,4 +1,4 @@
-// @featuretrace:student-pages — My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next promotion test.
+// @featuretrace:student-pages — My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next Level Test.
 // Layer: frontend
 // Data flow: app/dashboard/student/assessment/page.tsx (own placements, centre curriculum) → AssessmentView (pure, no hooks)
 // Related: lib/student-home.ts (subjectLevels, pathWindow), lib/student-pages.ts (lessonMap, promotionText)
