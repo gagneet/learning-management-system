@@ -21,25 +21,25 @@ mindmap
       m11["app/api/v1/awards/route.ts"]
     m12["Code: service"]
       m13["lib/audit.ts"]
-      m14["lib/gamification-settings.ts"]
-      m15["lib/gamification-utils.ts"]
-      m16["lib/notifications-db.ts"]
-      m17["lib/tutor-student-access.ts"]
-    m18["Code: model"]
-      m19["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m21["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m22["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m23["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m24["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m14["lib/gamification-utils.ts"]
+      m15["lib/notifications-db.ts"]
+      m16["lib/request-cache.ts"]
+    m17["Code: model"]
+      m18["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m19["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m20["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m21["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m22["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m23["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m24["prisma/migrations/20261217090000_notification_user_created_index/migration.sql"]
       m25["prisma/schema.prisma"]
     m26["Code: frontend"]
       m27["components/student-awards/ChoosePrizeButton.tsx"]
     m28["Stores"]
-      m29["User (PostgreSQL table)"]
-      m30["Award (PostgreSQL table)"]
-      m31["GamificationProfile (PostgreSQL table)"]
-      m32["Center (PostgreSQL table)"]
+      m29["Center (PostgreSQL table)"]
+      m30["User (PostgreSQL table)"]
+      m31["Award (PostgreSQL table)"]
+      m32["GamificationProfile (PostgreSQL table)"]
       m33["AwardRedemption (PostgreSQL table)"]
       m34["AuditEvent (PostgreSQL table)"]
       m35["Notification (PostgreSQL table)"]
@@ -76,16 +76,16 @@ None found.
 | app/api/v1/awards/route.ts | router |
 | components/student-awards/ChoosePrizeButton.tsx | frontend |
 | lib/audit.ts | service |
-| lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
 | lib/notifications-db.ts | service |
-| lib/tutor-student-access.ts | service |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
+| prisma/migrations/20261217090000_notification_user_created_index/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

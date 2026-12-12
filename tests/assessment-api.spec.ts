@@ -26,11 +26,14 @@ async function loginAndGetCookies(
   email: string,
   password: string
 ): Promise<string> {
+  // A signed-in /login shows "You're signed in" with no form (WEB-9): start signed out (beforeEach may have logged in).
+  await page.context().clearCookies();
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
   await page.waitForURL("**/dashboard**", { timeout: 15_000 });
+  await page.waitForLoadState("networkidle"); // the role redirect still in flight would put the session cookie back
   const cookies = await page.context().cookies();
   return cookies.map((c) => `${c.name}=${c.value}`).join("; ");
 }

@@ -25,6 +25,7 @@ flowchart LR
     subgraph n_test["🧪 Test"]
         n_tests_api_supervisor_analytics_view_test_ts["supervisor-analytics-view.test.ts<br/><small>The centre overview view: period links, KPI strip,…</small>"]
         n_tests_api_supervisor_analytics_test_ts["supervisor-analytics.test.ts<br/><small>Centre overview shaping: period ranges, deltas, ch…</small>"]
+        n_tests_api_supervisor_overview_counts_test_ts["supervisor-overview-counts.test.ts<br/><small>AUD-performance-5 (P-M7): the overview counts acti…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
@@ -52,6 +53,9 @@ flowchart LR
     n_app_dashboard_supervisor_page_tsx --> n_flow_n_lib_supervisor_analytics_ts_1
     n_flow_n_lib_supervisor_analytics_ts_2["SupervisorAnalyticsView props (global)"]
     n_flow_n_lib_supervisor_analytics_ts_1 --> n_flow_n_lib_supervisor_analytics_ts_2
+    n_flow_n_tests_api_supervisor_overview_counts_test_ts_0["loadSupervisorOverview (mocked Prisma)"]
+    n_flow_n_tests_api_supervisor_overview_counts_test_ts_1["KPIs 'Active students' and 'Attendance' (centre-scoped)"]
+    n_flow_n_tests_api_supervisor_overview_counts_test_ts_0 --> n_flow_n_tests_api_supervisor_overview_counts_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_supervisor_SupervisorAnalyticsView_tsx -.- n_app_dashboard_supervisor_page_tsx
@@ -71,5 +75,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_supervisor_analytics_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_supervisor_analytics_view_test_ts,n_tests_api_supervisor_analytics_test_ts testClass
+    class n_tests_api_supervisor_analytics_view_test_ts,n_tests_api_supervisor_analytics_test_ts,n_tests_api_supervisor_overview_counts_test_ts testClass
 ```

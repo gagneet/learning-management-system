@@ -63,11 +63,11 @@
 
 > Whether a guardian's consent is in force, and who blocks a recording or a work photo.
 
-**Data flow:** video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)
+**Data flow:** video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)
 
 **Related files:**
 - `app/api/v1/consents/route.ts`
-- `app/api/sessions/[id]/video/create/route.ts`
+- `app/dashboard/tutor/sessions/[id]/video/page.tsx`
 - `app/api/academic/paper-work/route.ts`
 - `app/dashboard/parent/page.tsx (R2-5c: childrenAwaitingConsent, the first-sign-in card)`
 
@@ -79,12 +79,12 @@
 
 > TC-9: parents' consent decides recording and paper-work photos; every change is audited.
 
-**Data flow:** tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)
+**Data flow:** tests → lib/tutoring/consent.ts, /api/v1/consents, video page gate, paper-work upload gate (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/consent.ts`
 - `app/api/v1/consents/route.ts`
-- `app/api/sessions/[id]/video/create/route.ts`
+- `app/dashboard/tutor/sessions/[id]/video/page.tsx`
 - `app/api/academic/paper-work/route.ts`
 
 ---

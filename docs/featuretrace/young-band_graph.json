@@ -24,7 +24,7 @@
       "tag": "young-band",
       "layer": "domain",
       "description": "D4 base band for student UI: \"young\" (5–8) gets bigger targets and one-tap help.",
-      "data_flow": "User.dateOfBirth (server only) → studentBand → data-band on the student layout",
+      "data_flow": "",
       "related": [
         "app/dashboard/student/layout.tsx, app/globals.css"
       ],
@@ -105,18 +105,6 @@
       "to": "lib/tutoring/presence.ts",
       "type": "related",
       "label": ""
-    },
-    {
-      "from": "lib/student-band.ts",
-      "to": "studentBand",
-      "type": "data_flow",
-      "label": "User.dateOfBirth (server only) → studentBand"
-    },
-    {
-      "from": "lib/student-band.ts",
-      "to": "data-band on the student layout",
-      "type": "data_flow",
-      "label": "studentBand → data-band on the student layout"
     },
     {
       "from": "lib/student-band.ts",

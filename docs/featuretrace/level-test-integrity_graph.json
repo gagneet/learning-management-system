@@ -1,14 +1,14 @@
 {
   "tag": "level-test-integrity",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "tag": "level-test-integrity",
       "layer": "router",
       "description": "Staff record a Level Test; one attempt at a time, cooldown after a fail; families never see per-question marking.",
-      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)",
+      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)",
       "related": [
         "lib/academic/promotion-attempt.ts"
       ],
@@ -54,7 +54,28 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/level-test-integrity.test.ts"
+        "tests/api/level-test-integrity.test.ts",
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/academic/promotion-attempt-db.ts",
+      "tag": "level-test-integrity",
+      "layer": "domain",
+      "description": "One promotion path for every Level Test: online (graded on submit) or paper (decided when the mark is released).",
+      "data_flow": "graded attempt → applyPromotion (placement row lock, next level, history, XP) → notify ASSESSMENT_PROMOTED; released paper mark → settlePaperAttempt (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts",
+        "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/level-test-integrity.test.ts",
+        "tests/api/paper-level-test.test.ts"
       ],
       "line_no": 1
     },
@@ -91,20 +112,43 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/paper-level-test.test.ts",
+      "tag": "level-test-integrity",
+      "layer": "test",
+      "description": "A paper-marked Level Test: the tutor's score is kept, and releasing the mark decides it and promotes on a pass (AUD-logic-2).",
+      "data_flow": "mocked prisma → POST /api/v1/promotion-tests/[id]/attempts (paper score kept, PENDING) → settlePaperAttempt (outcome, promotion, XP, notify) (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-attempt.ts",
+        "lib/academic/promotion-attempt-db.ts",
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-      "to": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET",
+      "to": "POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score",
       "type": "data_flow",
-      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"
+      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "decided now if the recorder owns marking, else PENDING for the assessor); GET",
+      "type": "data_flow",
+      "label": "POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET"
     },
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "to": "publicAttempt for non-staff (centre-scoped)",
       "type": "data_flow",
-      "label": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)"
+      "label": "decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)"
     },
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
@@ -149,6 +193,42 @@
       "label": ""
     },
     {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "applyPromotion (placement row lock, next level, history, XP)",
+      "type": "data_flow",
+      "label": "graded attempt → applyPromotion (placement row lock, next level, history, XP)"
+    },
+    {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "notify ASSESSMENT_PROMOTED; released paper mark",
+      "type": "data_flow",
+      "label": "applyPromotion (placement row lock, next level, history, XP) → notify ASSESSMENT_PROMOTED; released paper mark"
+    },
+    {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "settlePaperAttempt (centre-scoped)",
+      "type": "data_flow",
+      "label": "notify ASSESSMENT_PROMOTED; released paper mark → settlePaperAttempt (centre-scoped)"
+    },
+    {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-attempt-db.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/academic/promotion-attempt.ts",
       "to": "retryBlock (409 or null); stored attempt",
       "type": "data_flow",
@@ -187,6 +267,36 @@
     {
       "from": "tests/api/level-test-integrity.test.ts",
       "to": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/paper-level-test.test.ts",
+      "to": "POST /api/v1/promotion-tests/[id]/attempts (paper score kept, PENDING)",
+      "type": "data_flow",
+      "label": "mocked prisma → POST /api/v1/promotion-tests/[id]/attempts (paper score kept, PENDING)"
+    },
+    {
+      "from": "tests/api/paper-level-test.test.ts",
+      "to": "settlePaperAttempt (outcome, promotion, XP, notify) (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/promotion-tests/[id]/attempts (paper score kept, PENDING) → settlePaperAttempt (outcome, promotion, XP, notify) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/paper-level-test.test.ts",
+      "to": "lib/academic/promotion-attempt.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/paper-level-test.test.ts",
+      "to": "lib/academic/promotion-attempt-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/paper-level-test.test.ts",
+      "to": "lib/marking/load.ts",
       "type": "related",
       "label": ""
     }

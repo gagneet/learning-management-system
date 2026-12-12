@@ -53,7 +53,7 @@ const ROW_LINK = "card-link font-read text-[17px] font-medium text-ink focus:out
 function PlaceChip({ place, location }: { place: Place; location: string | null }) {
   const Icon = place === "room" ? Building2 : Laptop;
   return (
-    <Chip bg={place === "room" ? "#EEF2F1" : "#EAF0FA"} ink={place === "room" ? "#0E5A62" : "#1E4A94"} className="gap-1">
+    <Chip bg={place === "room" ? "#EEF2F1" : "#EAF0FA"} ink={place === "room" ? "#0E5A62" : "#1E4A94"} className="gap-1 !whitespace-normal">
       <Icon className="h-3 w-3" aria-hidden="true" />
       {PLACE_LABEL[place]}
       {place === "room" && location ? ` · ${location}` : ""}

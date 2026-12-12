@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/refund-reject.test.ts` |
-| Files in chain | 6 |
+| Test files | `tests/api/refund-reject.test.ts`, `tests/api/refund-reject.test.ts, tests/api/refund-linked-approval.test.ts` |
+| Files in chain | 7 |
 
 ---
 
@@ -55,12 +55,12 @@
 
 **Step 4** — `app/api/finance/_lib/shared.ts`
 
-> rejectRefund: PENDING → REJECTED with the reason, then auditReject.
+> approveRefund / rejectRefund: the one path that decides a refund; a linked approval request
 
-**Data flow:** reject route → rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)
+**Data flow:** refunds approve/reject routes · approvals approve/reject routes (REFUND) → approveRefund / rejectRefund (refund row
 
 **Related files:**
-- `app/api/finance/refunds/[id]/reject/route.ts`
+- `app/api/finance/refunds/[id]/reject/route.ts, app/api/governance/approvals/[id]/approve/route.ts`
 
 ---
 
@@ -77,7 +77,19 @@
 
 ---
 
-**Step 6** — `tests/api/refund-reject.test.ts`
+**Step 6** — `tests/api/refund-linked-approval.test.ts`
+
+> AUD-security-3: one path decides a refund linked to an approval request (A-M2); approval
+
+**Data flow:** tests → approvals approve/reject · refunds approve/reject · payments POST → approveRefund / rejectRefund (centre-scoped)
+
+**Related files:**
+- `app/api/finance/_lib/shared.ts, app/api/governance/approvals/[id]/approve/route.ts,`
+- `app/api/governance/approvals/[id]/reject/route.ts, app/api/finance/payments/route.ts, lib/approvals.ts`
+
+---
+
+**Step 7** — `tests/api/refund-reject.test.ts`
 
 > OPS-8: whoever may approve a refund may reject it, with a reason, audited.
 

@@ -16,7 +16,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 16
+      "line_no": 22
     },
     {
       "file": "app/api/v1/marking-queue/claim/route.ts",
@@ -67,8 +67,10 @@
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
-      "line_no": 15
+      "tests": [
+        "tests/api/student-read-owner.test.ts"
+      ],
+      "line_no": 16
     },
     {
       "file": "lib/marking/ownership-db.ts",

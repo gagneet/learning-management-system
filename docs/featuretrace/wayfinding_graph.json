@@ -175,7 +175,7 @@
       "data_flow": "<PageCrumb label> → setName(href, label) → names → Wayfinding → crumbsFor (global)",
       "related": [
         "components/navigation/PageCrumb.tsx",
-        "components/navigation/Wayfinding.tsx",
+        "components/shell/Breadcrumbs.tsx",
         "app/dashboard/layout.tsx"
       ],
       "toggle": null,
@@ -199,21 +199,6 @@
       "tables": [],
       "tests": [],
       "line_no": 2
-    },
-    {
-      "file": "components/navigation/Wayfinding.tsx",
-      "tag": "wayfinding",
-      "layer": "frontend",
-      "description": "Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.",
-      "data_flow": "",
-      "related": [
-        "components/shell/Breadcrumbs.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
     },
     {
       "file": "components/navigation/roleTint.ts",
@@ -258,7 +243,7 @@
       "description": "Breadcrumb trail and back target for every page, derived from one route map.",
       "data_flow": "usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)",
       "related": [
-        "components/navigation/Wayfinding.tsx",
+        "components/shell/Breadcrumbs.tsx",
         "components/navigation/PageCrumb.tsx",
         "components/Header.tsx"
       ],
@@ -278,6 +263,21 @@
       "data_flow": "auth() cookie → User row (deactivatedAt) → session | null (global)",
       "related": [
         "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/dashboard-loading.test.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "2.12.0 release check: no loading shell above dashboard pages that redirect on the server.",
+      "data_flow": "app/dashboard/**/loading.tsx (filesystem) (global)",
+      "related": [
+        "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md"
       ],
       "toggle": null,
       "collections": [],
@@ -308,7 +308,7 @@
       "data_flow": "tests → lib/navigation.ts (roleHome, crumbsFor, backFor) (global)",
       "related": [
         "lib/navigation.ts",
-        "components/navigation/Wayfinding.tsx"
+        "components/shell/Breadcrumbs.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -354,7 +354,7 @@
       "data_flow": "Playwright → pages → Header/Wayfinding (lib/navigation.ts) (global)",
       "related": [
         "lib/navigation.ts",
-        "components/navigation/Wayfinding.tsx"
+        "components/shell/Breadcrumbs.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -642,7 +642,7 @@
     },
     {
       "from": "components/navigation/NavigationProvider.tsx",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -679,12 +679,6 @@
     {
       "from": "components/navigation/PageCrumb.tsx",
       "to": "lib/navigation.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -768,7 +762,7 @@
     },
     {
       "from": "lib/navigation.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -799,6 +793,12 @@
     {
       "from": "lib/visitor-session.ts",
       "to": "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/dashboard-loading.test.ts",
+      "to": "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md",
       "type": "related",
       "label": ""
     },
@@ -840,7 +840,7 @@
     },
     {
       "from": "tests/api/navigation.test.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -900,7 +900,7 @@
     },
     {
       "from": "tests/navigation-wayfinding.spec.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     }

@@ -177,13 +177,6 @@ flowchart LR
     n_flow_n_lib_admin_week_calendar_ts_0 --> n_flow_n_lib_admin_week_calendar_ts_1
     n_flow_n_lib_admin_week_calendar_ts_2["schedule page (centre-scoped)"]
     n_flow_n_lib_admin_week_calendar_ts_1 --> n_flow_n_lib_admin_week_calendar_ts_2
-    n_flow_n_lib_profile_rules_ts_0["User.dateOfBirth"]
-    n_flow_n_lib_profile_rules_ts_1["ageInYears"]
-    n_flow_n_lib_profile_rules_ts_0 --> n_flow_n_lib_profile_rules_ts_1
-    n_flow_n_lib_profile_rules_ts_2["studentMayWriteFreeText"]
-    n_flow_n_lib_profile_rules_ts_1 --> n_flow_n_lib_profile_rules_ts_2
-    n_flow_n_lib_profile_rules_ts_3["profile form (fields shown) + PATCH /api/users/me (enforced)"]
-    n_flow_n_lib_profile_rules_ts_2 --> n_flow_n_lib_profile_rules_ts_3
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_admin_assessments_AssessmentAdminClient_tsx -.- n_app_admin_assessments_page_tsx

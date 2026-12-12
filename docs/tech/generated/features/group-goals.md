@@ -13,19 +13,19 @@ mindmap
     m3["Code: router"]
       m4["app/api/v1/group-goals/route.ts"]
     m5["Code: service"]
-      m6["lib/academic/route-helpers.ts"]
-      m7["lib/audit.ts"]
-      m8["lib/notifications-db.ts"]
-      m9["lib/tutor-student-access.ts"]
-    m10["Code: model"]
-      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m12["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m13["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m14["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
-      m15["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
-      m16["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m17["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m18["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m6["lib/audit.ts"]
+      m7["lib/notifications-db.ts"]
+      m8["lib/request-cache.ts"]
+    m9["Code: model"]
+      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m12["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m13["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
+      m14["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
+      m15["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m16["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m17["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m18["prisma/migrations/20261217090000_notification_user_created_index/migration.sql"]
       m19["prisma/schema.prisma"]
     m20["Code: frontend"]
       m21["components/rewards/GroupGoalForm.tsx"]
@@ -54,10 +54,9 @@ None found.
 |---|---|
 | app/api/v1/group-goals/route.ts | router |
 | components/rewards/GroupGoalForm.tsx | frontend |
-| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/notifications-db.ts | service |
-| lib/tutor-student-access.ts | service |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201030000_tutoring_group_size/migration.sql | model |
@@ -66,6 +65,7 @@ None found.
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
+| prisma/migrations/20261217090000_notification_user_created_index/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

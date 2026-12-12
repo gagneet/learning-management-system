@@ -14,27 +14,38 @@ flowchart LR
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_domain["🏛 Domain"]
+        n_lib_academic_promotion_attempt_db_ts{{"promotion-attempt-db.ts<br/><small>One promotion path for every Level Test: online (g…</small>"}}
         n_lib_academic_promotion_attempt_ts{{"promotion-attempt.ts<br/><small>Level Test attempts: one at a time, a cooldown aft…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
         n_tests_api_level_test_integrity_test_ts["level-test-integrity.test.ts<br/><small>Level Test attempts: staff submit only, no per-que…</small>"]
+        n_tests_api_paper_level_test_test_ts["paper-level-test.test.ts<br/><small>A paper-marked Level Test: the tutor's score is ke…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0["tutor's promote screen"]
-    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1["POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1["POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score"]
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_0 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1
-    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2["publicAttempt for non-staff (centre-scoped)"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2["decided now if the recorder owns marking, else PENDING for the assessor); GET"]
     n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_1 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_3["publicAttempt for non-staff (centre-scoped)"]
+    n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_2 --> n_flow_n_app_api_v1_promotion_tests__id__attempts_route_ts_3
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_0["GET test"]
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_1["publicQuestions() for students and parents: no answer, hint or explanation (centre-scoped)"]
     n_flow_n_app_api_v1_promotion_tests__id__route_ts_0 --> n_flow_n_app_api_v1_promotion_tests__id__route_ts_1
     n_flow_n_app_api_v1_student_placements__id__route_ts_0["GET placement"]
     n_flow_n_app_api_v1_student_placements__id__route_ts_1["promotionAttempts through publicAttempt for students and parents (centre-scoped)"]
     n_flow_n_app_api_v1_student_placements__id__route_ts_0 --> n_flow_n_app_api_v1_student_placements__id__route_ts_1
+    n_flow_n_lib_academic_promotion_attempt_db_ts_0["graded attempt"]
+    n_flow_n_lib_academic_promotion_attempt_db_ts_1["applyPromotion (placement row lock, next level, history, XP)"]
+    n_flow_n_lib_academic_promotion_attempt_db_ts_0 --> n_flow_n_lib_academic_promotion_attempt_db_ts_1
+    n_flow_n_lib_academic_promotion_attempt_db_ts_2["notify ASSESSMENT_PROMOTED; released paper mark"]
+    n_flow_n_lib_academic_promotion_attempt_db_ts_1 --> n_flow_n_lib_academic_promotion_attempt_db_ts_2
+    n_flow_n_lib_academic_promotion_attempt_db_ts_3["settlePaperAttempt (centre-scoped)"]
+    n_flow_n_lib_academic_promotion_attempt_db_ts_2 --> n_flow_n_lib_academic_promotion_attempt_db_ts_3
     n_flow_n_lib_academic_promotion_attempt_ts_0["prior attempts of the placement at its level"]
     n_flow_n_lib_academic_promotion_attempt_ts_1["retryBlock (409 or null); stored attempt"]
     n_flow_n_lib_academic_promotion_attempt_ts_0 --> n_flow_n_lib_academic_promotion_attempt_ts_1
@@ -43,19 +54,28 @@ flowchart LR
     n_flow_n_tests_api_level_test_integrity_test_ts_0["mocked prisma"]
     n_flow_n_tests_api_level_test_integrity_test_ts_1["POST/GET /api/v1/promotion-tests/[id]/attempts, GET /api/v1/promotion-tests/[id] (centre-scoped)"]
     n_flow_n_tests_api_level_test_integrity_test_ts_0 --> n_flow_n_tests_api_level_test_integrity_test_ts_1
+    n_flow_n_tests_api_paper_level_test_test_ts_0["mocked prisma"]
+    n_flow_n_tests_api_paper_level_test_test_ts_1["POST /api/v1/promotion-tests/[id]/attempts (paper score kept, PENDING)"]
+    n_flow_n_tests_api_paper_level_test_test_ts_0 --> n_flow_n_tests_api_paper_level_test_test_ts_1
+    n_flow_n_tests_api_paper_level_test_test_ts_2["settlePaperAttempt (outcome, promotion, XP, notify) (centre-scoped)"]
+    n_flow_n_tests_api_paper_level_test_test_ts_1 --> n_flow_n_tests_api_paper_level_test_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_v1_promotion_tests__id__attempts_route_ts -.- n_lib_academic_promotion_attempt_ts
     n_app_api_v1_promotion_tests__id__route_ts -.- n_lib_academic_promotion_attempt_ts
     n_app_api_v1_student_placements__id__route_ts -.- n_lib_academic_promotion_attempt_ts
+    n_lib_academic_promotion_attempt_db_ts -.- n_lib_academic_promotion_attempt_ts
+    n_lib_academic_promotion_attempt_db_ts -.- n_app_api_v1_promotion_tests__id__attempts_route_ts
     n_tests_api_level_test_integrity_test_ts -.- n_lib_academic_promotion_attempt_ts
     n_tests_api_level_test_integrity_test_ts -.- n_app_api_v1_promotion_tests__id__attempts_route_ts
+    n_tests_api_paper_level_test_test_ts -.- n_lib_academic_promotion_attempt_ts
+    n_tests_api_paper_level_test_test_ts -.- n_lib_academic_promotion_attempt_db_ts
 
     %% ── Node style classes ───────────────────────────
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_promotion_tests__id__attempts_route_ts,n_app_api_v1_promotion_tests__id__route_ts,n_app_api_v1_student_placements__id__route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_academic_promotion_attempt_ts domainClass
+    class n_lib_academic_promotion_attempt_db_ts,n_lib_academic_promotion_attempt_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_level_test_integrity_test_ts testClass
+    class n_tests_api_level_test_integrity_test_ts,n_tests_api_paper_level_test_test_ts testClass
 ```

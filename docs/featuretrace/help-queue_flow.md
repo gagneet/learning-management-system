@@ -7,28 +7,45 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
+        n_app_dashboard_supervisor_help__id__page_tsx["page.tsx<br/><small>One help request for centre leaders: the same queu…</small>"]
+        n_app_dashboard_supervisor_help_page_tsx["page.tsx<br/><small>Supervisor route for the one help queue (AUD-simpl…</small>"]
         n_app_dashboard_tutor_help__id__page_tsx["page.tsx<br/><small>One help request: the same tutor queue with this i…</small>"]
         n_app_dashboard_tutor_help_page_tsx["page.tsx<br/><small>Tutor help queue (template D): open requests, long…</small>"]
-        n_components_help_HelpQueue_tsx["HelpQueue.tsx<br/><small>Tutor help queue (template D): open requests, long…</small>"]
+        n_components_help_HelpQueue_tsx["HelpQueue.tsx<br/><small>The one help queue (template D), for tutors and ce…</small>"]
         n_components_help_HelpQueueRow_tsx["HelpQueueRow.tsx<br/><small>One row of the help queue: student and wait, the m…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_help_queue_leaders_test_ts["help-queue-leaders.test.ts<br/><small>AUD-simplify-8 (M6): one help queue. The superviso…</small>"]
         n_tests_api_help_queue_test_ts["help-queue.test.ts<br/><small>Tutor help queue rows (template D): one link per r…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_dashboard_supervisor_help__id__page_tsx_0["params.id"]
+    n_flow_n_app_dashboard_supervisor_help__id__page_tsx_1["HelpQueue (leader roles, centre-scoped; another centre's or a gone id"]
+    n_flow_n_app_dashboard_supervisor_help__id__page_tsx_0 --> n_flow_n_app_dashboard_supervisor_help__id__page_tsx_1
+    n_flow_n_app_dashboard_supervisor_help__id__page_tsx_2["the list with ?gone=1)"]
+    n_flow_n_app_dashboard_supervisor_help__id__page_tsx_1 --> n_flow_n_app_dashboard_supervisor_help__id__page_tsx_2
+    n_flow_n_app_dashboard_supervisor_help_page_tsx_0["searchParams"]
+    n_flow_n_app_dashboard_supervisor_help_page_tsx_1["HelpQueue (leader roles, centre-scoped)"]
+    n_flow_n_app_dashboard_supervisor_help_page_tsx_0 --> n_flow_n_app_dashboard_supervisor_help_page_tsx_1
     n_flow_n_components_help_HelpQueue_tsx_0["searchParams"]
     n_flow_n_components_help_HelpQueue_tsx_1["parseListParams(HELP_LIST_SPEC)"]
     n_flow_n_components_help_HelpQueue_tsx_0 --> n_flow_n_components_help_HelpQueue_tsx_1
-    n_flow_n_components_help_HelpQueue_tsx_2["helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped)"]
+    n_flow_n_components_help_HelpQueue_tsx_2["helpInboxWhere/OrderBy (tutor: own sessions; leaders: centre;"]
     n_flow_n_components_help_HelpQueue_tsx_1 --> n_flow_n_components_help_HelpQueue_tsx_2
-    n_flow_n_components_help_HelpQueue_tsx_3["rows;"]
-    n_flow_n_components_help_HelpQueue_tsx_2 --> n_flow_n_components_help_HelpQueue_tsx_3
+    n_flow_n_tests_api_help_queue_leaders_test_ts_0["tests"]
+    n_flow_n_tests_api_help_queue_leaders_test_ts_0 --> n_app_dashboard_supervisor_help__id__page_tsx
+    n_flow_n_tests_api_help_queue_leaders_test_ts_2["HelpQueue"]
+    n_app_dashboard_supervisor_help__id__page_tsx --> n_flow_n_tests_api_help_queue_leaders_test_ts_2
+    n_flow_n_tests_api_help_queue_leaders_test_ts_3["helpInboxWhere (mocked prisma) · canReadStudentRecord"]
+    n_flow_n_tests_api_help_queue_leaders_test_ts_2 --> n_flow_n_tests_api_help_queue_leaders_test_ts_3
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_dashboard_supervisor_help__id__page_tsx -.- n_components_help_HelpQueue_tsx
+    n_app_dashboard_supervisor_help_page_tsx -.- n_components_help_HelpQueue_tsx
     n_app_dashboard_tutor_help__id__page_tsx -.- n_components_help_HelpQueue_tsx
     n_app_dashboard_tutor_help_page_tsx -.- n_components_help_HelpQueue_tsx
     n_components_help_HelpQueue_tsx -.- n_components_help_HelpQueueRow_tsx
@@ -36,7 +53,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_tutor_help__id__page_tsx,n_app_dashboard_tutor_help_page_tsx,n_components_help_HelpQueue_tsx,n_components_help_HelpQueueRow_tsx frontendClass
+    class n_app_dashboard_supervisor_help__id__page_tsx,n_app_dashboard_supervisor_help_page_tsx,n_app_dashboard_tutor_help__id__page_tsx,n_app_dashboard_tutor_help_page_tsx,n_components_help_HelpQueue_tsx,n_components_help_HelpQueueRow_tsx frontendClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_help_queue_test_ts testClass
+    class n_tests_api_help_queue_leaders_test_ts,n_tests_api_help_queue_test_ts testClass
 ```

@@ -25,7 +25,7 @@
       "description": "One card primitive: static Card, LinkCard (stretched title link + secondary actions), StatTile.",
       "data_flow": "props → <article> with one primary <a> (title) stretched over the card; actions layered above it (global)",
       "related": [
-        "components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/_home/MyDayClient.tsx"
+        "components/dashboard/ActionCardsSection.tsx, components/help/HelpQueue.tsx, app/dashboard/tutor/_home/MyDayClient.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -81,7 +81,7 @@
     },
     {
       "from": "components/ui/Card.tsx",
-      "to": "components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "components/dashboard/ActionCardsSection.tsx, components/help/HelpQueue.tsx, app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },

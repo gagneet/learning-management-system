@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/supervisor-money.test.ts` |
-| Files in chain | 19 |
+| Files in chain | 20 |
 
 ---
 
@@ -202,7 +202,15 @@
 
 ---
 
-**Step 17** — `tests/api/nav-drawer.test.ts`
+**Step 17** — `tests/api/legacy-age-tier.test.ts`
+
+> AUD-simplify-4: the 1.x age-tier system is gone; only the student shell sets data-tier.
+
+**Data flow:** tests → source of contexts/ThemeContext.tsx, app/globals.css (global)
+
+---
+
+**Step 18** — `tests/api/nav-drawer.test.ts`
 
 > AUD-wcag-3: the phone / 200 % zoom nav drawer is a native modal <dialog> (focus in, background inert, Escape closes, focus back on "Open menu"); account menu and bulk placement return focus.
 
@@ -216,7 +224,7 @@
 
 ---
 
-**Step 18** — `tests/api/student-tabs-mobile.test.ts`
+**Step 19** — `tests/api/student-tabs-mobile.test.ts`
 
 > Review 3 (M-8): the ages 9–13 top bar on a phone: tabs under Menu, Help always shown.
 
@@ -227,7 +235,7 @@
 
 ---
 
-**Step 19** — `tests/helpers/shell.ts`
+**Step 20** — `tests/helpers/shell.ts`
 
 > E2E helper: the theme switch and sign-out live in the account menu (sidebar, top bar or rail).
 

@@ -1,7 +1,7 @@
 {
   "tag": "supervisor-analytics",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
@@ -98,6 +98,21 @@
       "related": [
         "lib/supervisor-analytics.ts",
         "app/dashboard/supervisor/SupervisorAnalyticsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-overview-counts.test.ts",
+      "tag": "supervisor-analytics",
+      "layer": "test",
+      "description": "AUD-performance-5 (P-M7): the overview counts active students and attendance in the",
+      "data_flow": "loadSupervisorOverview (mocked Prisma) → KPIs \"Active students\" and \"Attendance\" (centre-scoped)",
+      "related": [
+        "lib/supervisor/overview.ts, lib/supervisor-analytics.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -254,6 +269,18 @@
     {
       "from": "tests/api/supervisor-analytics.test.ts",
       "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-overview-counts.test.ts",
+      "to": "KPIs \"Active students\" and \"Attendance\" (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadSupervisorOverview (mocked Prisma) → KPIs \"Active students\" and \"Attendance\" (centre-scoped)"
+    },
+    {
+      "from": "tests/api/supervisor-overview-counts.test.ts",
+      "to": "lib/supervisor/overview.ts, lib/supervisor-analytics.ts",
       "type": "related",
       "label": ""
     }

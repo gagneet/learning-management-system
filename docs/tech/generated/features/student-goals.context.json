@@ -12,7 +12,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 93
+          "line": 63
         }
       ],
       "callers": [
@@ -38,7 +38,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 187
+          "line": 149
         }
       ],
       "callers": [
@@ -46,7 +46,9 @@
       ],
       "stores": [
         "AuditEvent",
-        "StudentGoal"
+        "Center",
+        "StudentGoal",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -84,7 +86,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 30
+          "line": 23
         }
       ],
       "callers": [
@@ -140,15 +142,15 @@
       "layer": "frontend"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
     {
       "path": "lib/gamification-utils.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -190,11 +192,11 @@
       "kind": "postgres_table"
     },
     {
-      "name": "User",
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
-      "name": "Center",
+      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -232,7 +234,7 @@
         "static_chain": [
           "app/dashboard/student/goals/GoalActions.tsx:40",
           "PATCH /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:93",
+          "app/api/v1/student-goals/[id]/route.ts:63",
           "AuditEvent",
           "Center",
           "GamificationProfile",
@@ -244,7 +246,7 @@
           "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:93"
+          "app/api/v1/student-goals/[id]/route.ts:63"
         ],
         "stores": [
           "AuditEvent",
@@ -266,19 +268,23 @@
         "static_chain": [
           "app/dashboard/student/goals/GoalActions.tsx:40",
           "DELETE /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:187",
+          "app/api/v1/student-goals/[id]/route.ts:149",
           "AuditEvent",
-          "StudentGoal"
+          "Center",
+          "StudentGoal",
+          "User"
         ],
         "caller_locations": [
           "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:187"
+          "app/api/v1/student-goals/[id]/route.ts:149"
         ],
         "stores": [
           "AuditEvent",
-          "StudentGoal"
+          "Center",
+          "StudentGoal",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -322,7 +328,7 @@
         "static_chain": [
           "app/dashboard/student/goals/GoalActions.tsx:40",
           "GET /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:30",
+          "app/api/v1/student-goals/[id]/route.ts:23",
           "Center",
           "StudentGoal",
           "User"
@@ -331,7 +337,7 @@
           "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:30"
+          "app/api/v1/student-goals/[id]/route.ts:23"
         ],
         "stores": [
           "Center",

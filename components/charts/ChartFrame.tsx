@@ -29,7 +29,9 @@ export function ChartFrame({
         {action && <span className="ml-auto text-[13px]">{action}</span>}
       </figcaption>
       <div aria-hidden="true">{children}</div>
-      <table className="sr-only">
+      {/* A table ignores width: 1px, so a wide one widens the page at 320 px; the wrapper clips it (AUD-wcag-2). */}
+      <div className="sr-only">
+      <table>
         <thead>
           <tr>{table.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr>
         </thead>
@@ -39,6 +41,7 @@ export function ChartFrame({
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }

@@ -12,6 +12,7 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_age_test_ts["age.test.ts<br/><small>AUD-simplify-5: one age rule. Whole years by the e…</small>"]
         n_tests_api_centre_time_render_test_ts["centre-time-render.test.ts<br/><small>WF-1: screens that took the centre's zone as a pro…</small>"]
         n_tests_api_consistency_test_ts["consistency.test.ts<br/><small>R2-14: one date/time format, one name per figure, …</small>"]
         n_tests_api_format_in_zone_test_ts["format-in-zone.test.ts<br/><small>Dates and times are shown in the centre's timezone…</small>"]
@@ -60,7 +61,7 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_components_catchups_CatchUpDetail_tsx frontendClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_centre_time_render_test_ts,n_tests_api_consistency_test_ts,n_tests_api_format_in_zone_test_ts,n_tests_centre_time_spec_ts testClass
+    class n_tests_api_age_test_ts,n_tests_api_centre_time_render_test_ts,n_tests_api_consistency_test_ts,n_tests_api_format_in_zone_test_ts,n_tests_centre_time_spec_ts testClass
     classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937
     class n_app_dashboard_supervisor_governance_audit_page_tsx,n_components_exercises_AttemptReview_tsx,n_components_tutoring_ConsentSettings_tsx,n_components_tutoring_PaperMarkForm_tsx,n_lib_academic_timezone_ts,n_lib_list_specs_ts,n_lib_marking_tutor_load_ts unknownClass
 ```

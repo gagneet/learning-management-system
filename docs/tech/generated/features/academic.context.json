@@ -96,7 +96,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/presence/route.ts",
-          "line": 20
+          "line": 21
         }
       ],
       "callers": [
@@ -118,7 +118,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 150
+          "line": 153
         }
       ],
       "callers": [],
@@ -234,7 +234,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 37
+          "line": 39
         }
       ],
       "callers": [],
@@ -278,13 +278,14 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 17
+          "line": 22
         }
       ],
       "callers": [],
       "stores": [
         "Center",
-        "HelpRequest"
+        "HelpRequest",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -321,7 +322,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 193
+          "line": 211
         }
       ],
       "callers": [],
@@ -410,7 +411,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/classes/[id]/route.ts",
-          "line": 13
+          "line": 14
         }
       ],
       "callers": [
@@ -434,7 +435,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/academic/classes/[id]/members/route.ts",
-          "line": 84
+          "line": 85
         }
       ],
       "callers": [
@@ -457,7 +458,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/classes/route.ts",
-          "line": 16
+          "line": 17
         }
       ],
       "callers": [],
@@ -499,7 +500,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:286",
         "components/tutoring/PaperMarkForm.tsx:41"
       ],
       "stores": [
@@ -591,9 +592,9 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:190",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:196",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:201"
       ],
       "stores": [
         "PaperWork"
@@ -639,7 +640,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/classes/route.ts",
-          "line": 69
+          "line": 70
         }
       ],
       "callers": [
@@ -682,33 +683,13 @@
       "served": true
     },
     {
-      "method": "GET",
-      "path": "/api/academic/sessions/by-date",
-      "handlers": [
-        {
-          "symbol": "GET",
-          "file": "app/api/academic/sessions/by-date/route.ts",
-          "line": 9
-        }
-      ],
-      "callers": [],
-      "stores": [
-        "Center",
-        "Session"
-      ],
-      "resolution": [
-        "exact"
-      ],
-      "served": true
-    },
-    {
       "method": "POST",
       "path": "/api/academic/classes/{id}/schedule",
       "handlers": [
         {
           "symbol": "POST",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 74
+          "line": 80
         }
       ],
       "callers": [
@@ -809,7 +790,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 165
+          "line": 167
         }
       ],
       "callers": [
@@ -857,7 +838,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/classes/[id]/members/route.ts",
-          "line": 12
+          "line": 13
         }
       ],
       "callers": [
@@ -950,7 +931,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 30
+          "line": 31
         }
       ],
       "callers": [],
@@ -1167,7 +1148,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/help-requests/[id]/route.ts",
-          "line": 112
+          "line": 106
         }
       ],
       "callers": [
@@ -1190,7 +1171,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/attendance/bulk/route.ts",
-          "line": 26
+          "line": 27
         }
       ],
       "callers": [
@@ -1302,7 +1283,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
-          "line": 17
+          "line": 21
         }
       ],
       "callers": [],
@@ -1492,10 +1473,6 @@
       "layer": "router"
     },
     {
-      "path": "app/api/academic/sessions/by-date/route.ts",
-      "layer": "router"
-    },
-    {
       "path": "app/api/academic/sessions/manage/route.ts",
       "layer": "router"
     },
@@ -1600,10 +1577,6 @@
       "layer": "service"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/academic/tutor-actions.ts",
       "layer": "service"
     },
@@ -1616,15 +1589,7 @@
       "layer": "service"
     },
     {
-      "path": "lib/centre-privacy.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/centre-scope.ts",
-      "layer": "service"
-    },
-    {
-      "path": "lib/gamification-settings.ts",
       "layer": "service"
     },
     {
@@ -1641,6 +1606,10 @@
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -1805,6 +1774,10 @@
     },
     {
       "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
       "layer": "model"
     },
     {
@@ -2113,12 +2086,6 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
-      "message": "No static frontend caller was found for GET /api/academic/sessions/by-date.",
-      "evidence": "app/api/academic/sessions/by-date/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/students/{dynamic}/mastery-rules.",
       "evidence": "app/api/academic/students/[studentId]/mastery-rules/route.ts"
     }
@@ -2236,7 +2203,7 @@
         "static_chain": [
           "components/tutoring/PresenceReporter.tsx:22",
           "POST /api/academic/sessions/presence",
-          "app/api/academic/sessions/presence/route.ts:20",
+          "app/api/academic/sessions/presence/route.ts:21",
           "SessionPresenceLog",
           "StudentSessionEnrollment"
         ],
@@ -2244,7 +2211,7 @@
           "components/tutoring/PresenceReporter.tsx:22"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/presence/route.ts:20"
+          "app/api/academic/sessions/presence/route.ts:21"
         ],
         "stores": [
           "SessionPresenceLog",
@@ -2262,7 +2229,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/help-requests",
-          "app/api/academic/help-requests/route.ts:150",
+          "app/api/academic/help-requests/route.ts:153",
           "ActivityLog",
           "AuditEvent",
           "HelpRequest",
@@ -2271,7 +2238,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/help-requests/route.ts:150"
+          "app/api/academic/help-requests/route.ts:153"
         ],
         "stores": [
           "ActivityLog",
@@ -2410,14 +2377,14 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:37",
+          "app/api/academic/sessions/[sessionId]/route.ts:39",
           "Center",
           "Session",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:37"
+          "app/api/academic/sessions/[sessionId]/route.ts:39"
         ],
         "stores": [
           "Center",
@@ -2464,17 +2431,19 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/help-requests/{id}",
-          "app/api/academic/help-requests/[id]/route.ts:17",
+          "app/api/academic/help-requests/[id]/route.ts:22",
           "Center",
-          "HelpRequest"
+          "HelpRequest",
+          "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/help-requests/[id]/route.ts:17"
+          "app/api/academic/help-requests/[id]/route.ts:22"
         ],
         "stores": [
           "Center",
-          "HelpRequest"
+          "HelpRequest",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -2516,14 +2485,14 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/academic/sessions/{sessionId}/students/{studentId}",
-          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:193",
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:211",
           "AuditEvent",
           "Session",
           "StudentSessionEnrollment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:193"
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:211"
         ],
         "stores": [
           "AuditEvent",
@@ -2628,7 +2597,7 @@
         "static_chain": [
           "app/admin/classes/[id]/edit/EditClassForm.tsx:46",
           "PATCH /api/academic/classes/{id}",
-          "app/api/academic/classes/[id]/route.ts:13",
+          "app/api/academic/classes/[id]/route.ts:14",
           "AuditEvent",
           "Center",
           "ClassCohort",
@@ -2638,7 +2607,7 @@
           "app/admin/classes/[id]/edit/EditClassForm.tsx:46"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/route.ts:13"
+          "app/api/academic/classes/[id]/route.ts:14"
         ],
         "stores": [
           "AuditEvent",
@@ -2658,7 +2627,7 @@
         "static_chain": [
           "app/admin/classes/[id]/edit/StudentManagement.tsx:60",
           "DELETE /api/academic/classes/{id}/members",
-          "app/api/academic/classes/[id]/members/route.ts:84",
+          "app/api/academic/classes/[id]/members/route.ts:85",
           "AuditEvent",
           "ClassCohort",
           "ClassMembership"
@@ -2667,7 +2636,7 @@
           "app/admin/classes/[id]/edit/StudentManagement.tsx:60"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/members/route.ts:84"
+          "app/api/academic/classes/[id]/members/route.ts:85"
         ],
         "stores": [
           "AuditEvent",
@@ -2686,12 +2655,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/classes",
-          "app/api/academic/classes/route.ts:16",
+          "app/api/academic/classes/route.ts:17",
           "ClassCohort"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/classes/route.ts:16"
+          "app/api/academic/classes/route.ts:17"
         ],
         "stores": [
           "ClassCohort"
@@ -2728,7 +2697,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:286",
           "components/tutoring/PaperMarkForm.tsx:41",
           "PATCH /api/academic/paper-work/{id}",
           "app/api/academic/paper-work/[id]/route.ts:18",
@@ -2740,7 +2709,7 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:286",
           "components/tutoring/PaperMarkForm.tsx:41"
         ],
         "handler_locations": [
@@ -2842,17 +2811,17 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:190",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:196",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:201",
           "GET /api/academic/paper-work/{id}/file",
           "app/api/academic/paper-work/[id]/file/route.ts:12",
           "PaperWork"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:190",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:196",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:201"
         ],
         "handler_locations": [
           "app/api/academic/paper-work/[id]/file/route.ts:12"
@@ -2912,7 +2881,7 @@
         "static_chain": [
           "app/admin/classes/create/CreateClassForm.tsx:45",
           "POST /api/academic/classes",
-          "app/api/academic/classes/route.ts:69",
+          "app/api/academic/classes/route.ts:70",
           "AuditEvent",
           "Center",
           "ClassCohort",
@@ -2922,7 +2891,7 @@
           "app/admin/classes/create/CreateClassForm.tsx:45"
         ],
         "handler_locations": [
-          "app/api/academic/classes/route.ts:69"
+          "app/api/academic/classes/route.ts:70"
         ],
         "stores": [
           "AuditEvent",
@@ -2970,37 +2939,13 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "GET /api/academic/sessions/by-date",
-        "direction": "feature endpoint",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "GET /api/academic/sessions/by-date",
-          "app/api/academic/sessions/by-date/route.ts:9",
-          "Center",
-          "Session"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/sessions/by-date/route.ts:9"
-        ],
-        "stores": [
-          "Center",
-          "Session"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "POST /api/academic/classes/{id}/schedule",
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
           "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55",
           "POST /api/academic/classes/{id}/schedule",
-          "app/api/academic/classes/[id]/schedule/route.ts:74",
+          "app/api/academic/classes/[id]/schedule/route.ts:80",
           "AuditEvent",
           "Center",
           "ClassCohort",
@@ -3012,7 +2957,7 @@
           "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/schedule/route.ts:74"
+          "app/api/academic/classes/[id]/schedule/route.ts:80"
         ],
         "stores": [
           "AuditEvent",
@@ -3135,7 +3080,7 @@
           "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:36",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:165",
+          "app/api/academic/sessions/[sessionId]/route.ts:167",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -3150,7 +3095,7 @@
           "components/tutoring/SessionCloseSettingsForm.tsx:36"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:165"
+          "app/api/academic/sessions/[sessionId]/route.ts:167"
         ],
         "stores": [
           "AttendanceRecord",
@@ -3196,7 +3141,7 @@
         "static_chain": [
           "app/admin/classes/[id]/edit/StudentManagement.tsx:39",
           "POST /api/academic/classes/{id}/members",
-          "app/api/academic/classes/[id]/members/route.ts:12",
+          "app/api/academic/classes/[id]/members/route.ts:13",
           "AuditEvent",
           "ClassCohort",
           "ClassMembership",
@@ -3206,7 +3151,7 @@
           "app/admin/classes/[id]/edit/StudentManagement.tsx:39"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/members/route.ts:12"
+          "app/api/academic/classes/[id]/members/route.ts:13"
         ],
         "stores": [
           "AuditEvent",
@@ -3312,13 +3257,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/classes/{id}/schedule",
-          "app/api/academic/classes/[id]/schedule/route.ts:30",
+          "app/api/academic/classes/[id]/schedule/route.ts:31",
           "ClassCohort",
           "ClassScheduleRule"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/classes/[id]/schedule/route.ts:30"
+          "app/api/academic/classes/[id]/schedule/route.ts:31"
         ],
         "stores": [
           "ClassCohort",
@@ -3592,7 +3537,7 @@
         "static_chain": [
           "components/help/HelpRequestActions.tsx:40",
           "PATCH /api/academic/help-requests/{id}",
-          "app/api/academic/help-requests/[id]/route.ts:112",
+          "app/api/academic/help-requests/[id]/route.ts:106",
           "AuditEvent",
           "HelpRequest",
           "Notification"
@@ -3601,7 +3546,7 @@
           "components/help/HelpRequestActions.tsx:40"
         ],
         "handler_locations": [
-          "app/api/academic/help-requests/[id]/route.ts:112"
+          "app/api/academic/help-requests/[id]/route.ts:106"
         ],
         "stores": [
           "AuditEvent",
@@ -3620,7 +3565,7 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90",
           "POST /api/academic/attendance/bulk",
-          "app/api/academic/attendance/bulk/route.ts:26",
+          "app/api/academic/attendance/bulk/route.ts:27",
           "AcademicProfile",
           "AgeAssessmentHistory",
           "AgeLessonCompletion",
@@ -3640,7 +3585,7 @@
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
         ],
         "handler_locations": [
-          "app/api/academic/attendance/bulk/route.ts:26"
+          "app/api/academic/attendance/bulk/route.ts:27"
         ],
         "stores": [
           "AcademicProfile",
@@ -3762,7 +3707,7 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/academic/sessions/{sessionId}/students/{studentId}",
-          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:17",
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:21",
           "AuditEvent",
           "Course",
           "Lesson",
@@ -3771,7 +3716,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:17"
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:21"
         ],
         "stores": [
           "AuditEvent",

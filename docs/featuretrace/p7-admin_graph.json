@@ -145,7 +145,7 @@
       "description": "Template B: a table of courses with status in words, tutor, modules and students.",
       "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
       "related": [
-        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+        "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -382,7 +382,7 @@
       "tag": "p7-admin",
       "layer": "domain",
       "description": "Profile rules: students under 15 write no free text about themselves (bio); age comes from the date of birth.",
-      "data_flow": "User.dateOfBirth → ageInYears → studentMayWriteFreeText → profile form (fields shown) + PATCH /api/users/me (enforced)",
+      "data_flow": "",
       "related": [
         "app/dashboard/profile/ProfileForm.tsx, app/api/users/me/route.ts"
       ],
@@ -390,7 +390,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts"
+        "tests/api/age.test.ts, tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts"
       ],
       "line_no": 1
     },
@@ -636,7 +636,7 @@
     },
     {
       "from": "app/admin/courses/page.tsx",
-      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "to": "components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
       "type": "related",
       "label": ""
     },
@@ -903,24 +903,6 @@
       "to": "app/admin/classes/[id]/schedule/page.tsx",
       "type": "related",
       "label": ""
-    },
-    {
-      "from": "lib/profile-rules.ts",
-      "to": "ageInYears",
-      "type": "data_flow",
-      "label": "User.dateOfBirth → ageInYears"
-    },
-    {
-      "from": "lib/profile-rules.ts",
-      "to": "studentMayWriteFreeText",
-      "type": "data_flow",
-      "label": "ageInYears → studentMayWriteFreeText"
-    },
-    {
-      "from": "lib/profile-rules.ts",
-      "to": "profile form (fields shown) + PATCH /api/users/me (enforced)",
-      "type": "data_flow",
-      "label": "studentMayWriteFreeText → profile form (fields shown) + PATCH /api/users/me (enforced)"
     },
     {
       "from": "lib/profile-rules.ts",

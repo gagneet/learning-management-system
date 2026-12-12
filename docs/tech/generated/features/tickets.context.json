@@ -94,7 +94,7 @@
         {
           "symbol": "GET",
           "file": "app/api/tickets/route.ts",
-          "line": 45
+          "line": 49
         }
       ],
       "callers": [],
@@ -134,7 +134,7 @@
         {
           "symbol": "POST",
           "file": "app/api/tickets/route.ts",
-          "line": 144
+          "line": 148
         }
       ],
       "callers": [
@@ -202,15 +202,15 @@
       "layer": "frontend"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -239,6 +239,10 @@
     },
     {
       "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
       "layer": "model"
     },
     {
@@ -436,12 +440,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/tickets",
-          "app/api/tickets/route.ts:45",
+          "app/api/tickets/route.ts:49",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/route.ts:45"
+          "app/api/tickets/route.ts:49"
         ],
         "stores": [
           "Ticket"
@@ -485,7 +489,7 @@
           "components/parent/AskAboutSession.tsx:36",
           "components/tickets/TicketCreateForm.tsx:27",
           "POST /api/tickets",
-          "app/api/tickets/route.ts:144",
+          "app/api/tickets/route.ts:148",
           "AuditEvent",
           "Center",
           "Notification",
@@ -499,7 +503,7 @@
           "components/tickets/TicketCreateForm.tsx:27"
         ],
         "handler_locations": [
-          "app/api/tickets/route.ts:144"
+          "app/api/tickets/route.ts:148"
         ],
         "stores": [
           "AuditEvent",

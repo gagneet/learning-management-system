@@ -12,13 +12,14 @@
         {
           "symbol": "POST",
           "file": "app/api/lesson-builder/route.ts",
-          "line": 24
+          "line": 26
         }
       ],
       "callers": [
         "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249"
       ],
       "stores": [
+        "AuditEvent",
         "Course",
         "Lesson",
         "LessonPlan",
@@ -40,6 +41,10 @@
       "layer": "frontend"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -54,10 +59,6 @@
   ],
   "stores": [
     {
-      "name": "Course",
-      "kind": "postgres_table"
-    },
-    {
       "name": "Module",
       "kind": "postgres_table"
     },
@@ -67,6 +68,14 @@
     },
     {
       "name": "LessonPlan",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     }
   ],
@@ -83,7 +92,8 @@
         "static_chain": [
           "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249",
           "POST /api/lesson-builder",
-          "app/api/lesson-builder/route.ts:24",
+          "app/api/lesson-builder/route.ts:26",
+          "AuditEvent",
           "Course",
           "Lesson",
           "LessonPlan",
@@ -93,9 +103,10 @@
           "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249"
         ],
         "handler_locations": [
-          "app/api/lesson-builder/route.ts:24"
+          "app/api/lesson-builder/route.ts:26"
         ],
         "stores": [
+          "AuditEvent",
           "Course",
           "Lesson",
           "LessonPlan",

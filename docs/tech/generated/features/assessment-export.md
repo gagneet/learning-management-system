@@ -12,19 +12,26 @@ mindmap
       m2["GET /api/v1/assessment-export"]
     m3["Code: router"]
       m4["app/api/v1/assessment-export/route.ts"]
-    m5["Code: model"]
-      m6["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m7["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m8["prisma/schema.prisma"]
-    m9["Stores"]
-      m10["StudentAgeAssessment (PostgreSQL table)"]
+    m5["Code: service"]
+      m6["lib/audit.ts"]
+      m7["lib/request-cache.ts"]
+    m8["Code: model"]
+      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m10["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m11["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m12["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m13["prisma/schema.prisma"]
+    m14["Stores"]
+      m15["Center (PostgreSQL table)"]
+      m16["AuditEvent (PostgreSQL table)"]
+      m17["StudentAgeAssessment (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:9 | app/dashboard/supervisor/assessment-kpis/page.tsx:98 | StudentAgeAssessment | exact |
+| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:13 | app/dashboard/supervisor/assessment-kpis/page.tsx:98 | AuditEvent, Center, StudentAgeAssessment | exact |
 
 ## Pages
 
@@ -35,8 +42,12 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/v1/assessment-export/route.ts | router |
+| lib/audit.ts | service |
+| lib/request-cache.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -51,7 +62,7 @@ Start with `repolens analyze --query assessment-export`. If you add runtime tele
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/page.tsx:98 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:9 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/page.tsx:98 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:13 → AuditEvent → Center → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

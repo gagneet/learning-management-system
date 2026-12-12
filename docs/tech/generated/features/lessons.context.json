@@ -40,7 +40,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257"
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:238"
       ],
       "stores": [
         "AgeAssessmentLesson",
@@ -230,6 +230,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -330,7 +334,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257",
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:238",
           "PATCH /api/v1/lessons/{lessonId}",
           "app/api/v1/lessons/[lessonId]/route.ts:26",
           "AgeAssessmentLesson",
@@ -338,7 +342,7 @@
           "Exercise"
         ],
         "caller_locations": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:238"
         ],
         "handler_locations": [
           "app/api/v1/lessons/[lessonId]/route.ts:26"

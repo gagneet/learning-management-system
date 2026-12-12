@@ -58,11 +58,11 @@
       "layer": "router"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
+      "path": "lib/audit.ts",
       "layer": "service"
     },
     {
-      "path": "lib/audit.ts",
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/supervisor-analytics-view.test.ts`, `tests/api/supervisor-analytics.test.ts` |
-| Files in chain | 6 |
+| Files in chain | 7 |
 
 ---
 
@@ -91,5 +91,16 @@
 **Related files:**
 - `lib/supervisor-analytics.ts`
 - `app/dashboard/supervisor/SupervisorAnalyticsView.tsx`
+
+---
+
+**Step 7** — `tests/api/supervisor-overview-counts.test.ts`
+
+> AUD-performance-5 (P-M7): the overview counts active students and attendance in the
+
+**Data flow:** loadSupervisorOverview (mocked Prisma) → KPIs "Active students" and "Attendance" (centre-scoped)
+
+**Related files:**
+- `lib/supervisor/overview.ts, lib/supervisor-analytics.ts`
 
 ---

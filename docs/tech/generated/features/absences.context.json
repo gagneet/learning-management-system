@@ -12,7 +12,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/absences/route.ts",
-          "line": 156
+          "line": 165
         }
       ],
       "callers": [
@@ -39,7 +39,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 39
+          "line": 50
         }
       ],
       "callers": [
@@ -74,10 +74,6 @@
       "layer": "frontend"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
@@ -87,6 +83,10 @@
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -126,11 +126,19 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
     {
       "name": "AttendanceRecord",
       "kind": "postgres_table"
@@ -140,7 +148,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Center",
+      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -149,10 +157,6 @@
     },
     {
       "name": "AuditEvent",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -173,7 +177,7 @@
         "static_chain": [
           "components/parent/WithdrawAbsenceButton.tsx:35",
           "DELETE /api/v1/absences",
-          "app/api/v1/absences/route.ts:156",
+          "app/api/v1/absences/route.ts:165",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -186,7 +190,7 @@
           "components/parent/WithdrawAbsenceButton.tsx:35"
         ],
         "handler_locations": [
-          "app/api/v1/absences/route.ts:156"
+          "app/api/v1/absences/route.ts:165"
         ],
         "stores": [
           "AttendanceRecord",
@@ -209,7 +213,7 @@
         "static_chain": [
           "components/parent/ReportAbsenceButton.tsx:112",
           "POST /api/v1/absences",
-          "app/api/v1/absences/route.ts:39",
+          "app/api/v1/absences/route.ts:50",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -222,7 +226,7 @@
           "components/parent/ReportAbsenceButton.tsx:112"
         ],
         "handler_locations": [
-          "app/api/v1/absences/route.ts:39"
+          "app/api/v1/absences/route.ts:50"
         ],
         "stores": [
           "AttendanceRecord",

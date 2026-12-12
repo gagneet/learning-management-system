@@ -38,7 +38,7 @@
 
 > Start an exercise attempt; in a session it is added to the work record.
 
-**Data flow:** student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
+**Data flow:** student exercise player → POST /api/v1/exercises/[id]/start → studentCanWork (409 ENDED_FOR_STUDENT) → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/work-record.ts`
@@ -51,7 +51,7 @@
 
 > Submit and auto-grade an attempt; in a session the result is added to the work record.
 
-**Data flow:** student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)
+**Data flow:** student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/work-record.ts`

@@ -68,7 +68,8 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts"
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,",
+        "tests/api/status-compare-and-set.test.ts"
       ],
       "line_no": 5
     },

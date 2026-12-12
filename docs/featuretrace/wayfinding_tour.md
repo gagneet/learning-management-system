@@ -115,7 +115,7 @@
 
 **Related files:**
 - `components/navigation/PageCrumb.tsx`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 - `app/dashboard/layout.tsx`
 
 ---
@@ -132,16 +132,7 @@
 
 ---
 
-**Step 10** — `components/navigation/Wayfinding.tsx`
-
-> Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.
-
-**Related files:**
-- `components/shell/Breadcrumbs.tsx`
-
----
-
-**Step 11** — `components/navigation/roleTint.ts`
+**Step 10** — `components/navigation/roleTint.ts`
 
 > One colour per role (bar, pill, ink), set once on the shell as CSS variables.
 
@@ -154,7 +145,7 @@
 
 ---
 
-**Step 12** — `components/shell/Breadcrumbs.tsx`
+**Step 11** — `components/shell/Breadcrumbs.tsx`
 
 > Back pill + breadcrumb trail in three sizes: full (staff, teen, parent), short (9–13), young (5–8: one big Back).
 
@@ -169,7 +160,7 @@
 
 ### 🔌 Router Layer
 
-**Step 13** — `app/admin/layout.tsx`
+**Step 12** — `app/admin/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -180,7 +171,7 @@
 
 ---
 
-**Step 14** — `app/courses/layout.tsx`
+**Step 13** — `app/courses/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -191,7 +182,7 @@
 
 ---
 
-**Step 15** — `app/dashboard/layout.tsx`
+**Step 14** — `app/dashboard/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -204,7 +195,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 16** — `lib/visitor-session.ts`
+**Step 15** — `lib/visitor-session.ts`
 
 > WEB-9: the session of a visitor to the public site, or null when signed out or deactivated.
 
@@ -217,20 +208,31 @@
 
 ### 🏛 Domain Layer
 
-**Step 17** — `lib/navigation.ts`
+**Step 16** — `lib/navigation.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
 **Data flow:** usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)
 
 **Related files:**
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 - `components/navigation/PageCrumb.tsx`
 - `components/Header.tsx`
 
 ---
 
 ### 🧪 Test Layer
+
+**Step 17** — `tests/api/dashboard-loading.test.ts`
+
+> 2.12.0 release check: no loading shell above dashboard pages that redirect on the server.
+
+**Data flow:** app/dashboard/**/loading.tsx (filesystem) (global)
+
+**Related files:**
+- `app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md`
+
+---
 
 **Step 18** — `tests/api/marketing-session.test.ts`
 
@@ -251,7 +253,7 @@
 
 **Related files:**
 - `lib/navigation.ts`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 
 ---
 
@@ -285,6 +287,6 @@
 
 **Related files:**
 - `lib/navigation.ts`
-- `components/navigation/Wayfinding.tsx`
+- `components/shell/Breadcrumbs.tsx`
 
 ---

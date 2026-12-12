@@ -1,7 +1,7 @@
 {
   "tag": "gamification",
   "generated_by": "repolens featuretrace map",
-  "node_count": 14,
+  "node_count": 12,
   "nodes": [
     {
       "file": "app/api/academic/centre-settings/gamification/route.ts",
@@ -23,49 +23,20 @@
       "line_no": 1
     },
     {
-      "file": "app/api/gamification/award-badge/route.ts",
+      "file": "app/api/v1/homework/[id]/route.ts",
       "tag": "gamification",
       "layer": "router",
-      "description": "Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.",
-      "data_flow": "",
-      "related": [
-        "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/api/gamification/award-xp/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Staff manual XP award (TUTOR_RECOGNITION), audited.",
-      "data_flow": "",
+      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
+      "data_flow": "GET /api/v1/homework/[id] → canReadStudent → HomeworkAssignment (centre-scoped)",
       "related": [
         "lib/gamification-utils.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/api/v1/homework/[id]/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
-      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
-      "related": [
-        "lib/gamification-utils.ts",
-        "lib/marking/ownership-db.ts"
+      "tests": [
+        "tests/api/student-read-owner.test.ts"
       ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
       "line_no": 1
     },
     {
@@ -73,7 +44,7 @@
       "tag": "gamification",
       "layer": "router",
       "description": "Promotion test pays XP via awardXP (idempotent per attempt).",
-      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)",
+      "data_flow": "tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)",
       "related": [
         "lib/gamification-utils.ts",
         "lib/academic/promotion-attempt.ts"
@@ -156,7 +127,7 @@
       "description": "The single XP write path (award, spend, refund).",
       "data_flow": "",
       "related": [
-        "lib/config/gamification.ts, app/api/gamification/award-xp/route.ts"
+        "lib/config/gamification.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -168,10 +139,10 @@
       "file": "tests/api/gamification-routes.test.ts",
       "tag": "gamification",
       "layer": "test",
-      "description": "Route rules: one XP write path, badge awards by definition, manual XP source.",
+      "description": "Route rule: one XP write path (badges and points are never hand-awarded; AUD-simplify-2 removed award-badge/award-xp).",
       "data_flow": "",
       "related": [
-        "lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts"
+        "lib/gamification-utils.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -245,64 +216,40 @@
       "label": ""
     },
     {
-      "from": "app/api/gamification/award-badge/route.ts",
-      "to": "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/gamification/award-xp/route.ts",
-      "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
+      "from": "app/api/v1/homework/[id]/route.ts",
+      "to": "canReadStudent",
+      "type": "data_flow",
+      "label": "GET /api/v1/homework/[id] → canReadStudent"
     },
     {
       "from": "app/api/v1/homework/[id]/route.ts",
-      "to": "PATCH /api/v1/homework/[id]",
+      "to": "HomeworkAssignment (centre-scoped)",
       "type": "data_flow",
-      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
-    },
-    {
-      "from": "app/api/v1/homework/[id]/route.ts",
-      "to": "markBlock",
-      "type": "data_flow",
-      "label": "PATCH /api/v1/homework/[id] → markBlock"
-    },
-    {
-      "from": "app/api/v1/homework/[id]/route.ts",
-      "to": "HomeworkAssignment GRADED",
-      "type": "data_flow",
-      "label": "markBlock → HomeworkAssignment GRADED"
-    },
-    {
-      "from": "app/api/v1/homework/[id]/route.ts",
-      "to": "releaseClaim (centre-scoped)",
-      "type": "data_flow",
-      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
+      "label": "canReadStudent → HomeworkAssignment (centre-scoped)"
     },
     {
       "from": "app/api/v1/homework/[id]/route.ts",
       "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/v1/homework/[id]/route.ts",
-      "to": "lib/marking/ownership-db.ts",
       "type": "related",
       "label": ""
     },
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-      "to": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET",
+      "to": "POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score",
       "type": "data_flow",
-      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET"
+      "label": "tutor's promote screen → POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score"
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "decided now if the recorder owns marking, else PENDING for the assessor); GET",
+      "type": "data_flow",
+      "label": "POST (lock placement, retryBlock, grade, applyPromotion, notify, audit; paper score → decided now if the recorder owns marking, else PENDING for the assessor); GET"
     },
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "to": "publicAttempt for non-staff (centre-scoped)",
       "type": "data_flow",
-      "label": "POST (lock placement, retryBlock, grade, promote, XP, notify, audit); GET → publicAttempt for non-staff (centre-scoped)"
+      "label": "decided now if the recorder owns marking, else PENDING for the assessor); GET → publicAttempt for non-staff (centre-scoped)"
     },
     {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
@@ -402,13 +349,13 @@
     },
     {
       "from": "lib/gamification-utils.ts",
-      "to": "lib/config/gamification.ts, app/api/gamification/award-xp/route.ts",
+      "to": "lib/config/gamification.ts",
       "type": "related",
       "label": ""
     },
     {
       "from": "tests/api/gamification-routes.test.ts",
-      "to": "lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts",
+      "to": "lib/gamification-utils.ts",
       "type": "related",
       "label": ""
     },

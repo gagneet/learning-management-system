@@ -71,6 +71,12 @@ describe.skipIf(!hasChromium)("Reflow at 320 px (AUD-wcag-2, WCAG 1.4.10)", () =
     expect((await measure(h(DivergingBars, { title: "Level vs age", rows }))).page).toBeLessThanOrEqual(320);
   }, 30_000);
 
+  it("negative: a five-series chart's sr-only data table does not widen the page (supervisor overview)", async () => {
+    const series = ["Behind 2+ yrs", "Behind 1–2 yrs", "Within 1 yr", "Ahead", "Not placed yet"].map((label, i) => ({ key: `s${i}`, label, color: "#888" }));
+    const rows = ["Foundation–Year 2", "Years 3–6", "Years 7–10"].map((label) => ({ label, values: { s0: 1, s1: 2, s2: 3, s3: 4, s4: 5 } }));
+    expect((await measure(h(StackedBars, { title: "Level vs school year", series, rows }))).page).toBeLessThanOrEqual(320);
+  }, 30_000);
+
   it("positive: the level-vs-age axis does not force a grid track wider than the screen (Tutor Home)", async () => {
     const rows = ["Jane Student", "Sophia Patel"].map((label) => ({ label, value: 1.5 }));
     expect((await measure(h("div", { className: "grid gap-5" }, h(DivergingBars, { title: "My students: level vs age", rows })))).page).toBeLessThanOrEqual(320);

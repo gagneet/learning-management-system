@@ -22,4 +22,6 @@ mindmap
         m14["The centre overview view: period links, KPI strip, money onl…"]
       m15["supervisor-analytics.test.ts"]
         m16["Centre overview shaping: period ranges, deltas, chart rows, …"]
+      m17["supervisor-overview-counts.test.ts"]
+        m18["AUD-performance-5 (P-M7): the overview counts active student…"]
 ```

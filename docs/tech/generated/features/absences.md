@@ -14,10 +14,10 @@ mindmap
     m4["Code: router"]
       m5["app/api/v1/absences/route.ts"]
     m6["Code: service"]
-      m7["lib/academic/route-helpers.ts"]
-      m8["lib/audit.ts"]
-      m9["lib/catchups.ts"]
-      m10["lib/notifications-db.ts"]
+      m7["lib/audit.ts"]
+      m8["lib/catchups.ts"]
+      m9["lib/notifications-db.ts"]
+      m10["lib/request-cache.ts"]
     m11["Code: model"]
       m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
@@ -28,26 +28,27 @@ mindmap
       m18["prisma/migrations/20261210100000_people_management/migration.sql"]
       m19["prisma/migrations/20261214090000_forgot_password/migration.sql"]
       m20["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
-      m21["prisma/schema.prisma"]
-    m22["Code: frontend"]
-      m23["components/parent/ReportAbsenceButton.tsx"]
-      m24["components/parent/WithdrawAbsenceButton.tsx"]
-    m25["Stores"]
-      m26["AttendanceRecord (PostgreSQL table)"]
-      m27["CatchUpPackage (PostgreSQL table)"]
-      m28["Center (PostgreSQL table)"]
-      m29["Notification (PostgreSQL table)"]
-      m30["AuditEvent (PostgreSQL table)"]
-      m31["User (PostgreSQL table)"]
-      m32["StudentSessionEnrollment (PostgreSQL table)"]
+      m21["prisma/migrations/20261217090000_notification_user_created_index/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Code: frontend"]
+      m24["components/parent/ReportAbsenceButton.tsx"]
+      m25["components/parent/WithdrawAbsenceButton.tsx"]
+    m26["Stores"]
+      m27["Center (PostgreSQL table)"]
+      m28["AttendanceRecord (PostgreSQL table)"]
+      m29["CatchUpPackage (PostgreSQL table)"]
+      m30["User (PostgreSQL table)"]
+      m31["Notification (PostgreSQL table)"]
+      m32["AuditEvent (PostgreSQL table)"]
+      m33["StudentSessionEnrollment (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:156 | components/parent/WithdrawAbsenceButton.tsx:35 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
-| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:39 | components/parent/ReportAbsenceButton.tsx:112 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:165 | components/parent/WithdrawAbsenceButton.tsx:35 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:50 | components/parent/ReportAbsenceButton.tsx:112 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -60,10 +61,10 @@ None found.
 | app/api/v1/absences/route.ts | router |
 | components/parent/ReportAbsenceButton.tsx | frontend |
 | components/parent/WithdrawAbsenceButton.tsx | frontend |
-| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/catchups.ts | service |
 | lib/notifications-db.ts | service |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
@@ -73,6 +74,7 @@ None found.
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
+| prisma/migrations/20261217090000_notification_user_created_index/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -87,8 +89,8 @@ Start with `repolens analyze --query absences`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:35 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:156 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:112 → POST /api/v1/absences → app/api/v1/absences/route.ts:39 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:35 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:165 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:112 → POST /api/v1/absences → app/api/v1/absences/route.ts:50 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -58,7 +58,7 @@
 **Data flow:** searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
 
 **Related files:**
-- `lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx`
+- `components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx`
 
 ---
 

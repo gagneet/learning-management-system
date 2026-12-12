@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/marking-ownership.test.ts` |
+| Test files | `tests/api/marking-ownership.test.ts`, `tests/api/student-read-owner.test.ts` |
 | Files in chain | 7 |
 
 ---

@@ -52,7 +52,8 @@ export default function AttemptReview({
           {a.review.length === 0 ? (
             <p className="mt-2 text-sm text-ink-2 dark:text-gray-300">This exercise has no questions recorded.</p>
           ) : (
-            <table className="mt-2 w-full text-left text-sm">
+            <div className="relative mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Answers (scrolls sideways)">
+            <table className="w-full text-left text-sm">
               <thead className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">
                 <tr>
                   <th scope="col" className="py-1 pr-2">Question</th>
@@ -81,6 +82,7 @@ export default function AttemptReview({
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </section>
       ))}

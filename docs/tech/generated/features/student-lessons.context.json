@@ -16,8 +16,8 @@
         }
       ],
       "callers": [
-        "lib/video-service.ts:139",
-        "lib/video-service.ts:229"
+        "lib/video-service.ts:117",
+        "lib/video-service.ts:164"
       ],
       "stores": [
         "ActivityLog",
@@ -158,12 +158,6 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/v1/student-lessons/{dynamic}.",
       "evidence": "app/api/v1/student-lessons/[lessonId]/route.ts"
-    },
-    {
-      "code": "DYNAMIC_HTTP_REQUEST",
-      "severity": "info",
-      "message": "GET /recordings could be served by 18 handlers, more than max_ambiguous_targets (12); the URL is too open to link.",
-      "evidence": "lib/video-service.ts:333"
     }
   ],
   "debugging": {
@@ -175,8 +169,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "lib/video-service.ts:139",
-          "lib/video-service.ts:229",
+          "lib/video-service.ts:117",
+          "lib/video-service.ts:164",
           "POST /api/v1/student-lessons/{lessonId}",
           "app/api/v1/student-lessons/[lessonId]/route.ts:47",
           "ActivityLog",
@@ -187,8 +181,8 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "lib/video-service.ts:139",
-          "lib/video-service.ts:229"
+          "lib/video-service.ts:117",
+          "lib/video-service.ts:164"
         ],
         "handler_locations": [
           "app/api/v1/student-lessons/[lessonId]/route.ts:47"
@@ -236,8 +230,7 @@
       }
     ],
     "diagnostics": [
-      "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "DYNAMIC_HTTP_REQUEST"
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
     ],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",

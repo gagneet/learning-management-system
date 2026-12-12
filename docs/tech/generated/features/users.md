@@ -17,29 +17,33 @@ mindmap
       m7["app/api/users/me/route.ts"]
       m8["app/api/users/theme/route.ts"]
       m9["app/api/users/tour/route.ts"]
-    m10["Code: model"]
-      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m12["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m13["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Code: frontend"]
-      m16["app/dashboard/profile/ProfileForm.tsx"]
-      m17["components/guides/GuidedTour.tsx"]
-      m18["contexts/ThemeContext.tsx"]
-    m19["Stores"]
-      m20["User (PostgreSQL table)"]
-    m21["Gaps"]
-      m22["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
+    m10["Code: service"]
+      m11["lib/request-cache.ts"]
+    m12["Code: model"]
+      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m14["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m15["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m16["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m17["prisma/schema.prisma"]
+    m18["Code: frontend"]
+      m19["app/dashboard/profile/ProfileForm.tsx"]
+      m20["components/guides/GuidedTour.tsx"]
+      m21["contexts/ThemeContext.tsx"]
+    m22["Stores"]
+      m23["User (PostgreSQL table)"]
+      m24["Center (PostgreSQL table)"]
+    m25["Gaps"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/users/me` | app/api/users/me/route.ts:8 | none found | User | exact |
-| PATCH | `/api/users/me` | app/api/users/me/route.ts:43 | app/dashboard/profile/ProfileForm.tsx:57 | User | exact |
+| GET | `/api/users/me` | app/api/users/me/route.ts:12 | none found | User | exact |
+| PATCH | `/api/users/me` | app/api/users/me/route.ts:47 | app/dashboard/profile/ProfileForm.tsx:57 | Center, User | exact |
 | POST | `/api/users/tour` | app/api/users/tour/route.ts:14 | components/guides/GuidedTour.tsx:115 | User | exact |
-| PATCH | `/api/users/theme` | app/api/users/theme/route.ts:18 | contexts/ThemeContext.tsx:129 | User | exact |
+| PATCH | `/api/users/theme` | app/api/users/theme/route.ts:18 | contexts/ThemeContext.tsx:119 | User | exact |
 
 ## Pages
 
@@ -55,7 +59,9 @@ None found.
 | app/dashboard/profile/ProfileForm.tsx | frontend |
 | components/guides/GuidedTour.tsx | frontend |
 | contexts/ThemeContext.tsx | frontend |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
@@ -74,10 +80,10 @@ Start with `repolens analyze --query users`. If you add runtime telemetry, carry
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/users/me` | feature endpoint | no static caller found → GET /api/users/me → app/api/users/me/route.ts:8 → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/users/me` | feature endpoint | app/dashboard/profile/ProfileForm.tsx:57 → PATCH /api/users/me → app/api/users/me/route.ts:43 → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/users/me` | feature endpoint | no static caller found → GET /api/users/me → app/api/users/me/route.ts:12 → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/users/me` | feature endpoint | app/dashboard/profile/ProfileForm.tsx:57 → PATCH /api/users/me → app/api/users/me/route.ts:47 → Center → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/users/tour` | feature endpoint | components/guides/GuidedTour.tsx:115 → POST /api/users/tour → app/api/users/tour/route.ts:14 → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/users/theme` | feature endpoint | contexts/ThemeContext.tsx:129 → PATCH /api/users/theme → app/api/users/theme/route.ts:18 → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/users/theme` | feature endpoint | contexts/ThemeContext.tsx:119 → PATCH /api/users/theme → app/api/users/theme/route.ts:18 → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `AttendanceRecord`, `AuditEvent`, `CatchUpPackage`, `Notification` |
-| Test files | `tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session.test.ts (render)`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-notice.test.ts`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts`, `tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)` |
+| Test files | `tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session.test.ts (render)`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-notice.test.ts`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts,`, `tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)`, `tests/api/student-read-owner.test.ts` |
 | Files in chain | 7 |
 
 ---

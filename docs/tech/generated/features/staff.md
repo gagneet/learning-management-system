@@ -13,8 +13,8 @@ mindmap
     m3["Code: router"]
       m4["app/api/v1/staff/route.ts"]
     m5["Code: service"]
-      m6["lib/academic/route-helpers.ts"]
-      m7["lib/audit.ts"]
+      m6["lib/audit.ts"]
+      m7["lib/request-cache.ts"]
     m8["Code: model"]
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m10["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
@@ -44,8 +44,8 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/v1/staff/route.ts | router |
-| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |

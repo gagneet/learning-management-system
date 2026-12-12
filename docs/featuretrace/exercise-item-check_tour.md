@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and "answer shown" per question, R2-8)` |
-| Test files | `tests/api/exercise-grading.test.ts, tests/api/exercise-support.test.ts`, `tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts`, `tests/api/exercise-ownership.test.ts`, `tests/api/lesson-player.test.ts` |
+| Test files | `tests/api/exercise-grading.test.ts, tests/api/exercise-support.test.ts`, `tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts`, `tests/api/exercise-ownership.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/lesson-player.test.ts, tests/api/wcag-media-motion.test.ts (no aria-pressed: the name already says Stop)` |
 | Files in chain | 14 |
 
 ---

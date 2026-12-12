@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ActivityLog`, `HelpRequest`, `Notification` |
-| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts, tests/api/visible-interval.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 20 |
+| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts, tests/api/visible-interval.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/notifications-helper.test.ts, tests/api/notifications-poll.test.ts`, `tests/api/notifications-settle.test.ts`, `tests/api/notifications-settle.test.ts, tests/api/help-requests.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts`, `tests/api/wcag-media-motion.test.ts (done message stays mounted)` |
+| Files in chain | 21 |
 
 ---
 
@@ -261,7 +261,19 @@
 
 ---
 
-**Step 20** — `tests/api/notifications-settle.test.ts`
+**Step 20** — `tests/api/notifications-poll.test.ts`
+
+> AUD-performance-6 (P-M9): the bell's poll reads only the fields the bell shows, newest 50, on a [userId, createdAt] index.
+
+**Data flow:** tests → app/api/notifications/route.ts GET (mocked auth and Prisma) · prisma/schema.prisma, prisma/migrations (static) (global)
+
+**Related files:**
+- `app/api/notifications/route.ts`
+- `components/NotificationBell.tsx`
+
+---
+
+**Step 21** — `tests/api/notifications-settle.test.ts`
 
 > NOT-10: notices follow the data. Raised by the app's own functions (also in the seed), read once the item is dealt with.
 

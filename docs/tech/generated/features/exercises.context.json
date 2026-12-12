@@ -12,7 +12,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/start/route.ts",
-          "line": 14
+          "line": 15
         }
       ],
       "callers": [
@@ -78,7 +78,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/submit/route.ts",
-          "line": 14
+          "line": 18
         }
       ],
       "callers": [
@@ -214,7 +214,7 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:153",
           "POST /api/v1/exercises/{id}/start",
-          "app/api/v1/exercises/[id]/start/route.ts:14",
+          "app/api/v1/exercises/[id]/start/route.ts:15",
           "ActivityLog",
           "Exercise",
           "ExerciseAttempt",
@@ -226,7 +226,7 @@
           "components/exercises/ExercisePlayer.tsx:153"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/start/route.ts:14"
+          "app/api/v1/exercises/[id]/start/route.ts:15"
         ],
         "stores": [
           "ActivityLog",
@@ -294,7 +294,7 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:180",
           "POST /api/v1/exercises/{id}/submit",
-          "app/api/v1/exercises/[id]/submit/route.ts:14",
+          "app/api/v1/exercises/[id]/submit/route.ts:18",
           "ActivityLog",
           "ExerciseAttempt",
           "HomeworkAssignment",
@@ -306,7 +306,7 @@
           "components/exercises/ExercisePlayer.tsx:180"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/submit/route.ts:14"
+          "app/api/v1/exercises/[id]/submit/route.ts:18"
         ],
         "stores": [
           "ActivityLog",

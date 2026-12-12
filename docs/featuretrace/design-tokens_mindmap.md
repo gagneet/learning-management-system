@@ -10,6 +10,8 @@ mindmap
       m2["tokens.ts"]
         m3["AetherLearn redesign tokens: one source for Tailwind utiliti…"]
     m4["🧪 Test"]
-      m5["design-tokens.test.ts"]
-        m6["The AetherLearn redesign tokens (handoff README §Design toke…"]
+      m5["contrast-tokens.test.ts"]
+        m6["AUD-wcag-4: text colour pairs meet 4.5:1 (WCAG 1.4.3) in LIG…"]
+      m7["design-tokens.test.ts"]
+        m8["The AetherLearn redesign tokens (handoff README §Design toke…"]
 ```

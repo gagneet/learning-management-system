@@ -52,7 +52,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts"
+        "tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts"
       ],
       "line_no": 1
     },

@@ -31,6 +31,7 @@ flowchart LR
     subgraph n_test["🧪 Test"]
         n_tests_a11y_nav_drawer_spec_ts["a11y-nav-drawer.spec.ts<br/><small>E2E (AUD-wcag-3): the phone / 200 % zoom nav drawe…</small>"]
         n_tests_api_app_shell_test_ts["app-shell.test.ts<br/><small>Which shell each role/age gets, the nav it lists, …</small>"]
+        n_tests_api_legacy_age_tier_test_ts["legacy-age-tier.test.ts<br/><small>AUD-simplify-4: the 1.x age-tier system is gone; o…</small>"]
         n_tests_api_nav_drawer_test_ts["nav-drawer.test.ts<br/><small>AUD-wcag-3: the phone / 200 % zoom nav drawer is a…</small>"]
         n_tests_api_student_tabs_mobile_test_ts["student-tabs-mobile.test.ts<br/><small>Review 3 (M-8): the ages 9–13 top bar on a phone: …</small>"]
         n_tests_helpers_shell_ts["shell.ts<br/><small>E2E helper: the theme switch and sign-out live in …</small>"]
@@ -98,6 +99,9 @@ flowchart LR
     n_flow_n_tests_a11y_nav_drawer_spec_ts_1 --> n_flow_n_tests_a11y_nav_drawer_spec_ts_2
     n_flow_n_tests_a11y_nav_drawer_spec_ts_3["Tab / Escape / link (global)"]
     n_flow_n_tests_a11y_nav_drawer_spec_ts_2 --> n_flow_n_tests_a11y_nav_drawer_spec_ts_3
+    n_flow_n_tests_api_legacy_age_tier_test_ts_0["tests"]
+    n_flow_n_tests_api_legacy_age_tier_test_ts_1["source of contexts/ThemeContext.tsx, app/globals.css (global)"]
+    n_flow_n_tests_api_legacy_age_tier_test_ts_0 --> n_flow_n_tests_api_legacy_age_tier_test_ts_1
     n_flow_n_tests_api_nav_drawer_test_ts_0["tests"]
     n_flow_n_tests_api_nav_drawer_test_ts_0 --> n_components_shell_AccountMenu_tsx
     n_flow_n_tests_api_student_tabs_mobile_test_ts_0["tests"]
@@ -138,5 +142,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_navigation_ts,n_lib_student_band_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_a11y_nav_drawer_spec_ts,n_tests_api_app_shell_test_ts,n_tests_api_nav_drawer_test_ts,n_tests_api_student_tabs_mobile_test_ts,n_tests_helpers_shell_ts testClass
+    class n_tests_a11y_nav_drawer_spec_ts,n_tests_api_app_shell_test_ts,n_tests_api_legacy_age_tier_test_ts,n_tests_api_nav_drawer_test_ts,n_tests_api_student_tabs_mobile_test_ts,n_tests_helpers_shell_ts testClass
 ```

@@ -218,7 +218,7 @@ export default async function HelpQueue({
           <p className="mt-1 whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{req.responseText}</p>
         </div>
       )}
-      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-[13px]">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 [overflow-wrap:anywhere] gap-y-1.5 text-[13px]">
         <dt className="text-ink-2 dark:text-gray-300">Session</dt>
         <dd className="text-ink dark:text-white">{req.session.title}{centreView && ` · ${req.session.tutor.name}`}</dd>
         <dt className="text-ink-2 dark:text-gray-300">Started</dt>

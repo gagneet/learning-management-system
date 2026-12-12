@@ -26,6 +26,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_student_home_homework_window_test_ts["student-home-homework-window.test.ts<br/><small>AUD-logic-1 (P-L8): Student Home's homework list k…</small>"]
         n_tests_api_student_home_views_test_ts["student-home-views.test.ts<br/><small>The three student homes render the designed sectio…</small>"]
         n_tests_api_student_home_test_ts["student-home.test.ts<br/><small>Pure shaping for the three student homes: plan ste…</small>"]
     end
@@ -61,6 +62,11 @@ flowchart LR
     n_flow_n_lib_student_home_ts_1 --> n_flow_n_lib_student_home_ts_2
     n_flow_n_lib_student_home_ts_3["components/student-home/*"]
     n_flow_n_lib_student_home_ts_2 --> n_flow_n_lib_student_home_ts_3
+    n_flow_n_tests_api_student_home_homework_window_test_ts_0["in-memory homework rows"]
+    n_flow_n_tests_api_student_home_homework_window_test_ts_1["mocked prisma.homeworkAssignment.findMany (applies where/orderBy/take)"]
+    n_flow_n_tests_api_student_home_homework_window_test_ts_0 --> n_flow_n_tests_api_student_home_homework_window_test_ts_1
+    n_flow_n_tests_api_student_home_homework_window_test_ts_2["loadStudentHome (centre-scoped)"]
+    n_flow_n_tests_api_student_home_homework_window_test_ts_1 --> n_flow_n_tests_api_student_home_homework_window_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_student_page_tsx -.- n_lib_student_home_data_ts
@@ -89,5 +95,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_student_home_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_student_home_views_test_ts,n_tests_api_student_home_test_ts testClass
+    class n_tests_api_student_home_homework_window_test_ts,n_tests_api_student_home_views_test_ts,n_tests_api_student_home_test_ts testClass
 ```

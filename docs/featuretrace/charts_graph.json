@@ -1,7 +1,7 @@
 {
   "tag": "charts",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 10,
   "nodes": [
     {
       "file": "components/charts/AttendanceStrip.tsx",
@@ -141,6 +141,21 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/reflow-320.test.ts",
+      "tag": "charts",
+      "layer": "test",
+      "description": "AUD-wcag-2 (WCAG 1.4.10 Reflow): shared tables, charts and the Segmented filter fit a 320 px screen.",
+      "data_flow": "tests → DataTable · StackedBars · BarChart · DivergingBars · Segmented (renderToStaticMarkup) + Tailwind CSS → headless Chromium at 320 px (global)",
+      "related": [
+        "components/templates/DataTable.tsx, components/charts/*, components/ui/Segmented.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
@@ -231,6 +246,24 @@
     {
       "from": "tests/api/charts-scale.test.ts",
       "to": "components/charts/scale.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/reflow-320.test.ts",
+      "to": "DataTable · StackedBars · BarChart · DivergingBars · Segmented (renderToStaticMarkup) + Tailwind CSS",
+      "type": "data_flow",
+      "label": "tests → DataTable · StackedBars · BarChart · DivergingBars · Segmented (renderToStaticMarkup) + Tailwind CSS"
+    },
+    {
+      "from": "tests/api/reflow-320.test.ts",
+      "to": "headless Chromium at 320 px (global)",
+      "type": "data_flow",
+      "label": "DataTable · StackedBars · BarChart · DivergingBars · Segmented (renderToStaticMarkup) + Tailwind CSS → headless Chromium at 320 px (global)"
+    },
+    {
+      "from": "tests/api/reflow-320.test.ts",
+      "to": "components/templates/DataTable.tsx, components/charts/*, components/ui/Segmented.tsx",
       "type": "related",
       "label": ""
     }

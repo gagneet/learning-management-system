@@ -1,7 +1,7 @@
 {
   "tag": "help-request",
   "generated_by": "repolens featuretrace map",
-  "node_count": 16,
+  "node_count": 14,
   "nodes": [
     {
       "file": "app/api/academic/help-requests/[id]/route.ts",
@@ -16,7 +16,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/help-requests.test.ts"
+        "tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts, tests/api/student-read-owner.test.ts"
       ],
       "line_no": 1
     },
@@ -65,7 +65,7 @@
       "data_flow": "auth() → HelpRequest (own, centre-scoped) + AuditEvent (UPDATE rows) → helpTimeline / helpActions → HelpRequestActions (Cancel)",
       "related": [
         "lib/help-requests.ts, components/help/HelpRequestActions.tsx,",
-        "components/help/HelpRequestDetailPage.tsx (the staff version of this page)"
+        "components/help/HelpQueue.tsx (the staff version: the queue with the request selected)"
       ],
       "toggle": null,
       "collections": [],
@@ -83,21 +83,6 @@
       "data_flow": "auth() → studentContext (tier) + own HelpRequests + own LIVE enrolment (current plan item) → StudentHelpClient (centre-scoped)",
       "related": [
         "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/dashboard/supervisor/help/[id]/page.tsx",
-      "tag": "help-request",
-      "layer": "frontend",
-      "description": "Supervisor route for the shared help-request detail page.",
-      "data_flow": "",
-      "related": [
-        "components/help/HelpRequestDetailPage.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -131,31 +116,13 @@
       "description": "One-tap steps for a help request (staff: On my way / Helping now / Helped + reply; student: Cancel).",
       "data_flow": "buttons from helpActions() → PATCH /api/academic/help-requests/[id] → router.refresh (centre-scoped)",
       "related": [
-        "lib/help-requests.ts, components/help/HelpRequestDetailPage.tsx, components/tutoring/TutorConsole.tsx"
+        "lib/help-requests.ts, components/help/HelpQueue.tsx, components/tutoring/TutorConsole.tsx"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [],
       "line_no": 2
-    },
-    {
-      "file": "components/help/HelpRequestDetailPage.tsx",
-      "tag": "help-request",
-      "layer": "frontend",
-      "description": "One help request: who, where, what, its timeline, and the steps this viewer can take.",
-      "data_flow": "auth() → HelpRequest + AuditEvent (UPDATE rows) → helpTimeline / helpActions → HelpRequestActions (centre-scoped)",
-      "related": [
-        "lib/help-requests.ts, lib/help-detail.ts, components/help/HelpRequestActions.tsx,",
-        "app/dashboard/{tutor,supervisor}/help/[id]/page.tsx (students have their own: app/dashboard/student/help/[id]/page.tsx)"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/help-requests.spec.ts"
-      ],
-      "line_no": 1
     },
     {
       "file": "components/student-pages/HelpRequestRows.tsx",
@@ -197,9 +164,8 @@
       "tag": "help-request",
       "layer": "domain",
       "description": "Load one help request with its audit trail (who moved it, when). Callers check the centre.",
-      "data_flow": "id → HelpRequest (+ student, session, exercise) + AuditEvent UPDATE rows → detail page / help queue",
+      "data_flow": "id → HelpRequest (+ student, session, exercise) + AuditEvent UPDATE rows → help queue (tutor and leaders)",
       "related": [
-        "components/help/HelpRequestDetailPage.tsx",
         "components/help/HelpQueue.tsx",
         "lib/help-requests.ts (helpTimeline, helpActions)"
       ],
@@ -239,7 +205,7 @@
       "description": "One source for help-request states: allowed transitions, who may take which step, timeline.",
       "data_flow": "HelpRequest row + AuditEvent rows → helpActions / helpTimeline → detail page, console, PATCH route (centre-scoped)",
       "related": [
-        "app/api/academic/help-requests/[id]/route.ts, components/help/HelpRequestDetailPage.tsx,",
+        "app/api/academic/help-requests/[id]/route.ts, components/help/HelpQueue.tsx,",
         "components/help/HelpRequestActions.tsx, components/tutoring/TutorConsole.tsx"
       ],
       "toggle": null,
@@ -273,7 +239,7 @@
       "description": "E2E: a help request opens from My Day / the student's list; staff act on it, the student sees it.",
       "data_flow": "tutor/student browser → /dashboard/{tutor,student}/help/[id] → PATCH /api/academic/help-requests/[id]",
       "related": [
-        "components/help/HelpRequestDetailPage.tsx, components/help/HelpRequestActions.tsx"
+        "components/help/HelpQueue.tsx, components/help/HelpRequestActions.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -393,7 +359,7 @@
     },
     {
       "from": "app/dashboard/student/help/[id]/page.tsx",
-      "to": "components/help/HelpRequestDetailPage.tsx (the staff version of this page)",
+      "to": "components/help/HelpQueue.tsx (the staff version: the queue with the request selected)",
       "type": "related",
       "label": ""
     },
@@ -412,12 +378,6 @@
     {
       "from": "app/dashboard/student/help/page.tsx",
       "to": "app/dashboard/student/help/StudentHelpClient.tsx, lib/student-pages.ts (HELP_PICTURES), lib/tutoring/plan-item.ts (currentPlanItem)",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/dashboard/supervisor/help/[id]/page.tsx",
-      "to": "components/help/HelpRequestDetailPage.tsx",
       "type": "related",
       "label": ""
     },
@@ -459,37 +419,7 @@
     },
     {
       "from": "components/help/HelpRequestActions.tsx",
-      "to": "lib/help-requests.ts, components/help/HelpRequestDetailPage.tsx, components/tutoring/TutorConsole.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/help/HelpRequestDetailPage.tsx",
-      "to": "HelpRequest + AuditEvent (UPDATE rows)",
-      "type": "data_flow",
-      "label": "auth() → HelpRequest + AuditEvent (UPDATE rows)"
-    },
-    {
-      "from": "components/help/HelpRequestDetailPage.tsx",
-      "to": "helpTimeline / helpActions",
-      "type": "data_flow",
-      "label": "HelpRequest + AuditEvent (UPDATE rows) → helpTimeline / helpActions"
-    },
-    {
-      "from": "components/help/HelpRequestDetailPage.tsx",
-      "to": "HelpRequestActions (centre-scoped)",
-      "type": "data_flow",
-      "label": "helpTimeline / helpActions → HelpRequestActions (centre-scoped)"
-    },
-    {
-      "from": "components/help/HelpRequestDetailPage.tsx",
-      "to": "lib/help-requests.ts, lib/help-detail.ts, components/help/HelpRequestActions.tsx,",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/help/HelpRequestDetailPage.tsx",
-      "to": "app/dashboard/{tutor,supervisor}/help/[id]/page.tsx (students have their own: app/dashboard/student/help/[id]/page.tsx)",
+      "to": "lib/help-requests.ts, components/help/HelpQueue.tsx, components/tutoring/TutorConsole.tsx",
       "type": "related",
       "label": ""
     },
@@ -543,15 +473,9 @@
     },
     {
       "from": "lib/help-detail.ts",
-      "to": "detail page / help queue",
+      "to": "help queue (tutor and leaders)",
       "type": "data_flow",
-      "label": "HelpRequest (+ student, session, exercise) + AuditEvent UPDATE rows → detail page / help queue"
-    },
-    {
-      "from": "lib/help-detail.ts",
-      "to": "components/help/HelpRequestDetailPage.tsx",
-      "type": "related",
-      "label": ""
+      "label": "HelpRequest (+ student, session, exercise) + AuditEvent UPDATE rows → help queue (tutor and leaders)"
     },
     {
       "from": "lib/help-detail.ts",
@@ -609,7 +533,7 @@
     },
     {
       "from": "lib/help-requests.ts",
-      "to": "app/api/academic/help-requests/[id]/route.ts, components/help/HelpRequestDetailPage.tsx,",
+      "to": "app/api/academic/help-requests/[id]/route.ts, components/help/HelpQueue.tsx,",
       "type": "related",
       "label": ""
     },
@@ -645,7 +569,7 @@
     },
     {
       "from": "tests/help-requests.spec.ts",
-      "to": "components/help/HelpRequestDetailPage.tsx, components/help/HelpRequestActions.tsx",
+      "to": "components/help/HelpQueue.tsx, components/help/HelpRequestActions.tsx",
       "type": "related",
       "label": ""
     }

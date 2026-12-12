@@ -41,14 +41,13 @@ mindmap
       m31["StudentAgeAssessment (PostgreSQL table)"]
     m32["Gaps"]
       m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-lessons/#91;lessonId#93;/route.ts"]
-      m34["DYNAMIC_HTTP_REQUEST lib/video-service.ts:333"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/student-lessons/{lessonId}` | app/api/v1/student-lessons/[lessonId]/route.ts:47 | lib/video-service.ts:139, lib/video-service.ts:229 | ActivityLog, AgeAssessmentLesson, Exercise, SessionPlanItem, StudentAgeAssessment, StudentSessionEnrollment | exact |
+| POST | `/api/v1/student-lessons/{lessonId}` | app/api/v1/student-lessons/[lessonId]/route.ts:47 | lib/video-service.ts:117, lib/video-service.ts:164 | ActivityLog, AgeAssessmentLesson, Exercise, SessionPlanItem, StudentAgeAssessment, StudentSessionEnrollment | exact |
 | GET | `/api/v1/student-lessons/{lessonId}` | app/api/v1/student-lessons/[lessonId]/route.ts:33 | none found | AgeAssessmentLesson, Exercise, SessionPlanItem, StudentAgeAssessment | exact |
 
 ## Pages
@@ -82,7 +81,6 @@ None found.
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-lessons/[lessonId]/route.ts | No static frontend caller was found for GET /api/v1/student-lessons/{dynamic}. |
-| DYNAMIC_HTTP_REQUEST | info | lib/video-service.ts:333 | GET /recordings could be served by 18 handlers, more than max_ambiguous_targets (12); the URL is too open to link. |
 
 ## Debugging plan
 
@@ -92,7 +90,7 @@ Start with `repolens analyze --query student-lessons`. If you add runtime teleme
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/student-lessons/{lessonId}` | feature endpoint | lib/video-service.ts:139 → lib/video-service.ts:229 → POST /api/v1/student-lessons/{lessonId} → app/api/v1/student-lessons/[lessonId]/route.ts:47 → ActivityLog → AgeAssessmentLesson → Exercise → SessionPlanItem → StudentAgeAssessment → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-lessons/{lessonId}` | feature endpoint | lib/video-service.ts:117 → lib/video-service.ts:164 → POST /api/v1/student-lessons/{lessonId} → app/api/v1/student-lessons/[lessonId]/route.ts:47 → ActivityLog → AgeAssessmentLesson → Exercise → SessionPlanItem → StudentAgeAssessment → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-lessons/{lessonId}` | feature endpoint | no static caller found → GET /api/v1/student-lessons/{lessonId} → app/api/v1/student-lessons/[lessonId]/route.ts:33 → AgeAssessmentLesson → Exercise → SessionPlanItem → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

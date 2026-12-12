@@ -12,11 +12,11 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/homework/[id]/route.ts",
-          "line": 147
+          "line": 133
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:280"
       ],
       "stores": [
         "AuditEvent",
@@ -59,11 +59,12 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/homework/[id]/route.ts",
-          "line": 22
+          "line": 28
         }
       ],
       "callers": [],
       "stores": [
+        "Center",
         "HomeworkAssignment",
         "User"
       ],
@@ -117,10 +118,6 @@
       "layer": "frontend"
     },
     {
-      "path": "lib/academic/route-helpers.ts",
-      "layer": "service"
-    },
-    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
@@ -134,6 +131,10 @@
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -170,6 +171,10 @@
     },
     {
       "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
       "layer": "model"
     },
     {
@@ -239,9 +244,9 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:280",
           "PATCH /api/v1/homework/{id}",
-          "app/api/v1/homework/[id]/route.ts:147",
+          "app/api/v1/homework/[id]/route.ts:133",
           "AuditEvent",
           "GamificationProfile",
           "HomeworkAssignment",
@@ -250,10 +255,10 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:280"
         ],
         "handler_locations": [
-          "app/api/v1/homework/[id]/route.ts:147"
+          "app/api/v1/homework/[id]/route.ts:133"
         ],
         "stores": [
           "AuditEvent",
@@ -301,15 +306,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/homework/{id}",
-          "app/api/v1/homework/[id]/route.ts:22",
+          "app/api/v1/homework/[id]/route.ts:28",
+          "Center",
           "HomeworkAssignment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/homework/[id]/route.ts:22"
+          "app/api/v1/homework/[id]/route.ts:28"
         ],
         "stores": [
+          "Center",
           "HomeworkAssignment",
           "User"
         ],

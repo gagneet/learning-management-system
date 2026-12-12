@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/assessor/AssessorQueue.tsx:187"
+        "app/dashboard/assessor/AssessorQueue.tsx:189"
       ],
       "stores": [
         "AcademicProfile",
@@ -25,6 +25,7 @@
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionAttempt",
+        "AssessmentAge",
         "AttendanceRecord",
         "AuditEvent",
         "BadgeAward",
@@ -58,8 +59,8 @@
         }
       ],
       "callers": [
-        "app/dashboard/assessor/AssessorQueue.tsx:165",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
+        "app/dashboard/assessor/AssessorQueue.tsx:167",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:219"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -86,7 +87,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:251"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -157,15 +158,15 @@
       "layer": "service"
     },
     {
+      "path": "lib/academic/promotion-attempt-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/academic/promotion-readiness-db.ts",
       "layer": "service"
     },
     {
       "path": "lib/audit.ts",
-      "layer": "service"
-    },
-    {
-      "path": "lib/gamification-settings.ts",
       "layer": "service"
     },
     {
@@ -190,6 +191,10 @@
     },
     {
       "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/request-cache.ts",
       "layer": "service"
     },
     {
@@ -289,6 +294,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261217090000_notification_user_created_index/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -316,6 +325,10 @@
     },
     {
       "name": "AgePromotionAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -359,10 +372,6 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Center",
-      "kind": "postgres_table"
-    },
-    {
       "name": "AuditEvent",
       "kind": "postgres_table"
     },
@@ -380,6 +389,10 @@
     },
     {
       "name": "BadgeAward",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AssessmentAge",
       "kind": "postgres_table"
     },
     {
@@ -405,7 +418,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/assessor/AssessorQueue.tsx:187",
+          "app/dashboard/assessor/AssessorQueue.tsx:189",
           "POST /api/v1/marking-queue/marks",
           "app/api/v1/marking-queue/marks/route.ts:19",
           "AcademicProfile",
@@ -414,6 +427,7 @@
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AssessmentAge",
           "AttendanceRecord",
           "AuditEvent",
           "BadgeAward",
@@ -432,7 +446,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/assessor/AssessorQueue.tsx:187"
+          "app/dashboard/assessor/AssessorQueue.tsx:189"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/marks/route.ts:19"
@@ -444,6 +458,7 @@
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AssessmentAge",
           "AttendanceRecord",
           "AuditEvent",
           "BadgeAward",
@@ -471,8 +486,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/assessor/AssessorQueue.tsx:165",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218",
+          "app/dashboard/assessor/AssessorQueue.tsx:167",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:219",
           "POST /api/v1/marking-queue/claim",
           "app/api/v1/marking-queue/claim/route.ts:20",
           "AgeLessonCompletion",
@@ -484,8 +499,8 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/assessor/AssessorQueue.tsx:165",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
+          "app/dashboard/assessor/AssessorQueue.tsx:167",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:219"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/claim/route.ts:20"
@@ -509,7 +524,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:251",
           "POST /api/v1/marking-queue/flag",
           "app/api/v1/marking-queue/flag/route.ts:19",
           "AgeLessonCompletion",
@@ -520,7 +535,7 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:251"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/flag/route.ts:19"

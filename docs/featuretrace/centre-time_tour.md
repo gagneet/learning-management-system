@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Files in chain | 12 |
+| Files in chain | 13 |
 
 ---
 
@@ -31,7 +31,16 @@
 
 ### 🧪 Test Layer
 
-**Step 2** — `tests/api/centre-time-render.test.ts`
+**Step 2** — `tests/api/age.test.ts`
+
+> AUD-simplify-5: one age rule. Whole years by the exact birthday, with "today" in the centre's
+
+**Related files:**
+- `lib/profile-rules.ts (ageInYears, decimalAge), lib/academic/timezone.ts (dayKeyInZone)`
+
+---
+
+**Step 3** — `tests/api/centre-time-render.test.ts`
 
 > WF-1: screens that took the centre's zone as a prop show the centre's calendar day and clock.
 
@@ -46,7 +55,7 @@
 
 ---
 
-**Step 3** — `tests/api/consistency.test.ts`
+**Step 4** — `tests/api/consistency.test.ts`
 
 > R2-14: one date/time format, one name per figure, and quiet after sign-out.
 
@@ -54,7 +63,7 @@
 
 ---
 
-**Step 4** — `tests/api/format-in-zone.test.ts`
+**Step 5** — `tests/api/format-in-zone.test.ts`
 
 > Dates and times are shown in the centre's timezone and Australian format, whatever the server or browser zone is.
 
@@ -66,7 +75,7 @@
 
 ---
 
-**Step 5** — `tests/centre-time.spec.ts`
+**Step 6** — `tests/centre-time.spec.ts`
 
 > E2E (WF-1): one session shows the same start time on the register, the student's session page and
 
@@ -83,43 +92,43 @@
 
 ### 📦 Uncategorised (add `Layer:` to improve this tour)
 
-**Step 6** — `app/dashboard/supervisor/governance/audit/page.tsx`
+**Step 7** — `app/dashboard/supervisor/governance/audit/page.tsx`
 
 > Audit rows stamped in the centre zone; From/To are the centre's calendar days (dayRange), not UTC days.
 
 ---
 
-**Step 7** — `components/exercises/AttemptReview.tsx`
+**Step 8** — `components/exercises/AttemptReview.tsx`
 
 > Hand-in times on the centre's clock (timeZone prop from the marking pages).
 
 ---
 
-**Step 8** — `components/tutoring/ConsentSettings.tsx`
+**Step 9** — `components/tutoring/ConsentSettings.tsx`
 
 > "Allowed since" on the centre's calendar (timeZone prop from the permissions page).
 
 ---
 
-**Step 9** — `components/tutoring/PaperMarkForm.tsx`
+**Step 10** — `components/tutoring/PaperMarkForm.tsx`
 
 > Upload time on the centre's clock (ConsoleSession.timeZone).
 
 ---
 
-**Step 10** — `lib/academic/timezone.ts`
+**Step 11** — `lib/academic/timezone.ts`
 
 > Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.
 
 ---
 
-**Step 11** — `lib/list-specs.ts`
+**Step 12** — `lib/list-specs.ts`
 
 > dayRange: From/To filters as the centre's midnight-to-midnight (transactions, audit log).
 
 ---
 
-**Step 12** — `lib/marking/tutor-load.ts`
+**Step 13** — `lib/marking/tutor-load.ts`
 
 > Homework due dates in the centre zone; returns the zone for the queue's hand-in times.
 

@@ -22,12 +22,15 @@ export const USERS = {
 } as const satisfies Record<string, readonly [string, string]>;
 
 async function attempt(page: Page, email: string, password: string): Promise<boolean> {
+  await page.context().clearCookies(); // a signed-in /login has no form (WEB-9)
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
   try {
     await page.waitForURL("**/dashboard**", { timeout: 45_000 });
+    // /dashboard redirects to the role's home: let that finish, or the test's first evaluate dies with the old page.
+    await page.waitForLoadState("networkidle");
     return true;
   } catch {
     return false;

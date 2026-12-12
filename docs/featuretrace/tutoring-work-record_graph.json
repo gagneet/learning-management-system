@@ -30,7 +30,7 @@
       "tag": "tutoring-work-record",
       "layer": "router",
       "description": "Start an exercise attempt; in a session it is added to the work record.",
-      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)",
+      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/start → studentCanWork (409 ENDED_FOR_STUDENT) → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)",
       "related": [
         "lib/tutoring/work-record.ts"
       ],
@@ -50,7 +50,7 @@
       "tag": "tutoring-work-record",
       "layer": "router",
       "description": "Submit and auto-grade an attempt; in a session the result is added to the work record.",
-      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)",
+      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)",
       "related": [
         "lib/tutoring/work-record.ts"
       ],
@@ -190,9 +190,15 @@
     },
     {
       "from": "app/api/v1/exercises/[id]/start/route.ts",
+      "to": "studentCanWork (409 ENDED_FOR_STUDENT)",
+      "type": "data_flow",
+      "label": "POST /api/v1/exercises/[id]/start → studentCanWork (409 ENDED_FOR_STUDENT)"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/start/route.ts",
       "to": "ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)",
       "type": "data_flow",
-      "label": "POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)"
+      "label": "studentCanWork (409 ENDED_FOR_STUDENT) → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)"
     },
     {
       "from": "app/api/v1/exercises/[id]/start/route.ts",
@@ -214,9 +220,9 @@
     },
     {
       "from": "app/api/v1/exercises/[id]/submit/route.ts",
-      "to": "recordWork(EXERCISE_SUBMIT) (centre-scoped)",
+      "to": "recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)",
       "type": "data_flow",
-      "label": "gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)"
+      "label": "gradeAnswers → recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)"
     },
     {
       "from": "app/api/v1/exercises/[id]/submit/route.ts",

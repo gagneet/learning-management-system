@@ -15,28 +15,31 @@ mindmap
       m5["app/api/v1/consents/route.ts"]
     m6["Code: service"]
       m7["lib/audit.ts"]
-    m8["Code: model"]
-      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
-      m11["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m12["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m13["prisma/schema.prisma"]
-    m14["Code: frontend"]
-      m15["components/tutoring/ConsentSettings.tsx"]
-    m16["Stores"]
-      m17["User (PostgreSQL table)"]
-      m18["GuardianConsent (PostgreSQL table)"]
-      m19["AuditEvent (PostgreSQL table)"]
-    m20["Gaps"]
-      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/consents/route.ts"]
+      m8["lib/request-cache.ts"]
+    m9["Code: model"]
+      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m12["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
+      m13["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m14["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Code: frontend"]
+      m17["components/tutoring/ConsentSettings.tsx"]
+    m18["Stores"]
+      m19["User (PostgreSQL table)"]
+      m20["GuardianConsent (PostgreSQL table)"]
+      m21["Center (PostgreSQL table)"]
+      m22["AuditEvent (PostgreSQL table)"]
+    m23["Gaps"]
+      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/consents/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/consents` | app/api/v1/consents/route.ts:19 | none found | GuardianConsent, User | exact |
-| POST | `/api/v1/consents` | app/api/v1/consents/route.ts:37 | components/tutoring/ConsentSettings.tsx:50 | AuditEvent, GuardianConsent, User | exact |
+| GET | `/api/v1/consents` | app/api/v1/consents/route.ts:23 | none found | GuardianConsent, User | exact |
+| POST | `/api/v1/consents` | app/api/v1/consents/route.ts:41 | components/tutoring/ConsentSettings.tsx:50 | AuditEvent, Center, GuardianConsent, User | exact |
 
 ## Pages
 
@@ -49,7 +52,9 @@ None found.
 | app/api/v1/consents/route.ts | router |
 | components/tutoring/ConsentSettings.tsx | frontend |
 | lib/audit.ts | service |
+| lib/request-cache.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
@@ -69,8 +74,8 @@ Start with `repolens analyze --query consents`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/consents` | feature endpoint | no static caller found → GET /api/v1/consents → app/api/v1/consents/route.ts:19 → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/consents` | feature endpoint | components/tutoring/ConsentSettings.tsx:50 → POST /api/v1/consents → app/api/v1/consents/route.ts:37 → AuditEvent → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/consents` | feature endpoint | no static caller found → GET /api/v1/consents → app/api/v1/consents/route.ts:23 → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/consents` | feature endpoint | components/tutoring/ConsentSettings.tsx:50 → POST /api/v1/consents → app/api/v1/consents/route.ts:41 → AuditEvent → Center → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -1,7 +1,7 @@
 {
   "tag": "assessor-queue",
   "generated_by": "repolens featuretrace map",
-  "node_count": 14,
+  "node_count": 15,
   "nodes": [
     {
       "file": "app/api/v1/marking-queue/marks/route.ts",
@@ -44,7 +44,7 @@
       "tag": "assessor-queue",
       "layer": "frontend",
       "description": "Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.",
-      "data_flow": "rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)",
+      "data_flow": "rows (server) → open (click, ?item=, Release & next; not the default first row) → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)",
       "related": [
         "app/dashboard/assessor/page.tsx",
         "app/api/v1/marking-queue/marks/route.ts"
@@ -129,6 +129,7 @@
         "lib/marking/queue.ts",
         "lib/marking/rubrics.ts",
         "lib/academic/lesson-progress.ts",
+        "lib/academic/promotion-attempt-db.ts",
         "app/api/v1/marking-queue/route.ts",
         "app/api/v1/marking-queue/marks/route.ts"
       ],
@@ -186,6 +187,22 @@
         "app/api/v1/marking-queue/route.ts",
         "app/dashboard/assessor/turnaround/page.tsx",
         "app/dashboard/assessor/AssessorQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marking-claim-on-open.test.ts",
+      "tag": "assessor-queue",
+      "layer": "test",
+      "description": "AUD-logic-1: only opening an item claims it (WF-11); showing the first row on load does not.",
+      "data_flow": "AssessorQueue / TutorMarkingQueue render (effects run inline) → POST /api/v1/marking-queue/claim or not (centre-scoped)",
+      "related": [
+        "app/dashboard/assessor/AssessorQueue.tsx",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -309,15 +326,15 @@
     },
     {
       "from": "app/dashboard/assessor/AssessorQueue.tsx",
-      "to": "select",
+      "to": "open (click, ?item=, Release & next; not the default first row)",
       "type": "data_flow",
-      "label": "rows (server) → select"
+      "label": "rows (server) → open (click, ?item=, Release & next; not the default first row)"
     },
     {
       "from": "app/dashboard/assessor/AssessorQueue.tsx",
       "to": "POST /api/v1/marking-queue/claim (WF-11: opening claims)",
       "type": "data_flow",
-      "label": "select → POST /api/v1/marking-queue/claim (WF-11: opening claims)"
+      "label": "open (click, ?item=, Release & next; not the default first row) → POST /api/v1/marking-queue/claim (WF-11: opening claims)"
     },
     {
       "from": "app/dashboard/assessor/AssessorQueue.tsx",
@@ -465,6 +482,12 @@
     },
     {
       "from": "lib/marking/load.ts",
+      "to": "lib/academic/promotion-attempt-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
       "to": "app/api/v1/marking-queue/route.ts",
       "type": "related",
       "label": ""
@@ -556,6 +579,24 @@
     {
       "from": "tests/api/assessor-queue-owner.test.ts",
       "to": "app/dashboard/assessor/AssessorQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-claim-on-open.test.ts",
+      "to": "POST /api/v1/marking-queue/claim or not (centre-scoped)",
+      "type": "data_flow",
+      "label": "AssessorQueue / TutorMarkingQueue render (effects run inline) → POST /api/v1/marking-queue/claim or not (centre-scoped)"
+    },
+    {
+      "from": "tests/api/marking-claim-on-open.test.ts",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-claim-on-open.test.ts",
+      "to": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
       "type": "related",
       "label": ""
     },
