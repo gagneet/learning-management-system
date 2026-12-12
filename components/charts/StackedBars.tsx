@@ -65,20 +65,20 @@ export function StackedBars({
     return (
       <ChartFrame title={title} note={note} action={action} table={table}>
         {legend}
-        <div className="relative mt-3 flex items-end gap-3 border-b border-line pl-9 dark:border-gray-600" style={{ height }}>
+        <div className="relative mt-3 flex items-end gap-1 border-b sm:gap-3 border-line pl-9 dark:border-gray-600" style={{ height }}>
           <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">0</span>
           <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">{format(top)}</span>
           {rows.map((r, i) => (
-            <div key={r.label} className="flex h-full flex-1 flex-col-reverse items-center">
+            <div key={r.label} className="flex h-full min-w-0 flex-1 flex-col-reverse items-center">
               {series.map((s, j) => (
                 <span key={s.key} className="w-full max-w-[34px] first:rounded-b-none last:rounded-t-[5px]" style={{ height: `${cells[i][j]}%`, background: fill(s) }} />
               ))}
             </div>
           ))}
         </div>
-        <div className="mt-1.5 flex gap-3 pl-9">
+        <div className="mt-1.5 flex gap-1 pl-9 sm:gap-3">
           {rows.map((r) => (
-            <span key={r.label} className="flex-1 text-center text-[11px] text-ink-3 dark:text-gray-400">{r.label}</span>
+            <span key={r.label} className="min-w-0 flex-1 text-center text-[10px] text-ink-3 sm:text-[11px] dark:text-gray-400">{r.label}</span>
           ))}
         </div>
       </ChartFrame>
