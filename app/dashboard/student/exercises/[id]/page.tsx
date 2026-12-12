@@ -87,7 +87,7 @@ export default async function ExercisePage({
   return (
     <>
       <PageCrumb label={exercise.title} />
-      <main className="mx-auto w-full max-w-[1360px] px-4 pb-12 pt-8 sm:px-10">
+      <main id="main-content" className="scroll-mt-20 mx-auto w-full max-w-[1360px] px-4 pb-12 pt-8 sm:px-10">
         <ExercisePlayer
           path={path}
           exercise={{

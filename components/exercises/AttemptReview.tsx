@@ -25,20 +25,30 @@ const VERDICT = {
   null: { mark: "?", label: "Needs your judgement", cls: "text-amber-700 dark:text-amber-400" },
 } as const;
 
-/** Staff only: includes the answer key. `timeZone` is the centre's (hand-in times show on its clock). */
-export default function AttemptReview({ attempts, emptyText, timeZone }: { attempts: AttemptWork[]; emptyText: string; timeZone: string }) {
+/** Staff only: includes the answer key. `timeZone` is the centre's (hand-in times show on its clock). `heading`: one level below the surrounding heading. */
+export default function AttemptReview({
+  attempts,
+  emptyText,
+  timeZone,
+  heading: H = "h4",
+}: {
+  attempts: AttemptWork[];
+  emptyText: string;
+  timeZone: string;
+  heading?: "h3" | "h4";
+}) {
   if (attempts.length === 0) return <p className="text-sm text-ink-2 dark:text-gray-300">{emptyText}</p>;
   return (
     <div className="space-y-4">
       {attempts.map((a) => (
         <section key={a.id} aria-label={`Answers for ${a.exerciseTitle}`} className="rounded-[14px] border border-line bg-white p-3.5 dark:border-gray-700 dark:bg-gray-800">
-          <h4 className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold text-ink dark:text-white">
+          <H className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold text-ink dark:text-white">
             <span>{a.exerciseTitle}</span>
             <span className="font-mono text-xs font-normal text-ink-2 dark:text-gray-300">
               {a.score !== null ? `Auto score ${a.score}/${a.maxScore}` : "Not auto-scored"}
               {a.submittedAt && ` · ${formatInZone(a.submittedAt, timeZone, "dateTime")}`}
             </span>
-          </h4>
+          </H>
           {a.review.length === 0 ? (
             <p className="mt-2 text-sm text-ink-2 dark:text-gray-300">This exercise has no questions recorded.</p>
           ) : (

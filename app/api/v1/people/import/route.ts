@@ -9,12 +9,12 @@ import type { AgeTier } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 import { clientIp } from "@/lib/request-ip";
-import { getAgeTierFromDateOfBirth } from "@/lib/design/age-tiers";
+import { studentTier } from "@/lib/student-band";
 import { familyRequest, unusablePassword } from "@/lib/people-db";
 import { planImport, readImport } from "@/lib/people-import";
 
 type Change = { kind: "create" | "update"; id: string; data: Record<string, unknown> };
-const tierOf = (dob: Date) => getAgeTierFromDateOfBirth(dob).toUpperCase() as AgeTier;
+const tierOf = (dob: Date) => studentTier(dob).toUpperCase() as AgeTier;
 
 export async function POST(request: Request) {
   const r = await familyRequest(request);

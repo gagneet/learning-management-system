@@ -44,7 +44,7 @@ export default async function MySuggestionsPage() {
   const now = new Date();
 
   return (
-    <main className="container mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
+    <main id="main-content" className="scroll-mt-20 container mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8">
       <header>
         <h1 className="text-xl font-semibold text-ink dark:text-white">My suggestions</h1>
         <p className="text-sm text-ink-2 dark:text-gray-300">Changes you suggested to lessons, and what your supervisor or centre admin decided.</p>

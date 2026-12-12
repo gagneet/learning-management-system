@@ -89,7 +89,7 @@ export default function StudentLessonClient({ lessonId, title, subject, plan, ti
   const isLast = at >= screens.length - 1;
 
   return (
-    <main className="mx-auto flex w-full max-w-[960px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
+    <main id="main-content" className="scroll-mt-20 mx-auto flex w-full max-w-[960px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
       <PlayerHeader
         exitHref={backHref}
         exitLabel="Back"
