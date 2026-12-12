@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditReject } from "@/lib/audit";
-import { parseRequestBody } from "@/lib/api-utils";
+import { parseRequestBody } from "@/lib/academic/route-helpers";
 import { Role } from "@prisma/client";
 import { canDecideSuggestion, notifySuggestionDecided, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
 import { clientIp, errorToResponse, optionalText, rejectRefund } from "@/app/api/finance/_lib/shared";

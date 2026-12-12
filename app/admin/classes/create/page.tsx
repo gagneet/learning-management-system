@@ -3,6 +3,7 @@
 // Data flow: auth() (admins) → tutors in the centre → CreateClassForm → POST /api/academic/classes
 // Related: app/admin/classes/create/CreateClassForm.tsx, components/tutoring/GroupSizeWarning.tsx
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { FormPage } from "@/components/templates";
@@ -18,7 +19,7 @@ export default async function CreateClassPage() {
 
   const { user } = session;
 
-  if (!["SUPER_ADMIN", "CENTER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_CREATE)) {
     redirect("/dashboard");
   }
 

@@ -18,6 +18,8 @@ interface Session {
 /**
  * Permission definitions for different actions
  * Format: "domain:resource:action"
+ * Every key here must be checked by a route or page (tests/api/guard-stack.test.ts): a key nobody checks reads like
+ * policy but enforces nothing (AUD-simplify-6). The class keys hold exactly the roles the class routes allowed.
  */
 export const Permissions = {
   // Governance
@@ -34,16 +36,12 @@ export const Permissions = {
   TUTOR_STUDENT_SCOPE_MANAGE: "centre:settings:tutor_student_scope",
 
   // Academic - Classes
-  CLASS_CREATE: "academic:class:create",
-  CLASS_VIEW_ALL: "academic:class:view_all",
-  CLASS_VIEW_OWN: "academic:class:view_own",
-  CLASS_UPDATE: "academic:class:update",
-  CLASS_DELETE: "academic:class:delete",
-  CLASS_MANAGE_MEMBERS: "academic:class:manage_members",
+  CLASS_CREATE: "academic:class:create", // centre admins (supervisors could call the API but had no screen: AUD-simplify-6)
+  CLASS_UPDATE: "academic:class:update", // centre admins: details and the weekly schedule
+  CLASS_MANAGE_MEMBERS: "academic:class:manage_members", // centre admins
 
   // Academic - Sessions
   SESSION_CREATE: "academic:session:create",
-  SESSION_CANCEL: "academic:session:cancel",
   SESSION_VIEW: "academic:session:view",
   SESSION_MANAGE_STUDENTS: "academic:session:manage_students", // NEW: Manage student enrollments
 
@@ -52,18 +50,6 @@ export const Permissions = {
 
   // Academic - Attendance
   ATTENDANCE_MARK: "academic:attendance:mark",
-  ATTENDANCE_VIEW_ALL: "academic:attendance:view_all",
-  ATTENDANCE_VIEW_OWN: "academic:attendance:view_own",
-  
-  // Academic - Assessment (NEW)
-  ASSESSMENT_VIEW: "academic:assessment:view", // View student assessments
-  ASSESSMENT_SUBMIT: "academic:assessment:submit", // Submit assessments for students
-  ASSESSMENT_GRADE: "academic:assessment:grade", // Grade assessments
-
-  // Academic - Catch-Ups
-  CATCHUP_VIEW_ALL: "academic:catchup:view_all",
-  CATCHUP_VIEW_OWN: "academic:catchup:view_own",
-  CATCHUP_UPDATE: "academic:catchup:update",
 
   // Operations - Tickets
   TICKET_CREATE: "operations:ticket:create",
@@ -85,9 +71,7 @@ export const Permissions = {
   STUDENT_PLACEMENT_VIEW_OWN: "tuition:placement:view_own",     // Student/parent view own
   LESSON_GRADE: "tuition:lesson:grade",                         // Mark/grade lessons
   PROMOTION_TEST_CREATE: "tuition:promotion_test:create",       // Create promotion tests
-  PROMOTION_TEST_GRADE: "tuition:promotion_test:grade",         // Grade promotion tests
   ASSESSMENT_GRID_VIEW: "tuition:assessment_grid:view",         // View assessment grid
-  ASSESSMENT_HISTORY_VIEW: "tuition:assessment_history:view",   // View level change history
 
   // Finance
   FINANCE_FEE_PLAN_CREATE: "finance:fee_plan:create",
@@ -132,28 +116,21 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.APPROVAL_REJECT,
     // Academic
     Permissions.CLASS_CREATE,
-    Permissions.CLASS_VIEW_ALL,
     Permissions.CLASS_UPDATE,
-    Permissions.CLASS_DELETE,
     Permissions.CLASS_MANAGE_MEMBERS,
     Permissions.SESSION_CREATE,
-    Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
     Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
-    Permissions.ATTENDANCE_VIEW_ALL,
-    Permissions.CATCHUP_VIEW_ALL,
     // Tuition Assessment
     Permissions.ASSESSMENT_LEVEL_MANAGE,
     Permissions.STUDENT_PLACEMENT_CREATE,
     Permissions.STUDENT_PLACEMENT_VIEW,
     Permissions.LESSON_GRADE,
     Permissions.PROMOTION_TEST_CREATE,
-    Permissions.PROMOTION_TEST_GRADE,
     Permissions.ASSESSMENT_GRID_VIEW,
-    Permissions.ASSESSMENT_HISTORY_VIEW,
     // Operations
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_ALL,
@@ -188,33 +165,20 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,
     Permissions.APPROVAL_APPROVE,
-    // Academic - Enhanced with tutor and assessor capabilities
-    Permissions.CLASS_CREATE,
-    Permissions.CLASS_VIEW_ALL,
-    Permissions.CLASS_UPDATE,
-    Permissions.CLASS_MANAGE_MEMBERS,
+    // Academic
     Permissions.SESSION_CREATE,
-    Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
     Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
-    Permissions.ATTENDANCE_VIEW_ALL,
-    Permissions.ASSESSMENT_VIEW,
-    Permissions.ASSESSMENT_SUBMIT,
-    Permissions.ASSESSMENT_GRADE,
-    Permissions.CATCHUP_VIEW_ALL,
-    Permissions.CATCHUP_UPDATE,
     // Tuition Assessment
     Permissions.ASSESSMENT_LEVEL_MANAGE,
     Permissions.STUDENT_PLACEMENT_CREATE,
     Permissions.STUDENT_PLACEMENT_VIEW,
     Permissions.LESSON_GRADE,
     Permissions.PROMOTION_TEST_CREATE,
-    Permissions.PROMOTION_TEST_GRADE,
     Permissions.ASSESSMENT_GRID_VIEW,
-    Permissions.ASSESSMENT_HISTORY_VIEW,
     // Operations
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_ALL,
@@ -248,29 +212,18 @@ const RolePermissions: Record<Role, string[]> = {
 
   TEACHER: [
     // Academic
-    Permissions.CLASS_CREATE,
-    Permissions.CLASS_VIEW_OWN,
-    Permissions.CLASS_UPDATE,
     Permissions.SESSION_CREATE,
-    Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
     Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
-    Permissions.ATTENDANCE_VIEW_OWN,
-    Permissions.ASSESSMENT_VIEW,
-    Permissions.ASSESSMENT_SUBMIT,
-    Permissions.ASSESSMENT_GRADE,
-    Permissions.CATCHUP_VIEW_OWN,
     // Tuition Assessment
     Permissions.STUDENT_PLACEMENT_CREATE,
     Permissions.STUDENT_PLACEMENT_VIEW,
     Permissions.LESSON_GRADE,
     Permissions.PROMOTION_TEST_CREATE,
-    Permissions.PROMOTION_TEST_GRADE,
     Permissions.ASSESSMENT_GRID_VIEW,
-    Permissions.ASSESSMENT_HISTORY_VIEW,
     // Operations
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_OWN,
@@ -283,21 +236,13 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.MARKING_QUEUE_VIEW,
     Permissions.MARK_RELEASE,
     Permissions.MARK_MODERATE,
-    Permissions.ASSESSMENT_VIEW,
-    Permissions.ASSESSMENT_GRADE,
     Permissions.LESSON_GRADE,
-    Permissions.PROMOTION_TEST_GRADE,
     Permissions.STUDENT_PLACEMENT_VIEW,
-    Permissions.ASSESSMENT_HISTORY_VIEW,
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_OWN,
   ],
 
   PARENT: [
-    // Academic - View children's data only
-    Permissions.CLASS_VIEW_OWN,
-    Permissions.ATTENDANCE_VIEW_OWN,
-    Permissions.CATCHUP_VIEW_OWN,
     // Tuition Assessment - view children's progress
     Permissions.STUDENT_PLACEMENT_VIEW_OWN,
     // Finance - View children's invoices
@@ -308,11 +253,6 @@ const RolePermissions: Record<Role, string[]> = {
   ],
 
   STUDENT: [
-    // Academic - View own data only
-    Permissions.CLASS_VIEW_OWN,
-    Permissions.ATTENDANCE_VIEW_OWN,
-    Permissions.CATCHUP_VIEW_OWN,
-    Permissions.CATCHUP_UPDATE,
     // Tuition Assessment - view own progress
     Permissions.STUDENT_PLACEMENT_VIEW_OWN,
     // Finance - View own invoices
@@ -352,20 +292,6 @@ export function hasAnyPermission(session: Session | null, permissions: string[])
 }
 
 /**
- * Check if a user has ALL of the specified permissions
- */
-export function hasAllPermissions(session: Session | null, permissions: string[]): boolean {
-  return permissions.every((permission) => hasPermission(session, permission));
-}
-
-/**
- * Check if a user has a specific role
- */
-export function hasRole(session: Session | null, role: Role): boolean {
-  return session?.user?.role === role;
-}
-
-/**
  * Check if a user has ANY of the specified roles
  */
 export function hasAnyRole(session: Session | null, roles: Role[]): boolean {
@@ -376,42 +302,9 @@ export function hasAnyRole(session: Session | null, roles: Role[]): boolean {
 }
 
 /**
- * Require permission - throw error if not authorized
- */
-export function requirePermission(session: Session | null, permission: string) {
-  if (!hasPermission(session, permission)) {
-    throw new Error("FORBIDDEN");
-  }
-}
-
-/**
- * Require role - throw error if not authorized
- */
-export function requireRole(session: Session | null, role: Role) {
-  if (!hasRole(session, role)) {
-    throw new Error("FORBIDDEN");
-  }
-}
-
-/**
- * Require any role - throw error if not authorized
- */
-export function requireAnyRole(session: Session | null, roles: Role[]) {
-  if (!hasAnyRole(session, roles)) {
-    throw new Error("FORBIDDEN");
-  }
-}
-
-/**
  * Helper to determine if user is admin (can manage centre)
  */
 export function isAdmin(session: Session | null): boolean {
   return hasAnyRole(session, ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"]);
 }
 
-/**
- * Helper to determine if user can access cross-centre data
- */
-export function canAccessCrossCenter(session: Session | null): boolean {
-  return hasRole(session, "SUPER_ADMIN");
-}

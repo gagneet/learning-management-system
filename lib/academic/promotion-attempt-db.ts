@@ -9,7 +9,7 @@
 import type { Prisma, TuitionSubject } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { awardXP } from "@/lib/gamification-utils";
-import { promotionXp } from "@/lib/config/gamification";
+import { XP_AWARDS } from "@/lib/config/gamification";
 import { notify } from "@/lib/notifications-db";
 import { outcomeFor, type GradedOutcome } from "./promotion-attempt";
 
@@ -68,7 +68,7 @@ export async function applyPromotion(tx: Prisma.TransactionClient, p: Promotion)
   });
   await awardXP(
     p.studentId,
-    promotionXp(p.outcome),
+    XP_AWARDS.PROMOTION_PASSED, // the same however it was passed: no reward for speed
     p.outcome === "LEVEL_SKIPPED" ? `Level skipped! Promoted from ${p.from.displayLabel} to ${p.to.displayLabel}` : `Promoted from ${p.from.displayLabel} to ${p.to.displayLabel}`,
     "PROMOTION_PASSED",
     tx,

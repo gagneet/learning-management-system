@@ -6,12 +6,6 @@ import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { requireAuth } from "@/lib/api-middleware";
-import {
-  successResponse,
-  errorResponse,
-  notFoundResponse,
-} from "@/lib/api-utils";
 import { awardXP } from "@/lib/gamification-utils";
 import { XP_AWARDS } from "@/lib/config/gamification";
 import { centreTimezone } from "@/lib/academic/route-helpers";
@@ -22,16 +16,16 @@ import type { Role } from "@prisma/client";
 import { auditDelete, auditUpdate } from "@/lib/audit";
 import { canReadStudent } from "@/lib/tutor-student-access";
 
+/** One answer whether the goal is missing or not the caller's to see (R2-7). */
+const goalNotFound = () => NextResponse.json({ success: false, error: "Goal not found" }, { status: 404 });
 
 // GET /api/v1/student-goals/:id - Get specific student goal
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authResult = await requireAuth();
-  if ("error" in authResult) return authResult.error;
-
-  const { session } = authResult;
+  const session = await auth();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { user } = session;
   const { id: goalId } = await params;
 
@@ -52,16 +46,16 @@ export async function GET(
     });
 
     if (!goal) {
-      return notFoundResponse("Goal");
+      return goalNotFound();
     }
 
     // A student their own, a parent their children's, staff their centre's (tutors their own, if the centre says so).
-    if (!(await canReadStudent(user, goal.studentId))) return notFoundResponse("Goal");
+    if (!(await canReadStudent(user, goal.studentId))) return goalNotFound();
 
-    return successResponse(goal);
+    return NextResponse.json({ success: true, data: goal });
   } catch (error) {
     console.error("Error fetching student goal:", error);
-    return errorResponse("Failed to fetch student goal");
+    return NextResponse.json({ success: false, error: "Failed to fetch student goal" }, { status: 500 });
   }
 }
 
@@ -70,11 +64,8 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authResult = await requireAuth();
-  if ("error" in authResult) return authResult.error;
-
-  const { session } = authResult;
-
+  const session = await auth();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { user } = session;
   const { id: goalId } = await params;
 
@@ -102,7 +93,7 @@ export async function PATCH(
 
     // A student never learns whether another student's goal exists (R2-7).
     if (!existingGoal || !(await canReadStudent(user, existingGoal.studentId))) {
-      return notFoundResponse("Goal");
+      return goalNotFound();
     }
 
     if (isAchieved !== undefined && typeof isAchieved !== "boolean") {
@@ -147,10 +138,10 @@ export async function PATCH(
       clientIp(request),
     );
 
-    return successResponse(updatedGoal);
+    return NextResponse.json({ success: true, data: updatedGoal });
   } catch (error) {
     console.error("Error updating student goal:", error);
-    return errorResponse("Failed to update student goal");
+    return NextResponse.json({ success: false, error: "Failed to update student goal" }, { status: 500 });
   }
 }
 
@@ -188,10 +179,7 @@ export async function DELETE(
     });
 
     if (!existing || !(await canReadStudent(user, existing.studentId))) {
-      return NextResponse.json(
-        { success: false, error: "Goal not found" },
-        { status: 404 }
-      );
+      return goalNotFound();
     }
     if (user.role === "STUDENT" && !canCreateGoals(studentTier(existing.student.dateOfBirth, new Date(), await centreTimezone(existing.student.centerId)))) {
       return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });

@@ -34,10 +34,6 @@ export function homeworkXp(percentage: number): number {
   return mastered(percentage) ? XP_AWARDS.LESSON_MASTERED : 0;
 }
 
-export function promotionXp(_outcome: "PROMOTED" | "LEVEL_SKIPPED"): number {
-  return XP_AWARDS.PROMOTION_PASSED;
-}
-
 export function calculateLevel(xp: number): number {
   return Math.floor(xp / GAMIFICATION_CONFIG.XP_PER_LEVEL) + 1;
 }

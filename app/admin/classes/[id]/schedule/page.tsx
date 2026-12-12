@@ -4,6 +4,7 @@
 // Data flow: auth() (admins, centre-scoped) → classCohort + scheduleRules + sessions (±5 weeks) → weekSlots / weeklyPattern (centre-local) → WeekCalendar + rules + ScheduleRuleForm
 // Related: lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
@@ -30,7 +31,7 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
 
   const { user } = session;
 
-  if (!["SUPER_ADMIN", "CENTER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_UPDATE)) {
     redirect("/dashboard");
   }
 

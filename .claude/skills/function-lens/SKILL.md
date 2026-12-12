@@ -16,7 +16,7 @@ description: One-page lens for any LMS function — callers (blast radius), guar
 1. **Before writing a helper** — `lens similar` + `--lookup`; reuse the owner (e.g. `ensureCatchUpForAbsence`,
    `gradeAnswers`, `centreTimezone`, curriculum resolvers in `lib/academic/curriculum.ts`).
 2. **Before editing a function you didn't write** — `Callers` is the blast radius; open each call site.
-3. **Guard in question** — check that the route calls `auth()` + `hasPermission`/`requirePermission` and
+3. **Guard in question** — check that the route calls `auth()` + `hasPermission` and
    tenancy helpers (`lib/tenancy.ts`).
 4. **Audit** — `Proof: no test names this function` means write the test first (TDD).
 

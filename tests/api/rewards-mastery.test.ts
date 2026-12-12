@@ -6,7 +6,7 @@
 //          lib/rewards/group-goal.ts
 //          app/api/v1/tutor-stars/route.ts
 //          docs/research/gamification-young-learners.md §4
-import { XP_AWARDS, MASTERY_THRESHOLD, homeworkXp, lessonMasteryXp, promotionXp } from "@/lib/config/gamification";
+import { XP_AWARDS, MASTERY_THRESHOLD, homeworkXp, lessonMasteryXp } from "@/lib/config/gamification";
 import { STAR_REASONS, validateStar } from "@/lib/rewards/stars";
 import { centreWeek } from "@/lib/rewards/weekly-run";
 import { groupGoalProgress } from "@/lib/rewards/group-goal";
@@ -28,8 +28,7 @@ describe("XP only for mastery events (rule 1, 3)", () => {
     expect(homeworkXp(Number.NaN)).toBe(0);
   });
   it("passing a promotion test pays the same however it was passed", () => {
-    expect(promotionXp("PROMOTED")).toBe(200);
-    expect(promotionXp("LEVEL_SKIPPED")).toBe(200);
+    expect(XP_AWARDS.PROMOTION_PASSED).toBe(200); // applyPromotion pays this for PROMOTED and LEVEL_SKIPPED alike
   });
 });
 

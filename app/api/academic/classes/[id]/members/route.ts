@@ -4,6 +4,7 @@ import { auditCreate, auditDelete } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { isUniqueViolation, tenancyErrorResponse } from "@/lib/academic/route-helpers";
 
@@ -22,7 +23,7 @@ export async function POST(
 
   const { user } = session;
 
-  if (!["CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_MANAGE_MEMBERS)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -94,7 +95,7 @@ export async function DELETE(
 
   const { user } = session;
 
-  if (!["CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_MANAGE_MEMBERS)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

@@ -11,7 +11,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditApprove, auditCreate, auditUpdate } from "@/lib/audit";
 import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
-import { parseRequestBody } from "@/lib/api-utils";
+import { parseRequestBody } from "@/lib/academic/route-helpers";
 import { Role } from "@prisma/client";
 import { approveRefund, clientIp, errorToResponse, optionalText } from "@/app/api/finance/_lib/shared";
 import { approvalHasEffect } from "@/lib/approvals";

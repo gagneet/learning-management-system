@@ -12,6 +12,7 @@ import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { RecurrenceType, type Prisma } from "@prisma/client";
 import { acceptedWarnings, bookingsFor, conflictRefusal, conflictsWithAny } from "@/lib/tutoring/booking-conflicts";
 import {
@@ -84,7 +85,7 @@ export async function POST(
 
   const { user } = session;
 
-  if (!["CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
+  if (!hasPermission(session, Permissions.CLASS_UPDATE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

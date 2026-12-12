@@ -20,7 +20,10 @@ import { PLAN } from "./lesson-plan.fixture";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn((to: string) => { throw new Error(`REDIRECT ${to}`); }) }));
-vi.mock("@/lib/academic/route-helpers", () => ({ centreTimezone: vi.fn(async () => "Australia/Sydney") }));
+vi.mock("@/lib/academic/route-helpers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/academic/route-helpers")>()),
+  centreTimezone: vi.fn(async () => "Australia/Sydney"),
+}));
 vi.mock("@/lib/curriculum/plans", () => ({ PLATFORM_PLANS: {} }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn(), auditApprove: vi.fn(), auditReject: vi.fn() }));
 vi.mock("@/lib/notifications-db", () => ({ notify: vi.fn(async () => 1), notifyAll: vi.fn(async (rows: unknown[]) => rows.length), settleNotifications: vi.fn(async () => 0) }));
