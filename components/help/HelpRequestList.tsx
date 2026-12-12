@@ -4,7 +4,7 @@
 // Related: lib/help-inbox.ts, lib/list-params.ts, components/help/HelpRequestDetailPage.tsx,
 //          app/dashboard/{tutor,supervisor}/help/page.tsx
 // Tests: tests/help-inbox.spec.ts
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
@@ -12,7 +12,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { LinkCard, StatTile } from "@/components/ui/Card";
-import { centreTimezone, dayRangeInZone, zonedParts } from "@/lib/academic/route-helpers";
+import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import ListToolbar, { field, fieldLabel, textLink } from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
@@ -21,11 +21,6 @@ import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { HELP_LIST_SPEC, HELP_PRIORITIES, formatDuration, helpInboxOrderBy, helpInboxWhere, median } from "@/lib/help-inbox";
 
 const STATUS_OPTIONS = [["open", "Open"], ["all", "All"], ...Object.entries(HELP_STATUS_LABEL)] as const;
-const isoDay = (d: Date, tz: string) => {
-  const p = zonedParts(d, tz);
-  return `${p.year}-${String(p.month + 1).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
-};
-
 export default async function HelpRequestList({
   basePath, allowedRoles, searchParams,
 }: { basePath: string; allowedRoles: Role[]; searchParams: SearchParams }) {
@@ -66,7 +61,7 @@ export default async function HelpRequestList({
 
   const { current, filtered, stateKey } = listState(p, HELP_LIST_SPEC);
   const medianAck = median(ackedToday.map((r) => r.acknowledgedAt!.getTime() - r.createdAt.getTime()));
-  const todayIso = isoDay(now, tz);
+  const todayIso = dayKeyInZone(now, tz);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

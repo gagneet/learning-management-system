@@ -7,13 +7,11 @@
 import { lessonVerdict, type CompletionForMastery } from "@/lib/academic/promotion-readiness";
 import type { CatchUpStatus, HomeworkStatus, PromotionOutcome, SessionMode, SessionStatus } from "@prisma/client";
 import type { StudentTier } from "@/lib/student-band";
-import { dayDiff, dayKey, dueWords, longDate } from "@/lib/student-home";
+import { dayDiff, dueWords, longDate } from "@/lib/student-home";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import { TERMS } from "@/lib/curriculum/terms";
 
 const MIN = 60_000;
-const shortDay = (d: Date, tz: string) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, day: "numeric", month: "short" }).format(d);
-const weekdayDate = (d: Date, tz: string) =>
-  new Intl.DateTimeFormat("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(d).replace(",", "");
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
 
@@ -76,7 +74,7 @@ export const placeOf = (mode: SessionMode): Place => (mode === "PHYSICAL" ? "roo
 export function sessionDays<T extends { startTime: Date }>(rows: T[], now: Date, tz: string): { key: string; label: string; items: T[] }[] {
   const out: { key: string; label: string; items: T[] }[] = [];
   for (const r of rows) {
-    const key = dayKey(r.startTime, tz);
+    const key = dayKeyInZone(r.startTime, tz);
     let day = out.find((d) => d.key === key);
     if (!day) {
       const diff = dayDiff(r.startTime, now, tz);
@@ -195,7 +193,7 @@ export function goalRows(goals: GoalInput[], now: Date, tz: string): GoalRow[] {
     .sort((a, b) => at(a) - at(b) || (a.targetDate?.getTime() ?? 0) - (b.targetDate?.getTime() ?? 0))
     .map((g) => {
       const targetKey = g.targetDate ? g.targetDate.toISOString().slice(0, 10) : null;
-      if (g.isAchieved) return { targetKey, id: g.id, text: g.goalText, category: g.category, achieved: true, dueText: g.achievedAt ? `Achieved ${shortDay(g.achievedAt, tz)}` : "Achieved", tone: "done" };
+      if (g.isAchieved) return { targetKey, id: g.id, text: g.goalText, category: g.category, achieved: true, dueText: g.achievedAt ? `Achieved ${formatInZone(g.achievedAt, tz, "dayMonth")}` : "Achieved", tone: "done" };
       if (!g.targetDate) return { targetKey, id: g.id, text: g.goalText, category: g.category, achieved: false, dueText: null, tone: "normal" };
       const diff = dayDiff(g.targetDate, now, tz);
       return {
@@ -204,7 +202,7 @@ export function goalRows(goals: GoalInput[], now: Date, tz: string): GoalRow[] {
         text: g.goalText,
         category: g.category,
         achieved: false,
-        dueText: diff < 0 ? "Target date passed" : `By ${shortDay(g.targetDate, tz)}`,
+        dueText: diff < 0 ? "Target date passed" : `By ${formatInZone(g.targetDate, tz, "dayMonth")}`,
         tone: diff < 7 ? "soon" : "normal",
       };
     });
@@ -242,8 +240,8 @@ export function catchUpRows(list: CatchUpInput[], now: Date, tz: string): CatchU
       title: c.session.title,
       state,
       stateLabel: CATCHUP_STATE_LABEL[state],
-      dueText: state === "done" ? (c.completedAt ? `Done ${shortDay(c.completedAt, tz)}` : "Done") : state === "late" ? `Was due ${shortDay(c.dueDate, tz)}` : dueWords(c.dueDate, now, tz).text,
-      missedText: `Missed ${weekdayDate(c.session.startTime, tz)}`,
+      dueText: state === "done" ? (c.completedAt ? `Done ${formatInZone(c.completedAt, tz, "dayMonth")}` : "Done") : state === "late" ? `Was due ${formatInZone(c.dueDate, tz, "dayMonth")}` : dueWords(c.dueDate, now, tz).text,
+      missedText: `Missed ${formatInZone(c.session.startTime, tz, "dayDate")}`,
     };
   });
   const due = new Map(list.map((c) => [c.id, c.dueDate.getTime()]));

@@ -12,7 +12,7 @@ import { studentTier } from "@/lib/student-band";
 import { canCreateGoals } from "@/lib/student-pages";
 import { achievedFilter } from "@/lib/goal-filters";
 import { goalFields } from "@/lib/student-pages";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
 
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Ages 14+ set their own goals; younger students' goals are set with their tutor (page plan: My Goals).
-    if (user.role === "STUDENT" && !canCreateGoals(studentTier(student.dateOfBirth))) {
+    if (user.role === "STUDENT" && !canCreateGoals(studentTier(student.dateOfBirth, new Date(), await centreTimezone(student.centerId)))) {
       return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
     }
 
@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
     }
 
     // R2-7: text required; a target date from today on in the student's centre zone.
-    const fields = goalFields(body, dayKey(new Date(), await centreTimezone(student.centerId)), true);
+    const fields = goalFields(body, dayKeyInZone(new Date(), await centreTimezone(student.centerId)), true);
     if ("error" in fields) {
       return NextResponse.json({ success: false, error: fields.error }, { status: 400 });
     }

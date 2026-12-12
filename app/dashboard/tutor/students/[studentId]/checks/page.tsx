@@ -45,9 +45,6 @@ export default async function StudentChecksPage({
   const sp = await searchParams;
   const base = `/dashboard/tutor/students/${studentId}/checks`;
   const first = student.name?.split(" ")[0] || "the student";
-  const age = ageInYears(student.dateOfBirth);
-  const suggested = Math.min(10, Math.max(0, age === null ? 3 : yearForAge(age)));
-
   // ── One Starting Point Check, key removed ──
   if (sp.subject && isSkillSubject(sp.subject) && (sp.form === "A" || sp.form === "B")) {
     const year = Number(sp.year);
@@ -87,6 +84,8 @@ export default async function StudentChecksPage({
     centreTimezone(user.centerId),
     prisma.studentAgeAssessment.findMany({ where: { studentId, status: { not: "ARCHIVED" } }, select: { subject: true, currentAge: { select: { australianYear: true } } } }),
   ]);
+  const age = ageInYears(student.dateOfBirth, new Date(), timeZone);
+  const suggested = Math.min(10, Math.max(0, age === null ? 3 : yearForAge(age)));
 
   return (
     <ListPage

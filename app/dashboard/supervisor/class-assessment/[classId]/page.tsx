@@ -11,7 +11,6 @@ import { redirect } from "next/navigation";
 import { Star, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { chronoAge } from "@/lib/supervisor-analytics";
 import { subjectName } from "@/lib/parent-overview";
 import { studentGap } from "@/lib/supervisor/assessment-analytics";
 import { DataTable, PageBody, RecordHeader, TD, TH } from "@/components/templates";
@@ -19,6 +18,8 @@ import { DivergingBars } from "@/components/charts/DivergingBars";
 import { gapBucket, GAP_BUCKETS, signed } from "@/components/charts/scale";
 import { Segmented } from "@/components/ui/Segmented";
 import { listHref } from "@/lib/list-params";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { ageInYears } from "@/lib/profile-rules";
 
 const SUBJECTS = ["MATHEMATICS", "ENGLISH", "READING", "WRITING", "SCIENCE", "STEM"] as const;
 const GAP_INK: Record<string, string> = { behind2: "#C2362B", behind1: "#A8521A", within: "#276B43", ahead: "#1F5C39" };
@@ -89,11 +90,12 @@ export default async function ClassAssessmentDetailPage({
   const present = SUBJECTS.filter((s) => students.some((st) => st.studentAgeAssessments.some((p) => p.subject === s)));
   const subject = present.find((s) => s === sp.subject) ?? null;
 
+  const tz = await centreTimezone(classData.centreId);
   const rows = students
     .map((s) => ({
       ...s,
-      age: s.dateOfBirth ? Math.floor(chronoAge(s.dateOfBirth, now)) : null,
-      gap: studentGap(s.dateOfBirth, s.studentAgeAssessments, now, subject),
+      age: ageInYears(s.dateOfBirth, now, tz),
+      gap: studentGap(s.dateOfBirth, s.studentAgeAssessments, now, tz, subject),
       bySubject: new Map(s.studentAgeAssessments.map((p) => [p.subject, p])),
     }))
     .sort((a, b) => (a.gap ?? Infinity) - (b.gap ?? Infinity) || (a.name ?? "").localeCompare(b.name ?? ""));

@@ -11,7 +11,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { FAMILY_MANAGERS, FAMILY_ROLES, schoolYearOf, schoolYearWord } from "@/lib/people";
 import { roleLabel } from "@/lib/navigation";
 import { FormPage, FormSection } from "@/components/templates";
@@ -44,7 +44,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   if (!p || (p.centerId !== user.centerId && user.role !== "SUPER_ADMIN")) notFound();
 
   const tz = await centreTimezone(p.centerId);
-  const todayKey = dayKey(new Date(), tz);
+  const todayKey = dayKeyInZone(new Date(), tz);
   const thisYear = Number(todayKey.slice(0, 4));
   // Families in your own centre are edited here (centre admin, supervisor); staff by a centre admin (R2-5b), a centre admin's
   // role and account by a super admin; another centre is read-only (the centre comes from your sign-in).

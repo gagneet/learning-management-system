@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { studentMayWriteFreeText } from "@/lib/profile-rules";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 const SAFE_AVATAR = /^(https?:\/\/[^\s]+|\/[^/\s][^\s]*)$/i;
 
@@ -62,7 +63,7 @@ export async function PATCH(request: Request) {
     // Students under 15 write no free text (their name, an About me) (lib/profile-rules.ts); clearing the bio is always fine.
     if (session.user.role === "STUDENT" && ((typeof bio === "string" && bio.trim()) || name !== undefined)) {
       const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { dateOfBirth: true } });
-      if (!studentMayWriteFreeText("STUDENT", me?.dateOfBirth ?? null)) {
+      if (!studentMayWriteFreeText("STUDENT", me?.dateOfBirth ?? null, new Date(), await centreTimezone(session.user.centerId))) {
         return NextResponse.json({ error: "Students under 15 ask their centre to change their name or About me" }, { status: 403 });
       }
     }

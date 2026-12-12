@@ -9,7 +9,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
 import { mondayOf, weekSlots, weeklyPattern } from "@/lib/admin/week-calendar";
 import { DataTable, PageBody, RecordHeader, TD, TH, secondaryButton } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
@@ -44,7 +44,7 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
   }
 
   const tz = await centreTimezone(classData.centreId);
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const today = dayKeyInZone(new Date(), tz);
   const { week } = await searchParams;
   const monday = mondayOf(week && /^\d{4}-\d{2}-\d{2}$/.test(week) && !Number.isNaN(Date.parse(week)) ? week : today);
   // The class's booked sessions from four weeks before this week to four after it (its real weekly pattern).

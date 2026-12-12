@@ -10,6 +10,7 @@ import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { PlanItemKind, SessionMode, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { studentTier, type StudentTier } from "@/lib/student-band";
 import { groupGoalForStudent, type GroupGoalView } from "@/lib/rewards/load";
@@ -197,7 +198,7 @@ export async function loadStudentHome(
         }
       : null;
 
-  const levels = subjectLevels(await withLessonsRequired(placements), dob, now);
+  const levels = subjectLevels(await withLessonsRequired(placements), dob, now, tz);
   // Maths when it has a history, else the first subject that has one.
   const withHistory = placements.filter((p) => p.historyLog.length > 0);
   const chartFrom = withHistory.find((p) => p.subject === "MATHEMATICS") ?? withHistory[0];
@@ -206,7 +207,7 @@ export async function loadStudentHome(
   const fullName = me?.name ?? user.name ?? "";
 
   return {
-    tier: studentTier(dob, now),
+    tier: studentTier(dob, now, tz),
     firstName: fullName.split(/\s+/)[0] || "there",
     fullName,
     centreName: user.centerName ?? null,
@@ -242,7 +243,7 @@ export async function loadStudentHome(
       id: g.id,
       text: g.goalText,
       achieved: g.isAchieved,
-      targetText: g.targetDate ? `By ${new Intl.DateTimeFormat("en-AU", { timeZone: tz, day: "numeric", month: "short", year: "numeric" }).format(g.targetDate)}` : null,
+      targetText: g.targetDate ? `By ${formatInZone(g.targetDate, tz, "date")}` : null,
     })),
   };
 }

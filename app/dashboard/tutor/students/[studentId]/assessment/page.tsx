@@ -19,6 +19,7 @@ import { TutorAssessmentView } from "./TutorAssessmentView";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
+import { ageOneDecimal } from "@/lib/profile-rules";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -128,14 +129,7 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
     orderBy: { subject: "asc" },
   });
 
-  const today = new Date();
-  const chronoAge = student.dateOfBirth
-    ? Math.round(
-        ((today.getTime() - new Date(student.dateOfBirth).getTime()) /
-          (365.25 * 24 * 60 * 60 * 1000)) *
-          10
-      ) / 10
-    : null;
+  const chronoAge = ageOneDecimal(student.dateOfBirth, new Date(), timeZone);
 
   // The client takes plain JSON (dates as ISO strings); this makes the rows exactly that.
   const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(await withLessonsRequired(placements)));

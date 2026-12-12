@@ -13,7 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { centreTimezone, zonedParts } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
-import { chronoAge, levelGap } from "@/lib/supervisor-analytics";
+import { levelGap } from "@/lib/supervisor-analytics";
 import { expectedSchoolYear } from "@/lib/academic/school-terms";
 import { CHANGE_WORDS, completionsAtLevel, levelStory, progressTag, subjectName, yearName } from "@/lib/parent-overview";
 import { lessonVerdict, levelProgress, nextStepText, VERDICT_LABEL } from "@/lib/academic/promotion-readiness";
@@ -24,6 +24,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import { starsForStudent } from "@/lib/rewards/load";
 import { PageBody } from "@/components/templates";
 import { ParentAssessmentView, type ParentAssessmentData } from "./ParentAssessmentView";
+import { decimalAge } from "@/lib/profile-rules";
 
 /** Lessons not yet handed in (handed-in ones are told by lessonVerdict). */
 const LESSON: Record<string, string> = {
@@ -107,7 +108,7 @@ export default async function ParentAssessmentPage() {
   const date = (d: Date) => formatInZone(d, tz, "date");
   // Families see Year levels only: every level becomes a label here, so no assessment age reaches the browser.
   const family = (age: LevelSource) => levelLabel(age, "FAMILY");
-  const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+  const age = decimalAge(child.dateOfBirth, now, tz);
   // R2-4: the school year (recorded, else from date of birth with the cut-off), the same all year
   const expectedYr = expectedSchoolYear(child.dateOfBirth, child.foundationYear, zonedParts(now, tz).year);
   // R2-1: "Mastered" only at the child's pass mark; below it "Needs another go".

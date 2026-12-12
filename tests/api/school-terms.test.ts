@@ -7,7 +7,6 @@ import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import {
   NSW_TERMS,
-  dateKeyInZone,
   expectedSchoolYear,
   isHolidaySpan,
   parseTermsInput,
@@ -16,6 +15,7 @@ import {
   termStart,
   termEnd,
 } from "@/lib/academic/school-terms";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { attendanceWeeks, periodRanges } from "@/lib/supervisor-analytics";
 import { termPoints } from "@/lib/parent-overview";
 import { prisma } from "@/lib/prisma";
@@ -78,8 +78,8 @@ describe("termsFor / termOf", () => {
     const t1 = termsFor(null, 2027).terms[0];
     expect(termStart(t1, TZ).toISOString()).toBe("2027-02-02T13:00:00.000Z"); // 3 Feb 00:00 AEDT (+11)
     expect(termEnd(t1, TZ).toISOString()).toBe("2027-04-09T14:00:00.000Z"); // 10 Apr 00:00 AEST (+10)
-    expect(termOf(dateKeyInZone(new Date("2027-04-09T13:30:00Z"), TZ), [t1])?.term).toBe(1); // 11:30 pm on 9 Apr
-    expect(termOf(dateKeyInZone(new Date("2027-04-09T14:30:00Z"), TZ), [t1])).toBeNull(); // 12:30 am on 10 Apr
+    expect(termOf(dayKeyInZone(new Date("2027-04-09T13:30:00Z"), TZ), [t1])?.term).toBe(1); // 11:30 pm on 9 Apr
+    expect(termOf(dayKeyInZone(new Date("2027-04-09T14:30:00Z"), TZ), [t1])).toBeNull(); // 12:30 am on 10 Apr
   });
 
   it("isHolidaySpan: a week wholly in the holidays, not one that touches a term", () => {

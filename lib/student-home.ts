@@ -6,7 +6,8 @@
 //          lib/tutoring/plan-item.ts (currentPlanItem)
 //          lib/tutoring/levels.ts (students see Year levels only)
 // Tests: tests/api/student-home.test.ts
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayKeyInZone, formatInZone } from "@/lib/academic/timezone";
+import { decimalAge } from "@/lib/profile-rules";
 import { SUBJECT_LABEL } from "@/lib/subjects";
 import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, PlanItemStatus, SessionStatus, TuitionSubject } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/plan-item";
@@ -22,18 +23,13 @@ export const SUBJECT_NAME: Record<TuitionSubject, string> = SUBJECT_LABEL;
 
 // ── Dates in the centre's zone ────────────────────────────────────────────────
 
-/** "2026-12-02" for an instant as seen in `tz`. */
-export function dayKey(d: Date, tz: string): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-}
 
 /** Whole calendar days from `now` to `d` in `tz` (0 = same day, 1 = tomorrow, -1 = yesterday). */
 export function dayDiff(d: Date, now: Date, tz: string): number {
-  return Math.round((Date.parse(dayKey(d, tz)) - Date.parse(dayKey(now, tz))) / DAY);
+  return Math.round((Date.parse(dayKeyInZone(d, tz)) - Date.parse(dayKeyInZone(now, tz))) / DAY);
 }
 
 const weekday = (d: Date, tz: string) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, weekday: "long" }).format(d);
-const shortDate = (d: Date, tz: string) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, day: "numeric", month: "short" }).format(d);
 
 /** "today", "yesterday", "tomorrow", a weekday within the last week, else "1 Nov". */
 export function relativeDay(d: Date, now: Date, tz: string): string {
@@ -42,7 +38,7 @@ export function relativeDay(d: Date, now: Date, tz: string): string {
   if (diff === -1) return "yesterday";
   if (diff === 1) return "tomorrow";
   if (diff < 0 && diff > -7) return weekday(d, tz);
-  return shortDate(d, tz);
+  return formatInZone(d, tz, "dayMonth");
 }
 
 export function timeText(d: Date, tz: string): string {
@@ -169,7 +165,7 @@ export function dueWords(due: Date, now: Date, tz: string): { text: string; soon
   if (diff === 0) return { text: "Due today", soon: true };
   if (diff === 1) return { text: "Due tomorrow", soon: true };
   if (diff < 7) return { text: `Due ${weekday(due, tz)}`, soon: false };
-  return { text: `Due ${shortDate(due, tz)}`, soon: false };
+  return { text: `Due ${formatInZone(due, tz, "dayMonth")}`, soon: false };
 }
 
 /** Open work first (soonest due), then handed-in or marked work. */
@@ -217,16 +213,13 @@ interface AgeLevel {
 /** An assessment age as a Year-level number (age 10.01 = Year 5.0). Never shown as an assessment age. */
 export const yearUnits = (a: AgeLevel) => Math.round((a.ageYear - 5 + (a.ageMonth - 1) / 12) * 100) / 100;
 
-function ageInYears(dob: Date, at: Date): number {
-  return (at.getTime() - dob.getTime()) / (365.25 * DAY);
-}
-
 export type VsTone = "ahead" | "at" | "behind";
 
 /** Assessed level against the student's age: within 3 months is "at level", else ±years to one decimal. */
-export function vsYear(level: AgeLevel, dob: Date | null, now: Date): { text: string; tone: VsTone } | null {
-  if (!dob) return null;
-  const delta = level.ageYear + (level.ageMonth - 1) / 12 - ageInYears(dob, now);
+export function vsYear(level: AgeLevel, dob: Date | null, now: Date, tz: string): { text: string; tone: VsTone } | null {
+  const age = decimalAge(dob, now, tz);
+  if (age === null) return null;
+  const delta = level.ageYear + (level.ageMonth - 1) / 12 - age;
   if (Math.abs(delta) < 0.25) return { text: "at level", tone: "at" };
   const v = Math.abs(delta).toFixed(1);
   return delta > 0 ? { text: `+${v} yrs`, tone: "ahead" } : { text: `−${v} yrs`, tone: "behind" };
@@ -255,7 +248,7 @@ export interface SubjectLevel {
   vs: { text: string; tone: VsTone } | null;
 }
 
-export function subjectLevels(placements: PlacementInput[], dob: Date | null, now: Date): SubjectLevel[] {
+export function subjectLevels(placements: PlacementInput[], dob: Date | null, now: Date, tz: string): SubjectLevel[] {
   return placements.map((p) => {
     const lp = levelProgress(p.lessonsCompleted, p.lessonsRequired, p.readyForPromotion || p.status === "PROMOTION_PENDING");
     return {
@@ -271,7 +264,7 @@ export function subjectLevels(placements: PlacementInput[], dob: Date | null, no
         : lp.required === 0
           ? "No lessons at this level yet"
           : `${lp.left} lesson${lp.left === 1 ? "" : "s"}, then the ${TERMS.levelTest}`,
-      vs: vsYear(p.currentAge, dob, now),
+      vs: vsYear(p.currentAge, dob, now, tz),
     };
   });
 }
@@ -304,7 +297,7 @@ export interface LevelChartData {
 export function levelChart(history: { createdAt: Date; toAge: AgeLevel }[], dob: Date | null, now: Date, tz: string, months = 6): LevelChartData | null {
   if (history.length === 0) return null;
   const sorted = [...history].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  const [y, m] = dayKey(now, tz).split("-").map(Number);
+  const [y, m] = dayKeyInZone(now, tz).split("-").map(Number);
   const xLabels: string[] = [];
   const level: (number | null)[] = [];
   const expected: (number | null)[] = [];
@@ -315,7 +308,8 @@ export function levelChart(history: { createdAt: Date; toAge: AgeLevel }[], dob:
     xLabels.push(MONTHS[monthStart.getUTCMonth()]);
     const last = sorted.filter((h) => h.createdAt <= at).pop();
     level.push(last ? yearUnits(last.toAge) : null);
-    expected.push(dob ? Math.round((ageInYears(dob, at) - 5) * 100) / 100 : null);
+    const age = decimalAge(dob, at, tz);
+    expected.push(age === null ? null : Math.round((age - 5) * 100) / 100);
   }
   return level.some((v) => v !== null) ? { xLabels, level, expected } : null;
 }

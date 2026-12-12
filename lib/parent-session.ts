@@ -12,6 +12,7 @@ import { attendanceWord, type Tone } from "@/lib/parent-sessions";
 import { NEXT_TIME, type ReportBody } from "@/lib/tutoring/session-report";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 import { noticeLabel } from "@/lib/absences";
+import { formatInZone } from "@/lib/academic/timezone";
 
 type SessionTimes = { status: SessionStatus; startTime: Date; endTime: Date | null; duration: number | null };
 
@@ -57,9 +58,6 @@ export interface ChildDetail {
 const NEUTRAL = { bg: "#F3F1EC", ink: "#4A5260" };
 const ITEM_WORD: Record<PlanItemStatus, string> = { DONE: "Done", IN_PROGRESS: "Started", TODO: "Not reached", SKIPPED: "Skipped" };
 const PARENT_NOTE = /^Reported by parent/;
-const shortDay = (d: Date, tz: string) =>
-  new Intl.DateTimeFormat("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(d).replace(",", "");
-const dayMonth = (d: Date, tz: string) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, day: "numeric", month: "short" }).format(d);
 /** What happens next for a lesson, from the tutor's outcome; nothing when there is no decided change. */
 const nextTime = (o: SessionOutcomeKind | undefined): string | null => (o && o !== "NOT_ASSESSED" ? NEXT_TIME[o] : null);
 const firstName = (name: string) => name.split(" ")[0] || name;
@@ -101,7 +99,7 @@ export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): Chil
     first: firstName(c.name),
     attendance,
     work,
-    notes: c.notes.map((n) => ({ text: n.content, by: n.tutorName ?? "Your tutor", when: shortDay(n.createdAt, tz) })),
+    notes: c.notes.map((n) => ({ text: n.content, by: n.tutorName ?? "Your tutor", when: formatInZone(n.createdAt, tz, "dayDate") })),
     report: c.report,
     canReport: phase === "upcoming" && !absent && !notice,
     canWithdraw: phase === "upcoming" && (parentReported || notice !== null),
@@ -128,10 +126,10 @@ export function withdrawCheck(
 
 /** The overview's catch-up line. Before the missed session has ended there is nothing to catch up yet. */
 export function catchUpLine(cu: { status: CatchUpStatus; dueDate: Date; session: SessionTimes }, now: Date, tz: string): string {
-  const missed = dayMonth(cu.session.startTime, tz);
-  if (cu.status === "OVERDUE") return `Catch-up for ${missed} was due ${dayMonth(cu.dueDate, tz)}.`;
+  const missed = formatInZone(cu.session.startTime, tz, "dayMonth");
+  if (cu.status === "OVERDUE") return `Catch-up for ${missed} was due ${formatInZone(cu.dueDate, tz, "dayMonth")}.`;
   if (sessionEnd(cu.session) > now) return `Catch-up for ${missed} will be ready after the session.`;
-  return `Catch-up for ${missed} is ready, due ${dayMonth(cu.dueDate, tz)}.`;
+  return `Catch-up for ${missed} is ready, due ${formatInZone(cu.dueDate, tz, "dayMonth")}.`;
 }
 
 /** "Ask about this session": the subject and the opening line, written on the server so they always name the right session. */

@@ -82,6 +82,12 @@ export function zonedParts(instant: Date, timeZone: string) {
   };
 }
 
+/** "YYYY-MM-DD" of the instant in `timeZone` (the centre's day; compares and sorts as text). */
+export function dayKeyInZone(instant: Date, timeZone: string): string {
+  const p = zonedParts(instant, timeZone);
+  return `${p.year}-${String(p.month + 1).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
 function offsetMs(instant: Date, timeZone: string): number {
   const p = zonedParts(instant, timeZone);
   const asUtc = Date.UTC(p.year, p.month, p.day, p.hour, p.minute, p.second);

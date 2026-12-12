@@ -13,6 +13,8 @@ import { studentReadWhere } from "@/lib/tutor-student-access";
 import { AssessmentGridClient } from "./AssessmentGridClient";
 import { AnalyticsPage } from "@/components/templates";
 import { ageBand as ageBandLabel, ageGap, gridKpis } from "@/lib/assessment-grid";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { ageOneDecimal } from "@/lib/profile-rules";
 
 export default async function TutorAssessmentGridPage() {
   const session = await auth();
@@ -68,14 +70,12 @@ export default async function TutorAssessmentGridPage() {
   });
 
   // Calculate chronological ages and assessment grid data
-  const today = new Date();
+  const now = new Date();
+  const timeZone = await centreTimezone(user.centerId);
   const SUBJECTS = ["ENGLISH", "MATHEMATICS", "SCIENCE", "STEM", "READING", "WRITING"] as const;
 
   const gridData = students.map((student) => {
-    const dobMs = student.dateOfBirth ? new Date(student.dateOfBirth).getTime() : null;
-    const chronoAge = dobMs
-      ? Math.round(((today.getTime() - dobMs) / (365.25 * 24 * 60 * 60 * 1000)) * 10) / 10
-      : null;
+    const chronoAge = ageOneDecimal(student.dateOfBirth, now, timeZone);
 
     const placements: Record<string, {
       ageYear: number;

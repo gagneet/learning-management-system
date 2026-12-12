@@ -94,15 +94,16 @@ export default async function LessonDetailPage({
   const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
 
+  const timeZone = await centreTimezone(placement.centreId);
   return (
     <>
       <PageCrumb label={lesson.title} />
       <LessonDetailClient
         placementId={placementId}
-        timeZone={await centreTimezone(placement.centreId)}
+        timeZone={timeZone}
         // LP-3: the online lesson (Learn → See it → Try one), when the lesson has a plan.
         learnHref={lessonPlanOf(lesson) ? `/dashboard/student/lessons/${lesson.id}` : undefined}
-        young={studentTier((await prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }))?.dateOfBirth) === "tier1"}
+        young={studentTier((await prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }))?.dateOfBirth, new Date(), timeZone) === "tier1"}
         placement={{
           id: placement.id,
           subject: placement.subject,

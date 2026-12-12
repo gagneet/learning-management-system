@@ -5,9 +5,10 @@
 //          app/dashboard/supervisor/SupervisorAnalyticsView.tsx
 //          components/charts/scale.ts (gapBucket, GAP_BUCKETS)
 // Tests: tests/api/supervisor-analytics.test.ts
-import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
+import { dayKeyInZone, zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
 import { gapBucket, type GapBucket } from "@/components/charts/scale";
-import { dateKeyInZone, expectedSchoolYear, termEnd, termStart, termsFor } from "@/lib/academic/school-terms";
+import { expectedSchoolYear, termEnd, termStart, termsFor } from "@/lib/academic/school-terms";
+import { decimalAge } from "@/lib/profile-rules";
 
 export type Period = "week" | "term" | "year";
 
@@ -87,7 +88,7 @@ export function periodRanges(period: Period, now: Date, tz: string, centreSettin
     const before = termsFor(centreSettings, p.year - 1);
     const current = termsFor(centreSettings, p.year);
     const all = [...before.terms.map((t) => ({ t, year: p.year - 1 })), ...current.terms.map((t) => ({ t, year: p.year }))];
-    const today = dateKeyInZone(now, tz);
+    const today = dayKeyInZone(now, tz);
     // Terms are never empty (defaults), and last year's Term 4 always starts before today.
     const i = all.map((x) => x.t.start <= today).lastIndexOf(true);
     const cur = all[i];
@@ -147,11 +148,6 @@ export function sumIntoBuckets(buckets: Range[], items: { at: Date; amount: numb
   return out.map((v) => Math.round(v * 100) / 100);
 }
 
-/** Whole years of age as a decimal (365.25-day years). */
-export function chronoAge(dob: Date, now: Date): number {
-  return (now.getTime() - dob.getTime()) / (365.25 * DAY);
-}
-
 /** Level minus age in years (the same formula as the assessment analytics page). */
 export function levelGap(age: number, ageYear: number, ageMonth: number): number {
   return Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
@@ -189,9 +185,9 @@ export function progressByYear(students: ProgressStudent[], now: Date, tz: strin
   const rows: ProgressRow[] = YEAR_GROUPS.map((g) => ({ label: g.label, values: { behind2: 0, behind1: 0, within: 0, ahead: 0 }, n: 0 }));
   let counted = 0;
   for (const s of students) {
-    if (!s.dob || s.levels.length === 0) continue;
-    const age = chronoAge(s.dob, now);
-    if (age < 0) continue;
+    if (s.levels.length === 0) continue;
+    const age = decimalAge(s.dob, now, tz);
+    if (age === null || !s.dob) continue;
     const gap = s.levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / s.levels.length;
     const year = expectedSchoolYear(s.dob, s.foundationYear, calendarYear);
     if (year === null) continue; // not yet at school: in no year group

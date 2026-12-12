@@ -16,7 +16,7 @@ import { familyRequest, unusablePassword } from "@/lib/people-db";
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const r = await familyRequest(request);
   if ("res" in r) return r.res;
-  const { user, body, todayKey } = r.ok;
+  const { user, body, todayKey, timeZone } = r.ok;
   const { id } = await params;
 
   // Every student is added under a parent, so no student exists without one (R2-5 acceptance).
@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Someone already uses that email address." }, { status: 409 });
   }
   try {
-    const ageTier = studentTier(dateOfBirth).toUpperCase() as AgeTier;
+    const ageTier = studentTier(dateOfBirth, new Date(), timeZone).toUpperCase() as AgeTier;
     const student = await prisma.user.create({
       data: { name, email, dateOfBirth, foundationYear, ageTier, role: "STUDENT", parentId: parent.id, centerId: user.centerId, password: await unusablePassword() },
       select: { id: true, name: true, email: true, role: true, parentId: true, centerId: true },

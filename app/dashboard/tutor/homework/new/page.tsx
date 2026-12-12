@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { tutorStudentWhere } from "@/lib/tutor-students";
 import { EXERCISE_OWNER_SELECT, exerciseLessonTitle, usableExerciseWhere } from "@/lib/exercises";
 import { FormPage } from "@/components/templates";
@@ -45,7 +45,7 @@ export default async function AssignHomeworkPage({ searchParams }: { searchParam
     }),
   ]);
 
-  const today = dayKey(now, tz);
+  const today = dayKeyInZone(now, tz);
   const mine = new Set(students.map((s) => s.id));
   return (
     <FormPage
@@ -60,7 +60,7 @@ export default async function AssignHomeworkPage({ searchParams }: { searchParam
           .filter((g) => g.studentIds.length > 0)}
         exercises={exercises.map((e) => ({ id: e.id, title: e.title, lesson: exerciseLessonTitle(e) }))}
         todayKey={today}
-        defaultDue={dayKey(new Date(now.getTime() + WEEK), tz)}
+        defaultDue={dayKeyInZone(new Date(now.getTime() + WEEK), tz)}
         initialStudentIds={student && mine.has(student) ? [student] : []}
       />
     </FormPage>

@@ -78,6 +78,7 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
   const levelGaps = levelGapRows(
     numeracy.map((n) => ({ name: n.student.name, dateOfBirth: n.student.dateOfBirth, ageYear: n.currentAge.ageYear, ageMonth: n.currentAge.ageMonth })),
     now,
+    timeZone,
   );
 
   const stats = {

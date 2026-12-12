@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
 
 ### Fixed
+- AUD-simplify-5 (M3): one rule for a child's age. Every age (profile, student shell band, level gaps, assessment
+  grid and export, parent and tutor pages) now comes from `ageInYears`/`decimalAge` in `lib/profile-rules.ts`: the
+  exact birthday, with today in the centre's zone (a 29 Feb birthday counts on 1 Mar). Before, three rules (UTC
+  birthday, 365.25-day years rounded or floored) could give one child two ages, and a decimal age could reach the next
+  year a day early. "Today" as a date key has one helper, `dayKeyInZone`, and local date formatters use `formatInZone`.
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
 
 ### Security

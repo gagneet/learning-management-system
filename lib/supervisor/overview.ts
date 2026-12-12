@@ -18,7 +18,6 @@ import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
 import {
   attendanceRateFromCounts,
   attendanceWeeks,
-  chronoAge,
   compactAud,
   countDelta,
   levelGap,
@@ -39,6 +38,7 @@ import {
   METRIC_HINT,
 } from "@/lib/supervisor-analytics";
 import type { Kpi, SupervisorView } from "@/app/dashboard/supervisor/SupervisorAnalyticsView";
+import { decimalAge } from "@/lib/profile-rules";
 
 const BASE = "/dashboard/supervisor";
 
@@ -270,8 +270,8 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
       if (s) signals.push({ studentId, name: s.name ?? "Student", reason: capitalise(reason), tutor });
     };
     for (const s of students) {
-      if (!s.dateOfBirth) continue;
-      const age = chronoAge(s.dateOfBirth, now);
+      const age = decimalAge(s.dateOfBirth, now, tz);
+      if (age === null) continue;
       for (const p of s.studentAgeAssessments) {
         const gap = levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
         if (gap <= -2) add(s.id, `${Math.abs(gap).toFixed(1)} yrs behind in ${subjectWord(p.subject)}`, p.placedBy.name);

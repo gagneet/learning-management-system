@@ -16,13 +16,15 @@ import { CENTRE_DEVICE_COOKIE } from "@/lib/centre-device";
 import { studentBand, studentTier } from "@/lib/student-band";
 import GuidedTour from "@/components/guides/GuidedTour";
 import { tourFor, tourSeen } from "@/lib/tours";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { DEFAULT_TIMEZONE } from "@/lib/academic/timezone";
 
 const MIN = 60_000;
 
 export default async function StudentLayout({ children }: { children: ReactNode }) {
   const session = await auth();
   const student = session?.user.role === "STUDENT" ? session.user : null;
-  const [live, me, jar] = student
+  const [live, me, jar, tz] = student
     ? await Promise.all([
         prisma.studentSessionEnrollment.findFirst({
           where: { studentId: student.id, centreId: student.centerId, session: { status: "LIVE" } },
@@ -31,12 +33,14 @@ export default async function StudentLayout({ children }: { children: ReactNode 
         }),
         prisma.user.findUnique({ where: { id: student.id }, select: { dateOfBirth: true, accessibilitySettings: true } }),
         cookies(),
+        centreTimezone(student.centerId),
       ])
-    : [null, null, null];
+    : [null, null, null, DEFAULT_TIMEZONE];
   const centreDevice = jar?.get(CENTRE_DEVICE_COOKIE)?.value === "1";
-  const tier = studentTier(me?.dateOfBirth);
+  const now = new Date();
+  const tier = studentTier(me?.dateOfBirth, now, tz);
   return (
-    <div data-band={studentBand(me?.dateOfBirth)} className="contents">
+    <div data-band={studentBand(me?.dateOfBirth, now, tz)} className="contents">
       {live && <PresenceReporter sessionId={live.sessionId} enrollmentId={live.id} />}
       {student && centreDevice && (
         <IdleSignOut name={student.name ?? ""} idleMs={live ? 12 * MIN : 4 * MIN} warnMs={live ? MIN : MIN / 2} />
