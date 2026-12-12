@@ -1,8 +1,10 @@
-// @featuretrace:refund-reject — rejectRefund: PENDING → REJECTED with the reason, then auditReject.
+// @featuretrace:refund-reject — approveRefund / rejectRefund: the one path that decides a refund; a linked approval request
+// settles in the same transaction (AUD-security-3, A-M2).
 // Layer: service
-// Data flow: reject route → rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)
-// Related: app/api/finance/refunds/[id]/reject/route.ts
-// Tests: tests/api/refund-reject.test.ts
+// Data flow: refunds approve/reject routes · approvals approve/reject routes (REFUND) → approveRefund / rejectRefund (refund row
+//            by id, caller already checked the centre) → linked ApprovalRequest settled → auditApprove / auditReject (centre-scoped)
+// Related: app/api/finance/refunds/[id]/reject/route.ts, app/api/governance/approvals/[id]/approve/route.ts
+// Tests: tests/api/refund-reject.test.ts, tests/api/refund-linked-approval.test.ts
 /**
  * Shared helpers for finance / governance / ticket routes.
  * (`_lib` is a private folder: not routed by Next.js.)
@@ -68,6 +70,18 @@ export async function createWithUniqueNumber<T>(
   throw new Error(`Could not allocate a unique ${prefix} number`);
 }
 
+/**
+ * A-L7: optional free text from a request body: undefined when absent or blank, trimmed, at most `max` characters.
+ * Throws BadRequestError (400 via errorToResponse) for anything else.
+ */
+export function optionalText(value: unknown, field: string, max = 500): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") throw new BadRequestError(`${field} must be text.`);
+  const text = value.trim();
+  if (text.length > max) throw new BadRequestError(`Keep ${field} under ${max} characters.`);
+  return text || undefined;
+}
+
 interface Actor {
   id: string;
   name?: string | null;
@@ -75,12 +89,28 @@ interface Actor {
   role: string;
 }
 
+/** A-M2: a refund linked to an approval request settles that request with it (only while it is still PENDING). */
+async function settleLinkedApproval(
+  tx: Prisma.TransactionClient,
+  approvalRequestId: string | null,
+  status: "APPROVED" | "REJECTED",
+  actor: Actor,
+  at: Date,
+  comment?: string,
+) {
+  if (!approvalRequestId) return;
+  await tx.approvalRequest.updateMany({
+    where: { id: approvalRequestId, status: "PENDING" },
+    data: { status, approvedById: actor.id, approvedByName: actor.name || actor.email || "Unknown", approvedAt: at, comment },
+  });
+}
+
 /**
  * Approve a PENDING refund atomically: flips status (once only), credits the
  * student account and reverses the paid amount on the invoice.
- * Returns null if the refund was not PENDING (already handled).
+ * Returns null if the refund was not PENDING (already handled). A linked approval request settles in the same transaction.
  */
-export async function approveRefund(refundId: string, actor: Actor, ipAddress?: string) {
+export async function approveRefund(refundId: string, actor: Actor, ipAddress?: string, comment?: string) {
   const result = await prisma.$transaction(async (tx) => {
     const now = new Date();
     const flipped = await tx.refund.updateMany({
@@ -96,6 +126,7 @@ export async function approveRefund(refundId: string, actor: Actor, ipAddress?: 
       include: { payment: { include: { invoice: true } } },
     });
     const invoice = refund.payment.invoice;
+    await settleLinkedApproval(tx, refund.approvalRequestId, "APPROVED", actor, now, comment);
 
     await tx.studentAccount.update({
       where: { id: invoice.studentAccountId },
@@ -151,15 +182,21 @@ export async function approveRefund(refundId: string, actor: Actor, ipAddress?: 
 
 /**
  * OPS-8: turn down a PENDING refund. Nothing moves (money only moves on approval). The decider is stored in
- * approvedById/approvedAt, as the approvals reject route already does for a REFUND request. Null = no longer pending.
+ * approvedById/approvedAt. A linked approval request settles in the same transaction, with the reason. Null = no longer pending.
  */
 export async function rejectRefund(refundId: string, actor: Actor, reason: string, centreId: string, ipAddress?: string) {
   const now = new Date();
-  const { count } = await prisma.refund.updateMany({
-    where: { id: refundId, status: "PENDING" },
-    data: { status: "REJECTED", approvedById: actor.id, approvedAt: now, rejectionReason: reason },
+  const rejected = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.refund.updateMany({
+      where: { id: refundId, status: "PENDING" },
+      data: { status: "REJECTED", approvedById: actor.id, approvedAt: now, rejectionReason: reason },
+    });
+    if (count !== 1) return false;
+    const { approvalRequestId } = await tx.refund.findUniqueOrThrow({ where: { id: refundId }, select: { approvalRequestId: true } });
+    await settleLinkedApproval(tx, approvalRequestId, "REJECTED", actor, now, reason);
+    return true;
   });
-  if (count !== 1) return null;
+  if (!rejected) return null;
   await auditReject(
     actor.id,
     actor.name || actor.email || "Unknown",

@@ -74,7 +74,7 @@ You can't decide a request you raised yourself. If you are the centre's only cen
 2. Choose a request to see who asked, when, and when it expires.
 3. Under **Decision**, add a **Comment** if you like. Choose **Approve**, or **Reject** (a reason is required to reject).
 
-The new role applies only if the person still holds the old role and is still active.
+The new role applies only if the person still holds the old role and is still active. A refund request decides the refund itself: approving it pays the refund, rejecting it turns the refund down, exactly as on **Transactions**, and a refund decided on **Transactions** settles its request. You can't decide a refund you asked for. A **Fee waiver**, **Tutor override** or **Payroll exception** has no **Approve** button: nothing in the app applies it, so it can only be rejected.
 
 ### Hand over a staff member's work and deactivate them
 
