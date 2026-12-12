@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- **Contrast** (AUD-wcag-4, M4, M8, Low 1, Low 3): chart percent labels pick ink or white by contrast (white on the light
+  greens and oranges was 2.0–2.2:1); the 5–8 **Help** button is the need-help red (5.45:1) and the young **Back** pill
+  reads in Gray and Dark; the assessor queue's selected row and the exercise player's incorrect answer letter reach
+  4.5:1; level-gap values use text-safe orange and green tokens. Contrast helpers in `lib/design/tokens.ts`.
+
 - Pages fit a 320 px screen (AUD-wcag-2, WCAG 1.4.10 Reflow): screen-reader text in scrolling tables no longer widens
   the page (every scroll region is `relative`); supervisor home, Tutor Home and rubric cards sit in one shrinkable
   column on a phone; `Segmented` filters wrap; the revenue and fees charts shrink their columns (the fees chart shows

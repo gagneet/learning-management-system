@@ -64,7 +64,7 @@ export function OptionButton({
           state === "correct"
             ? "bg-[#2E7D4F] text-white"
             : state === "incorrect"
-              ? "bg-[#C0601A] text-white"
+              ? "bg-[#A8521A] text-white"
               : state === "selected"
                 ? "bg-[#0E7C86] text-white"
                 : "bg-[#F3F1EC] text-ink-2 dark:bg-gray-700 dark:text-gray-200"

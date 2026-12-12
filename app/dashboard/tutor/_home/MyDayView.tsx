@@ -98,9 +98,6 @@ const PHASE_CHIP: Record<SessionPhase, { bg: string; ink: string }> = {
   cancelled: { bg: "#F3F1EC", ink: "#4A5260" },
 };
 
-/** The design's gap colours (red ≤ −1, orange < 0, green ≥ 0), a step darker so the value labels keep 4.5:1 on the Gray theme too. */
-const gapTextTone = (v: number): string => (v <= -1 ? "#C2362B" : v < 0 ? "#A8521A" : "#276B43");
-
 /** What's live and the next session to start; the whole day (plans, registers) is on Today's Sessions. */
 function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["todaySessions"]; now: Date; timeZone: string }) {
   const next = upNext(sessions.map((raw) => ({ ...raw, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime) })), now);
@@ -324,7 +321,7 @@ export function MyDayView({ data, toMark, tutorName, now, timeZone }: MyDayViewP
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {levelGaps.length > 0 ? (
-          <DivergingBars title="My students: level vs age" note="Numeracy assessment age minus actual age, years" rows={levelGaps} colorFor={gapTextTone} />
+          <DivergingBars title="My students: level vs age" note="Numeracy assessment age minus actual age, years" rows={levelGaps} />
         ) : (
           <EmptyChart title="My students: level vs age" text="None of your students has a numeracy placement and a birth date yet." />
         )}
