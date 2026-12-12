@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
+  on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
+  `updatedAt`). The student News card's unread read uses the same index. **Migration:**
+  `20261217090000_notification_user_created_index` (one `CREATE INDEX`, additive).
+
 ### Security
 - AUD-security-7 (C-M2, C-M3, C-L6, C-L11): a student can no longer move a handed-in, marked or completed level lesson back
   to Submitted or In progress (`409`, row unchanged; the write is conditional, so a mark landing at the same moment wins),

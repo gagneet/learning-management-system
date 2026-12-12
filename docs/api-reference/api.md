@@ -998,6 +998,8 @@ no longer moves the placement past it.
 #### Notifications (`GET /api/notifications`)
 Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSION_UNRESOLVED` (to the tutor; `link` `/dashboard/tutor/sessions/[id]`, `data.sessionId`) and `SESSIONS_UNRESOLVED_CENTRE` (to centre admins and supervisors once a session is 24 h past its end; `link` `/dashboard/supervisor/today`, `data.count`).
 
+AUD-performance-6: each row now has only `id`, `type`, `title`, `message`, `link`, `read`, `priority`, `createdAt` and `settledAt` (no `userId`, `data` or `updatedAt`). Still the newest 50, newest first; `count` unchanged.
+
 ---
 
 ## v2 Changes (2.0.0-beta.9: WF-14, a parent's view of a session)

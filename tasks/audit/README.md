@@ -44,7 +44,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | AUD-performance-2 | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | Todo |
 | P2 | AUD-performance-4 | Tutor Home query shape (P-M5, P-M6) | performance | Todo |
 | P2 | AUD-performance-5 | Supervisor overview counts with groupBy (P-M7) | performance | Todo |
-| P2 | AUD-performance-6 | Notifications `[userId, createdAt]` index and select (P-M9) | performance | Todo |
+| P2 | [AUD-performance-6](AUD-performance-6.md) | Notifications `[userId, createdAt]` index and select (P-M9) | performance | In review: PR #257 |
 | P2 | AUD-performance-8 | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Todo |
 | P2 | AUD-simplify-4 | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | Todo |
 | P2 | AUD-simplify-5 | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Todo |
