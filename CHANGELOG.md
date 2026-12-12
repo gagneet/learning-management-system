@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- AUD-security-3 (A-M2, A-L6, A-L7): one path decides a refund. Approving or rejecting a refund request under **Approvals**
+  now goes through the same code as **Transactions**, and either one settles the other in the same transaction, so the
+  request and the refund can't disagree; the person who asked for a refund can't approve it through someone else's request.
+  Fee waivers, tutor overrides and payroll exceptions (nothing applies them) can only be declined. A payment can't land on an
+  invoice cancelled a moment earlier; payment reference and notes, refund reason and approval comments are capped at 500
+  characters. No migration.
+
 ### Removed
 - **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
   a badge; badges now come only from `awardBadgesFor`, effort from tutor stars), `GET /api/v1/assessment-grid` (its search

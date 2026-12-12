@@ -36,7 +36,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | Done (2.10.0, PR #237) |
 | P1 | [AUD-security-4](AUD-security-4.md) | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | In review: PR #246 |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
-| P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
+| P1 | [AUD-security-3](AUD-security-3.md) | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | In review: PR #249 |
 | P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
 | P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
 | P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |

@@ -37,6 +37,16 @@ export function approvalWaitingFor(
   return to === "CENTER_ADMIN" ? "a super admin" : "a centre admin";
 }
 
+/**
+ * A-L6: approving these does something (a refund moves money, a role changes, a lesson is saved). Any other type
+ * (FEE_WAIVER, TUTOR_OVERRIDE, PAYROLL_EXCEPTION: only ever seeded) can be declined but never approved, so an
+ * approval never says APPROVED when nothing was applied.
+ */
+const HAS_EFFECT: ReadonlySet<string> = new Set<ApprovalType>(["REFUND", "ROLE_CHANGE", "LESSON_SUGGESTION"]);
+export function approvalHasEffect(type: ApprovalType | string): boolean {
+  return HAS_EFFECT.has(type);
+}
+
 /** NOT-10: shown on Approvals when a notification's request no longer exists. */
 export const APPROVAL_GONE = "This approval request no longer exists. It may have been decided or removed.";
 

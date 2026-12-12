@@ -13,7 +13,8 @@ import { auditApprove, auditCreate, auditUpdate } from "@/lib/audit";
 import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
-import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
+import { approveRefund, clientIp, errorToResponse, optionalText } from "@/app/api/finance/_lib/shared";
+import { approvalHasEffect } from "@/lib/approvals";
 import { applySuggestion, canDecideSuggestion, notifySuggestionDecided, prepareSuggestion, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 /**
@@ -38,9 +39,9 @@ export async function POST(
     }
 
     const { id } = await params;
-    const parsed = await parseRequestBody<{ comments?: string }>(request);
+    const parsed = await parseRequestBody<{ comments?: unknown }>(request);
     if ("error" in parsed) return parsed.error;
-    const body = parsed.body;
+    const comments = optionalText(parsed.body.comments, "the comment");
 
     const approval = await prisma.approvalRequest.findUnique({ where: { id } });
 
@@ -49,6 +50,11 @@ export async function POST(
     }
 
     validateCentreAccess(session, approval.centreId);
+
+    // A-L6: a type the app can't apply is never marked APPROVED (it can still be declined).
+    if (!approvalHasEffect(approval.type)) {
+      return NextResponse.json({ error: "This kind of request can't be approved here: nothing in the app applies it. Decline it instead." }, { status: 409 });
+    }
 
     if (approval.requestedById === session.user.id) {
       return NextResponse.json(
@@ -77,50 +83,58 @@ export async function POST(
       return NextResponse.json({ error: "Approval request has expired" }, { status: 400 });
     }
 
+    // A-M2: a refund request is decided by approveRefund alone (the refund flip is the lock; it settles this request in
+    // the same transaction), never by its own requester, even if someone else raised the approval request.
+    const refund = approval.type === "REFUND"
+      ? await prisma.refund.findFirst({ where: { approvalRequestId: approval.id }, select: { id: true, requestedById: true } })
+      : null;
+    if (approval.type === "REFUND") {
+      if (!refund) return NextResponse.json({ error: "This request has no refund to decide." }, { status: 409 });
+      if (refund.requestedById === session.user.id) {
+        return NextResponse.json({ error: "You cannot approve your own refund request" }, { status: 403 });
+      }
+      if (approval.status !== "PENDING") {
+        return NextResponse.json({ error: `Approval request is already ${approval.status.toLowerCase()}` }, { status: 400 });
+      }
+    }
+
     // LP-5c: a lesson suggestion must still fit its lesson before it is accepted (nothing is written for a stale one).
     const suggestion = approval.type === "LESSON_SUGGESTION" && approval.status === "PENDING" ? await prepareSuggestion(approval) : null;
     if (suggestion && !suggestion.ok) return NextResponse.json({ error: suggestion.error }, { status: 400 });
 
     // Atomic PENDING -> APPROVED transition (prevents double-processing; expiry checked in the same write). R2-5b: a role
     // change is applied in the same transaction, so an approval is never consumed without its move.
-    const flipped = await prisma.$transaction(async (tx) => {
-      const res = await tx.approvalRequest.updateMany({
-        where: { id, status: "PENDING", expiresAt: { gt: new Date() } },
-        data: {
-          status: "APPROVED",
-          approvedById: session.user.id,
-          approvedByName: session.user.name || session.user.email || "Unknown",
-          approvedAt: new Date(),
-          comment: body.comments,
-        },
-      });
-      let roleApplied = false;
-      if (res.count === 1 && roleMove) {
-        // Applied only if they still hold the old role and are active (a later change or deactivation wins).
-        const applied = await tx.user.updateMany({
-          where: { id: approval.resourceId, centerId: approval.centreId, role: roleMove.from, deactivatedAt: null },
-          data: { role: roleMove.to },
+    const flipped = refund
+      ? { count: (await approveRefund(refund.id, session.user, clientIp(request), comments)) ? 1 : 0, roleApplied: false }
+      : await prisma.$transaction(async (tx) => {
+          const res = await tx.approvalRequest.updateMany({
+            where: { id, status: "PENDING", expiresAt: { gt: new Date() } },
+            data: {
+              status: "APPROVED",
+              approvedById: session.user.id,
+              approvedByName: session.user.name || session.user.email || "Unknown",
+              approvedAt: new Date(),
+              comment: comments,
+            },
+          });
+          let roleApplied = false;
+          if (res.count === 1 && roleMove) {
+            // Applied only if they still hold the old role and are active (a later change or deactivation wins).
+            const applied = await tx.user.updateMany({
+              where: { id: approval.resourceId, centerId: approval.centreId, role: roleMove.from, deactivatedAt: null },
+              data: { role: roleMove.to },
+            });
+            roleApplied = applied.count === 1;
+          }
+          return { count: res.count, roleApplied };
         });
-        roleApplied = applied.count === 1;
-      }
-      return { count: res.count, roleApplied };
-    });
 
     if (flipped.count !== 1) {
+      if (refund) return NextResponse.json({ error: "This refund has already been decided on the Transactions page." }, { status: 409 });
       return NextResponse.json(
         { error: approval.status === "PENDING" ? "Approval request has expired" : `Approval request is already ${approval.status.toLowerCase()}` },
         { status: 400 }
       );
-    }
-
-    if (approval.type === "REFUND") {
-      const refund = await prisma.refund.findFirst({
-        where: { approvalRequestId: approval.id },
-        select: { id: true },
-      });
-      if (refund) {
-        await approveRefund(refund.id, session.user, clientIp(request));
-      }
     }
 
     if (suggestion?.ok) {
@@ -158,12 +172,12 @@ export async function POST(
       "ApprovalRequest",
       approval.id,
       { type: approval.type, status: approval.status },
-      { type: approval.type, status: "APPROVED", comment: body.comments },
+      { type: approval.type, status: "APPROVED", comment: comments },
       approval.centreId,
       clientIp(request)
     );
     // LP-15: the tutor hears once (only this request flipped it from PENDING).
-    if (suggestion?.ok) await notifySuggestionDecided(approval, "accepted", session.user.name || session.user.email || "Your centre", body.comments);
+    if (suggestion?.ok) await notifySuggestionDecided(approval, "accepted", session.user.name || session.user.email || "Your centre", comments);
 
     const updatedApproval = await prisma.approvalRequest.findUnique({
       where: { id },
