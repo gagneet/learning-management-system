@@ -28,31 +28,18 @@ NextAuth.js authentication handler for login/logout.
 XP is written only through `awardXP`/`deductXP`/`refundXP` in `lib/gamification-utils.ts`; amounts live in
 `lib/config/gamification.ts`. Each event pays once per `(userId, source, sourceId)`.
 
-#### POST /api/gamification/award-xp
-Staff recognition XP for a student in their centre. Recorded as `TUTOR_RECOGNITION` (the client cannot choose the source); audited.
+**Removed (AUD-simplify-2):** `POST /api/gamification/award-xp` and `POST /api/gamification/award-badge` answer 404.
+Nothing in the app called them, and staff can't hand-award a badge: badges come only from `awardBadgesFor`, and staff
+recognise effort with tutor stars (`POST /api/v1/tutor-stars`).
 
-**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN (not to themselves).
-
-**Request Body:** `{ "userId": "student_id", "xp": 10, "reason": "Kept going on a tricky one" }` (xp: integer 1–1000)
-
-**Response:** `{ "profile": { "xp": 1300, "totalXP": 900, "level": 14 }, "awarded": { "xp": 10, "reason": "...", "levelUp": false } }`
-
-#### POST /api/gamification/award-badge
-Award a catalogue badge (`BadgeDefinition`) to a student in the same centre. Idempotent: `201` when newly
-awarded (audited), `200` when the student already has it.
-
-**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN.
-
-**Request Body:** `{ "userId": "student_id", "badgeId": "badge_definition_id" }`
-
-**R2-6 (2.2.0):** badges are also awarded automatically, with no new route. After a lesson is marked or completed
+**R2-6 (2.2.0):** badges are awarded automatically, with no route of their own. After a lesson is marked or completed
 (`POST /api/v1/student-placements/[id]/lesson-completions`, the assessor release via `POST /api/v1/marking-queue/marks`), a
 wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student is marked Present or Late
 (`POST /api/academic/sessions/[sessionId]/attendance`, `POST /api/academic/attendance/bulk`) or a catch-up is completed
 (`PATCH /api/catchups/[id]`), `awardBadgesFor` (`lib/rewards/badges.ts`) awards any newly earned badge of the tutoring set
 (First Steps, Level Up, Caught Up, Never Give Up, Ten Sessions) and notifies the student (`ACHIEVEMENT_EARNED`) and their parent
 (`CHILD_BADGE_EARNED`) once. Responses are unchanged; nothing is awarded while the centre's rewards are off, and a badge is
-never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
+never taken back when a mark is moderated.
 
 #### GET /api/v1/awards
 The centre's prizes (a super admin: every centre). Students and parents get only prizes on the shelf (`isActive`), whatever
@@ -591,7 +578,7 @@ or booked into one of their sessions that isn't cancelled; no time window, and a
 admins, supervisors, the assessor and super admin are never narrowed. Lists return fewer rows; a single student, or a
 `studentId` filter, outside the scope answers 404. Routes: `GET /api/v1/homework` (list), `/api/v1/student-goals`
 (+`[id]` GET/PATCH), `/api/v1/tutor-notes` (+`[id]` GET), `/api/v1/student-traits`, `/api/v1/tutor-stars`,
-`/api/v1/assessments`, `/api/v1/students/[id]/assessments`, `/api/v1/awards?includeRedemptions=true`,
+`/api/v1/assessments`, `/api/v1/awards?includeRedemptions=true`,
 `/api/v1/award-redemptions` (+`[id]` GET/PATCH), `/api/v1/promotion-tests/[id]/attempts`,
 `/api/v1/student-placements/bulk` (per-item "Student not found"), and `GET /api/academic/sessions/[sessionId]` (another
 tutor's session → 404). Pages: the student record, assessment, report and promote pages, the Assessment Grid and Rewards to

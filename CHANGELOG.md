@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
+  a badge; badges now come only from `awardBadgesFor`, effort from tutor stars), `GET /api/v1/assessment-grid` (its search
+  was not escaped), `GET /api/v1/assessment-kpis`, `GET /api/academic/sessions/by-date`,
+  `GET /api/v1/students/[id]/next-content`, `/api/v1/students/[id]/assessments`, `/api/sessions/[id]/video/create` and
+  `/video/token` (the video page makes the room and token itself, with the same consent gate) and the
+  `GET /api/governance/approvals` list (approve and reject stay). Each now answers 404; the screens are unchanged.
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).
