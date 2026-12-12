@@ -1,4 +1,4 @@
-import { Lexend, Inter, Atkinson_Hyperlegible, JetBrains_Mono } from 'next/font/google';
+import { Lexend, Atkinson_Hyperlegible, JetBrains_Mono } from 'next/font/google';
 
 export const lexend = Lexend({
   subsets: ['latin'],
@@ -6,17 +6,13 @@ export const lexend = Lexend({
   display: 'swap',
 });
 
-export const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
+// Student pages only (font-read), so not preloaded on staff and public pages (AUD-performance-2).
 export const atkinson = Atkinson_Hyperlegible({
   weight: ['400', '700'],
   subsets: ['latin'],
   variable: '--font-atkinson',
   display: 'swap',
+  preload: false,
 });
 
 // Times, counts, axis labels and uppercase eyebrows (redesign tokens).

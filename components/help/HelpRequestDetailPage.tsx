@@ -48,7 +48,7 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label={staff ? `Help: ${req.student.name}` : "Help request"} />
-      <main className="container mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-3">
+      <main id="main-content" className="scroll-mt-20 container mx-auto grid max-w-5xl gap-6 px-4 py-8 lg:grid-cols-3">
         <section className="space-y-6 lg:col-span-2">
           {dealtWith && <Banner tone="success" testId="help-dealt-with">{dealtWith}</Banner>}
           <div className={`${card} space-y-3`}>

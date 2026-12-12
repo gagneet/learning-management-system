@@ -48,3 +48,10 @@ export function publicAttempt<T extends { answers: unknown }>(attempt: T): T {
     answers: (attempt.answers as Record<string, unknown>[]).map((a) => ({ questionId: a.questionId, answer: a.answer })),
   };
 }
+
+export type GradedOutcome = Extract<PromotionOutcome, "PROMOTED" | "LEVEL_SKIPPED" | "FAILED">;
+
+/** The result of a marked Level Test from its percentage: the excellence mark skips a level, the pass mark promotes. */
+export function outcomeFor(percentage: number, test: { passingScore: number; excellenceScore: number }): GradedOutcome {
+  return percentage >= test.excellenceScore ? "LEVEL_SKIPPED" : percentage >= test.passingScore ? "PROMOTED" : "FAILED";
+}

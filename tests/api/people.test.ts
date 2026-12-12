@@ -104,6 +104,12 @@ describe("POST /api/v1/families/[id]/students", () => {
     expect(calls[0]).toMatchObject({ role: "STUDENT", parentId: "p1", centerId: "c1", foundationYear: 2023, ageTier: "TIER1" });
     expect(auditCreate).toHaveBeenCalledTimes(2);
   });
+  it("edge: the stored age tier follows the shell's rule (studentTier, exact birthdays): a child who turns 9 today is TIER2", async () => {
+    as("CENTER_ADMIN");
+    m(prisma.user.findUnique).mockImplementation(async ({ where }: { where: { id?: string } }) => (where.id ? parent() : null));
+    expect((await addStudent(req({ name: "Nine", email: "n@b.co", dateOfBirth: "2017-12-09" }), ctx("p1"))).status).toBe(201);
+    expect(m(prisma.user.create).mock.calls[0][0].data).toMatchObject({ ageTier: "TIER2" });
+  });
   it("negative: a parent in another centre, or not a parent, is 404; a future birth date is 400", async () => {
     as("CENTER_ADMIN");
     m(prisma.user.findUnique).mockResolvedValueOnce(parent({ centerId: "c2" }));
