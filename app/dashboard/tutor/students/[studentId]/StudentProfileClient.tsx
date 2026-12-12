@@ -37,7 +37,6 @@ type Student = {
   email: string;
   avatar: string | null;
   dateOfBirth: Date | null;
-  ageTier: string;
   createdAt: Date;
 };
 
