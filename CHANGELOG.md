@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-wcag-7: the accessibility check (`tests/a11y.spec.ts`) now covers every demo role, including the assessor, finance
+  and the three student age bands, at 1440, 390 and 320 px in Light, Gray and Dark, and checks reflow at 320 px. It no
+  longer changes anyone's saved theme. The young level path is a list again for screen readers (wcag Low 2), and the
+  result of **Send invitation** or **Create a reset link** is announced.
+
 - AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
   of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
   ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops

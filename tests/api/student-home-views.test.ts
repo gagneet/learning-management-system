@@ -145,13 +145,13 @@ describe("YoungHome (5–8)", () => {
   });
   it("reading path as stepping stones; My stars links to awards with the count and the latest praise", () => {
     expect(text(html)).toContain("My reading path");
-    expect(html).toMatch(/<ol role="meter"/);
+    expect(html).toMatch(/<div role="meter"[^>]*><ol aria-hidden="true"/); // AUD-wcag-7: meter on a wrapper (wcag Low 2)
     expect(html).toMatch(/href="\/dashboard\/student\/gamification"/);
     expect(html).toMatch(/data-testid="star-count">7</);
     expect(text(html)).toContain("From Ms Priya, today");
   });
   it("no numbers on screen except the star count", () => {
-    const visible = text(html.replace(/<ol role="meter"[\s\S]*?<\/ol>/, "").replace(/<span class="sr-only">[^<]*<\/span>/g, ""));
+    const visible = text(html.replace(/<div role="meter"[^>]*><ol aria-hidden="true"[\s\S]*?<\/ol><\/div>/, "").replace(/<span class="sr-only">[^<]*<\/span>/g, ""));
     expect(visible.replace(/\b7\b/, "").match(/\d/g)).toBeNull();
   });
   it("rewards off: no stars and no awards link, the praise stays", () => {
