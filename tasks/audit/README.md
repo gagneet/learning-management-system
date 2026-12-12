@@ -56,7 +56,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-wcag-6 | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | Todo |
 | P3 | AUD-wcag-7 | Widen `tests/a11y.spec.ts` (widths, roles, themes) | wcag | Todo |
 | P3 | AUD-performance-7 | Per-render memoisation (P-L4) | performance | Todo |
-| P3 | AUD-simplify-1 | Delete dead files and exports (~23k lines, mostly docs) | simplify | Todo |
+| P3 | [AUD-simplify-1](AUD-simplify-1.md) | Delete dead files and exports (~23k lines, mostly docs) | simplify | In review: PR #271 (on AUD-simplify-10) |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
 | P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; one prefix: `v1/homework` (the `academic/homework` routes and `/batch` are gone) ([slice](AUD-ui-1.md)) | simplify M1 | Done (2.9.0, PR #230) |

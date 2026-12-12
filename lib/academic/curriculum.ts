@@ -42,14 +42,6 @@ export function resolvePromotionTests<T extends { assessmentAgeId: string; subje
   return preferCentreRows(rows, (r) => `${r.assessmentAgeId}|${r.subject}`);
 }
 
-/** The effective active promotion test for a level+subject as seen by a centre. */
-export function resolvePromotionTest(assessmentAgeId: string, subject: TuitionSubject, centreId: string) {
-  return prisma.agePromotionTest.findFirst({
-    where: { assessmentAgeId, subject, isActive: true, ...visibleCurriculum(centreId) },
-    orderBy: { centreId: { sort: "asc", nulls: "last" } },
-  });
-}
-
 /**
  * True when `row` is the curriculum row the centre should use: visible to it,
  * and (for platform rows) not superseded by an active centre-authored row.
