@@ -49,7 +49,7 @@
 | `level-test-edit` | 6 | domain, frontend, router, test | — | — |
 | `level-test-integrity` | 7 | domain, router, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
-| `marketing-site` | 48 | config, domain, frontend, router, service, test, unknown | — | — |
+| `marketing-site` | 49 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/admin-enquiries.test.ts`, `tests/api/enquiry-form.test.ts`, `tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts`, `tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)`, `tests/api/enquiry.test.ts, tests/api/enquiry-form.test.ts`, `tests/api/explainer-videos.test.ts, tests/api/wcag-media-motion.test.ts`, `tests/api/login-sign-in.test.ts`, `tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts`, `tests/api/sample-questions.test.ts`, `tests/api/sample-questions.test.ts, tests/api/marketing-pages.test.ts`, `tests/api/seo.test.ts`, `tests/home.spec.ts`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
-| Files in chain | 48 |
+| Test files | `tests/api/admin-enquiries.test.ts`, `tests/api/enquiry-form.test.ts`, `tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts`, `tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)`, `tests/api/enquiry.test.ts, tests/api/enquiry-form.test.ts`, `tests/api/explainer-videos.test.ts, tests/api/wcag-media-motion.test.ts`, `tests/api/login-sign-in.test.ts`, `tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts`, `tests/api/marketing-routes.test.ts`, `tests/api/sample-questions.test.ts`, `tests/api/sample-questions.test.ts, tests/api/marketing-pages.test.ts`, `tests/api/seo.test.ts`, `tests/home.spec.ts`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
+| Files in chain | 49 |
 
 ---
 
@@ -91,7 +91,18 @@
 
 ---
 
-**Step 8** — `app/layout.tsx`
+**Step 8** — `app/for-centres/page.tsx`
+
+> /for-centres (template H): the AetherLearn software, which our own centres run on, offered to other tutoring centres by arrangement.
+
+**Data flow:** static copy + lib/marketing/features.ts → DocPage (global)
+
+**Related files:**
+- `components/marketing/HomeContent.tsx (links here), app/contact/page.tsx (#book), tasks/site/for-centres-agreement-outline.md (owner's lawyer; unpublished)`
+
+---
+
+**Step 9** — `app/layout.tsx`
 
 > Root metadata: base URL, description, Open Graph and Twitter cards (WEB-7).
 
@@ -103,7 +114,7 @@
 
 ---
 
-**Step 9** — `app/login/LoginForm.tsx`
+**Step 10** — `app/login/LoginForm.tsx`
 
 > /login form (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts (passed in by the server page only when enabled).
 
@@ -114,7 +125,7 @@
 
 ---
 
-**Step 10** — `app/login/sign-in.ts`
+**Step 11** — `app/login/sign-in.ts`
 
 > /login submit: next-auth signIn (redirect: false), then one normal page load of /dashboard.
 
@@ -125,7 +136,7 @@
 
 ---
 
-**Step 11** — `app/opengraph-image.tsx`
+**Step 12** — `app/opengraph-image.tsx`
 
 > WEB-7: the card shown when a public page is shared (1200×630): wordmark, line, and a paper kite. No numbers.
 
@@ -136,7 +147,7 @@
 
 ---
 
-**Step 12** — `app/page.tsx`
+**Step 13** — `app/page.tsx`
 
 > Home (/): the public marketing page in the redesign system.
 
@@ -145,7 +156,7 @@
 
 ---
 
-**Step 13** — `app/privacy/page.tsx`
+**Step 14** — `app/privacy/page.tsx`
 
 > /privacy (template H, long form with a contents sidebar). "Your rights" (#rights) states the
 
@@ -154,7 +165,7 @@
 
 ---
 
-**Step 14** — `app/support/page.tsx`
+**Step 15** — `app/support/page.tsx`
 
 > /support (template H): where to get help, and answers to common questions (product facts only).
 
@@ -163,7 +174,7 @@
 
 ---
 
-**Step 15** — `app/terms/page.tsx`
+**Step 16** — `app/terms/page.tsx`
 
 > /terms (template H, long form with a contents sidebar). Terms wording unchanged by the redesign.
 
@@ -172,7 +183,7 @@
 
 ---
 
-**Step 16** — `components/marketing/DemoBand.tsx`
+**Step 17** — `components/marketing/DemoBand.tsx`
 
 > Closing call to action on marketing pages: book a demo or read the docs.
 
@@ -181,7 +192,7 @@
 
 ---
 
-**Step 17** — `components/marketing/ExplainerVideos.tsx`
+**Step 18** — `components/marketing/ExplainerVideos.tsx`
 
 > WEB-6: the two GD-5 explainer videos on the home page; each appears only when its MP4 URL is set.
 
@@ -193,7 +204,7 @@
 
 ---
 
-**Step 18** — `components/marketing/FeatureIcon.tsx`
+**Step 19** — `components/marketing/FeatureIcon.tsx`
 
 > Lucide icon for each feature page (decorative).
 
@@ -202,7 +213,7 @@
 
 ---
 
-**Step 19** — `components/marketing/FeatureIndex.tsx`
+**Step 20** — `components/marketing/FeatureIndex.tsx`
 
 > /features: every feature page as a card, then a demo call to action.
 
@@ -213,7 +224,7 @@
 
 ---
 
-**Step 20** — `components/marketing/FeatureTemplate.tsx`
+**Step 21** — `components/marketing/FeatureTemplate.tsx`
 
 > The one feature template (page plan H): intro, screenshot slot, three points, related features.
 
@@ -224,7 +235,7 @@
 
 ---
 
-**Step 21** — `components/marketing/HomeContent.tsx`
+**Step 22** — `components/marketing/HomeContent.tsx`
 
 > Home page body (WEB-4): hero for parents and children with Pip, For parents, For children, how a session works, for centres, FAQ, demo band.
 
@@ -235,7 +246,7 @@
 
 ---
 
-**Step 22** — `components/marketing/HowItWorks.tsx`
+**Step 23** — `components/marketing/HowItWorks.tsx`
 
 > "How a session works" stepper on the home page (WEB-4): four steps, each told for the child and for the parent.
 
@@ -246,7 +257,7 @@
 
 ---
 
-**Step 23** — `components/marketing/LoginAside.tsx`
+**Step 24** — `components/marketing/LoginAside.tsx`
 
 > Login split screen, left half: brand panel with the logo (home link) and what the product is for.
 
@@ -255,7 +266,7 @@
 
 ---
 
-**Step 24** — `components/marketing/MarketingShell.tsx`
+**Step 25** — `components/marketing/MarketingShell.tsx`
 
 > Public page frame: the public header and footer around a 1200 px content column.
 
@@ -266,7 +277,7 @@
 
 ---
 
-**Step 25** — `components/marketing/Pip.tsx`
+**Step 26** — `components/marketing/Pip.tsx`
 
 > Pip, the paper-kite mascot from the children's explainer (media/explainers/children/compositions/pip.html), as a still SVG.
 
@@ -277,7 +288,7 @@
 
 ---
 
-**Step 26** — `components/marketing/Prose.tsx`
+**Step 27** — `components/marketing/Prose.tsx`
 
 > Building blocks for long-form public pages inside DocPage (sections the contents sidebar links to, lists, callouts).
 
@@ -286,7 +297,7 @@
 
 ---
 
-**Step 27** — `components/marketing/ScreenshotSlot.tsx`
+**Step 28** — `components/marketing/ScreenshotSlot.tsx`
 
 > Striped screenshot slot for feature pages, until real product screenshots are supplied.
 
@@ -295,7 +306,7 @@
 
 ---
 
-**Step 28** — `components/marketing/TryAQuestion.tsx`
+**Step 29** — `components/marketing/TryAQuestion.tsx`
 
 > WEB-5: Try a question on the home page: pick a subject and a school year, answer one real Quick Check item.
 
@@ -308,7 +319,7 @@
 
 ### 🔌 Router Layer
 
-**Step 29** — `app/admin/enquiries/actions.ts`
+**Step 30** — `app/admin/enquiries/actions.ts`
 
 > WEB-3: the status change on /admin/enquiries (super admin only, audited).
 
@@ -319,7 +330,7 @@
 
 ---
 
-**Step 30** — `app/contact/actions.ts`
+**Step 31** — `app/contact/actions.ts`
 
 > Book a demo form's server action: the client IP from the proxy header, then submitEnquiry.
 
@@ -330,7 +341,7 @@
 
 ---
 
-**Step 31** — `app/robots.ts`
+**Step 32** — `app/robots.ts`
 
 > WEB-7: /robots.txt — the public site is open to search engines; the app, API and invites are not.
 
@@ -338,7 +349,7 @@
 
 ---
 
-**Step 32** — `app/sitemap.ts`
+**Step 33** — `app/sitemap.ts`
 
 > WEB-7: /sitemap.xml — every public page, feature page and role guide.
 
@@ -349,7 +360,7 @@
 
 ---
 
-**Step 33** — `components/marketing/try-question-action.ts`
+**Step 34** — `components/marketing/try-question-action.ts`
 
 > WEB-5: checks a Try a question answer on the server, so the answer key never reaches the page.
 
@@ -362,7 +373,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 34** — `lib/marketing/enquiry.ts`
+**Step 35** — `lib/marketing/enquiry.ts`
 
 > Book a demo / enquiry (WEB-1): server-side validation, honeypot, per-IP limit, store, owner email.
 
@@ -375,7 +386,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 35** — `lib/marketing/features.ts`
+**Step 36** — `lib/marketing/features.ts`
 
 > The seven feature pages' content: one record each, rendered by the shared feature template.
 
@@ -386,7 +397,7 @@
 
 ---
 
-**Step 36** — `lib/marketing/sample-questions.ts`
+**Step 37** — `lib/marketing/sample-questions.ts`
 
 > WEB-5: Try a question — one Quick Check item from each year's first step without a reading passage.
 
@@ -399,7 +410,7 @@
 
 ### 🔧 Config Layer
 
-**Step 37** — `lib/marketing/site.ts`
+**Step 38** — `lib/marketing/site.ts`
 
 > WEB-7: the public site's own URL for absolute links (sitemap, robots, Open Graph).
 
@@ -409,7 +420,7 @@
 
 ### 🧪 Test Layer
 
-**Step 38** — `tests/api/admin-enquiries.test.ts`
+**Step 39** — `tests/api/admin-enquiries.test.ts`
 
 > WEB-3: the super admin's enquiries list (filters, search) and audited status changes.
 
@@ -418,7 +429,7 @@
 
 ---
 
-**Step 39** — `tests/api/enquiry-form.test.ts`
+**Step 40** — `tests/api/enquiry-form.test.ts`
 
 > WEB-2: the Book a demo form on /contact and the header's demo link on phones.
 
@@ -427,7 +438,7 @@
 
 ---
 
-**Step 40** — `tests/api/enquiry.test.ts`
+**Step 41** — `tests/api/enquiry.test.ts`
 
 > WEB-1: Book a demo / enquiry validation, honeypot, per-IP limit and the owner email.
 
@@ -436,7 +447,7 @@
 
 ---
 
-**Step 41** — `tests/api/explainer-videos.test.ts`
+**Step 42** — `tests/api/explainer-videos.test.ts`
 
 > WEB-6: explainer video slots on the home page, shown only when their URLs are set.
 
@@ -445,7 +456,7 @@
 
 ---
 
-**Step 42** — `tests/api/legal-claims.test.ts`
+**Step 43** — `tests/api/legal-claims.test.ts`
 
 > WEB-8 / decisions 9–10 (2026-12-10): the legal pages make no claims the product does not back
 
@@ -454,7 +465,7 @@
 
 ---
 
-**Step 43** — `tests/api/marketing-pages.test.ts`
+**Step 44** — `tests/api/marketing-pages.test.ts`
 
 > Public site: feature data, the feature template, the home page body and the login aside.
 
@@ -463,7 +474,7 @@
 
 ---
 
-**Step 44** — `tests/api/marketing-routes.test.ts`
+**Step 45** — `tests/api/marketing-routes.test.ts`
 
 > Every public page renders one main and one h1 in the public shell; doc pages' contents link to real sections.
 
@@ -472,7 +483,7 @@
 
 ---
 
-**Step 45** — `tests/api/sample-questions.test.ts`
+**Step 46** — `tests/api/sample-questions.test.ts`
 
 > WEB-5: Try a question on the home page — one real Quick Check item per subject and year, checked on the server.
 
@@ -481,7 +492,7 @@
 
 ---
 
-**Step 46** — `tests/api/seo.test.ts`
+**Step 47** — `tests/api/seo.test.ts`
 
 > WEB-7: robots.txt, sitemap.xml and the root metadata (Open Graph) for the public site.
 
@@ -490,7 +501,7 @@
 
 ---
 
-**Step 47** — `tests/api/wcag-media-motion.test.ts`
+**Step 48** — `tests/api/wcag-media-motion.test.ts`
 
 > AUD-wcag-6: explainer transcripts (1.2.3/1.2.5), Pip's finite flutter (2.2.2),
 
@@ -503,7 +514,7 @@
 
 ### 📦 Uncategorised (add `Layer:` to improve this tour)
 
-**Step 48** — `lib/list-specs.ts`
+**Step 49** — `lib/list-specs.ts`
 
 > WEB-3: the super admin's enquiries list (global: enquiries have no centre).
 

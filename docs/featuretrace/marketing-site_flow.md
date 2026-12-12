@@ -14,6 +14,7 @@ flowchart LR
         n_app_docs_page_tsx["page.tsx<br/><small>/docs (template H): a guide to each role's pages, …</small>"]
         n_app_features__slug__page_tsx["page.tsx<br/><small>/features/{slug}: the seven feature pages, one sha…</small>"]
         n_app_features_page_tsx["page.tsx<br/><small>/features: index of the seven feature pages.</small>"]
+        n_app_for_centres_page_tsx["page.tsx<br/><small>/for-centres (template H): the AetherLearn softwar…</small>"]
         n_app_layout_tsx["layout.tsx<br/><small>Root metadata: base URL, description, Open Graph a…</small>"]
         n_app_login_LoginForm_tsx["LoginForm.tsx<br/><small>/login form (template F, split screen): brand pane…</small>"]
         n_app_login_sign_in_ts["sign-in.ts<br/><small>/login submit: next-auth signIn (redirect: false),…</small>"]
@@ -122,6 +123,8 @@ flowchart LR
     n_flow_n_app_features__slug__page_tsx_0 --> n_lib_marketing_features_ts
     n_flow_n_app_features__slug__page_tsx_2["FeatureTemplate; unknown slugs 404 (static params only)"]
     n_lib_marketing_features_ts --> n_flow_n_app_features__slug__page_tsx_2
+    n_flow_n_app_for_centres_page_tsx_1["DocPage (global)"]
+    n_lib_marketing_features_ts --> n_flow_n_app_for_centres_page_tsx_1
     n_flow_n_app_layout_tsx_0["localStorage.themeMode"]
     n_flow_n_app_layout_tsx_1["<html class=theme-*|dark>"]
     n_flow_n_app_layout_tsx_0 --> n_flow_n_app_layout_tsx_1
@@ -208,6 +211,7 @@ flowchart LR
     %% ── Related (weak) edges ─────────────────────────
     n_app_admin_enquiries_actions_ts -.- n_app_admin_enquiries_page_tsx
     n_app_features__slug__page_tsx -.- n_components_marketing_FeatureTemplate_tsx
+    n_app_for_centres_page_tsx -.- n_components_marketing_HomeContent_tsx
     n_components_marketing_FeatureIcon_tsx -.- n_lib_marketing_features_ts
     n_components_marketing_FeatureIndex_tsx -.- n_components_marketing_FeatureTemplate_tsx
     n_components_marketing_HowItWorks_tsx -.- n_components_marketing_HomeContent_tsx
@@ -218,7 +222,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_about_page_tsx,n_app_admin_enquiries_page_tsx,n_app_contact_EnquiryForm_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_layout_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_opengraph_image_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_ExplainerVideos_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_HowItWorks_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Pip_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx,n_components_marketing_TryAQuestion_tsx frontendClass
+    class n_app_about_page_tsx,n_app_admin_enquiries_page_tsx,n_app_contact_EnquiryForm_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_for_centres_page_tsx,n_app_layout_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_opengraph_image_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_ExplainerVideos_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_HowItWorks_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Pip_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx,n_components_marketing_TryAQuestion_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_admin_enquiries_actions_ts,n_app_contact_actions_ts,n_app_robots_ts,n_app_sitemap_ts,n_components_marketing_try_question_action_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
