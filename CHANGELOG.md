@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- AUD-simplify-4 (simplify M2): a browser that kept a 1.x `ageTier` no longer shows every page in large text, for
+  any user; the stale value is cleared on the next visit. The dead 1.x age-tier module (`lib/design/age-tiers.ts`) and
+  the theme's unused tier and font-size state are gone. Student shells keep their text sizes (now scoped to the shell
+  frame), and students added in the app or by import store the same age tier the shell shows. No migration.
 - **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
   Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
   correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.

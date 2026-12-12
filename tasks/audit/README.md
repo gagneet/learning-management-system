@@ -46,7 +46,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | AUD-performance-5 | Supervisor overview counts with groupBy (P-M7) | performance | Todo |
 | P2 | AUD-performance-6 | Notifications `[userId, createdAt]` index and select (P-M9) | performance | Todo |
 | P2 | AUD-performance-8 | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Todo |
-| P2 | AUD-simplify-4 | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | Todo |
+| P2 | [AUD-simplify-4](AUD-simplify-4.md) | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | In review: PR #255 |
 | P2 | AUD-simplify-5 | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Todo |
 | P2 | AUD-simplify-7 | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | Todo |
 | P2 | AUD-simplify-9 | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | Todo |
