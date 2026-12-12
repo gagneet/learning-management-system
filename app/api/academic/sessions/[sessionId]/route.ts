@@ -22,7 +22,7 @@ import { ensureCatchUpsForSessions } from "@/lib/catchups";
 import { endOpenEnrolments, endedSessionEditBlock } from "@/lib/tutoring/session-end";
 import { settleNotifications } from "@/lib/notifications-db";
 import { Prisma, Role, SessionStatus } from "@prisma/client";
-import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
+import { centreTimezone, isHttpUrl, isOneOf, parseDate } from "@/lib/academic/route-helpers";
 import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 import { tutorsOwnOnlyFor } from "@/lib/tutor-student-access";
@@ -250,6 +250,11 @@ export async function PUT(
       return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
     }
 
+    // AUD-security-9 (B-L8): a recording link is http(s) only (null or "" clears it).
+    if (recordingUrl != null && recordingUrl !== "" && !isHttpUrl(recordingUrl)) {
+      return NextResponse.json({ error: "recordingUrl must be an http(s) link" }, { status: 400 });
+    }
+
     // AUD-security-5 (B-M4): a tutor can't move or rename a session once it has ended; a leader can (audited below).
     const editBlock = endedSessionEditBlock(user.role, existingSession, { title, startTime: parsedStart, endTime: parsedEnd });
     if (editBlock) return NextResponse.json({ error: editBlock }, { status: 409 });
@@ -290,7 +295,7 @@ export async function PUT(
           startTime: parsedStart,
           endTime: parsedEnd,
           status,
-          recordingUrl,
+          recordingUrl: recordingUrl === "" ? null : recordingUrl,
         },
         include: {
           class: true,

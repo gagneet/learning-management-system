@@ -82,6 +82,20 @@ export function optionalText(value: unknown, field: string, max = 500): string |
   return text || undefined;
 }
 
+/** AUD-security-9 (A-L4): every course and class id a fee plan names belongs to the plan's centre. */
+export async function feePlanIdsInCentre(
+  data: { applicableCourses?: string[] | null; applicableClasses?: string[] | null },
+  centreId: string,
+): Promise<boolean> {
+  const courses = data.applicableCourses ?? [];
+  const classes = data.applicableClasses ?? [];
+  const [c, k] = await Promise.all([
+    courses.length ? prisma.course.count({ where: { id: { in: courses }, centerId: centreId } }) : 0,
+    classes.length ? prisma.classCohort.count({ where: { id: { in: classes }, centreId } }) : 0,
+  ]);
+  return c === courses.length && k === classes.length;
+}
+
 interface Actor {
   id: string;
   name?: string | null;

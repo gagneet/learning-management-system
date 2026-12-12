@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog } from '@/lib/audit';
+import { clientIp } from '@/lib/request-ip';
 import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from '@/lib/catchups';
 import { AttendanceStatus, Role, type AttendanceRecord } from '@prisma/client';
 
@@ -159,6 +160,7 @@ export async function POST(request: NextRequest) {
               beforeState: null,
               afterState: { studentId, sessionId, status: catchUpPackage.status },
               centreId: sessionData.centreId,
+              ipAddress: clientIp(request),
             });
           }
         }
@@ -178,6 +180,7 @@ export async function POST(request: NextRequest) {
               beforeState: { studentId, sessionId, status: withdrawn.status },
               afterState: null,
               centreId: sessionData.centreId,
+              ipAddress: clientIp(request),
             });
           }
         }
@@ -193,6 +196,7 @@ export async function POST(request: NextRequest) {
           beforeState: null,
           afterState: { sessionId, studentId, status },
           centreId: sessionData.centreId,
+          ipAddress: clientIp(request),
         });
         // R2-6: a session attended can earn the sessions badge.
         if (status === 'PRESENT' || status === 'LATE') await awardBadgesFor(studentId, sessionData.centreId);

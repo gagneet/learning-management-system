@@ -986,6 +986,27 @@ answer-key field).
 
 ---
 
+## AUD-security-9 changes (validation and audit gaps, audit Lows)
+
+- **Every API write** (`POST`/`PUT`/`PATCH`/`DELETE` under `/api/`): `proxy.ts` answers **403** `{ "error": "Cross-site request refused" }` when the browser's `Origin` names a host other than the request's `Host` (or the public URL in `NEXTAUTH_URL`). Requests without `Origin` (scripts, server to server) are unchanged.
+- `POST /api/finance/fee-plans`, `PUT /api/finance/fee-plans/[id]`: `amount` must be more than 0 with at most 2 decimal places; `name` ≤ 120 characters, `description` ≤ 1000, `currency` a 3-letter code, `frequency` and `status` their enum values; `applicableCourses` / `applicableClasses` lists of ids of the plan's centre. **400** otherwise.
+- `DELETE /api/finance/fee-plans/[id]`: never deletes. A plan with no active invoices is **archived** (`status: "ARCHIVED"`), audited as an update. Response `{ "message": "Fee plan archived", "feePlan" }`. Still 400 while it has active invoices.
+- `GET /api/v1/help-requests`: **403** for `FINANCE_ADMIN` and `ASSESSOR` (only super admin, centre admin, supervisor and tutor read the queue). `GET /api/academic/help-requests/[id]`: **404** for them.
+- `POST /api/v1/help-requests`: `helpText` is optional text of at most 2000 characters (**400** otherwise).
+- `POST /api/academic/sessions/presence`: **409** `"Your tutor has finished this session for you."` unless the session is `LIVE` and the student's part has not ended. Nothing is logged and no time is added.
+- `PATCH /api/catchups/[id]` (student): a student starts a catch-up before finishing it (`PENDING`/`OVERDUE` → `COMPLETED` is **400** for students). Staff may still close one that was never started.
+- `DELETE /api/v1/absences`: only an absence the parent marked themselves (`markedById`) can be taken back. Once the centre re-marks it, **409** "The centre recorded this absence", whatever the note says.
+- `PATCH /api/academic/sessions/[sessionId]/mode`, `POST /api/academic/sessions/manage` (`meetingLink`), `PUT /api/academic/sessions/[sessionId]` (`recordingUrl`): links must be `http`/`https` (**400** otherwise). `recordingUrl: ""` clears the link.
+- `PATCH /api/academic/sessions/[sessionId]/students/[studentId]`: `notes` text ≤ 2000, `completed` a boolean, `courseId`/`lessonId` text or null, `exerciseContent`/`assessmentData` at most 50,000 characters of JSON (**400** otherwise).
+- `GET /api/v1/tutor-notes/[id]`: **404** for `FINANCE_ADMIN`, as the list already refuses them.
+- `POST /api/v1/tutor-notes`: a `courseId` must be a course of the student's centre (**404** otherwise).
+- `PATCH /api/v1/homework/[id]`: `totalScore` above the homework's maximum is **400**; `feedback` is text of at most 2000 characters.
+- `PATCH /api/users/me`: `name` 1–100 characters, `bio` ≤ 1000, `languagePreference` a language code, `themePreference` and `ageTier` their enum values, `dateOfBirth` a valid date (**400** instead of 500).
+- `POST /api/academic/classes`: a super admin's class is created in its tutor's centre.
+- `POST /api/v1/lessons/:lessonId/suggestions`: **409** when the same tutor already has a waiting (not expired) suggestion for that lesson.
+- `POST /api/lesson-builder` and `GET /api/v1/assessment-export` are audited (`Lesson` create/update; `AssessmentExport` with the row count). The export lists only the students the caller may read (`studentReadWhere`), like the grid.
+- Audit rows: `POST /api/academic/attendance/bulk` now records the client IP; the session students and session mode routes record the session's centre (not the caller's).
+
 ## AUD-security-7 changes (student writes after marking or the session's end)
 
 #### POST /api/v1/student-placements/[id]/lesson-completions

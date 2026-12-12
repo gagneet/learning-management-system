@@ -54,7 +54,7 @@ export async function remindUnresolvedSessions(now = new Date()): Promise<{ sess
   for (const s of due) if (sessionEnd(s).getTime() <= now.getTime() - DAY) perCentre.set(s.centreId, (perCentre.get(s.centreId) ?? 0) + 1);
   if (perCentre.size > 0) {
     const staff = await prisma.user.findMany({
-      where: { role: { in: ["CENTER_ADMIN", "CENTER_SUPERVISOR"] }, centerId: { in: [...perCentre.keys()] } },
+      where: { role: { in: ["CENTER_ADMIN", "CENTER_SUPERVISOR"] }, centerId: { in: [...perCentre.keys()] }, deactivatedAt: null }, // AUD-security-9 (B-L11)
       select: { id: true, centerId: true },
     });
     for (const u of staff) {

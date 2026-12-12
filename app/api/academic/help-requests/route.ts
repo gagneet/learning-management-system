@@ -18,7 +18,7 @@ import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/cli
 import { privacyFor } from "@/lib/centre-privacy";
 import { raiseHelpRequest } from "@/lib/help-requests-db";
 import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
-import { HELP_ALREADY_OPEN } from "@/lib/help-requests";
+import { HELP_ALREADY_OPEN, HELP_STAFF_ROLES, MAX_HELP_REPLY } from "@/lib/help-requests";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -56,6 +56,9 @@ export async function GET(request: NextRequest) {
       });
       childIds = children.map((child) => child.id);
       where.studentId = { in: childIds };
+    } else if (!HELP_STAFF_ROLES.includes(user.role)) {
+      // AUD-security-9 (B-L3): only the staff who answer help (not finance, not the assessor) read the queue.
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     } else if (user.role !== "SUPER_ADMIN") {
       // ⚡ Bolt Optimization: Use direct centreId filter instead of relation join
       // This eliminates an expensive join on the User table.
@@ -164,6 +167,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { sessionEnrollmentId, helpText } = body;
+    // AUD-security-9 (B-L4): the student's message is optional text, as long as a reply may be.
+    if (helpText != null && (typeof helpText !== "string" || helpText.length > MAX_HELP_REPLY)) {
+      return NextResponse.json({ success: false, error: `The message can be at most ${MAX_HELP_REPLY} characters` }, { status: 400 });
+    }
     // D1: students just ask; priority is a staff-only field.
     const priority = user.role === "STUDENT" ? HelpRequestPriority.MEDIUM : (body.priority ?? HelpRequestPriority.MEDIUM);
     if (!Object.values(HelpRequestPriority).includes(priority)) {

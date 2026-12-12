@@ -79,7 +79,10 @@ export async function GET(
     // The request's own centre (staff keep it after the student moves, UX-3); self, own child, or a tutor's own student
     // while the centre says so (canReadStudentRecord). Parents only when the centre allows it (default off). 404: don't
     // reveal that it exists.
+    // AUD-security-9 (B-L3): staff outside the help roles (finance, the assessor) don't read requests either.
+    const family = user.role === "STUDENT" || user.role === "PARENT";
     const readable =
+      (family || HELP_STAFF_ROLES.includes(user.role)) &&
       (await canReadStudentRecord(user, helpRequest)) &&
       (user.role !== "PARENT" || (await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests);
     if (!readable) {

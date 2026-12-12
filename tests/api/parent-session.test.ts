@@ -46,7 +46,7 @@ describe("parentPhase", () => {
 
 describe("childDetail", () => {
   it("positive: attendance, the work in plain words with what happens next, the shared notes", () => {
-    const d = childDetail(child(), "done", TZ);
+    const d = childDetail(child(), "done", TZ, "p1");
     expect(d.first).toBe("Jane");
     expect(d.attendance?.label).toBe("Attended");
     expect(d.work).toEqual([
@@ -57,39 +57,39 @@ describe("childDetail", () => {
     expect(d.canWithdraw).toBe(false);
   });
   it("a released report replaces the work list (it is the reviewed family view)", () => {
-    const d = childDetail(child({ report: { id: "r1", body: { attended: true, attendance: "Attended", lessons: [], stars: [] }, familyNote: "Well done" } }), "done", TZ);
+    const d = childDetail(child({ report: { id: "r1", body: { attended: true, attendance: "Attended", lessons: [], stars: [] }, familyNote: "Well done" } }), "done", TZ, "p1");
     expect(d.report?.id).toBe("r1");
     expect(d.work).toEqual([]);
   });
   it("edge: a cancelled session and one that never ran say so, with no work or outcomes", () => {
-    const c = childDetail(child(), "cancelled", TZ);
+    const c = childDetail(child(), "cancelled", TZ, "p1");
     expect(c.attendance?.label).toBe("Session cancelled");
     expect(c.work).toEqual([]);
-    const n = childDetail(child({ attendance: null }), "not-run", TZ);
+    const n = childDetail(child({ attendance: null }), "not-run", TZ, "p1");
     expect(n.attendance?.label).toBe("Waiting for the centre to confirm");
     expect(n.work).toEqual([]);
   });
   it("upcoming: planned work, report or withdraw an absence", () => {
-    const fresh = childDetail(child({ attendance: null, outcomes: [] }), "upcoming", TZ);
+    const fresh = childDetail(child({ attendance: null, outcomes: [] }), "upcoming", TZ, "p1");
     expect(fresh).toMatchObject({ canReport: true, canWithdraw: false, attendance: null });
     expect(fresh.work.map((w) => w.state)).toEqual(["Planned", "Planned"]);
-    const reported = childDetail(child({ attendance: { status: "ABSENT", notes: "Reported by parent: dentist" } }), "upcoming", TZ);
+    const reported = childDetail(child({ attendance: { status: "ABSENT", notes: "Reported by parent: dentist", markedById: "p1" } }), "upcoming", TZ, "p1");
     expect(reported).toMatchObject({ canReport: false, canWithdraw: true, attendance: { label: "Absence reported" } });
     // negative: an absence the centre recorded is not the parent's to withdraw
-    expect(childDetail(child({ attendance: { status: "ABSENT", notes: "Called in sick" } }), "upcoming", TZ).canWithdraw).toBe(false);
+    expect(childDetail(child({ attendance: { status: "ABSENT", notes: "Called in sick" } }), "upcoming", TZ, "p1").canWithdraw).toBe(false);
   });
 });
 
 describe("withdrawCheck", () => {
-  const rec = { status: "ABSENT" as const, notes: "Reported by parent" };
+  const rec = { status: "ABSENT" as const, notes: "Reported by parent", markedById: "p1" };
   it("allowed for a parent-reported absence before the session starts", () => {
-    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, rec, NOW)).toEqual({ ok: true });
+    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, rec, NOW, "p1")).toEqual({ ok: true });
   });
   it("negative: 409 once the session has started, or for an absence the centre recorded, or with nothing reported", () => {
-    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(-0.1) }, rec, NOW)).toMatchObject({ ok: false, status: 409 });
-    expect(withdrawCheck({ status: "LIVE", startTime: at(1) }, rec, NOW)).toMatchObject({ ok: false, status: 409 });
-    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, { status: "ABSENT", notes: "Sick (phone call)" }, NOW)).toMatchObject({ ok: false, status: 409 });
-    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, null, NOW)).toMatchObject({ ok: false, status: 409 });
+    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(-0.1) }, rec, NOW, "p1")).toMatchObject({ ok: false, status: 409 });
+    expect(withdrawCheck({ status: "LIVE", startTime: at(1) }, rec, NOW, "p1")).toMatchObject({ ok: false, status: 409 });
+    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, { status: "ABSENT", notes: "Sick (phone call)" }, NOW, "p1")).toMatchObject({ ok: false, status: 409 });
+    expect(withdrawCheck({ status: "SCHEDULED", startTime: at(1) }, null, NOW, "p1")).toMatchObject({ ok: false, status: 409 });
   });
 });
 
@@ -118,7 +118,7 @@ describe("ParentSessionDetail view", () => {
     const html = renderToStaticMarkup(
       createElement(ParentSessionDetail, {
         session: base,
-        rows: [childDetail(child(), "done", TZ), childDetail(child({ enrollmentId: "e2", studentId: "s2", name: "Sam Johnson", notes: [] }), "done", TZ)],
+        rows: [childDetail(child(), "done", TZ, "p1"), childDetail(child({ enrollmentId: "e2", studentId: "s2", name: "Sam Johnson", notes: [] }), "done", TZ, "p1")],
       }),
     );
     expect(html).toContain("Jane");
@@ -128,13 +128,13 @@ describe("ParentSessionDetail view", () => {
     expect(html.match(/<section/g)?.length).toBeGreaterThanOrEqual(2);
   });
   it("a released report is shown inline", () => {
-    const d = childDetail(child({ report: { id: "r1", body: { attended: true, attendance: "Attended", lessons: [{ title: "Lesson 4", done: 2, total: 2, score: 90, next: "Moves on to the next lesson next time." }], stars: [] }, familyNote: "Lovely work" } }), "done", TZ);
+    const d = childDetail(child({ report: { id: "r1", body: { attended: true, attendance: "Attended", lessons: [{ title: "Lesson 4", done: 2, total: 2, score: 90, next: "Moves on to the next lesson next time." }], stars: [] }, familyNote: "Lovely work" } }), "done", TZ, "p1");
     const html = renderToStaticMarkup(createElement(ParentSessionDetail, { session: base, rows: [d] }));
     expect(html).toContain("Lovely work");
     expect(html).toContain("90% correct");
   });
   it("upcoming with a reported absence offers \"can come after all\"", () => {
-    const d = childDetail(child({ attendance: { status: "ABSENT", notes: "Reported by parent" } }), "upcoming", TZ);
+    const d = childDetail(child({ attendance: { status: "ABSENT", notes: "Reported by parent", markedById: "p1" } }), "upcoming", TZ, "p1");
     const html = renderToStaticMarkup(createElement(ParentSessionDetail, { session: { ...base, phase: "upcoming" }, rows: [d] }));
     expect(html).toContain("Jane can come after all");
   });

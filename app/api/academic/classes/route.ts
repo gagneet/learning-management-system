@@ -130,7 +130,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The tutor must belong to your centre" }, { status: 403 });
     }
 
-    const groupSize = parseGroupSizeInput(maxCapacity, await loadTutoringSettings(prisma, user.centerId!));
+    // AUD-security-9 (C-L12): the class lives in its tutor's centre (the same as the caller's, except for a super admin).
+    const centreId = teacher.centerId;
+    const groupSize = parseGroupSizeInput(maxCapacity, await loadTutoringSettings(prisma, centreId));
     if (!groupSize.ok) {
       return NextResponse.json({ error: groupSize.error }, { status: 400 });
     }
@@ -147,7 +149,7 @@ export async function POST(request: NextRequest) {
         maxCapacity: groupSize.value,
         gradeMin: years.from,
         gradeMax: years.to,
-        centreId: user.centerId!,
+        centreId,
         status: "ACTIVE",
       },
     });

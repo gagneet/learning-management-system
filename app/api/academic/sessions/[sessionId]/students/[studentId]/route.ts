@@ -13,6 +13,10 @@ import { auditUpdate, auditDelete } from "@/lib/audit";
 import { Prisma, Role } from "@prisma/client";
 import { enrolmentRemoveBlock } from "@/lib/tutoring/session-end";
 
+const MAX_ENROLMENT_NOTES = 2000;
+/** Characters of JSON (exercise content, assessment data) one enrolment PATCH may store. */
+const MAX_ENROLMENT_JSON = 50_000;
+
 // PATCH /api/sessions/[sessionId]/students/[studentId] - Update student enrollment
 export async function PATCH(
   request: NextRequest,
@@ -36,6 +40,20 @@ export async function PATCH(
     preventCentreIdInjection(body);
 
     const { courseId, lessonId, exerciseContent, assessmentData, notes, completed } = body;
+    // AUD-security-9 (B-L12): each field typed and bounded before it is written.
+    const idOk = (v: unknown) => v === undefined || v === null || typeof v === "string";
+    const jsonOk = (v: unknown) => v === undefined || JSON.stringify(v).length <= MAX_ENROLMENT_JSON;
+    if (
+      !idOk(courseId) || !idOk(lessonId) ||
+      (completed !== undefined && typeof completed !== "boolean") ||
+      (notes !== undefined && notes !== null && (typeof notes !== "string" || notes.length > MAX_ENROLMENT_NOTES)) ||
+      !jsonOk(exerciseContent) || !jsonOk(assessmentData)
+    ) {
+      return NextResponse.json(
+        { error: `Check the fields: notes is text up to ${MAX_ENROLMENT_NOTES} characters, completed is true or false, ids are text` },
+        { status: 400 }
+      );
+    }
 
     // Verify session exists
     const liveSession = await prisma.session.findUnique({
@@ -135,8 +153,8 @@ export async function PATCH(
     const updateData: Prisma.StudentSessionEnrollmentUncheckedUpdateInput = {};
     if (courseId !== undefined) updateData.courseId = courseId;
     if (lessonId !== undefined) updateData.lessonId = lessonId;
-    if (exerciseContent !== undefined) updateData.exerciseContent = exerciseContent;
-    if (assessmentData !== undefined) updateData.assessmentData = assessmentData;
+    if (exerciseContent !== undefined) updateData.exerciseContent = exerciseContent ?? Prisma.DbNull;
+    if (assessmentData !== undefined) updateData.assessmentData = assessmentData ?? Prisma.DbNull;
     if (notes !== undefined) updateData.notes = notes;
     if (completed !== undefined) updateData.completed = completed;
 
@@ -175,7 +193,7 @@ export async function PATCH(
         completed: existingEnrollment.completed,
       },
       updateData,
-      user.centerId,
+      liveSession.centreId,
       clientIp(request)
     );
 
@@ -315,7 +333,7 @@ export async function DELETE(
         courseId: existingEnrollment.courseId,
         lessonId: existingEnrollment.lessonId,
       },
-      user.centerId,
+      liveSession.centreId,
       clientIp(request)
     );
 

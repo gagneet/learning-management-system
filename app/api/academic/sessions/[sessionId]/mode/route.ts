@@ -22,7 +22,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditUpdate } from "@/lib/audit";
 import { Role } from "@prisma/client";
-import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreTimezone, isHttpUrl } from "@/lib/academic/route-helpers";
 import { conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 
@@ -112,15 +112,9 @@ export async function PATCH(
       updateData.physicalLocation = null;
 
       // Basic URL validation for meeting link if provided
-      if (body.meetingLink) {
-        try {
-          new URL(body.meetingLink);
-        } catch {
-          return NextResponse.json(
-            { error: "Invalid meeting link URL" },
-            { status: 400 }
-          );
-        }
+      // AUD-security-9 (B-L8): http(s) only; `new URL()` alone accepts javascript:.
+      if (body.meetingLink && !isHttpUrl(body.meetingLink)) {
+        return NextResponse.json({ error: "Invalid meeting link URL" }, { status: 400 });
       }
     } else if (body.sessionMode === "PHYSICAL") {
       // For PHYSICAL mode, set location and clear meeting link
@@ -194,7 +188,7 @@ export async function PATCH(
         meetingLink: updatedSession.meetingLink,
         physicalLocation: updatedSession.physicalLocation,
       },
-      session.user.centerId,
+      sessionCentreId,
       clientIp(request)
     );
 

@@ -15,6 +15,7 @@ import { homeworkXp } from "@/lib/config/gamification";
 import { auth } from "@/lib/auth";
 import { HomeworkStatus, Prisma } from "@prisma/client";
 import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
+import { MAX_FEEDBACK_CHARS } from "@/lib/tutoring/paper";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canReadStudent } from "@/lib/tutor-student-access";
 
@@ -208,6 +209,17 @@ export async function PATCH(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // AUD-security-9 (C-L7): a score can't pass the homework's maximum (a percentage over 100 would inflate the XP), and
+    // feedback is text. Legacy rows have totalMaxScore 0, so fall back to the exercise's maxScore.
+    const maxScore =
+      existing.totalMaxScore > 0 ? existing.totalMaxScore : existing.exercise.maxScore;
+    if (totalScore !== undefined && maxScore > 0 && totalScore > maxScore) {
+      return NextResponse.json({ success: false, error: `totalScore can be at most ${maxScore}` }, { status: 400 });
+    }
+    if (feedback !== undefined && feedback !== null && (typeof feedback !== "string" || feedback.length > MAX_FEEDBACK_CHARS)) {
+      return NextResponse.json({ success: false, error: `Feedback is text of at most ${MAX_FEEDBACK_CHARS} characters` }, { status: 400 });
+    }
+
     // WF-11: grading checks the owner (a flagged item is the assessor's) and that nobody else holds it with a draft.
     const grading = status === "GRADED" || totalScore !== undefined;
     if (grading && existing.student.centerId) {
@@ -234,9 +246,6 @@ export async function PATCH(
 
     // Award XP only on the first transition to GRADED, and only when the
     // homework has a real max score (avoids divide-by-zero XP inflation).
-    // Legacy rows have totalMaxScore 0, so fall back to the exercise's maxScore.
-    const maxScore =
-      existing.totalMaxScore > 0 ? existing.totalMaxScore : existing.exercise.maxScore;
     const shouldAwardXp =
       status === "GRADED" &&
       totalScore !== undefined &&

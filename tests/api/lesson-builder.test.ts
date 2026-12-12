@@ -3,6 +3,9 @@ import { POST } from "@/app/api/lesson-builder/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { createAuditLog } from "@/lib/audit";
+
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
 
 const transactionModule = {
   findFirst: vi.fn(),
@@ -63,6 +66,7 @@ describe("/api/lesson-builder", () => {
     (prisma.course.findFirst as Mock).mockResolvedValue({
       id: "course-1",
       slug: "advanced-mathematics",
+      centerId: "center-1",
     });
 
     transactionModule.findFirst
@@ -121,6 +125,10 @@ describe("/api/lesson-builder", () => {
 
     expect(response.status).toBe(201);
     expect(data.success).toBe(true);
+    // AUD-security-9 (C-L10): the new lesson is audited in the course's centre.
+    expect(createAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "CREATE", resourceType: "Lesson", resourceId: "lesson-9", centreId: "center-1" })
+    );
     expect(prisma.course.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({

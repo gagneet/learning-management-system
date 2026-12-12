@@ -84,8 +84,9 @@ export async function GET(
 
     // A student or parent may read the student (self / own child) but only the EXTERNAL notes; staff their centre's
     // (tutors their own, if the centre says so). Anything else: as if there were no note.
+    // AUD-security-9 (C-L4): finance staff don't read notes, as the list already says.
     const family = user.role === "PARENT" || user.role === "STUDENT";
-    if ((family && note.visibility !== "EXTERNAL") || !(await canReadStudent(user, note.studentId))) {
+    if (user.role === "FINANCE_ADMIN" || (family && note.visibility !== "EXTERNAL") || !(await canReadStudent(user, note.studentId))) {
       return NextResponse.json({ success: false, error: "Note not found" }, { status: 404 });
     }
 

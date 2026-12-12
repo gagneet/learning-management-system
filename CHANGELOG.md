@@ -63,6 +63,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Level Test marked on paper can now promote (AUD-logic-2). The tutor's paper score is kept: it decides the test at once when the tutor marks Level Tests in their centre (no assessor) or a centre leader records it; otherwise the assessor confirms it. Releasing the mark sets the score and the result by the test's pass mark and, on a pass, moves the student up through the same path as an online test (mastery points, the student told).
 
 ### Security
+- AUD-security-9 (audit Lows A-L4, A-L5, A-L9, A-L10, B-L1–B-L8, B-L10–B-L12, C-L4, C-L5, C-L7, C-L8, C-L10, C-L12,
+  C-L13): API writes sent by a browser from another origin are refused (403); fee plans are checked (positive Decimal
+  amount, enums, course and class ids of the centre) and never hard-deleted (archived); help requests are read only by
+  the staff who answer them, and a student's message is capped at 2000 characters; presence time stops when the session
+  or the student's part ends; a student starts a catch-up before finishing it; a parent can withdraw only an absence they
+  marked themselves; meeting and recording links must be http(s); the enrolment PATCH, homework grading, tutor note
+  course, own-profile fields and lesson suggestions (one waiting per tutor per lesson) are validated; a super admin's
+  class lands in its tutor's centre; lesson-builder saves and the assessment CSV export are audited (the export lists
+  only students the caller may read); bulk attendance audit rows carry the client IP and session audit rows the
+  session's centre; a catch-up made while an absence was being corrected is withdrawn; the unresolved-sessions job skips
+  deactivated leaders. No migration.
 - AUD-simplify-7 (simplify M5): one owner decides who may read a student: `studentReadWhere` / `canReadStudent` (and
   `canReadStudentRecord` for help requests and placements) in `lib/tutor-student-access.ts`. Fourteen hand-written
   copies are gone. Same or stricter for every role: parents and students are now held to their own centre, a tutor with

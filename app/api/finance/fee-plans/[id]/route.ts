@@ -1,10 +1,16 @@
+// @featuretrace:fee-plans — AUD-security-9 (A-L4, A-L5): fee plans are checked by parseFeePlan and archived, never deleted.
+// Layer: router
+// Data flow: body → parseFeePlan → feePlanIdsInCentre → FeePlan → AuditEvent (centre-scoped)
+// Related: lib/finance/fee-plan.ts
+//          app/api/finance/_lib/shared.ts
+// Tests: tests/api/aud-security-9-routes.test.ts
 import { clientIp } from "@/lib/request-ip";
 /**
  * Single Fee Plan API
  * 
  * GET /api/finance/fee-plans/[id] - Get fee plan details
  * PUT /api/finance/fee-plans/[id] - Update fee plan
- * DELETE /api/finance/fee-plans/[id] - Delete fee plan (if no active invoices)
+ * DELETE /api/finance/fee-plans/[id] - Archive fee plan (if no active invoices; never deleted)
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -12,9 +18,10 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
-import { auditUpdate, auditDelete } from "@/lib/audit";
+import { auditUpdate } from "@/lib/audit";
 import { Role } from "@prisma/client";
-import { errorToResponse } from "@/app/api/finance/_lib/shared";
+import { errorToResponse, feePlanIdsInCentre } from "@/app/api/finance/_lib/shared";
+import { feePlanWrite, parseFeePlan } from "@/lib/finance/fee-plan";
 
 /**
  * GET /api/finance/fee-plans/[id]
@@ -92,16 +99,13 @@ export async function PUT(
 
     validateCentreAccess(session, existingPlan.centreId);
 
-    const updateData: any = {};
-
-    if (body.name !== undefined) updateData.name = body.name;
-    if (body.description !== undefined) updateData.description = body.description;
-    if (body.amount !== undefined) updateData.amount = body.amount;
-    if (body.currency !== undefined) updateData.currency = body.currency;
-    if (body.frequency !== undefined) updateData.frequency = body.frequency;
-    if (body.applicableCourses !== undefined) updateData.applicableCourses = body.applicableCourses;
-    if (body.applicableClasses !== undefined) updateData.applicableClasses = body.applicableClasses;
-    if (body.status !== undefined) updateData.status = body.status;
+    // AUD-security-9 (A-L4): only the fields sent, each checked; course and class ids must be the plan's centre's.
+    const parsed = parseFeePlan(body, true);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    if (!(await feePlanIdsInCentre(parsed.data, existingPlan.centreId))) {
+      return NextResponse.json({ error: "A course or class is not in this centre" }, { status: 400 });
+    }
+    const updateData = feePlanWrite(parsed.data);
 
     const beforeState = {
       name: existingPlan.name,
@@ -140,7 +144,7 @@ export async function PUT(
 
 /**
  * DELETE /api/finance/fee-plans/[id]
- * Delete fee plan (if no active invoices)
+ * Archive fee plan (if no active invoices)
  */
 export async function DELETE(
   request: NextRequest,
@@ -191,26 +195,22 @@ export async function DELETE(
       status: feePlan.status,
     };
 
-    // Cancelled invoices still reference the plan (no cascade): archive instead of deleting.
-    const referenced = await prisma.invoice.count({ where: { feePlanId: id } });
-    if (referenced > 0) {
-      await prisma.feePlan.update({ where: { id }, data: { status: "ARCHIVED" } });
-    } else {
-      await prisma.feePlan.delete({ where: { id } });
-    }
+    // AUD-security-9 (A-L5): a fee plan is never deleted (soft delete): it is archived, so old invoices keep their plan.
+    const archived = await prisma.feePlan.update({ where: { id }, data: { status: "ARCHIVED" } });
 
-    await auditDelete(
+    await auditUpdate(
       session.user.id,
       session.user.name || session.user.email || 'Unknown',
       session.user.role as Role,
       "FeePlan",
       feePlan.id,
       beforeState,
+      { ...beforeState, status: archived.status },
       feePlan.centreId,
       clientIp(request)
     );
 
-    return NextResponse.json({ message: "Fee plan deleted successfully" });
+    return NextResponse.json({ message: "Fee plan archived", feePlan: archived });
   } catch (error) {
     return errorToResponse(error, "deleting fee plan");
   }

@@ -16,7 +16,7 @@ vi.mock("@/lib/prisma", () => ({
 
 const mock = (f: unknown): Mock => f as Mock;
 const post = (body: unknown): NextRequest =>
-  new NextRequest("http://localhost/api/academic/attendance/bulk", { method: "POST", body: JSON.stringify(body) });
+  new NextRequest("http://localhost/api/academic/attendance/bulk", { method: "POST", body: JSON.stringify(body), headers: { "x-real-ip": "10.0.0.7" } });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -96,4 +96,13 @@ it("LIVE session: Absent makes no catch-up yet and counts it as made at the end"
   const data = await (await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }))).json();
   expect(ensureCatchUpForAbsence).not.toHaveBeenCalled();
   expect(data.results.catchUpsAtEnd).toBe(1);
+});
+
+it("AUD-security-9 (B-L1): every audit row the register writes carries the client IP", async () => {
+  mock(ensureCatchUpForAbsence).mockResolvedValue({ id: "cu1", status: "PENDING" });
+  mock(withdrawCatchUpForAttendance).mockResolvedValue({ id: "cu2", status: "PENDING", studentId: "b", sessionId: "s1" });
+  await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }, { studentId: "b", status: "PRESENT" }] }));
+  const calls = mock(createAuditLog).mock.calls;
+  expect(calls.length).toBe(4);
+  for (const [row] of calls) expect(row.ipAddress).toBe("10.0.0.7");
 });

@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { ENDED_FOR_STUDENT, studentCanWork } from "@/lib/tutoring/session-end";
 
 /**
  * POST /api/academic/sessions/presence
@@ -50,6 +51,8 @@ export async function POST(request: NextRequest) {
         centreId: true,
         lastActiveAt: true,
         activeMs: true,
+        endedAt: true,
+        session: { select: { status: true } },
       }
     });
 
@@ -65,6 +68,11 @@ export async function POST(request: NextRequest) {
     // Only the enrolled student reports their own presence
     if (enrollment.studentId !== user.id || enrollment.centreId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // AUD-security-9 (B-L5): presence counts only while the student can still work (session LIVE, their part not ended).
+    if (!studentCanWork(enrollment.session, enrollment.endedAt)) {
+      return NextResponse.json({ error: ENDED_FOR_STUDENT }, { status: 409 });
     }
 
     const lastActive = enrollment.lastActiveAt ? new Date(enrollment.lastActiveAt) : null;

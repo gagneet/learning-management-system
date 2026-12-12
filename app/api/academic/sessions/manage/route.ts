@@ -16,7 +16,7 @@ import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { centreTimezone, isOneOf, parseDate, tenancyErrorResponse, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { centreTimezone, isHttpUrl, isOneOf, parseDate, tenancyErrorResponse, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { checkCapacity, capacityErrorMessage, effectiveCapacity, groupSizeWarnings } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { generateSessionPlans } from "@/lib/tutoring/session-plan";
@@ -62,6 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!isOneOf(Object.values(SessionMode), sessionMode)) return bad("sessionMode must be PHYSICAL, ONLINE or HYBRID");
   if (!isOneOf(Object.values(SessionProvider), provider)) return bad("Invalid provider");
   if (sessionMode !== "PHYSICAL" && !meetingLink) return bad("meetingLink is required for online and hybrid sessions");
+  if (sessionMode !== "PHYSICAL" && !isHttpUrl(meetingLink)) return bad("meetingLink must be an http(s) link"); // AUD-security-9 (B-L8)
   if (body.endTime && (!end || end <= start)) return bad("endTime must be after startTime");
   const minutesInput = body.lessonMinutes;
   if (minutesInput !== undefined && (!Number.isInteger(minutesInput) || (minutesInput as number) < 15 || (minutesInput as number) > 240)) {

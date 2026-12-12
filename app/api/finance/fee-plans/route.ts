@@ -1,3 +1,9 @@
+// @featuretrace:fee-plans — AUD-security-9 (A-L4, A-L5): fee plans are checked by parseFeePlan and archived, never deleted.
+// Layer: router
+// Data flow: body → parseFeePlan → feePlanIdsInCentre → FeePlan → AuditEvent (centre-scoped)
+// Related: lib/finance/fee-plan.ts
+//          app/api/finance/_lib/shared.ts
+// Tests: tests/api/aud-security-9-routes.test.ts
 import { clientIp } from "@/lib/request-ip";
 /**
  * Fee Plans API
@@ -14,7 +20,8 @@ import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { FeePlanStatus, Role, type Prisma } from "@prisma/client";
 import { isOneOf } from "@/lib/academic/route-helpers";
-import { errorToResponse } from "@/app/api/finance/_lib/shared";
+import { errorToResponse, feePlanIdsInCentre } from "@/app/api/finance/_lib/shared";
+import { feePlanWrite, parseFeePlan } from "@/lib/finance/fee-plan";
 
 /**
  * GET /api/finance/fee-plans
@@ -80,25 +87,20 @@ export async function POST(request: NextRequest) {
 
     preventCentreIdInjection(body);
 
-    if (!body.name || !body.amount || !body.frequency) {
-      return NextResponse.json(
-        { error: "Missing required fields: name, amount, frequency" },
-        { status: 400 }
-      );
+    // AUD-security-9 (A-L4): typed, positive Decimal, enums whitelisted; course and class ids must be this centre's.
+    const parsed = parseFeePlan(body, false);
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+    const centreId = session.user.centerId;
+    if (!(await feePlanIdsInCentre(parsed.data, centreId))) {
+      return NextResponse.json({ error: "A course or class is not in your centre" }, { status: 400 });
+    }
+    const { name, amount, frequency, ...rest } = parsed.data;
+    if (name === undefined || amount === undefined || frequency === undefined) {
+      return NextResponse.json({ error: "Missing required fields: name, amount, frequency" }, { status: 400 });
     }
 
     const feePlan = await prisma.feePlan.create({
-      data: {
-        name: body.name,
-        description: body.description,
-        amount: body.amount,
-        currency: body.currency || "AUD",
-        frequency: body.frequency,
-        applicableCourses: body.applicableCourses,
-        applicableClasses: body.applicableClasses,
-        status: body.status || "ACTIVE",
-        centreId: session.user.centerId,
-      },
+      data: { ...feePlanWrite(rest), name, amount, frequency, centreId },
     });
 
     await auditCreate(
