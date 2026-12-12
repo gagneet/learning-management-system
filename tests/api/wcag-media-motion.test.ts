@@ -126,6 +126,6 @@ describe("invitation outcome is announced (4.1.3)", () => {
     // The region stays mounted and only its content changes: every use of the outcome sits inside one.
     const uses = src.match(/<InviteOutcome /g) ?? [];
     expect(uses).toHaveLength(3);
-    expect(src.match(/<OutcomeRegion>\{(result && |invites\.map\(\(r\) => )<InviteOutcome /g)).toHaveLength(3);
+    expect(src.match(/<OutcomeRegion>\{(result && |invites\.map\(\(r\) => )<InviteOutcome /g) ?? []).toHaveLength(3);
   });
 });
