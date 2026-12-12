@@ -39,6 +39,7 @@ test("skip link moves focus into main", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main-content$/); // the in-page jump has happened before the next Tab
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => !!document.activeElement?.closest("main#main-content"))).toBe(true);
 });
