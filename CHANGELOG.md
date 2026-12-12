@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
+  sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
+  fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
+  now looks at the tutor's sessions in the last 8 weeks, not the whole history.
 - AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
   on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
   `updatedAt`). The student News card's unread read uses the same index. **Migration:**
