@@ -10,7 +10,11 @@ import { POST } from "@/app/api/finance/refunds/[id]/reject/route";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditReject: vi.fn(), auditApprove: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { refund: { findUnique: vi.fn(), updateMany: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => {
+  const p = { refund: { findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn(async () => ({ approvalRequestId: null })) }, $transaction: vi.fn() };
+  p.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(p));
+  return { prisma: p };
+});
 
 const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 const as = (role: string, id = "fin", centerId = "c1") =>

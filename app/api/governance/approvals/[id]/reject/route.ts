@@ -14,7 +14,7 @@ import { auditReject } from "@/lib/audit";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
 import { canDecideSuggestion, notifySuggestionDecided, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
-import { clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
+import { clientIp, errorToResponse, optionalText, rejectRefund } from "@/app/api/finance/_lib/shared";
 
 /**
  * POST /api/governance/approvals/[id]/reject
@@ -38,11 +38,11 @@ export async function POST(
     }
 
     const { id } = await params;
-    const parsed = await parseRequestBody<{ comments?: string }>(request);
+    const parsed = await parseRequestBody<{ comments?: unknown }>(request);
     if ("error" in parsed) return parsed.error;
-    const body = parsed.body;
+    const comments = optionalText(parsed.body.comments, "the reason");
 
-    if (!body.comments) {
+    if (!comments) {
       return NextResponse.json(
         { error: "Rejection reason (comments) is required" },
         { status: 400 }
@@ -73,8 +73,24 @@ export async function POST(
       if (block) return NextResponse.json({ error: block }, { status: 403 });
     }
 
+    // A-M2: a refund request is decided by rejectRefund alone (it settles this request in the same transaction); the person
+    // who asked for the refund doesn't decide it.
+    if (approval.type === "REFUND") {
+      const refund = await prisma.refund.findFirst({ where: { approvalRequestId: approval.id }, select: { id: true, requestedById: true, centreId: true } });
+      if (!refund) return NextResponse.json({ error: "This request has no refund to decide." }, { status: 409 });
+      if (refund.requestedById === session.user.id) {
+        return NextResponse.json({ error: "You cannot reject your own refund request" }, { status: 403 });
+      }
+      if (approval.status !== "PENDING") {
+        return NextResponse.json({ error: `Approval request is already ${approval.status.toLowerCase()}` }, { status: 400 });
+      }
+      if (!(await rejectRefund(refund.id, session.user, comments, refund.centreId, clientIp(request)))) {
+        return NextResponse.json({ error: "This refund has already been decided on the Transactions page." }, { status: 409 });
+      }
+    }
+
     const now = new Date();
-    const flipped = await prisma.$transaction(async (tx) => {
+    const flipped = approval.type === "REFUND" ? true : await prisma.$transaction(async (tx) => {
       const res = await tx.approvalRequest.updateMany({
         where: { id, status: "PENDING" },
         data: {
@@ -82,15 +98,9 @@ export async function POST(
           approvedById: session.user.id,
           approvedByName: session.user.name || session.user.email || "Unknown",
           approvedAt: now,
-          comment: body.comments,
+          comment: comments,
         },
       });
-      if (res.count === 1 && approval.type === "REFUND") {
-        await tx.refund.updateMany({
-          where: { approvalRequestId: approval.id, status: "PENDING" },
-          data: { status: "REJECTED", approvedById: session.user.id, approvedAt: now },
-        });
-      }
       // NOT-10: the leaders' "suggested" notices settle with the decision, in the same transaction.
       if (res.count === 1 && approval.type === "LESSON_SUGGESTION") await settleSuggestion(approval.id, tx);
       return res.count === 1;
@@ -110,12 +120,12 @@ export async function POST(
       "ApprovalRequest",
       approval.id,
       { type: approval.type, status: approval.status },
-      { type: approval.type, status: "REJECTED", reason: body.comments },
+      { type: approval.type, status: "REJECTED", reason: comments },
       approval.centreId,
       clientIp(request)
     );
     // LP-15: the tutor hears once (only this request flipped it from PENDING).
-    if (approval.type === "LESSON_SUGGESTION") await notifySuggestionDecided(approval, "declined", session.user.name || session.user.email || "Your centre", body.comments);
+    if (approval.type === "LESSON_SUGGESTION") await notifySuggestionDecided(approval, "declined", session.user.name || session.user.email || "Your centre", comments);
 
     const updatedApproval = await prisma.approvalRequest.findUnique({
       where: { id },

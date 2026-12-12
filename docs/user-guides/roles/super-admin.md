@@ -57,7 +57,7 @@ Moving someone down applies at once. The centre's only centre admin can't be mov
 2. Choose a request to see who asked, when it expires, and what it is for.
 3. Under **Decision**, add a **Comment** if you like. Choose **Approve**, or **Reject** (a reason is required to reject).
 
-A request past its expiry can no longer be decided.
+A request past its expiry can no longer be decided. A refund request decides the refund itself: approving it pays the refund, rejecting it turns the refund down, exactly as on **Transactions**, and a refund decided on **Transactions** settles its request. You can't decide a refund you asked for. A **Fee waiver**, **Tutor override** or **Payroll exception** has no **Approve** button: nothing in the app applies it, so it can only be rejected.
 
 ### Add staff or a family
 
@@ -164,6 +164,9 @@ Dates and times on each row are shown in that row's centre's time zone. On **Tra
 
 1. On your Home, under **Needs a decision**, choose the line about published courses with no lessons.
 2. On **All Courses**, add lessons to the course, or choose **Move to draft** on its row.
+
+**All Courses** lists courses only. English and Maths from Foundation to Year 10 are in the Skill Map: the note at the
+top of the page links to it (**Open the Skill Map**) and to **Assessment Levels**.
 
 ### Reply to demo requests
 

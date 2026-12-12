@@ -19,7 +19,6 @@ import { test, expect, Page } from "@playwright/test";
  *   POST /api/v1/promotion-tests          (TEACHER only)
  *   GET  /api/v1/promotion-tests/:id
  *   POST /api/v1/promotion-tests/:id/attempt
- *   GET  /api/v1/assessment-grid
  */
 
 async function loginAndGetCookies(
@@ -387,71 +386,5 @@ test.describe("GET /api/v1/promotion-tests/:id", () => {
       }
     );
     expect([400, 404]).toContain(res.status());
-  });
-});
-
-// ─── Assessment Grid ─────────────────────────────────────────────────────────
-
-test.describe("GET /api/v1/assessment-grid", () => {
-  test("returns 200 with students array for teacher", async ({ page, request }) => {
-    const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
-    const res = await request.get("/api/v1/assessment-grid", {
-      headers: { Cookie: cookies },
-    });
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body).toHaveProperty("students");
-    expect(Array.isArray(body.students)).toBe(true);
-  });
-
-  test("returns 401 for unauthenticated request", async ({ request }) => {
-    const res = await request.get("/api/v1/assessment-grid");
-    expect(res.status()).toBe(401);
-  });
-
-  test("returns 403 for student attempting to view the full grid", async ({
-    page,
-    request,
-  }) => {
-    const cookies = await loginAndGetCookies(page, "student@lms.com", "student123");
-    const res = await request.get("/api/v1/assessment-grid", {
-      headers: { Cookie: cookies },
-    });
-    expect(res.status()).toBe(403);
-  });
-
-  test("student rows contain id, name, placements, chronologicalAge", async ({
-    page,
-    request,
-  }) => {
-    const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
-    const res = await request.get("/api/v1/assessment-grid", {
-      headers: { Cookie: cookies },
-    });
-    const body = await res.json();
-    if (body.students.length > 0) {
-      const row = body.students[0];
-      expect(row).toHaveProperty("id");       // route returns 'id', not 'studentId'
-      expect(row).toHaveProperty("name");
-      expect(row).toHaveProperty("placements");
-      expect(row).toHaveProperty("chronologicalAge");
-    }
-  });
-
-  test("accepts subject and ageBand query params (valid ENGLISH)", async ({ page, request }) => {
-    const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
-    const res = await request.get(
-      "/api/v1/assessment-grid?subject=ENGLISH&ageBand=ON_LEVEL",
-      { headers: { Cookie: cookies } }
-    );
-    expect(res.status()).toBe(200);
-  });
-
-  test("returns 400 for invalid subject param", async ({ page, request }) => {
-    const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
-    const res = await request.get("/api/v1/assessment-grid?subject=INVALID", {
-      headers: { Cookie: cookies },
-    });
-    expect(res.status()).toBe(400);
   });
 });

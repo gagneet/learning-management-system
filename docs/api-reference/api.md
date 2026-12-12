@@ -28,31 +28,18 @@ NextAuth.js authentication handler for login/logout.
 XP is written only through `awardXP`/`deductXP`/`refundXP` in `lib/gamification-utils.ts`; amounts live in
 `lib/config/gamification.ts`. Each event pays once per `(userId, source, sourceId)`.
 
-#### POST /api/gamification/award-xp
-Staff recognition XP for a student in their centre. Recorded as `TUTOR_RECOGNITION` (the client cannot choose the source); audited.
+**Removed (AUD-simplify-2):** `POST /api/gamification/award-xp` and `POST /api/gamification/award-badge` answer 404.
+Nothing in the app called them, and staff can't hand-award a badge: badges come only from `awardBadgesFor`, and staff
+recognise effort with tutor stars (`POST /api/v1/tutor-stars`).
 
-**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN (not to themselves).
-
-**Request Body:** `{ "userId": "student_id", "xp": 10, "reason": "Kept going on a tricky one" }` (xp: integer 1–1000)
-
-**Response:** `{ "profile": { "xp": 1300, "totalXP": 900, "level": 14 }, "awarded": { "xp": 10, "reason": "...", "levelUp": false } }`
-
-#### POST /api/gamification/award-badge
-Award a catalogue badge (`BadgeDefinition`) to a student in the same centre. Idempotent: `201` when newly
-awarded (audited), `200` when the student already has it.
-
-**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN.
-
-**Request Body:** `{ "userId": "student_id", "badgeId": "badge_definition_id" }`
-
-**R2-6 (2.2.0):** badges are also awarded automatically, with no new route. After a lesson is marked or completed
+**R2-6 (2.2.0):** badges are awarded automatically, with no route of their own. After a lesson is marked or completed
 (`POST /api/v1/student-placements/[id]/lesson-completions`, the assessor release via `POST /api/v1/marking-queue/marks`), a
 wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student is marked Present or Late
 (`POST /api/academic/sessions/[sessionId]/attendance`, `POST /api/academic/attendance/bulk`) or a catch-up is completed
 (`PATCH /api/catchups/[id]`), `awardBadgesFor` (`lib/rewards/badges.ts`) awards any newly earned badge of the tutoring set
 (First Steps, Level Up, Caught Up, Never Give Up, Ten Sessions) and notifies the student (`ACHIEVEMENT_EARNED`) and their parent
 (`CHILD_BADGE_EARNED`) once. Responses are unchanged; nothing is awarded while the centre's rewards are off, and a badge is
-never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
+never taken back when a mark is moderated.
 
 #### GET /api/v1/awards
 The centre's prizes (a super admin: every centre). Students and parents get only prizes on the shelf (`isActive`), whatever
@@ -205,6 +192,10 @@ Update session details.
 - `LIVE`: Session is currently active
 - `COMPLETED`: Session has ended
 - `CANCELLED`: Session was cancelled
+
+**Changed meanwhile (AUD-security-4):** the write applies only while the session still has the status the request was
+checked against. If someone else started, ended or cancelled it in between (or the expiry check closed it), the answer is
+**409** `{ "error": "This session changed meanwhile. Reload and try again." }` and nothing is changed.
 
 ---
 
@@ -591,7 +582,7 @@ or booked into one of their sessions that isn't cancelled; no time window, and a
 admins, supervisors, the assessor and super admin are never narrowed. Lists return fewer rows; a single student, or a
 `studentId` filter, outside the scope answers 404. Routes: `GET /api/v1/homework` (list), `/api/v1/student-goals`
 (+`[id]` GET/PATCH), `/api/v1/tutor-notes` (+`[id]` GET), `/api/v1/student-traits`, `/api/v1/tutor-stars`,
-`/api/v1/assessments`, `/api/v1/students/[id]/assessments`, `/api/v1/awards?includeRedemptions=true`,
+`/api/v1/assessments`, `/api/v1/awards?includeRedemptions=true`,
 `/api/v1/award-redemptions` (+`[id]` GET/PATCH), `/api/v1/promotion-tests/[id]/attempts`,
 `/api/v1/student-placements/bulk` (per-item "Student not found"), and `GET /api/academic/sessions/[sessionId]` (another
 tutor's session → 404). Pages: the student record, assessment, report and promote pages, the Assessment Grid and Rewards to
@@ -824,6 +815,31 @@ Audited (`Course`, before/after status). `centreId` in the body → 403.
 `gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
 strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
 PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".
+
+---
+
+## AUD-security-3 changes (one path decides a refund)
+
+#### POST /api/governance/approvals/{id}/approve · …/reject (REFUND)
+A `REFUND` request is decided through the refund itself (`approveRefund` / `rejectRefund`), which settles the request in the
+same transaction: approve moves the money, reject sets `rejectionReason` to `comments`. 409 `"This request has no refund to
+decide."` when no refund is linked; 409 `"This refund has already been decided on the Transactions page."` when the refund is
+no longer PENDING (the request is left as it was); 403 when the caller asked for the refund, even if someone else raised the
+request.
+
+#### POST /api/governance/approvals/{id}/approve (other types)
+`FEE_WAIVER`, `TUTOR_OVERRIDE` and `PAYROLL_EXCEPTION` have no effect in the app, so approving one is 409 `"This kind of
+request can't be approved here: nothing in the app applies it. Decline it instead."`. `/reject` still declines them.
+`comments` (both routes) must be text, trimmed, at most 500 characters (400).
+
+#### POST /api/finance/refunds/[id]/approve · …/reject
+A refund linked to an approval request settles that request (PENDING → APPROVED or REJECTED, reject with the reason) in the
+same transaction.
+
+#### POST /api/finance/payments · POST /api/finance/refunds
+The balance write also requires the invoice still to be SENT, PARTIAL or OVERDUE, so a cancel between the check and the write
+wins (400 `"Payment amount exceeds invoice balance, or the invoice is no longer open"`). `reference`, `notes` (payments) and
+`reason` (refunds) must be text, at most 500 characters (400).
 
 ---
 
@@ -1159,6 +1175,12 @@ in the same transaction once the status leaves `PENDING` (and sets their new `se
 now returns; the bell shows **Done**). A reply alone does not. Responses are otherwise unchanged.
 `PUT /api/academic/sessions/[sessionId]` moving a session off `SCHEDULED` marks its `SESSION_UNRESOLVED` notifications
 read; deciding a lesson suggestion marks its `LESSON_SUGGESTION_RECEIVED` notifications read for every decider.
+
+#### PATCH /api/v1/help-requests/[id]: changed meanwhile (AUD-security-4)
+The change (status and/or reply) is written only while the request still has the status it was checked against. If it
+was cancelled, resolved or moved in between (student cancel, ending the session for the student or for all, the expiry
+check), the answer is **409** `{ "success": false, "error": "This help request changed meanwhile. Reload and try again." }`
+and nothing is changed. A cancelled request is no longer reopened by a late "Helping now".
 
 #### POST /api/v1/help-requests: one already open (R2-9)
 When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also
