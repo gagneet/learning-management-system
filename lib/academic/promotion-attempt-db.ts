@@ -110,7 +110,7 @@ export async function settlePaperAttempt(input: {
       placement: { select: { subject: true, currentAgeId: true, currentAge: { select: { id: true, ageYear: true, ageMonth: true, displayLabel: true } } } },
     },
   });
-  if (!a || input.max <= 0) return null;
+  if (!a || input.max <= 0 || input.total < 0 || input.total > input.max) return null;
   const test = a.promotionTest;
   const percentageScore = Math.round((input.total / input.max) * 1000) / 10;
   const score = input.max === test.totalMarks ? input.total : Math.round((percentageScore / 100) * test.totalMarks * 10) / 10;

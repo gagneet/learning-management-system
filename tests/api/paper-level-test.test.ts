@@ -162,6 +162,12 @@ describe("settlePaperAttempt (releasing the mark)", () => {
     expect(prisma.agePromotionAttempt.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id: "a1", centreId: "c1", gradedAt: null } }));
   });
 
+  it("a mark outside 0..max decides nothing", async () => {
+    expect(await settle(21, 20)).toBeNull();
+    expect(await settle(-1, 20)).toBeNull();
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it("a concurrent release rolls the promotion back: nothing paid or told twice", async () => {
     tx.agePromotionAttempt.updateMany.mockResolvedValue({ count: 0 });
     expect(await settle(16, 20)).toBeNull();

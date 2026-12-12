@@ -300,7 +300,8 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
         const settled = await settlePaperAttempt({
           attemptId: input.itemId, centreId: input.centreId, markerId: input.markerId, total: input.total, max: input.max, feedback: input.feedback,
         });
-        return { ok: true, markId: mark.id, released: true, total: input.total, max: input.max, outcome: settled?.outcome };
+        if (!settled) return { ok: false, reason: "already_marked" };
+        return { ok: true, markId: mark.id, released: true, total: input.total, max: input.max, outcome: settled.outcome };
       }
     }
   }
