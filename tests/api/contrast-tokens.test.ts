@@ -18,13 +18,13 @@ const WHITE = "#FFFFFF";
 const GRAY_CARD = "#ECEEF1";
 const read = (f: string) => readFileSync(f, "utf8");
 
-/** Inline label colours and backgrounds of every labelled StackedBars segment. */
-function labelPairs(html: string): { color: string; bg: string; text: string }[] {
+/** Inline label colours and backgrounds (every stripe of a hatch) of each labelled StackedBars segment. */
+function labelPairs(html: string): { color: string; bgs: string[]; text: string }[] {
   return [...html.matchAll(/<span class="[^"]*font-mono text-\[10px\][^"]*" style="([^"]*)">([^<]*)<\/span>/g)]
     .filter((m) => m[2] !== "")
     .map((m) => ({
       color: /(?:^|;)color:(#[0-9A-Fa-f]{6})/.exec(m[1])?.[1] ?? "none",
-      bg: /background:(#[0-9A-Fa-f]{6})/.exec(m[1])?.[1] ?? "none",
+      bgs: [.../background:([^;]*)/.exec(m[1])?.[1].matchAll(/#[0-9A-Fa-f]{6}/g) ?? []].map((x) => x[0]),
       text: m[2],
     }));
 }
@@ -57,7 +57,10 @@ describe("negative", () => {
     );
     const pairs = labelPairs(html);
     expect(pairs.length).toBeGreaterThan(0);
-    for (const p of pairs) expect(contrastRatio(p.color, p.bg), `${p.text} on ${p.bg}`).toBeGreaterThanOrEqual(AA);
+    for (const p of pairs) {
+      expect(p.bgs.length).toBeGreaterThan(0);
+      for (const bg of p.bgs) expect(contrastRatio(p.color, bg), `${p.text} on ${bg}`).toBeGreaterThanOrEqual(AA);
+    }
   });
 
   it("young band Help is not the 3.91:1 red; the young Back pill and the incorrect answer letter are fixed", () => {
@@ -101,12 +104,22 @@ describe("edge", () => {
       );
       const [p] = labelPairs(html);
       expect(p.text).toBe("100%");
-      expect(contrastRatio(p.color, p.bg)).toBeGreaterThanOrEqual(AA);
+      expect(contrastRatio(p.color, p.bgs[0])).toBeGreaterThanOrEqual(AA);
     }
   });
 
   it("a hatched series picks the colour that reads on both stripes", () => {
     const c = readableOn(SERIES.outstanding, SERIES.outstandingHatch);
     expect(Math.min(contrastRatio(c, SERIES.outstanding), contrastRatio(c, SERIES.outstandingHatch))).toBeGreaterThanOrEqual(AA);
+    const html = renderToStaticMarkup(
+      h(StackedBars, {
+        title: "Fees",
+        series: [{ key: "out", label: "Outstanding", color: SERIES.outstanding, hatch: SERIES.outstandingHatch }],
+        rows: [{ label: "All", values: { out: 1 } }],
+      }),
+    );
+    const [p] = labelPairs(html);
+    expect(p.bgs).toEqual([SERIES.outstanding, SERIES.outstandingHatch]);
+    for (const bg of p.bgs) expect(contrastRatio(p.color, bg)).toBeGreaterThanOrEqual(AA);
   });
 });
