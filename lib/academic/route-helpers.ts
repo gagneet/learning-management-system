@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 
 /** Fallback only: centres carry their own IANA zone in Center.timezone. */
 import { DEFAULT_TIMEZONE, isValidTimeZone } from "./timezone";
@@ -7,7 +7,7 @@ import { DEFAULT_TIMEZONE, isValidTimeZone } from "./timezone";
 /** The centre's configured timezone, falling back to DEFAULT_TIMEZONE. */
 export async function centreTimezone(centreId: string | null | undefined): Promise<string> {
   if (!centreId) return DEFAULT_TIMEZONE;
-  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { timezone: true } });
+  const centre = await centreRow(centreId);
   return centre && isValidTimeZone(centre.timezone) ? centre.timezone : DEFAULT_TIMEZONE;
 }
 

@@ -8,6 +8,7 @@
 // Table: PlatformSetting, Center
 // Tests: tests/api/close-settings.test.ts
 import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 
 export interface CloseSettings {
   /** Minutes after a session ends in which its tutor may reopen it (WF-3c). */
@@ -84,9 +85,6 @@ export async function orgCloseSettings(): Promise<CloseSettings> {
 
 /** What applies in one centre. */
 export async function closeSettingsFor(centreId: string): Promise<CloseSettings> {
-  const [org, centre] = await Promise.all([
-    orgCloseSettings(),
-    prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } }),
-  ]);
+  const [org, centre] = await Promise.all([orgCloseSettings(), centreRow(centreId)]);
   return effectiveCloseSettings(org, readCentreOverride(centre?.settings ?? null));
 }
