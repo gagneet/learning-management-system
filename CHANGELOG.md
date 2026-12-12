@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-performance-8 (P-M8): a dashboard page shows a light placeholder ("Loading…" for screen readers, no pulse under
+  reduced motion) inside the sidebar and header while it renders. The public pages stay dynamic on purpose (signed-in
+  header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. No migration.
+
 - AUD-simplify-9 (M8, M9): tests check the real code and the seed. `assessment-schema.test.ts` (it tested its own
   literals) is gone; the Phase 3 test imports the age-band and Level Test rules. 41 E2E skips on seeded data, the
   cross-centre and cross-tutor checks among them, now fail with "seed must …" instead of passing silently.
