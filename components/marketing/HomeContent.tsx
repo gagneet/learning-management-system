@@ -160,8 +160,8 @@ export function HomeContent() {
             src="/marketing/parent-session.jpg"
             alt="A parent's session page: two children who attended, the three parts of the lesson each worked on, all done, and the tutor's note."
             caption="A parent's session page, from the demo centre."
-            width={2160}
-            height={1700}
+            width={1120}
+            height={881}
           />
         </div>
       </Section>
@@ -177,8 +177,8 @@ export function HomeContent() {
             src="/marketing/student-help.jpg"
             alt="The Request Help screen for younger students: pictures for I'm stuck, I can't read it, Computer problem and I've finished, and a big red I need help button."
             caption="Asking for help, on the screens for ages 5 to 8."
-            width={2160}
-            height={1350}
+            width={1120}
+            height={700}
           />
           <div className="flex flex-col gap-6">
             <Points items={CHILD_POINTS} tint="student" />

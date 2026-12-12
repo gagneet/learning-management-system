@@ -6,7 +6,7 @@
 //          app/globals.css
 import type { Metadata } from "next";
 import "./globals.css";
-import { lexend, inter, atkinson, jetbrains } from "./fonts";
+import { lexend, atkinson, jetbrains } from "./fonts";
 import { Providers } from "@/components/Providers";
 import { siteUrl } from "@/lib/marketing/site";
 
@@ -21,9 +21,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: "AetherLearn", locale: "en_AU", type: "website", description: DESCRIPTION },
   twitter: { card: "summary_large_image" },
   icons: {
-    icon: '/aetherlearn-favicon.ico',
+    icon: '/favicon.ico',
     apple: '/aetherlearn-favicon.png',
-    shortcut: '/aetherlearn-favicon.ico',
   },
 };
 
@@ -37,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-AU"
-      className={`${lexend.variable} ${inter.variable} ${atkinson.variable} ${jetbrains.variable}`}
+      className={`${lexend.variable} ${atkinson.variable} ${jetbrains.variable}`}
       suppressHydrationWarning // the theme script below adds classes before React hydrates
     >
       <head>
