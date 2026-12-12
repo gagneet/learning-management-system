@@ -17,6 +17,7 @@ import { studentBand, studentTier } from "@/lib/student-band";
 import GuidedTour from "@/components/guides/GuidedTour";
 import { tourFor, tourSeen } from "@/lib/tours";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { studentMe } from "@/lib/request-cache";
 import { DEFAULT_TIMEZONE } from "@/lib/academic/timezone";
 
 const MIN = 60_000;
@@ -31,7 +32,7 @@ export default async function StudentLayout({ children }: { children: ReactNode 
           select: { id: true, sessionId: true },
           orderBy: { session: { startTime: "desc" } },
         }),
-        prisma.user.findUnique({ where: { id: student.id }, select: { dateOfBirth: true, accessibilitySettings: true } }),
+        studentMe(student.id),
         cookies(),
         centreTimezone(student.centerId),
       ])

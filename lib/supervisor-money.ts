@@ -6,7 +6,7 @@
 //          docs/research/ux-cards-lists-touch.md (D5)
 // Tests: tests/api/supervisor-money.test.ts
 import type { Session } from "next-auth";
-import { prisma } from "@/lib/prisma";
+import { centreRow } from "@/lib/request-cache";
 import { hasPermission, Permissions } from "@/lib/rbac";
 
 const asRecord = (v: unknown): Record<string, unknown> | null =>
@@ -25,7 +25,7 @@ export function parseSupervisorMoneyInput(input: unknown): { ok: true; value: bo
 /** The centre switch for one centre (no centre: off). */
 export async function supervisorMoneyFor(centreId: string | null | undefined): Promise<boolean> {
   if (!centreId) return false;
-  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+  const centre = await centreRow(centreId);
   return readSupervisorMoney(centre?.settings ?? null);
 }
 
