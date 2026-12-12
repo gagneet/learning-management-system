@@ -31,7 +31,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-performance-3](AUD-performance-3.md) | Polls pause when the tab is hidden (P-M4) | performance | Done (2.9.0, PR #227) |
 | P1 | [AUD-logic-1](AUD-logic-1.md) | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`; tutor queue too); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9, done here) | performance "outside this area", P-L8 | In review: PR #248 |
 | P0 | AUD-security-10 | Email change can't take over an account (owner, 2026-12-11): (a) staff can't change the email of anyone who already has a password: they change it themselves; plus a **super-admin reset**: the super admin can issue a set-password link for a person who has a password while email is off, shown once to the super admin, audited, and the person is told in the app | AUD-security-2 report (PR #221) | Done (2.9.0, PR #232) |
-| P1 | AUD-logic-2 | Paper-marked Level Test can't promote: the tutor's score is ignored (attempt stays PENDING) and releasing the mark saves only feedback; with AUD-security-6 an unmarked paper attempt also blocks a new one. Marking a paper Level Test sets the outcome and promotes on a pass | AUD-security-6 report (PR #226) | Todo |
+| P1 | [AUD-logic-2](AUD-logic-2.md) | Paper-marked Level Test can't promote: the tutor's score is ignored (attempt stays PENDING) and releasing the mark saves only feedback; with AUD-security-6 an unmarked paper attempt also blocks a new one. Marking a paper Level Test sets the outcome and promotes on a pass | AUD-security-6 report (PR #226) | In review: PR #252 |
 | P1 | [AUD-logic-4](AUD-logic-4.md) | **Add Promotion Test** never works: the form (`/admin/assessments/[levelId]`, Promotion Tests tab) sends no questions, so `POST /api/v1/promotion-tests` always answers 400, and it reads the response wrongly. Reuse the AUD-ui-5 question editor (`LevelTestEditForm`, `lib/academic/level-test-edit.ts` validation) for create | AUD-ui-5 report (PR #242) | In review: PR #250 |
 | P1 | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | Done (2.10.0, PR #237) |
 | P1 | [AUD-security-4](AUD-security-4.md) | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | In review: PR #246 |
@@ -40,13 +40,13 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
 | P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
 | P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
-| P2 | AUD-wcag-5 | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | Todo |
-| P2 | AUD-performance-2 | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | Todo |
+| P2 | [AUD-wcag-5](AUD-wcag-5.md) | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | In review: PR #256 |
+| P2 | [AUD-performance-2](AUD-performance-2.md) | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | In review: PR #254 |
 | P2 | AUD-performance-4 | Tutor Home query shape (P-M5, P-M6) | performance | Todo |
 | P2 | [AUD-performance-5](AUD-performance-5.md) | Supervisor overview counts with groupBy (P-M7) | performance | In review: PR #260 |
-| P2 | AUD-performance-6 | Notifications `[userId, createdAt]` index and select (P-M9) | performance | Todo |
+| P2 | [AUD-performance-6](AUD-performance-6.md) | Notifications `[userId, createdAt]` index and select (P-M9) | performance | In review: PR #257 |
 | P2 | AUD-performance-8 | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Todo |
-| P2 | AUD-simplify-4 | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | Todo |
+| P2 | [AUD-simplify-4](AUD-simplify-4.md) | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | In review: PR #255 |
 | P2 | AUD-simplify-5 | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Todo |
 | P2 | AUD-simplify-7 | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | Todo |
 | P2 | AUD-simplify-9 | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | Todo |

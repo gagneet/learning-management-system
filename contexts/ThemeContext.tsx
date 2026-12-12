@@ -8,17 +8,12 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useSession } from 'next-auth/react';
 
-export type AgeTierId = 'tier1' | 'tier2' | 'tier3';
 export type AccessibilityMode = 'default' | 'dyslexia' | 'focus' | 'calm' | 'high-contrast';
 export type ThemeMode = 'LIGHT' | 'GRAY' | 'DARK';
 
 interface ThemeContextValue {
-  tier: AgeTierId;
-  setTier: (tier: AgeTierId) => void;
   accessibilityMode: AccessibilityMode;
   setAccessibilityMode: (mode: AccessibilityMode) => void;
-  fontSize: number;
-  setFontSize: (size: number) => void;
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
 }
@@ -52,19 +47,16 @@ function rememberTheme(mode: ThemeMode): void {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { data: session, status, update } = useSession();
-  const [tier, setTier] = useState<AgeTierId>('tier3');
   const [accessibilityMode, setAccessibilityMode] = useState<AccessibilityMode>('default');
-  const [fontSize, setFontSize] = useState(16);
   const [themeMode, setThemeModeState] = useState<ThemeMode>('LIGHT');
 
   // Apply data attributes to document for CSS targeting
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.setAttribute('data-tier', tier);
       document.documentElement.setAttribute('data-mode', accessibilityMode);
       applyThemeMode(document.documentElement, themeMode);
     }
-  }, [tier, accessibilityMode, themeMode]);
+  }, [accessibilityMode, themeMode]);
 
   // Load theme from user preferences or localStorage. Keyed on the stored preference, not the
   // session object: next-auth hands out a new session on every refetch (window focus, polling),
@@ -98,21 +90,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Load from localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const savedTier = localStorage.getItem('ageTier') as AgeTierId | null;
       const savedMode = localStorage.getItem('accessibilityMode') as AccessibilityMode | null;
-
-      if (savedTier) setTier(savedTier); // eslint-disable-line react-hooks/set-state-in-effect
-      if (savedMode) setAccessibilityMode(savedMode);
+      if (savedMode) setAccessibilityMode(savedMode); // eslint-disable-line react-hooks/set-state-in-effect
+      // AUD-simplify-4: 1.x saved an age tier here that enlarged every page; the shell now picks it from the date of birth.
+      localStorage.removeItem('ageTier');
     }
   }, []);
 
   // Persist to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      localStorage.setItem('ageTier', tier);
       localStorage.setItem('accessibilityMode', accessibilityMode);
     }
-  }, [tier, accessibilityMode]);
+  }, [accessibilityMode]);
 
   const setThemeMode = async (newTheme: ThemeMode) => {
     if (!THEME_MODES.includes(newTheme)) {
@@ -154,12 +144,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{
-      tier,
-      setTier,
       accessibilityMode,
       setAccessibilityMode,
-      fontSize,
-      setFontSize,
       themeMode,
       setThemeMode,
     }}>
@@ -174,12 +160,8 @@ export function useTheme() {
     // SAFE FALLBACK: Returns defaults if not wrapped in provider
     console.warn('useTheme called outside ThemeProvider, using defaults');
     return {
-      tier: 'tier3' as AgeTierId,
-      setTier: () => {},
       accessibilityMode: 'default' as AccessibilityMode,
       setAccessibilityMode: () => {},
-      fontSize: 16,
-      setFontSize: () => {},
       themeMode: 'LIGHT' as ThemeMode,
       setThemeMode: async () => {},
     };

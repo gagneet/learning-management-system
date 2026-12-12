@@ -93,7 +93,6 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         avatar: true,
         dateOfBirth: true,
         foundationYear: true,
-        ageTier: true,
         createdAt: true,
       },
     }),

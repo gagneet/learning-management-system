@@ -45,7 +45,7 @@ export default async function NewCentreLessonPage({ params, searchParams }: {
   const minutes = lessons[0]?.estimatedMinutes ?? 45;
 
   return (
-    <main className="container mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8">
+    <main id="main-content" className="scroll-mt-20 container mx-auto flex max-w-4xl flex-col gap-4 px-4 py-8">
       <PageCrumb label="New lesson" />
       <header>
         <p className="font-mono text-xs text-ink-3 dark:text-gray-400">{level.displayLabel} · {subjectName(subject)}{lessonNumber ? ` · Lesson ${lessonNumber}` : ""}</p>

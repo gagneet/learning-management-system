@@ -943,6 +943,17 @@ marked (`PENDING`, not graded), when the last `FAILED` attempt at this level is 
 (24) old, or when the placement was already promoted. The check, the attempt and the promotion are one transaction
 that locks the placement row, so a double submit leaves no `PENDING` orphan. Rules: `lib/academic/promotion-attempt.ts`.
 
+#### Paper-marked Level Tests (AUD-logic-2)
+`POST /api/v1/promotion-tests/[id]/attempts` takes an optional `percentageScore` (0–100; otherwise 400) for a test that is
+not auto-graded. When the person recording owns Level Test marking in the centre (no assessor, or a centre leader),
+that score decides the attempt at once: `score` (on the test's `totalMarks`), `percentageScore`, `outcome` by the test's
+`passingScore`/`excellenceScore`, and a pass promotes, pays XP and sends `ASSESSMENT_PROMOTED`, as for an online test.
+Otherwise (a tutor, with an assessor in the centre) the attempt stays `PENDING` with that score, shown in the queue as
+the tutor's paper score. Releasing a `PROMOTION` mark with `POST /api/v1/marking-queue/marks` now decides it the same way
+(the rubric total, or the tutor's score when the rubric is left blank); the audit entry's `afterState` carries the
+`outcome`. If the placement has moved level since, the result is recorded and nobody moves. Shared path:
+`lib/academic/promotion-attempt-db.ts` (`applyPromotion`, `settlePaperAttempt`).
+
 #### GET /api/v1/promotion-tests/[id]/attempts · GET /api/v1/student-placements/[id]
 For students and parents each answer is `{ questionId, answer }` only: no `isCorrect`, `marksAwarded` or
 `correctAnswer` (`publicAttempt`). Staff see the marking as before.
@@ -997,6 +1008,8 @@ no longer moves the placement past it.
 
 #### Notifications (`GET /api/notifications`)
 Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSION_UNRESOLVED` (to the tutor; `link` `/dashboard/tutor/sessions/[id]`, `data.sessionId`) and `SESSIONS_UNRESOLVED_CENTRE` (to centre admins and supervisors once a session is 24 h past its end; `link` `/dashboard/supervisor/today`, `data.count`).
+
+AUD-performance-6: each row now has only `id`, `type`, `title`, `message`, `link`, `read`, `priority`, `createdAt` and `settledAt` (no `userId`, `data` or `updatedAt`). Still the newest 50, newest first; `count` unchanged.
 
 ---
 
