@@ -2,7 +2,8 @@
 // Layer: router
 // Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → moveHelpRequests → HelpRequest + settled notices + AuditEvent (centre-scoped)
 // Related: lib/help-requests.ts, lib/help-requests-db.ts, components/help/HelpRequestActions.tsx
-// Tests: tests/api/help-requests.test.ts
+// @featuretrace:status-compare-and-set — AUD-security-4 (B-M3): the write is conditional on the status validated; 409 if it changed meanwhile.
+// Tests: tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
@@ -190,7 +191,12 @@ export async function PATCH(
     }
 
     // NOT-10: through moveHelpRequests, so a request leaving Waiting settles the tutor's notice in the same transaction.
-    await prisma.$transaction((tx) => moveHelpRequests(tx, { id: helpRequestId }, updateData));
+    // AUD-security-4 (B-M3): compare-and-set on the status checked above, so a request cancelled or resolved meanwhile
+    // (student cancel, end for one student, session expiry) is not reopened or overwritten.
+    const moved = await prisma.$transaction((tx) => moveHelpRequests(tx, { id: helpRequestId, status: existing.status }, updateData));
+    if (moved.length === 0) {
+      return NextResponse.json({ success: false, error: "This help request changed meanwhile. Reload and try again." }, { status: 409 });
+    }
     const helpRequest = await prisma.helpRequest.findUnique({
       where: { id: helpRequestId },
       include: {
