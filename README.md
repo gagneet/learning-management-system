@@ -176,7 +176,6 @@ The system now includes a complete assessment age level tracking engine modelled
 - `GET /api/v1/promotion-tests` — list promotion tests
 - `POST /api/v1/promotion-tests` — create promotion test
 - `POST /api/v1/promotion-tests/:id/attempt` — record promotion test attempt
-- `GET /api/v1/assessment-grid` — full student × subject grid with age-band data
 
 **New UI Pages (Phase 2):**
 - `/dashboard/tutor/assessment` — Assessment Grid (all students × all subjects)

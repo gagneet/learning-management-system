@@ -59,11 +59,6 @@ test.describe("v1 Help Requests API", () => {
     const cookies = await page.context().cookies();
     const cookieStr = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
 
-    // Get a session ID first
-    const sessionRes = await request.get("/api/academic/sessions/by-date", {
-      headers: { Cookie: cookieStr },
-    });
-
     // Create help request (may fail without valid sessionId but should not 500)
     const response = await request.post("/api/v1/help-requests", {
       headers: {

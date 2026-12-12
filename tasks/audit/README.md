@@ -29,15 +29,15 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | Done (2.9.0, PR #229) (on AUD-wcag-1) |
 | P1 | [AUD-performance-1](AUD-performance-1.md) | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Done (2.9.0, PR #220) |
 | P1 | [AUD-performance-3](AUD-performance-3.md) | Polls pause when the tab is hidden (P-M4) | performance | Done (2.9.0, PR #227) |
-| P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
+| P1 | [AUD-logic-1](AUD-logic-1.md) | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`; tutor queue too); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9, done here) | performance "outside this area", P-L8 | In review: PR #248 |
 | P0 | AUD-security-10 | Email change can't take over an account (owner, 2026-12-11): (a) staff can't change the email of anyone who already has a password: they change it themselves; plus a **super-admin reset**: the super admin can issue a set-password link for a person who has a password while email is off, shown once to the super admin, audited, and the person is told in the app | AUD-security-2 report (PR #221) | Done (2.9.0, PR #232) |
 | P1 | AUD-logic-2 | Paper-marked Level Test can't promote: the tutor's score is ignored (attempt stays PENDING) and releasing the mark saves only feedback; with AUD-security-6 an unmarked paper attempt also blocks a new one. Marking a paper Level Test sets the outcome and promotes on a pass | AUD-security-6 report (PR #226) | Todo |
 | P1 | AUD-logic-4 | **Add Promotion Test** never works: the form (`/admin/assessments/[levelId]`, Promotion Tests tab) sends no questions, so `POST /api/v1/promotion-tests` always answers 400, and it reads the response wrongly. Reuse the AUD-ui-5 question editor (`LevelTestEditForm`, `lib/academic/level-test-edit.ts` validation) for create | AUD-ui-5 report (PR #242) | Todo |
 | P1 | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | Done (2.10.0, PR #237) |
-| P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
+| P1 | [AUD-security-4](AUD-security-4.md) | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | In review: PR #246 |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
 | P1 | [AUD-security-3](AUD-security-3.md) | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | In review: PR #249 |
-| P1 | AUD-simplify-2 | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | Todo |
+| P1 | [AUD-simplify-2](AUD-simplify-2.md) | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | In review: PR #247 |
 | P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
 | P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
 | P2 | AUD-wcag-5 | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | Todo |
@@ -66,6 +66,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-ui-4](AUD-ui-4.md) | **Edit or delete a tutor note** (author edits; author or centre leader deletes; same centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Done (2.11.0, PR #239) |
 | P2 | [AUD-ui-5](AUD-ui-5.md) | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Done (2.11.0, PR #242) |
 | P3 | [AUD-ui-6](AUD-ui-6.md) | **Group goals** (tutor sets this week's shared goal for their class, from the session page; students told once) (`v1/group-goals`) | simplify M1 | Done (2.11.0, PR #240) |
+| P2 | [AUD-ui-7](AUD-ui-7.md) | **All Courses** notes that English and Maths F–10 are in the Skill Map, not courses, and links there (owner, 2026-12-12) | owner decision | In review: PR #245 |
 
 ## Owner decisions from the audit
 - AUD-simplify-3 (owner, 2026-12-11): **build a screen for every API-only feature**: "they are required and useful". So

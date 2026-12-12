@@ -178,7 +178,8 @@ your centre leaders are reminded too.
 ### Mark work
 
 Open **Marking Queue**. Filter by **Lesson**, **Paper** or **Homework**, or search for a student. The oldest work is at
-the top. Opening an item claims it, so nobody else marks it at the same time.
+the top. Opening an item claims it, so nobody else marks it at the same time. The first item shows when the page
+loads, but it isn't claimed until you click it.
 
 1. Read the work in the middle.
 2. Enter the **Score**. Auto-marked work has the score filled in; check the answers that need your judgement.

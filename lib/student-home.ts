@@ -161,7 +161,7 @@ export interface HomeworkRow {
   href: string;
 }
 
-const HANDED_IN: HomeworkStatus[] = ["SUBMITTED", "GRADED", "RETURNED"];
+export const HANDED_IN: HomeworkStatus[] = ["SUBMITTED", "GRADED", "RETURNED"];
 
 export function dueWords(due: Date, now: Date, tz: string): { text: string; soon: boolean } {
   const diff = dayDiff(due, now, tz);

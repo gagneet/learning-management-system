@@ -228,7 +228,7 @@ None. No page is slow for every user today. Server time is under 140 ms everywhe
 - Pos: the public pages still show "Go to dashboard" when signed in.
 - Edge: a deactivated user with an old cookie sees signed-out CTAs.
 
-**AUD-performance-9: student homework filter (P-L8).** Could join slice 4.
+**AUD-performance-9: student homework filter (P-L8).** Could join slice 4. Done in AUD-logic-1.
 - Neg: 40 old handed-in assignments don't hide a current one.
 - Pos: due-this-week is correct.
 - Edge: an overdue not-started item older than 14 days still shows.

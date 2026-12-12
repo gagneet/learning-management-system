@@ -212,6 +212,10 @@ Open **All Courses** in your sidebar (`/admin/courses`).
 1. Find the course. Filter by status if it helps.
 2. Choose **Publish** or **Move to draft** on its row.
 
+English and Maths from Foundation to Year 10 are not courses, so they are not listed here. The note at the top of
+**All Courses** says so: choose **Open the Skill Map** to browse their steps, or **Assessment Levels** for level lessons
+and Level Tests.
+
 ### Check admin sign-ins
 
 Open **Admin Login Logs**. Search by email, name or IP, and filter by result.
