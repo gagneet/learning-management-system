@@ -39,7 +39,6 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
-        n_tests_api_dashboard_loading_test_ts["dashboard-loading.test.ts<br/><small>2.12.0 release check: no loading shell above dashb…</small>"]
         n_tests_api_marketing_session_test_ts["marketing-session.test.ts<br/><small>WEB-9: the public header's server HTML already sho…</small>"]
         n_tests_api_navigation_test_ts["navigation.test.ts<br/><small>Breadcrumb trail and back target for every page, d…</small>"]
         n_tests_api_signed_in_visitors_test_ts["signed-in-visitors.test.ts<br/><small>WEB-9: signed-in visitors on the public site (head…</small>"]
@@ -189,5 +188,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_navigation_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_dashboard_loading_test_ts,n_tests_api_marketing_session_test_ts,n_tests_api_navigation_test_ts,n_tests_api_signed_in_visitors_test_ts,n_tests_dead_ends_spec_ts,n_tests_navigation_wayfinding_spec_ts testClass
+    class n_tests_api_marketing_session_test_ts,n_tests_api_navigation_test_ts,n_tests_api_signed_in_visitors_test_ts,n_tests_dead_ends_spec_ts,n_tests_navigation_wayfinding_spec_ts testClass
 ```

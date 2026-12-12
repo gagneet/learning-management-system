@@ -24,7 +24,7 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_dashboard_student_layout_tsx_0["auth()"]
+    n_flow_n_app_dashboard_student_layout_tsx_0["guardArea('student')"]
     n_flow_n_app_dashboard_student_layout_tsx_1["prisma.studentSessionEnrollment (own, LIVE)"]
     n_flow_n_app_dashboard_student_layout_tsx_0 --> n_flow_n_app_dashboard_student_layout_tsx_1
     n_flow_n_app_dashboard_student_layout_tsx_2["PresenceReporter (centre-scoped)"]

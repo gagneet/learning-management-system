@@ -5,7 +5,7 @@
 //          components/templates/DataTable.tsx
 //          components/ui/Segmented.tsx
 //          components/charts/StackedBars.tsx
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { login, USERS } from "./helpers/login";
 
 const PAGES: [keyof typeof USERS, string][] = [

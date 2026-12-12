@@ -4,7 +4,7 @@
 // Data flow: seeded DB → login as demo accounts → live room, age-band homes, stars, parent card (centre-scoped)
 // E2E; needs a freshly seeded database: the live session starts 25 minutes before the seed runs.
 // Related: prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { login } from "./helpers/login";
 
 test("tutor: the sidebar's Live session opens the console with a room that needs them", async ({ page }) => {

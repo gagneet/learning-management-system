@@ -5,7 +5,7 @@
 //          components/tutoring/PaperMarkForm.tsx
 //          app/dashboard/tutor/sessions/[id]/labels/page.tsx
 import { rmSync } from "node:fs";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { paperFilePath, uploadDir } from "@/lib/tutoring/paper";
 import { CONSENT_POLICY_VERSION } from "@/lib/tutoring/consent";

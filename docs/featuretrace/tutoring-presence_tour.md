@@ -23,7 +23,7 @@
 
 > Student area layout: mounts the presence reporter while the student is in a LIVE session.
 
-**Data flow:** auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
+**Data flow:** guardArea("student") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
 
 **Related files:**
 - `components/tutoring/PresenceReporter.tsx`

@@ -187,23 +187,23 @@ None found.
 - `POST /api/v1/people/import`
 - `POST /api/academic/classes/{dynamic}/schedule`
 - `POST /api/academic/classes`
-- `PUT /api/academic/centre-settings/terms`
+- `PUT /api/academic/centre-settings/supervisor-money`
+- `PUT /api/academic/centre-settings/session-reports`
+- `PUT /api/academic/centre-settings/privacy`
 - `PUT /api/academic/centre-settings/gamification`
+- `PUT /api/academic/centre-settings`
+- `PUT /api/academic/centre-settings/mastery-rules`
+- `PUT /api/academic/centre-settings/payment`
 - `PUT /api/academic/centre-settings/session-close`
+- `PUT /api/academic/centre-settings/terms`
+- `PUT /api/academic/centre-settings/tutor-student-scope`
 - `PUT /api/academic/platform-settings/session-close`
 - `PUT /api/academic/sessions/{dynamic}`
 - `PUT /api/academic/students/{dynamic}/mastery-rules`
-- `PUT /api/academic/centre-settings/payment`
-- `PUT /api/academic/centre-settings/supervisor-money`
-- `PUT /api/academic/centre-settings/privacy`
-- `PUT /api/academic/centre-settings`
-- `PUT /api/academic/centre-settings/mastery-rules`
-- `PUT /api/academic/centre-settings/session-reports`
-- `PUT /api/academic/centre-settings/tutor-student-scope`
 - `PATCH /api/v1/skill-steps/{dynamic}`
-- `PATCH /api/v1/people/{dynamic}`
-- `POST /api/v1/people/{dynamic}/handover`
 - `POST /api/v1/people/{dynamic}/reset`
+- `POST /api/v1/people/{dynamic}/handover`
+- `PATCH /api/v1/people/{dynamic}`
 
 ## Gaps
 
@@ -228,23 +228,23 @@ Start with `repolens analyze --query admin`. If you add runtime telemetry, carry
 | `POST /api/v1/people/import` | outbound request | no static caller found → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/schedule` | outbound request | no static caller found → POST /api/academic/classes/{id}/schedule → app/api/academic/classes/[id]/schedule/route.ts:80 → AuditEvent → Center → ClassCohort → ClassMembership → ClassScheduleRule → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes` | outbound request | no static caller found → POST /api/academic/classes → app/api/academic/classes/route.ts:70 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/terms` | outbound request | no static caller found → PUT /api/academic/centre-settings/terms → app/api/academic/centre-settings/terms/route.ts:34 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/supervisor-money` | outbound request | no static caller found → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:32 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/session-reports` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-reports → app/api/academic/centre-settings/session-reports/route.ts:23 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/privacy` | outbound request | no static caller found → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:32 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/gamification` | outbound request | no static caller found → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:32 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:39 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/mastery-rules` | outbound request | no static caller found → PUT /api/academic/centre-settings/mastery-rules → app/api/academic/centre-settings/mastery-rules/route.ts:31 → AuditEvent → Center → PlatformSetting | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/payment` | outbound request | no static caller found → PUT /api/academic/centre-settings/payment → app/api/academic/centre-settings/payment/route.ts:30 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/session-close` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-close → app/api/academic/centre-settings/session-close/route.ts:40 → AuditEvent → Center → PlatformSetting | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/terms` | outbound request | no static caller found → PUT /api/academic/centre-settings/terms → app/api/academic/centre-settings/terms/route.ts:34 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/tutor-student-scope` | outbound request | no static caller found → PUT /api/academic/centre-settings/tutor-student-scope → app/api/academic/centre-settings/tutor-student-scope/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/platform-settings/session-close` | outbound request | no static caller found → PUT /api/academic/platform-settings/session-close → app/api/academic/platform-settings/session-close/route.ts:22 → AuditEvent → PlatformSetting | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/sessions/{sessionId}` | outbound request | no static caller found → PUT /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:167 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → HelpRequest → Notification → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/students/{studentId}/mastery-rules` | outbound request | no static caller found → PUT /api/academic/students/{studentId}/mastery-rules → app/api/academic/students/[studentId]/mastery-rules/route.ts:52 → AcademicProfile → AuditEvent → Center → PlatformSetting → User | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/payment` | outbound request | no static caller found → PUT /api/academic/centre-settings/payment → app/api/academic/centre-settings/payment/route.ts:30 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/supervisor-money` | outbound request | no static caller found → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:32 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/privacy` | outbound request | no static caller found → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:32 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:39 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/mastery-rules` | outbound request | no static caller found → PUT /api/academic/centre-settings/mastery-rules → app/api/academic/centre-settings/mastery-rules/route.ts:31 → AuditEvent → Center → PlatformSetting | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/session-reports` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-reports → app/api/academic/centre-settings/session-reports/route.ts:23 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/tutor-student-scope` | outbound request | no static caller found → PUT /api/academic/centre-settings/tutor-student-scope → app/api/academic/centre-settings/tutor-student-scope/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/skill-steps/{code}` | outbound request | no static caller found → PATCH /api/v1/skill-steps/{code} → app/api/v1/skill-steps/[code]/route.ts:22 → AgeAssessmentLesson → AuditEvent → SkillStep | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/people/{id}` | outbound request | no static caller found → PATCH /api/v1/people/{id} → app/api/v1/people/[id]/route.ts:23 → ApprovalRequest → AuditEvent → Center → Invitation → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/people/{id}/handover` | outbound request | no static caller found → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/people/{id}/reset` | outbound request | no static caller found → POST /api/v1/people/{id}/reset → app/api/v1/people/[id]/reset/route.ts:20 → AuditEvent → Invitation → Notification → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/{id}/handover` | outbound request | no static caller found → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/people/{id}` | outbound request | no static caller found → PATCH /api/v1/people/{id} → app/api/v1/people/[id]/route.ts:23 → ApprovalRequest → AuditEvent → Center → Invitation → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

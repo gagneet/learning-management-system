@@ -4,7 +4,7 @@
 // Related: app/globals.css, components/ui/Card.tsx
 // Inline text links inside sentences are exempt (WCAG 2.5.8 inline exception); a checkbox or radio is measured
 // by its label, which is its real tap area.
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { login, USERS } from "./helpers/login";
 
 const PAGES: Partial<Record<keyof typeof USERS, string[]>> = {

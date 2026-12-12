@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)` |
-| Files in chain | 22 |
+| Files in chain | 21 |
 
 ---
 
@@ -223,18 +223,7 @@
 
 ### 🧪 Test Layer
 
-**Step 17** — `tests/api/dashboard-loading.test.ts`
-
-> 2.12.0 release check: no loading shell above dashboard pages that redirect on the server.
-
-**Data flow:** app/dashboard/**/loading.tsx (filesystem) (global)
-
-**Related files:**
-- `app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md`
-
----
-
-**Step 18** — `tests/api/marketing-session.test.ts`
+**Step 17** — `tests/api/marketing-session.test.ts`
 
 > WEB-9: the public header's server HTML already shows the visitor's state (no flash, works without JS).
 
@@ -245,7 +234,7 @@
 
 ---
 
-**Step 19** — `tests/api/navigation.test.ts`
+**Step 18** — `tests/api/navigation.test.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -257,7 +246,7 @@
 
 ---
 
-**Step 20** — `tests/api/signed-in-visitors.test.ts`
+**Step 19** — `tests/api/signed-in-visitors.test.ts`
 
 > WEB-9: signed-in visitors on the public site (header, account menu, /login, demo buttons).
 
@@ -268,7 +257,7 @@
 
 ---
 
-**Step 21** — `tests/dead-ends.spec.ts`
+**Step 20** — `tests/dead-ends.spec.ts`
 
 > UX-8: nothing on a dashboard links somewhere the role can't go.
 
@@ -279,7 +268,7 @@
 
 ---
 
-**Step 22** — `tests/navigation-wayfinding.spec.ts`
+**Step 21** — `tests/navigation-wayfinding.spec.ts`
 
 > Every signed-in page, every role: one header, a Home-first trail, a named back pill.
 

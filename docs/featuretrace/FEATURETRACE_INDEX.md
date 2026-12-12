@@ -8,6 +8,7 @@
 | `admin-screens` | 11 | domain, frontend, router, test | — | — |
 | `app-shell` | 20 | domain, frontend, test | — | — |
 | `app-version` | 2 | config, test | — | — |
+| `area-guards` | 15 | frontend, router, service, test | — | — |
 | `assessment-analytics` | 7 | domain, frontend, test | — | — |
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
 | `assessment-risk` | 4 | domain, frontend, test | — | — |
@@ -120,7 +121,7 @@
 | `ui-primitives` | 7 | frontend, test | — | — |
 | `user-guides` | 13 | domain, frontend, router, test | — | — |
 | `visible-polls` | 6 | domain, frontend, service, test | — | — |
-| `wayfinding` | 22 | domain, frontend, router, service, test | — | — |
+| `wayfinding` | 21 | domain, frontend, router, service, test | — | — |
 | `wcag-audit` | 5 | test | — | — |
 | `young-band` | 5 | domain, frontend, test | — | — |
 

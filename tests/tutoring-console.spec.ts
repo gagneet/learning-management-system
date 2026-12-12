@@ -3,7 +3,7 @@
 // Data flow: tutor browser → /dashboard/tutor/sessions/[id]/live → POST visits (centre-scoped)
 // Related: components/tutoring/TutorConsole.tsx
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 
@@ -61,7 +61,8 @@ test.describe("TC-7 tutor console", () => {
   test("another tutor's session is not found", async ({ page }) => {
     expect(otherSessionId, "seed must give teacher2@ a session").toBeTruthy();
     await login(page, "teacher");
-    const res = await page.goto(`/dashboard/tutor/sessions/${otherSessionId}/live`);
-    expect(res?.status()).toBe(404);
+    // Under the area's loading screen the 200 is sent before notFound() runs: check the screen, not the status.
+    await page.goto(`/dashboard/tutor/sessions/${otherSessionId}/live`);
+    await expect(page.getByRole("heading", { name: "We couldn't find that page." })).toBeVisible();
   });
 });

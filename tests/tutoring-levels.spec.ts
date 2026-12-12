@@ -3,7 +3,7 @@
 // Data flow: browser → /dashboard/parent/assessment, /admin/settings → rendered labels (centre-scoped)
 // Related: app/dashboard/parent/assessment/page.tsx
 //          lib/tutoring/levels.ts
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { login } from "./helpers/login";
 
 

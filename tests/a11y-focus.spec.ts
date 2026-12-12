@@ -5,7 +5,7 @@
 //          components/NotificationBell.tsx
 //          components/shell/TopBar.tsx
 //          tests/api/focus-visible.test.ts
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { login } from "./helpers/login";
 
 /** Same classes as applyThemeMode (contexts/ThemeContext.tsx), applied in the page only: nothing is saved. */

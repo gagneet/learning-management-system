@@ -45,7 +45,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-performance-4](AUD-performance-4.md) | Tutor Home query shape (P-M5, P-M6) | performance | Done (2.12.0, PR #264) |
 | P2 | [AUD-performance-5](AUD-performance-5.md) | Supervisor overview counts with groupBy (P-M7) | performance | Done (2.12.0, PR #260) |
 | P2 | [AUD-performance-6](AUD-performance-6.md) | Notifications `[userId, createdAt]` index and select (P-M9) | performance | Done (2.12.0, PR #257) |
-| P2 | [AUD-performance-8](AUD-performance-8.md) | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Done (2.12.0, PR #263); loading shell withdrawn at release (it turned every page redirect into a late client redirect) |
+| P2 | [AUD-performance-8](AUD-performance-8.md) | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Done (2.12.0, PR #263); loading shell withdrawn at release, back per area below guarding layouts (`lib/area-guard.ts`) |
 | P2 | [AUD-simplify-4](AUD-simplify-4.md) | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | Done (2.12.0, PR #255) |
 | P2 | [AUD-simplify-5](AUD-simplify-5.md) | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Done (2.12.0, PR #265) |
 | P2 | [AUD-simplify-7](AUD-simplify-7.md) | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | Done (2.12.0, PR #266) |

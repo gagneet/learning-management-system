@@ -1,5 +1,5 @@
 import { login } from "./helpers/login";
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, Page } from "./helpers/test";
 import type { SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 

@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: seeded DOB (student4 = 8, student = 10) → data-band; centre_device cookie → IdleSignOut (fake clock)
 // Related: lib/student-band.ts, components/IdleSignOut.tsx, app/dashboard/student/layout.tsx
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 

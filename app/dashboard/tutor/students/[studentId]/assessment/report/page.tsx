@@ -28,7 +28,7 @@ export default async function AssessmentReportPage({ params }: Props) {
 
   const { user } = session;
 
-  const allowedRoles = ["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN", "PARENT"];
+  const allowedRoles = ["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"]; // parents use /dashboard/parent/assessment
   if (!allowedRoles.includes(user.role)) {
     redirect("/dashboard");
   }

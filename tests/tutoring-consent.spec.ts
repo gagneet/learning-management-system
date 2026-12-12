@@ -3,7 +3,7 @@
 // Data flow: parent browser → /dashboard/parent/permissions → POST /api/v1/consents → GuardianConsent
 // Related: components/tutoring/ConsentSettings.tsx
 //          app/dashboard/parent/permissions/page.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 

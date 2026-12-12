@@ -6,7 +6,7 @@
 // Related: contexts/ThemeContext.tsx
 //          app/globals.css
 //          components/Header.tsx
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import AxeBuilder from "@axe-core/playwright";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";

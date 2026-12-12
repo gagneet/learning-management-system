@@ -21,7 +21,7 @@
 
 > mounts IdleSignOut only for students on a staff-marked centre device (D6).
 
-**Data flow:** auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
+**Data flow:** guardArea("student") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
 
 **Related files:**
 - `components/tutoring/PresenceReporter.tsx`

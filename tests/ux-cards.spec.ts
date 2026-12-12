@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: browser → dashboards → LinkCard/StatTile (stretched link) → target page
 // Related: components/ui/Card.tsx, components/dashboard/ActionCardsSection.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { login } from "./helpers/login";
 
 test.describe.configure({ timeout: 90_000 });

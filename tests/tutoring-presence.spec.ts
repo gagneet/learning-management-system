@@ -3,7 +3,7 @@
 // Data flow: student browser → PresenceReporter → POST /api/academic/sessions/presence (centre-scoped)
 // Related: components/tutoring/PresenceReporter.tsx
 //          app/dashboard/student/layout.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 

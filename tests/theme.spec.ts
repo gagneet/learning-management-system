@@ -4,7 +4,7 @@
 // Related: contexts/ThemeContext.tsx
 //          components/ThemeToggle.tsx
 //          app/layout.tsx
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 import { openAccountMenu } from "./helpers/shell";
