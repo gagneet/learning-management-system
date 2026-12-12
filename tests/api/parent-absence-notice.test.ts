@@ -32,7 +32,7 @@ vi.mock("@/lib/academic/route-helpers", async (orig) => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn() },
+    user: { findFirst: vi.fn() }, // the own-child check: studentReadWhere (AUD-simplify-7)
     studentSessionEnrollment: { findUnique: vi.fn() },
     attendanceRecord: { findUnique: vi.fn(), upsert: vi.fn(), update: vi.fn(), delete: vi.fn() },
     catchUpPackage: { count: vi.fn(async () => 0) },
@@ -54,7 +54,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2027-03-01T00:00:00Z"));
-  m(prisma.user.findUnique).mockResolvedValue({ id: "s1", name: "Aarav Patel", role: "STUDENT", parentId: "p1" });
+  m(prisma.user.findFirst).mockResolvedValue({ id: "s1", name: "Aarav Patel", role: "STUDENT", parentId: "p1" });
   m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({ session: session() });
   m(prisma.attendanceRecord.findUnique).mockResolvedValue(null);
   m(prisma.attendanceRecord.upsert).mockImplementation(async ({ create }: { create: Record<string, unknown> }) => ({ id: "att1", ...create }));
@@ -142,7 +142,7 @@ describe("POST /api/v1/absences: late / online", () => {
   });
 
   it("negative: another family's child → 404", async () => {
-    m(prisma.user.findUnique).mockResolvedValueOnce({ id: "s1", name: "X", role: "STUDENT", parentId: "p2" });
+    m(prisma.user.findFirst).mockResolvedValueOnce(null); // another family's child
     as();
     expect((await POST(req("POST", { ...B, kind: "LATE" }))).status).toBe(404);
   });

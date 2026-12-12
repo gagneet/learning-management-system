@@ -41,9 +41,6 @@ export async function POST(request: NextRequest) {
     if (!student || student.role !== "STUDENT") {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
     }
-    if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
     if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
     if (courseId) {
       const course = await prisma.course.findUnique({ where: { id: courseId }, select: { centerId: true } });
@@ -104,25 +101,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "studentId is required" }, { status: 400 });
     }
 
-    // Students: self only. Parents: own children only. Staff: own centre.
-    if (user.role === "STUDENT" && studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-    if (user.role !== "SUPER_ADMIN") {
-      const student = await prisma.user.findUnique({
-        where: { id: studentId },
-        select: { centerId: true, parentId: true },
-      });
-
-      if (!student || student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      if (user.role === "PARENT" && student.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-      // AUD-logic-3: another tutor's student, while the centre keeps tutors to their own.
-      if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
-    }
+    // Students: self. Parents: own children. Staff: own centre (tutors their own, if the centre says so). Else 404.
+    if (!(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Student not found" }, { status: 404 });
 
     const traits = await prisma.studentStrengthWeakness.findMany({
       where: { studentId },

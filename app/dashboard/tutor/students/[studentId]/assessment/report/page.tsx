@@ -47,17 +47,7 @@ export default async function AssessmentReportPage({ params }: Props) {
     notFound();
   }
 
-  // PARENT role: verify the student is one of their children
-  if (user.role === "PARENT") {
-    if (student.parentId !== user.id) {
-      redirect("/dashboard");
-    }
-  } else if (user.role !== "SUPER_ADMIN") {
-    // All other non-super-admin roles must share the same centre
-    if (student.centerId !== user.centerId) {
-      redirect("/dashboard");
-    }
-  }
+  // A parent their own child, staff their centre (tutors their own if the centre says so): canReadStudent, else 404.
   if (!(await canReadStudent(user, studentId))) notFound();
 
   const placements = await prisma.studentAgeAssessment.findMany({

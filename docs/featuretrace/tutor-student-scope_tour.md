@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center` |
-| Test files | `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutor-note-edit.test.ts`, `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts` |
-| Files in chain | 25 |
+| Test files | `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,`, `tests/api/help-requests.test.ts, tests/api/status-compare-and-set.test.ts, tests/api/student-read-owner.test.ts`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts,`, `tests/api/status-compare-and-set.test.ts`, `tests/api/student-read-owner.test.ts`, `tests/api/tutor-note-edit.test.ts`, `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts`, `tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts`, `tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts` |
+| Files in chain | 32 |
 
 ---
 
@@ -133,7 +133,15 @@
 
 ---
 
-**Step 10** — `app/api/academic/sessions/[sessionId]/route.ts`
+**Step 10** — `app/api/academic/help-requests/[id]/route.ts`
+
+> GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+
+**Data flow:** GET /api/academic/help-requests/[id] → canReadStudentRecord → HelpRequest (centre-scoped)
+
+---
+
+**Step 11** — `app/api/academic/sessions/[sessionId]/route.ts`
 
 > A session's roster: a tutor reads another tutor's session only while the centre switch is off (AUD-logic-3).
 
@@ -146,7 +154,23 @@
 
 ---
 
-**Step 11** — `app/api/v1/assessments/route.ts`
+**Step 12** — `app/api/tickets/route.ts`
+
+> Ask about this session: the own child through studentReadWhere (AUD-simplify-7).
+
+**Data flow:** POST /api/tickets {sessionId, studentId} → studentReadWhere (PARENT) → enrolment (centre-scoped)
+
+---
+
+**Step 13** — `app/api/v1/absences/route.ts`
+
+> POST/DELETE: the own child through studentReadWhere (AUD-simplify-7).
+
+**Data flow:** POST/DELETE /api/v1/absences → studentReadWhere (PARENT) → enrolment (centre-scoped)
+
+---
+
+**Step 14** — `app/api/v1/assessments/route.ts`
 
 > Subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).
 
@@ -154,7 +178,7 @@
 
 ---
 
-**Step 12** — `app/api/v1/award-redemptions/[id]/route.ts`
+**Step 15** — `app/api/v1/award-redemptions/[id]/route.ts`
 
 > One redemption (GET/PATCH) through redemptionWhere: a tutor only their own students' while the centre switch is on (AUD-logic-3).
 
@@ -162,7 +186,7 @@
 
 ---
 
-**Step 13** — `app/api/v1/award-redemptions/route.ts`
+**Step 16** — `app/api/v1/award-redemptions/route.ts`
 
 > Redemptions list: staff see the students studentReadWhere allows (AUD-logic-3).
 
@@ -170,7 +194,7 @@
 
 ---
 
-**Step 14** — `app/api/v1/awards/route.ts`
+**Step 17** — `app/api/v1/awards/route.ts`
 
 > Award redemptions in the catalogue: staff see the students studentReadWhere allows (AUD-logic-3).
 
@@ -181,7 +205,23 @@
 
 ---
 
-**Step 15** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
+**Step 18** — `app/api/v1/consents/route.ts`
+
+> POST: the student through studentReadWhere (parent: own child; leaders: centre) (AUD-simplify-7).
+
+**Data flow:** POST /api/v1/consents → studentReadWhere → GuardianConsent (centre-scoped)
+
+---
+
+**Step 19** — `app/api/v1/homework/[id]/route.ts`
+
+> GET: the student through canReadStudent, else 404 (AUD-simplify-7).
+
+**Data flow:** GET /api/v1/homework/[id] → canReadStudent → HomeworkAssignment (centre-scoped)
+
+---
+
+**Step 20** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
 
 > Level Test attempts: staff see and record for the students studentReadWhere allows (AUD-logic-3).
 
@@ -189,15 +229,15 @@
 
 ---
 
-**Step 16** — `app/api/v1/student-goals/[id]/route.ts`
+**Step 21** — `app/api/v1/student-goals/[id]/route.ts`
 
-> One goal: staff outside studentReadWhere get 404 (AUD-logic-3).
+> One goal: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).
 
-**Data flow:** GET/PATCH /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)
+**Data flow:** GET/PATCH/DELETE /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)
 
 ---
 
-**Step 17** — `app/api/v1/student-goals/route.ts`
+**Step 22** — `app/api/v1/student-goals/route.ts`
 
 > Goals list and create: staff read the students studentReadWhere allows (AUD-logic-3).
 
@@ -205,7 +245,23 @@
 
 ---
 
-**Step 18** — `app/api/v1/student-placements/bulk/route.ts`
+**Step 23** — `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
+
+> GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+
+**Data flow:** GET /api/v1/student-placements/[id]/lesson-completions → canReadStudentRecord → AgeLessonCompletion (centre-scoped)
+
+---
+
+**Step 24** — `app/api/v1/student-placements/[id]/route.ts`
+
+> GET: canReadStudentRecord, else 404 (AUD-simplify-7).
+
+**Data flow:** GET /api/v1/student-placements/[id] → canReadStudentRecord → StudentAgeAssessment (centre-scoped)
+
+---
+
+**Step 25** — `app/api/v1/student-placements/bulk/route.ts`
 
 > Bulk placement: staff place only the students studentReadWhere allows (AUD-logic-3).
 
@@ -213,7 +269,7 @@
 
 ---
 
-**Step 19** — `app/api/v1/student-traits/route.ts`
+**Step 26** — `app/api/v1/student-traits/route.ts`
 
 > Strengths and weaknesses: staff outside studentReadWhere get 404 (AUD-logic-3).
 
@@ -221,17 +277,9 @@
 
 ---
 
-**Step 20** — `app/api/v1/students/[id]/assessments/route.ts`
+**Step 27** — `app/api/v1/tutor-notes/[id]/route.ts`
 
-> A student's subject assessments: staff outside studentReadWhere get 404 (AUD-logic-3).
-
-**Data flow:** GET/POST/PATCH /api/v1/students/[id]/assessments → canReadStudent → SubjectAssessment (centre-scoped)
-
----
-
-**Step 21** — `app/api/v1/tutor-notes/[id]/route.ts`
-
-> One note: staff outside studentReadWhere get 404 (AUD-logic-3).
+> One note: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).
 
 **Data flow:** GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)
 
@@ -240,7 +288,7 @@
 
 ---
 
-**Step 22** — `app/api/v1/tutor-notes/route.ts`
+**Step 28** — `app/api/v1/tutor-notes/route.ts`
 
 > Notes list and create: staff read the students studentReadWhere allows (AUD-logic-3).
 
@@ -248,7 +296,7 @@
 
 ---
 
-**Step 23** — `app/api/v1/tutor-stars/route.ts`
+**Step 29** — `app/api/v1/tutor-stars/route.ts`
 
 > Stars: staff outside studentReadWhere get 404 (AUD-logic-3).
 
@@ -258,7 +306,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 24** — `lib/tutor-student-access.ts`
+**Step 30** — `lib/tutor-student-access.ts`
 
 > AUD-logic-3: which students a staff member may read. Tutors read the whole centre
 
@@ -273,7 +321,18 @@
 
 ### 🧪 Test Layer
 
-**Step 25** — `tests/api/tutor-student-scope.test.ts`
+**Step 31** — `tests/api/student-read-owner.test.ts`
+
+> AUD-simplify-7 (M5): every "may this user read this student" check goes through
+
+**Data flow:** tests → GET routes (assessments, traits, goal, note, help request, homework, stars, placement, lesson completions)
+
+**Related files:**
+- `lib/tutor-student-access.ts`
+
+---
+
+**Step 32** — `tests/api/tutor-student-scope.test.ts`
 
 > AUD-logic-3: tutors read every student in the centre unless the centre switches on
 

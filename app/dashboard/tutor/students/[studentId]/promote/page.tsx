@@ -55,9 +55,6 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
   });
 
   if (!student) redirect("/dashboard/tutor/students");
-  if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
-    redirect("/dashboard/tutor/students");
-  }
   if (!(await canReadStudent(user, studentId))) notFound();
 
   // Load placements that are PROMOTION_PENDING or readyForPromotion

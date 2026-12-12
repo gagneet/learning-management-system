@@ -16,7 +16,7 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), auditCreate: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findMany: vi.fn(), findUnique: vi.fn() },
+    user: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() },
     helpRequest: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() },
     center: { findUnique: vi.fn(), update: vi.fn() },
   },
@@ -34,6 +34,7 @@ beforeEach(() => {
   m(auth).mockResolvedValue(parent);
   m(prisma.center.findUnique).mockResolvedValue({ settings: null });
   m(prisma.user.findMany).mockResolvedValue([{ id: "s1" }]);
+  m(prisma.user.count).mockResolvedValue(1); // canReadStudent: the parent's own child
   m(prisma.helpRequest.findMany).mockResolvedValue([]);
   m(prisma.helpRequest.count).mockResolvedValue(0);
   m(prisma.helpRequest.findUnique).mockResolvedValue({
@@ -71,12 +72,13 @@ describe("parents and help requests", () => {
     expect((await getOne()).status).toBe(200);
   });
 
-  it("on: still 403 for another family's child", async () => {
+  it("on: still 404 for another family's child (canReadStudent, AUD-simplify-7)", async () => {
     shareWithParents(true);
     m(prisma.helpRequest.findUnique).mockResolvedValue({
       id: "h1", studentId: "s9", centreId: "c1", student: { id: "s9", centerId: "c1", parentId: "other" },
     });
-    expect((await getOne()).status).toBe(403);
+    m(prisma.user.count).mockResolvedValue(0);
+    expect((await getOne()).status).toBe(404);
   });
 
   it("the single-request check uses the request's centre, not the parent's", async () => {

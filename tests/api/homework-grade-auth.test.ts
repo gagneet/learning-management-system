@@ -7,7 +7,7 @@ import { GET, PATCH } from "@/app/api/v1/homework/[id]/route";
 vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { homeworkAssignment: { findUnique: vi.fn(), update: vi.fn() }, $transaction: vi.fn() },
+  prisma: { homeworkAssignment: { findUnique: vi.fn(), update: vi.fn() }, user: { count: vi.fn(async () => 0) }, $transaction: vi.fn() },
 }));
 
 const findUnique = (prisma.homeworkAssignment.findUnique as unknown) as Mock;
@@ -27,8 +27,8 @@ describe("homework [id] — staff without a centre fail closed", () => {
     });
   });
 
-  it("GET is forbidden when both the teacher and the student have no centre", async () => {
-    expect((await GET(req("GET"), ctx)).status).toBe(403);
+  it("GET is not found when both the teacher and the student have no centre (canReadStudent: nobody)", async () => {
+    expect((await GET(req("GET"), ctx)).status).toBe(404);
   });
 
   it("PATCH is forbidden when both the teacher and the student have no centre", async () => {

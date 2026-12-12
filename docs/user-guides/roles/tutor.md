@@ -351,8 +351,8 @@ assessments. **Checks**, **Set homework** and **Advance or repeat for this stude
 
 Your centre admin or supervisor can turn on **Tutors see only their own students** (Centre Settings, **Staff
 access**). Then the search box says **Search name or email** and finds only your students, and another tutor's student,
-their homework, goals, notes and assessments, and another tutor's session are not found. Covering a session makes its
-students yours.
+their homework, goals, notes, assessments, help requests and levels, and another tutor's session are not found. Covering a
+session makes its students yours.
 
 ### Follow up a missed session
 

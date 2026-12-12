@@ -12,7 +12,11 @@
 //            → tutor Notification → audit
 // WF-14b: {kind: "LATE", lateMinutes?} or {kind: "ONLINE"} (hybrid with a link) → AttendanceRecord stays PENDING with parentNotice
 //            (ONLINE also pre-sets location) → no catch-up → tutor Notification ATTENDANCE_NOTICE → audit; DELETE takes a notice back too
-// Tests: tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts
+// @featuretrace:tutor-student-scope — POST/DELETE: the own child through studentReadWhere (AUD-simplify-7).
+// Layer: router
+// Data flow: POST/DELETE /api/v1/absences → studentReadWhere (PARENT) → enrolment (centre-scoped)
+// Tests: tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts,
+//        tests/api/student-read-owner.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
@@ -26,6 +30,13 @@ import { notify } from "@/lib/notifications-db";
 import { whenLabel } from "@/lib/parent-overview";
 import { absenceNote, canJoinOnline, validateAbsence, type AbsenceKind } from "@/lib/absences";
 import { formatInZone } from "@/lib/academic/timezone";
+import { studentReadWhere } from "@/lib/tutor-student-access";
+import type { Session } from "next-auth";
+
+/** The parent's own child in their centre (studentReadWhere for a PARENT), or null. */
+async function ownChild(user: Session["user"], studentId: string) {
+  return prisma.user.findFirst({ where: { AND: [await studentReadWhere(user), { id: studentId }] }, select: { id: true, name: true } });
+}
 
 const SESSION_SELECT = { id: true, title: true, status: true, startTime: true, centreId: true, tutorId: true, sessionMode: true, meetingLink: true } as const;
 
@@ -49,11 +60,9 @@ export async function POST(request: NextRequest) {
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
   const { sessionId, studentId, reason, kind, lateMinutes } = v.value;
 
-  // Only this parent's own child; anyone else's is "not found" (don't reveal it exists).
-  const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true, parentId: true } });
-  if (!student || student.role !== "STUDENT" || student.parentId !== user.id) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
+  // Only this parent's own child (canReadStudent's rule); anyone else's is "not found" (don't reveal it exists).
+  const student = await ownChild(user, studentId);
+  if (!student) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const enrolment = await prisma.studentSessionEnrollment.findUnique({
     where: { sessionId_studentId: { sessionId, studentId } },
@@ -166,8 +175,8 @@ export async function DELETE(request: NextRequest) {
   if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
   const { sessionId, studentId } = v.value;
 
-  const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true, parentId: true } });
-  if (!student || student.role !== "STUDENT" || student.parentId !== user.id) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const student = await ownChild(user, studentId);
+  if (!student) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const enrolment = await prisma.studentSessionEnrollment.findUnique({
     where: { sessionId_studentId: { sessionId, studentId } },
     select: { session: { select: SESSION_SELECT } },

@@ -72,13 +72,8 @@ export async function GET(request: NextRequest) {
   const studentId = request.nextUrl.searchParams.get("studentId") ?? (user.role === "STUDENT" ? user.id : "");
   if (!studentId) return NextResponse.json({ error: "studentId is required" }, { status: 400 });
 
-  const student = await prisma.user.findUnique({ where: { id: studentId }, select: { role: true, centerId: true, parentId: true } });
-  const allowed =
-    !!student &&
-    student.role === "STUDENT" &&
-    ((user.role === "STUDENT" && user.id === studentId) ||
-      (user.role === "PARENT" && student.parentId === user.id) ||
-      (STAFF.includes(user.role) && (user.role === "SUPER_ADMIN" || student.centerId === user.centerId)));
-  if (!allowed || !(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // Finance admins don't read stars (STAFF); everyone else through canReadStudent.
+  const roleMayRead = user.role === "STUDENT" || user.role === "PARENT" || STAFF.includes(user.role);
+  if (!roleMayRead || !(await canReadStudent(user, studentId))) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(await starsForStudent(studentId, 20));
 }

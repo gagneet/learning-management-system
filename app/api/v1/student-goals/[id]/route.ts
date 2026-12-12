@@ -1,15 +1,12 @@
-// @featuretrace:tutor-student-scope — One goal: staff outside studentReadWhere get 404 (AUD-logic-3).
+// @featuretrace:tutor-student-scope — One goal: anyone outside studentReadWhere gets 404 (AUD-logic-3, AUD-simplify-7).
 // Layer: router
-// Data flow: GET/PATCH /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)
-// Tests: tests/api/tutor-student-scope.test.ts
+// Data flow: GET/PATCH/DELETE /api/v1/student-goals/[id] → canReadStudent → StudentGoal (centre-scoped)
+// Tests: tests/api/tutor-student-scope.test.ts, tests/api/student-read-owner.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import {
-  requireAuth,
-  checkCenterAccess,
-} from "@/lib/api-middleware";
+import { requireAuth } from "@/lib/api-middleware";
 import {
   successResponse,
   errorResponse,
@@ -58,29 +55,8 @@ export async function GET(
       return notFoundResponse("Goal");
     }
 
-    // Authorization
-    if (user.role === "STUDENT" && goal.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    if (user.role === "PARENT") {
-      if (goal.student.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    }
-
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      !["STUDENT", "PARENT"].includes(user.role)
-    ) {
-      const accessError = checkCenterAccess(
-        user.role,
-        user.centerId,
-        goal.student.centerId
-      );
-      if (accessError) return accessError;
-      if (!(await canReadStudent(user, goal.studentId))) return notFoundResponse("Goal");
-    }
+    // A student their own, a parent their children's, staff their centre's (tutors their own, if the centre says so).
+    if (!(await canReadStudent(user, goal.studentId))) return notFoundResponse("Goal");
 
     return successResponse(goal);
   } catch (error) {
@@ -125,14 +101,8 @@ export async function PATCH(
     });
 
     // A student never learns whether another student's goal exists (R2-7).
-    if (!existingGoal || (user.role === "STUDENT" && existingGoal.studentId !== user.id)) {
+    if (!existingGoal || !(await canReadStudent(user, existingGoal.studentId))) {
       return notFoundResponse("Goal");
-    }
-
-    if (user.role !== "SUPER_ADMIN" && user.role !== "STUDENT") {
-      const accessError = checkCenterAccess(user.role, user.centerId, existingGoal.student.centerId);
-      if (accessError) return accessError;
-      if (!(await canReadStudent(user, existingGoal.studentId))) return notFoundResponse("Goal");
     }
 
     if (isAchieved !== undefined && typeof isAchieved !== "boolean") {
@@ -216,7 +186,7 @@ export async function DELETE(
       },
     });
 
-    if (!existing || (user.role === "STUDENT" && existing.studentId !== user.id)) {
+    if (!existing || !(await canReadStudent(user, existing.studentId))) {
       return NextResponse.json(
         { success: false, error: "Goal not found" },
         { status: 404 }
@@ -224,15 +194,6 @@ export async function DELETE(
     }
     if (user.role === "STUDENT" && !canCreateGoals(studentTier(existing.student.dateOfBirth))) {
       return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
-    }
-
-    // Verify center access
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      user.role !== "STUDENT" &&
-      existing.student.centerId !== user.centerId
-    ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Delete goal

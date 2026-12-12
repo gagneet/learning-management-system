@@ -54,6 +54,9 @@ vi.mock("@/lib/prisma", () => ({
     session: {
       count: vi.fn(),
     },
+    center: {
+      findUnique: vi.fn().mockResolvedValue({ settings: null }), // "own students only" switch: off
+    },
   },
 }));
 

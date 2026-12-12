@@ -1,6 +1,10 @@
 // @featuretrace:gamification — Homework grading pays XP via awardXP (idempotent per homework).
 // Layer: router
 // Related: lib/gamification-utils.ts
+// @featuretrace:tutor-student-scope — GET: the student through canReadStudent, else 404 (AUD-simplify-7).
+// Layer: router
+// Data flow: GET /api/v1/homework/[id] → canReadStudent → HomeworkAssignment (centre-scoped)
+// Tests: tests/api/student-read-owner.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
@@ -12,6 +16,7 @@ import { auth } from "@/lib/auth";
 import { HomeworkStatus, Prisma } from "@prisma/client";
 import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { canReadStudent } from "@/lib/tutor-student-access";
 
 // @featuretrace:marking-ownership — Homework grading by staff: refused when the assessor owns it (flagged) or someone else's draft holds it.
 // Layer: router
@@ -105,29 +110,9 @@ export async function GET(
       );
     }
 
-    // Authorization
-    if (user.role === "STUDENT" && homework.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    if (user.role === "PARENT") {
-      // Check if this is their child
-      const student = await prisma.user.findUnique({
-        where: { id: homework.studentId },
-        select: { parentId: true },
-      });
-
-      if (student?.parentId !== user.id) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
-    }
-
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      !["STUDENT", "PARENT"].includes(user.role) &&
-      (!user.centerId || homework.student.centerId !== user.centerId) // no centre: fail closed
-    ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // Self, own child, or centre staff (tutors their own if the centre says so); else as if there were none.
+    if (!(await canReadStudent(user, homework.studentId))) {
+      return NextResponse.json({ success: false, error: "Homework not found" }, { status: 404 });
     }
 
     return NextResponse.json({

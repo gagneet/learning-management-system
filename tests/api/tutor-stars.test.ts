@@ -13,7 +13,9 @@ import { GET, POST } from "@/app/api/v1/tutor-stars/route";
 // AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
 vi.mock("@/lib/tutor-student-access", async (orig) => ({
   ...(await orig<object>()),
-  canReadStudent: vi.fn(async () => true),
+  // The fixture: s1 in c1, child of p1. A student reads themselves, a parent their child, staff their centre.
+  canReadStudent: vi.fn(async (u: { id: string; role: string; centerId: string }, id: string) =>
+    id === "s1" && (u.role === "SUPER_ADMIN" || (u.centerId === "c1" && (u.role === "STUDENT" ? u.id === "s1" : u.role === "PARENT" ? u.id === "p1" : true)))),
   studentReadWhere: vi.fn(async (u: { centerId: string }) => ({ role: "STUDENT", centerId: u.centerId })),
 }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
@@ -73,24 +75,18 @@ describe("POST /api/v1/tutor-stars", () => {
 describe("GET /api/v1/tutor-stars", () => {
   it("a student reads their own; a parent their child's; centre staff any of theirs", async () => {
     as("STUDENT", "s1");
-    student();
     expect((await GET(req("/api/v1/tutor-stars"))).status).toBe(200);
     as("PARENT", "p1");
-    student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(200);
     as("TEACHER");
-    student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(200);
   });
   it("negative: another student, someone else's parent, another centre → not found", async () => {
     as("STUDENT", "s2");
-    student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(404);
     as("PARENT", "p9");
-    student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(404);
     as("TEACHER", "t1", "c2");
-    student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(404);
   });
 });

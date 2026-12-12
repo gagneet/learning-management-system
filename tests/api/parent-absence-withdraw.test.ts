@@ -23,7 +23,7 @@ vi.mock("@/lib/academic/route-helpers", async (orig) => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn() },
+    user: { findFirst: vi.fn() }, // the own-child check: studentReadWhere (AUD-simplify-7)
     studentSessionEnrollment: { findUnique: vi.fn() },
     attendanceRecord: { findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     catchUpPackage: { count: vi.fn() },
@@ -40,7 +40,7 @@ const session = (over: Record<string, unknown> = {}) => ({ id: "se1", title: "Ma
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m(prisma.user.findUnique).mockResolvedValue({ id: "s1", name: "Jane Johnson", role: "STUDENT", parentId: "p1" });
+  m(prisma.user.findFirst).mockResolvedValue({ id: "s1", name: "Jane Johnson", role: "STUDENT", parentId: "p1" });
   m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({ session: session() });
   m(prisma.attendanceRecord.findUnique).mockResolvedValue({ id: "att1", status: "ABSENT", notes: "Reported by parent: dentist" });
   m(prisma.attendanceRecord.update).mockResolvedValue({ id: "att1" });
@@ -84,7 +84,7 @@ describe("DELETE /api/v1/absences", () => {
   });
 
   it("negative: another family's child or a session the child isn't in is not found; only parents", async () => {
-    m(prisma.user.findUnique).mockResolvedValueOnce({ id: "s1", name: "X", role: "STUDENT", parentId: "p2" });
+    m(prisma.user.findFirst).mockResolvedValueOnce(null); // another family's child
     as();
     expect((await DELETE(del(BODY))).status).toBe(404);
     m(prisma.studentSessionEnrollment.findUnique).mockResolvedValueOnce(null);

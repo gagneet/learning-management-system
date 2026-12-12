@@ -141,3 +141,14 @@ concepts:
     known_violations: []
     tests: [tests/api/request-ip.test.ts]
     consumers: []
+  - concept: student-read-access
+    language: javascript
+    owner: lib/tutor-student-access.ts
+    symbols: [studentReadWhere, canReadStudent, canReadStudentRecord, isTutorsStudent, tutorsOwnOnlyFor]
+    rule: Whether a user may read a student (self, own child, centre staff, a tutor's own students while the centre switch is on) is decided only in lib/tutor-student-access.ts; false answers 404.
+    why: Ten routes wrote the STUDENT-self / PARENT-own-child / staff-same-centre check by hand and drifted (some ignored the tutor switch, parents skipped the centre) (AUD-simplify-7, simplify M5).
+    detect: 'parentId\s*(!==|===)\s*(user|session\.user)\.id'
+    allow: [lib/tutor-student-access.ts, lib/tutoring/paper.ts]
+    known_violations: []
+    tests: [tests/api/student-read-owner.test.ts, tests/api/tutor-student-scope.test.ts]
+    consumers: []
