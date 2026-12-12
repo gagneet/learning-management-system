@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- AUD-security-7 (C-M2, C-M3, C-L6, C-L11): a student can no longer move a handed-in, marked or completed level lesson back
+  to Submitted or In progress (`409`, row unchanged; the write is conditional, so a mark landing at the same moment wins),
+  so marked work, mastery and promotion readiness can't regress and the tutor gets one notice per hand-in. Grader fields
+  are checked (`score` a number from 0 to the row's maximum, `feedback` text, `timeSpentMinutes` a whole number, `sessionId`
+  in the placement's centre, staff only); `COMPLETED` now goes through the marking-ownership check; marking no longer
+  wipes the student's time spent. Exercise **start** with a session enrolment refuses `409` once the session ended for the
+  student (`ENDED_FOR_STUDENT`) or isn't running; **submit** still saves the attempt but no longer writes the session's
+  work record or ticks its plan items; `answers` ≤ 500, `timeSpent` ≥ 0, `questionTimes` a list. No migration.
+
 ### Added
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 

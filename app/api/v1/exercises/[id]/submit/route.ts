@@ -1,6 +1,6 @@
 // @featuretrace:tutoring-work-record — Submit and auto-grade an attempt; in a session the result is added to the work record.
 // Layer: router
-// Data flow: student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)
+// Data flow: student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) only while studentCanWork (centre-scoped)
 // Related: lib/tutoring/work-record.ts
 // Table: ExerciseAttempt, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
@@ -9,6 +9,10 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { AUTO_GRADABLE_TYPES, gradeAnswers } from "@/lib/exercises";
+import { studentCanWork } from "@/lib/tutoring/session-end";
+
+/** C-L11: more answers than any exercise has questions is not a real hand-in. */
+const MAX_ANSWERS = 500;
 
 // POST /api/v1/exercises/:id/submit - Submit an exercise attempt
 export async function POST(
@@ -43,6 +47,15 @@ export async function POST(
         { status: 400 }
       );
     }
+    if (answers.length > MAX_ANSWERS) {
+      return NextResponse.json({ success: false, error: `At most ${MAX_ANSWERS} answers` }, { status: 400 });
+    }
+    if (timeSpent !== undefined && !(typeof timeSpent === "number" && Number.isFinite(timeSpent) && timeSpent >= 0)) {
+      return NextResponse.json({ success: false, error: "timeSpent must be a number of seconds, 0 or more" }, { status: 400 });
+    }
+    if (questionTimes !== undefined && !(Array.isArray(questionTimes) && questionTimes.length <= MAX_ANSWERS)) {
+      return NextResponse.json({ success: false, error: "questionTimes must be a list" }, { status: 400 });
+    }
 
     // Get the attempt
     const attempt = await prisma.exerciseAttempt.findUnique({
@@ -57,6 +70,7 @@ export async function POST(
             maxScore: true,
           },
         },
+        sessionEnrollment: { select: { endedAt: true, session: { select: { status: true } } } },
       },
     });
 
@@ -119,14 +133,16 @@ export async function POST(
           score: isAutoGradable ? score : null,
           status,
           autoGraded: isAutoGradable,
-          timeSpent: Number.isFinite(timeSpent) ? timeSpent : 0,
+          timeSpent: timeSpent ?? 0,
           questionTimes: questionTimes ?? undefined,
           submittedAt: new Date(),
         },
       });
       if (count !== 1) throw new AlreadySubmittedError();
 
-      if (attempt.sessionEnrollmentId) {
+      // AUD-security-7: the attempt is saved, but a session that ended for the student keeps its work record and plan.
+      const inSession = attempt.sessionEnrollment && studentCanWork(attempt.sessionEnrollment.session, attempt.sessionEnrollment.endedAt);
+      if (attempt.sessionEnrollmentId && inSession) {
         await recordWork(tx, {
           enrollmentId: attempt.sessionEnrollmentId,
           type: "EXERCISE_SUBMIT",
