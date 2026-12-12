@@ -1,7 +1,7 @@
 // @featuretrace:marketing-site — Pip, the paper-kite mascot from the children's explainer (media/explainers/children/compositions/pip.html), as a still SVG.
 // Layer: frontend
 // Data flow: static SVG (decorative) ← components/marketing/HomeContent.tsx (global)
-// Related: app/globals.css (.pip-flutter, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md
+// Related: app/globals.css (.pip-flutter: one flutter under 5 s, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md
 // Tests: tests/api/marketing-pages.test.ts
 
 /** Decorative: the words around Pip carry the meaning, so it is hidden from screen readers. */

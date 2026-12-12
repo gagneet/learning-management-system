@@ -12,6 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
   video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again
   (carry-over is an allowed plan writer). No migration.
+
+- AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
+  of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
+  ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops
+  when the student leaves the page.
+
+- AUD-performance-7 (P-L4): one server render reads the centre's row, the signed-in student's own row and the session
+  once (React `cache()`, `lib/request-cache.ts`, `auth` in `lib/auth.ts`). Supervisor Today read the centre 5 times per
+  refresh, Student Home the student 3 times. No visible change, no migration.
+
 - AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
   sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
   fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)

@@ -23,15 +23,20 @@ export default function ForgotForm() {
     if (res?.ok && json?.message) setSent(json.message);
     else setError("That didn't send. Try again in a minute.");
   };
-  if (sent) return <FormMessage tone="done">{sent}</FormMessage>;
+  // The status node stays mounted while the form is swapped out, so the answer is announced (AUD-wcag-6).
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="forgot-email" className={labelClass}>Email Address</label>
-        <input id="forgot-email" name="email" type="email" required maxLength={254} autoComplete="email" className={inputClass} />
-      </div>
-      <FormMessage>{error}</FormMessage>
-      <div><button type="submit" disabled={busy} className={primaryButton}>{busy ? "Sending…" : "Email me a link"}</button></div>
-    </form>
+    <>
+      <FormMessage tone="done">{sent}</FormMessage>
+      {!sent && (
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="forgot-email" className={labelClass}>Email Address</label>
+            <input id="forgot-email" name="email" type="email" required maxLength={254} autoComplete="email" className={inputClass} />
+          </div>
+          <FormMessage>{error}</FormMessage>
+          <div><button type="submit" disabled={busy} className={primaryButton}>{busy ? "Sending…" : "Email me a link"}</button></div>
+        </form>
+      )}
+    </>
   );
 }
