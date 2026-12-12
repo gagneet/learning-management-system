@@ -1,10 +1,11 @@
 // @featuretrace:list-toolkit — Approvals (template D queue): status tabs, type filter, search and pages in the URL (UX-7b), the
 // selected request (?id=) in the middle and approve / decline on the right. OPS-17: a request the viewer can't decide is
-// read-only, marked "Waiting for <role>" (lib/approvals.ts); the routes refuse it anyway.
+// read-only, marked "Waiting for <role>" (lib/approvals.ts); the routes refuse it anyway. AUD-security-3: a type nothing in the
+// app applies (approvalHasEffect false) can only be declined.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
 // Related: lib/approvals.ts, lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
-import { APPROVAL_GONE, approvalDealtWith, approvalWaitingFor } from "@/lib/approvals";
+import { APPROVAL_GONE, approvalDealtWith, approvalHasEffect, approvalWaitingFor } from "@/lib/approvals";
 import { Banner } from "@/components/ui/Banner";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
@@ -97,7 +98,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   // LP-15: a lesson suggestion waits for a supervisor or centre admin (the routes ask the same rule).
   const viewer = { id: user.id, role: user.role, canApproveRefunds, canDecideSuggestions: canDecideSuggestion(session, user.centerId ?? "") };
   const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
-  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
+  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && ((canApprove && approvalHasEffect(a.type)) || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
   // LP-5c: a lesson suggestion shows its lesson, the tutor's note and the suggested plan instead of raw metadata.
   const suggestedPlan = a?.type === "LESSON_SUGGESTION" ? parseLessonPlan((metadata as Record<string, unknown>).plan) : null;
@@ -260,7 +261,12 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
         <>
           <h2 className="text-base font-semibold text-ink dark:text-white">Decision</h2>
           {canDecide && a ? (
-            <ApprovalActions key={a.id} id={a.id} canApprove={canApprove} canReject={canReject} />
+            <>
+              {!approvalHasEffect(a.type) && (
+                <p className="mb-3 text-sm text-ink-2 dark:text-gray-300">Nothing in the app applies this kind of request, so it can only be declined.</p>
+              )}
+              <ApprovalActions key={a.id} id={a.id} canApprove={canApprove && approvalHasEffect(a.type)} canReject={canReject} />
+            </>
           ) : (
             <p className="text-sm text-ink-2 dark:text-gray-300">
               {!a

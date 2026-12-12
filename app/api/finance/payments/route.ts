@@ -12,9 +12,11 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Prisma, Role } from "@prisma/client";
-import { errorToResponse } from "@/app/api/finance/_lib/shared";
+import { errorToResponse, optionalText } from "@/app/api/finance/_lib/shared";
 
 const { Decimal } = Prisma;
+/** A-L7: an invoice takes payments only while open; the balance write re-checks it, so a cancel in between wins. */
+const PAYABLE = ["SENT", "PARTIAL", "OVERDUE"] as const;
 
 /**
  * POST /api/finance/payments
@@ -42,6 +44,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const reference = optionalText(body.reference, "the reference");
+    const notes = optionalText(body.notes, "the notes");
+
     const invoice = await prisma.invoice.findUnique({
       where: { id: body.invoiceId },
     });
@@ -52,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     validateCentreAccess(session, invoice.centreId);
 
-    if (!["SENT", "PARTIAL", "OVERDUE"].includes(invoice.status)) {
+    if (!(PAYABLE as readonly string[]).includes(invoice.status)) {
       return NextResponse.json(
         { error: `Cannot record a payment against a ${invoice.status} invoice` },
         { status: 400 }
@@ -76,7 +81,7 @@ export async function POST(request: NextRequest) {
     const result = await prisma.$transaction(async (tx) => {
       // Conditional update: fails if a concurrent payment already consumed the balance
       const applied = await tx.invoice.updateMany({
-        where: { id: invoice.id, balance: { gte: paymentAmount } },
+        where: { id: invoice.id, status: { in: [...PAYABLE] }, balance: { gte: paymentAmount } },
         data: {
           paidAmount: { increment: paymentAmount },
           balance: { decrement: paymentAmount },
@@ -107,8 +112,8 @@ export async function POST(request: NextRequest) {
           amount: paymentAmount,
           method: body.method,
           paymentDate,
-          reference: body.reference,
-          notes: body.notes,
+          reference,
+          notes,
           recordedById: session.user.id,
           centreId: invoice.centreId,
         },
@@ -143,7 +148,7 @@ export async function POST(request: NextRequest) {
 
     if (!result) {
       return NextResponse.json(
-        { error: "Payment amount exceeds invoice balance" },
+        { error: "Payment amount exceeds invoice balance, or the invoice is no longer open" },
         { status: 400 }
       );
     }

@@ -10,6 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
+### Fixed
+- **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
+  Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
+  correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
+  Only staff who can change tests see the button. `POST /api/v1/promotion-tests` checks the body with the edit rules
+  (no `hint`/`explanation`, whole-number marks, total marks from the questions, no `centreId` in the body); defaults now
+  match the schema (pass 70, excellence 90). No migration.
+
+### Security
+- AUD-security-3 (A-M2, A-L6, A-L7): one path decides a refund. Approving or rejecting a refund request under **Approvals**
+  now goes through the same code as **Transactions**, and either one settles the other in the same transaction, so the
+  request and the refund can't disagree; the person who asked for a refund can't approve it through someone else's request.
+  Fee waivers, tutor overrides and payroll exceptions (nothing applies them) can only be declined. A payment can't land on an
+  invoice cancelled a moment earlier; payment reference and notes, refund reason and approval comments are capped at 500
+  characters. No migration.
+
 ### Removed
 - **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
   a badge; badges now come only from `awardBadgesFor`, effort from tutor stars), `GET /api/v1/assessment-grid` (its search

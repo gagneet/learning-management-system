@@ -818,6 +818,31 @@ PATCH a single end is checked against the stored other end. Error words now say 
 
 ---
 
+## AUD-security-3 changes (one path decides a refund)
+
+#### POST /api/governance/approvals/{id}/approve · …/reject (REFUND)
+A `REFUND` request is decided through the refund itself (`approveRefund` / `rejectRefund`), which settles the request in the
+same transaction: approve moves the money, reject sets `rejectionReason` to `comments`. 409 `"This request has no refund to
+decide."` when no refund is linked; 409 `"This refund has already been decided on the Transactions page."` when the refund is
+no longer PENDING (the request is left as it was); 403 when the caller asked for the refund, even if someone else raised the
+request.
+
+#### POST /api/governance/approvals/{id}/approve (other types)
+`FEE_WAIVER`, `TUTOR_OVERRIDE` and `PAYROLL_EXCEPTION` have no effect in the app, so approving one is 409 `"This kind of
+request can't be approved here: nothing in the app applies it. Decline it instead."`. `/reject` still declines them.
+`comments` (both routes) must be text, trimmed, at most 500 characters (400).
+
+#### POST /api/finance/refunds/[id]/approve · …/reject
+A refund linked to an approval request settles that request (PENDING → APPROVED or REJECTED, reject with the reason) in the
+same transaction.
+
+#### POST /api/finance/payments · POST /api/finance/refunds
+The balance write also requires the invoice still to be SENT, PARTIAL or OVERDUE, so a cancel between the check and the write
+wins (400 `"Payment amount exceeds invoice balance, or the invoice is no longer open"`). `reference`, `notes` (payments) and
+`reason` (refunds) must be text, at most 500 characters (400).
+
+---
+
 ## OPS-12 changes (super admin across centres)
 
 #### PUT /api/academic/centre-settings · …/terms · …/session-close · …/mastery-rules · …/session-reports · …/gamification · …/payment · …/supervisor-money · …/privacy
@@ -897,6 +922,15 @@ read the test). Rules: `lib/academic/level-test-edit.ts`.
   is `PENDING` and not graded. Recorded attempts are never changed.
 - Audited (`AgePromotionTest`, update or create of the copy) with the client IP; the questions and description are
   never logged.
+
+#### POST /api/v1/promotion-tests (AUD-logic-4)
+Same permission and ownership: `SUPER_ADMIN` creates a platform test (or a centre's with `?centreId=`); anyone else
+creates their own centre's test (centre from the session), which supersedes the platform test for that centre. Body:
+`assessmentAgeId`, `subject` (`ENGLISH`, `MATHEMATICS`, `SCIENCE`, `STEM`, `READING`, `WRITING`), `title`, `questions`
+(required), plus the PATCH fields above, under the same rules (`validateLevelTestCreate`); any other key, such as
+`centreId`, is 400. Defaults: pass 70, excellence 90, time 60 minutes, not marked automatically, active. `201
+{ success, data }`; 404 unknown level; 409 when the owner already has a test for the level and subject. Audited with the
+client IP; questions never logged.
 
 ---
 

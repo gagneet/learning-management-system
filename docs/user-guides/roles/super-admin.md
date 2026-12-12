@@ -57,7 +57,7 @@ Moving someone down applies at once. The centre's only centre admin can't be mov
 2. Choose a request to see who asked, when it expires, and what it is for.
 3. Under **Decision**, add a **Comment** if you like. Choose **Approve**, or **Reject** (a reason is required to reject).
 
-A request past its expiry can no longer be decided.
+A request past its expiry can no longer be decided. A refund request decides the refund itself: approving it pays the refund, rejecting it turns the refund down, exactly as on **Transactions**, and a refund decided on **Transactions** settles its request. You can't decide a refund you asked for. A **Fee waiver**, **Tutor override** or **Payroll exception** has no **Approve** button: nothing in the app applies it, so it can only be rejected.
 
 ### Add staff or a family
 
@@ -104,7 +104,9 @@ A step's questions, year and order can't be changed here.
 ### Change the platform lessons and promotion tests
 
 1. Open **Assessment Levels** and open a level.
-2. Use the **Lessons**, **Promotion Tests** and **Students** tabs. To add a test, choose **Add Promotion Test**, then **Create Test**.
+2. Use the **Lessons**, **Promotion Tests** and **Students** tabs. To add a test, choose **Add Promotion Test**, pick the
+   **Subject** (only subjects with no platform test at this level), fill in the test and its **Questions**, and choose
+   **Add Level Test**.
 
 Platform lessons and tests apply to every centre. A centre can add its own lesson, which replaces the platform one for that centre only.
 

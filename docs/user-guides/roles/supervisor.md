@@ -158,9 +158,11 @@ note at the top links to the Skill Map (**Open the Skill Map**) and to **Assessm
 
 1. Open **Assessment Levels** and open a level.
 2. Use the **Lessons**, **Promotion Tests** and **Students** tabs.
-3. To add a test, choose **Add Promotion Test**, fill it in and choose **Create Test**.
+3. To add a test, choose **Add Promotion Test**. Pick the **Subject** (only subjects your centre has no test of its own
+   for), fill in the test and its **Questions** as for an edit, and choose **Add Level Test**. Your centre's test
+   replaces the platform test for that subject, for your centre only.
 4. To change a test, choose **Edit** on it. Editing the platform test and choosing **Save as my centre's copy** makes
-   your centre's own copy; the platform test stays as it is. The centre admin guide, "Edit a Level Test for your
+   your centre's own copy; the platform test stays as it is. The centre admin guide, "Add or edit a Level Test for your
    centre", has the details.
 
 Platform lessons and tests apply to every centre and only a super admin can change them. You can change your own centre's lessons and tests. A centre's own lesson replaces the platform one for that centre.
