@@ -1,6 +1,6 @@
 # AUD-wcag-4: Contrast: chart labels, the young band's Help and Back (wcag M4, M8, Low 1, Low 3)
 
-Status: In review: PR #258
+Status: In review: PR #259
 
 ## Goal
 Text meets 4.5:1 (WCAG 1.4.3) in Light, Gray and Dark on the chart labels, the 5–8 Help and Back buttons, the assessor
