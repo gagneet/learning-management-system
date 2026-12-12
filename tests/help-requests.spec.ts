@@ -42,14 +42,14 @@ test.afterAll(async () => {
 });
 
 test("negative: a student opening another student's request is sent back to their own list", async ({ page }) => {
-  test.skip(!others, "no seeded enrolment for student2");
+  expect(others, "seed must give student2@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "student");
   await page.goto(`/dashboard/student/help/${others}`);
   await expect(page).toHaveURL(/\/dashboard\/student\/help$/);
 });
 
 test("negative: a parent cannot open the staff detail page", async ({ page }) => {
-  test.skip(!mine, "no seeded enrolment");
+  expect(mine, "seed must give student@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "parent1");
   await page.goto(`/dashboard/tutor/help/${mine}`);
   await expect(page).toHaveURL(/\/dashboard(\/parent)?$/);
@@ -63,7 +63,7 @@ test("negative: an unknown id (an old notification's link) opens the list with a
 });
 
 test("positive: tutor opens the request from My Day, says 'On my way' and replies", async ({ page }) => {
-  test.skip(!mine, "no seeded enrolment");
+  expect(mine, "seed must give student@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "teacher");
   await page.goto("/dashboard/tutor");
   await page.locator(`#help-requests a[href="/dashboard/tutor/help/${mine}"]`).click();
@@ -85,7 +85,7 @@ test("positive: tutor opens the request from My Day, says 'On my way' and replie
 });
 
 test("positive: the student sees the reply and status, opening the card from their help page", async ({ page }) => {
-  test.skip(!mine, "no seeded enrolment");
+  expect(mine, "seed must give student@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "student");
   await page.goto("/dashboard/student/help");
   await page.locator(`a[href="/dashboard/student/help/${mine}"]`).click();
@@ -96,7 +96,7 @@ test("positive: the student sees the reply and status, opening the card from the
 });
 
 test("edge: the student cancels (with a confirm) and it moves under Closed", async ({ page }) => {
-  test.skip(!mine, "no seeded enrolment");
+  expect(mine, "seed must give student@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "student");
   await page.goto(`/dashboard/student/help/${mine}`);
   // 2.7.0: an in-page confirm (ConfirmButton), not the browser's dialog.
@@ -108,7 +108,7 @@ test("edge: the student cancels (with a confirm) and it moves under Closed", asy
 });
 
 test("edge: a closed request offers no actions, even to staff", async ({ page }) => {
-  test.skip(!mine, "no seeded enrolment");
+  expect(mine, "seed must give student@ an enrolment in a session of teacher@ still to come").toBeTruthy();
   await login(page, "teacher");
   await page.goto(`/dashboard/tutor/help/${mine}`);
   await expect(page.getByRole("button", { name: /On my way|Helping now|Helped/ })).toHaveCount(0);

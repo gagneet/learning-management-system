@@ -23,6 +23,7 @@ import SortHeader from "@/components/list/SortHeader";
 import { BarChart } from "@/components/charts/BarChart";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { compactAud } from "@/lib/supervisor-analytics";
 import { centreOptions, centreScope } from "@/lib/centre-scope";
 import { card, money, num, shortDate, statusClass, statusLabel } from "@/components/finance/format";
 import { ActionButton, EditFeePlan, FeePlanForm, InvoiceForm } from "@/components/finance/FinanceForms";
@@ -126,7 +127,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           action={<Link href={listHref(BASE, { centreId: current.centreId }, { status: "OVERDUE" })} className={textLink}>Overdue invoices</Link>}
           data={aging.map((b) => ({ label: `${b.label} (${b.count})`, value: b.amount, color: b.color }))}
           valueLabel="Unpaid balance"
-          format={(v) => money(v)}
+          format={compactAud}
           height={180}
         />
       }

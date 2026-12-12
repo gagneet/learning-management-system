@@ -163,7 +163,7 @@ describe("MyDayView", () => {
     tutorName: "Priya Sharma",
     data: {
       todaySessions: [
-        { id: "s1", title: "Year 3–6 Maths", status: "LIVE", startTime: at("16:00"), endTime: at("17:30"), sessionMode: "HYBRID", physicalLocation: "Room 2", studentEnrollments: Array.from({ length: 8 }, () => ({})) },
+        { id: "s1", title: "Year 3–6 Maths", status: "LIVE", startTime: at("16:00"), endTime: at("17:30"), sessionMode: "HYBRID", physicalLocation: "Room 2", _count: { studentEnrollments: 8 } },
       ],
       helpRequests: [
         { id: "h1", createdAt: new Date(now.getTime() - 4 * 60_000), message: "I don't get carrying the 1", student: { name: "Aarav Patel" }, exercise: null, session: { title: "Year 3–6 Maths" } },

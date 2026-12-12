@@ -49,7 +49,7 @@ test.describe("TC-8 paper work", () => {
   });
 
   test("tutor uploads a photo in focus mode; the assessor marks it", async ({ page }) => {
-    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    expect(sessionId, "seed must give teacher@ a scheduled session").toBeTruthy();
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/sessions/${sessionId}/live?focus=${enrollmentId}`);
     const focus = page.getByRole("region", { name: /^Focus on / });
@@ -70,7 +70,7 @@ test.describe("TC-8 paper work", () => {
   });
 
   test("the tutor's mark is refused; the assessor's is saved", async ({ page }) => {
-    test.skip(!paperId, "needs the upload from the previous test");
+    expect(paperId, "needs the upload from the previous test").toBeTruthy();
     const mark = { data: { score: 7, maxScore: 10, feedback: "Neat working" } };
     await login(page, "teacher");
     expect((await page.request.patch(`/api/academic/paper-work/${paperId}`, mark)).status()).toBeGreaterThanOrEqual(400);
@@ -81,13 +81,13 @@ test.describe("TC-8 paper work", () => {
   });
 
   test("another tutor cannot open the file", async ({ page }) => {
-    test.skip(!paperId, "needs the upload from the previous test");
+    expect(paperId, "needs the upload from the previous test").toBeTruthy();
     await login(page, "teacher2");
     expect((await page.request.get(`/api/academic/paper-work/${paperId}/file`)).status()).toBe(404);
   });
 
   test("labels page prints a QR tag for each student", async ({ page }) => {
-    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    expect(sessionId, "seed must give teacher@ a scheduled session").toBeTruthy();
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/sessions/${sessionId}/labels`);
     const first = page.getByTestId("paper-label").first();

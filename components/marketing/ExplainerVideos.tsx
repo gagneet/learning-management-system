@@ -1,6 +1,6 @@
 // @featuretrace:marketing-site — WEB-6: the two GD-5 explainer videos on the home page; each appears only when its MP4 URL is set.
 // Layer: frontend
-// Data flow: EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static) → explainerVideos → <video> (global)
+// Data flow: EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read per request: the public pages are dynamic, see MarketingSession) → explainerVideos → <video> (global)
 // Related: components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md
 // Tests: tests/api/explainer-videos.test.ts
 

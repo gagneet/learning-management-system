@@ -53,9 +53,9 @@ describe("gap colours", () => {
   it("level vs age: red at ≤ −1, orange below 0, green at 0 or more", () => {
     expect(gapTone(-1.2)).toBe("#C2362B");
     expect(gapTone(-1)).toBe("#C2362B");
-    expect(gapTone(-0.4)).toBe("#C0601A");
-    expect(gapTone(0)).toBe("#2E7D4F");
-    expect(gapTone(1.3)).toBe("#2E7D4F");
+    expect(gapTone(-0.4)).toBe("#A8521A");
+    expect(gapTone(0)).toBe("#276B43");
+    expect(gapTone(1.3)).toBe("#276B43");
   });
   it("progress buckets: behind 2+, behind 1–2, within 1, ahead", () => {
     expect(gapBucket(-2.5)).toBe("behind2");
