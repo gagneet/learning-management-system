@@ -42,20 +42,17 @@ DAILY_DOMAIN=your-domain.daily.co
 
 ### 2. Database Setup
 
-```bash
-npm run db:generate
-npm run db:push
-```
+The video tables come with the committed migrations (`npm run db:migrate:deploy`); there is no separate step.
 
 ### 3. Access the Feature
 
 **For Tutors:**
-- Navigate to `/dashboard/tutor/sessions/[sessionId]/video`
-- Video room auto-creates on first access
+- Open the session and choose the video link (`/dashboard/tutor/sessions/[id]/video`)
+- The video room is created on first access
 
 **For Students:**
-- Navigate to `/dashboard/student/sessions/[sessionId]/video`  
-- Join with one click
+- On **My Sessions**, choose **Join video** (or **Join live video**). It opens the same page,
+  `/dashboard/tutor/sessions/[id]/video`, which lets in only the session's tutor, its enrolled students and the super admin
 
 ## Usage Guide
 
@@ -65,7 +62,7 @@ npm run db:push
 2. **Manage Students:** View videos (left) and student info (right)
 3. **Toggle Modes:** Switch between Teach (active) and Observe (passive)
 4. **Monitor Progress:** Track exercise completion in real-time
-5. **Record Session:** Start/stop recording with one click
+5. **Record Session:** recording is on in the room only when every enrolled student's parent has given recording consent; otherwise the page says whose consent is missing
 
 ### Student Workflow
 
@@ -85,9 +82,8 @@ server through `videoService`, and switches recording off unless every student h
 
 - Time-limited tokens (2-hour expiry)
 - Private rooms (token-required access)
-- RBAC enforcement (tutor, student, admin roles)
-- Multi-tenancy isolation
-- Audit logging for all video access
+- Access: the session's tutor, its enrolled students and the super admin only
+- Each join is recorded as a `VideoParticipant` row
 
 ## Performance
 

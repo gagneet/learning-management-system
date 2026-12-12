@@ -2,7 +2,7 @@
 // Layer: config
 // Related: lib/gamification-utils.ts
 
-export const GAMIFICATION_CONFIG = {
+const GAMIFICATION_CONFIG = {
   XP_PER_LEVEL: 100,
 } as const;
 
@@ -40,10 +40,6 @@ export function promotionXp(_outcome: "PROMOTED" | "LEVEL_SKIPPED"): number {
 
 export function calculateLevel(xp: number): number {
   return Math.floor(xp / GAMIFICATION_CONFIG.XP_PER_LEVEL) + 1;
-}
-
-export function getXpForNextLevel(currentXp: number): number {
-  return calculateLevel(currentXp) * GAMIFICATION_CONFIG.XP_PER_LEVEL - currentXp;
 }
 
 /** Mastery points as every page shows them: the spendable balance (lifetime `xp` when no balance is stored). */

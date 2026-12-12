@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: tests → lib/navigation.ts (roleHome, crumbsFor, backFor) (global)
 // Related: lib/navigation.ts
-//          components/navigation/Wayfinding.tsx
+//          components/shell/Breadcrumbs.tsx
 import { backFor, crumbsFor, roleHome } from "@/lib/navigation";
 
 const trail = (path: string, role: string, names: Record<string, string> = {}) =>

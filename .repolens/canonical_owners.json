@@ -171,7 +171,7 @@
         "canTransition"
       ],
       "missing_symbols": [],
-      "rule": "Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts).",
+      "rule": "Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts), and unfinished Continue work is copied into the next plan only by carryOverInto (lib/tutoring/carry-over.ts, WF-3d).",
       "why": "A tutor can only teach one student at a time; every plan must stagger tutor-led blocks the same way.",
       "tests": [
         "tests/api/tutoring-plan.test.ts",
@@ -181,22 +181,10 @@
       ],
       "detectable": true,
       "known_violations": [],
-      "found_violations": [
-        "lib/tutoring/carry-over.ts:carryOverInto"
-      ],
-      "new_violations": [
-        "lib/tutoring/carry-over.ts:carryOverInto"
-      ],
+      "found_violations": [],
+      "new_violations": [],
       "resolved_violations": [],
-      "detail": [
-        {
-          "file": "lib/tutoring/carry-over.ts",
-          "line": 60,
-          "symbol": "carryOverInto",
-          "key": "lib/tutoring/carry-over.ts:carryOverInto",
-          "match": "sessionPlanItem.createMany("
-        }
-      ],
+      "detail": [],
       "consumers": [
         {
           "path": "app/api/academic/sessions/manage/route.ts",
@@ -333,10 +321,39 @@
       "consumers": [],
       "featuretrace_tags": null,
       "metric_id": null
+    },
+    {
+      "concept": "student-read-access",
+      "language": "javascript",
+      "owner": "lib/tutor-student-access.ts",
+      "owner_exists": true,
+      "symbols": [
+        "studentReadWhere",
+        "canReadStudent",
+        "canReadStudentRecord",
+        "isTutorsStudent",
+        "tutorsOwnOnlyFor"
+      ],
+      "missing_symbols": [],
+      "rule": "Whether a user may read a student (self, own child, centre staff, a tutor's own students while the centre switch is on) is decided only in lib/tutor-student-access.ts; false answers 404.",
+      "why": "Ten routes wrote the STUDENT-self / PARENT-own-child / staff-same-centre check by hand and drifted (some ignored the tutor switch, parents skipped the centre) (AUD-simplify-7, simplify M5).",
+      "tests": [
+        "tests/api/student-read-owner.test.ts",
+        "tests/api/tutor-student-scope.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [],
+      "featuretrace_tags": null,
+      "metric_id": null
     }
   ],
   "known_violations_by_language": {
     "javascript": 0
   },
-  "content_sha256": "a591f90c2a1a2db084c723c8fdbcb8f1c8eae1ce2782ae7c5e32dddbdde2b3ac"
+  "content_sha256": "234e01fee7a292eb3011bd7c46f69ace964e7aa920a825064952a2652c664dfb"
 }
