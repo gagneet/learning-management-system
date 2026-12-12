@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening Assessor Home or the tutor's Marking Queue no longer claims the first item; only clicking an item (or a link to it) claims it (AUD-logic-1).
 - Student Home's homework list shows all open work and work due in the last 14 days, open first, instead of the 30 oldest assignments (AUD-logic-1, P-L8).
 
+### Security
+- Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
+  and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed
+  meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
+  the student's session ended is no longer reopened by a late "Helping now". No migration.
+
+### Changed
+- All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).

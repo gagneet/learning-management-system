@@ -163,6 +163,9 @@ Dates and times on each row are shown in that row's centre's time zone. On **Tra
 1. On your Home, under **Needs a decision**, choose the line about published courses with no lessons.
 2. On **All Courses**, add lessons to the course, or choose **Move to draft** on its row.
 
+**All Courses** lists courses only. English and Maths from Foundation to Year 10 are in the Skill Map: the note at the
+top of the page links to it (**Open the Skill Map**) and to **Assessment Levels**.
+
 ### Reply to demo requests
 
 Open **Enquiries**. Each **Book a demo** request from the public site is listed, newest first, with the person's email,
