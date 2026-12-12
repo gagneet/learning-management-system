@@ -8,14 +8,15 @@
 // Tests: tests/api/supervisor-risk.test.ts
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { chronoAge, levelGap, mergeRisk, subjectWord, type RiskRow, type RiskSignal } from "@/lib/supervisor-analytics";
+import { levelGap, mergeRisk, subjectWord, type RiskRow, type RiskSignal } from "@/lib/supervisor-analytics";
 
 const DAY = 24 * 60 * 60 * 1000;
 
 export * from "./risk-view";
 import { capitalise, mergeRiskKinds, RISK_KINDS, type KindedSignal, type RiskKind } from "./risk-view";
+import { decimalAge } from "@/lib/profile-rules";
 
-export async function loadRisk(centreId: string | undefined, now: Date) {
+export async function loadRisk(centreId: string | undefined, now: Date, timeZone: string) {
   const centre: { centreId?: string } = centreId ? { centreId } : {};
   const userCentre: Prisma.UserWhereInput = centreId ? { centerId: centreId } : {};
   const [students, noProgress, needsRevision, promotionOverdue, recentAttendance, overdueCatchups] = await Promise.all([
@@ -61,8 +62,8 @@ export async function loadRisk(centreId: string | undefined, now: Date) {
     if (s) signals.push({ studentId, name: s.name ?? "Student", reason: capitalise(reason), tutor, kind, promoteSubject });
   };
   for (const s of students) {
-    if (!s.dateOfBirth) continue;
-    const age = chronoAge(s.dateOfBirth, now);
+    const age = decimalAge(s.dateOfBirth, now, timeZone);
+    if (age === null) continue;
     for (const p of s.studentAgeAssessments) {
       const gap = levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
       if (gap <= -2) add(s.id, "behind", `${Math.abs(gap).toFixed(1)} yrs behind in ${subjectWord(p.subject)}`, p.placedBy.name);

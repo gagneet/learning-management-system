@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { roleLabel } from "@/lib/navigation";
 import { canAssignRole, STAFF_MANAGERS, STAFF_ROLES } from "@/lib/staff";
 import { FormPage, FormSection } from "@/components/templates";
@@ -17,7 +17,7 @@ export default async function NewStaffPage() {
   if (!session) redirect("/login");
   const role = session.user.role as Role;
   if (!STAFF_MANAGERS.includes(role)) redirect("/admin/users");
-  const todayKey = dayKey(new Date(), await centreTimezone(session.user.centerId));
+  const todayKey = dayKeyInZone(new Date(), await centreTimezone(session.user.centerId));
   const roles = STAFF_ROLES.filter((r) => canAssignRole(role, r)).map((r) => ({ value: r, label: roleLabel(r) }));
   return (
     <FormPage eyebrow={session.user.centerName} title="Add staff member" description="They set their own password from an invitation link.">

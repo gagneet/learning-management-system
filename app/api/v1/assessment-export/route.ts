@@ -1,10 +1,11 @@
 import { TuitionSubject } from "@prisma/client";
-import { isOneOf } from "@/lib/academic/route-helpers";
+import { centreTimezone, isOneOf } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { ageOneDecimal } from "@/lib/profile-rules";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
@@ -79,17 +80,14 @@ export async function GET(request: NextRequest) {
       "Last Updated",
     ];
 
+    const now = new Date();
+    const timeZone = await centreTimezone(user.centerId);
     const rows = placements.map((p) => {
       const dob = p.student.dateOfBirth;
       const chronoAge =
         p.student.academicProfile?.chronologicalAge ??
-        (dob
-          ? Math.floor(
-              ((Date.now() - new Date(dob).getTime()) /
-                (365.25 * 24 * 60 * 60 * 1000)) *
-                10
-            ) / 10
-          : "");
+        ageOneDecimal(dob, now, timeZone) ??
+        "";
 
       return [
         p.student.name ?? "",

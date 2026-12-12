@@ -11,6 +11,7 @@ import { levelProgress } from "@/lib/academic/promotion-readiness";
 import type { Prisma } from "@prisma/client";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { expectedSchoolYear } from "@/lib/academic/school-terms";
+import { decimalAge } from "@/lib/profile-rules";
 
 /**
  * The tutor's students: enrolled in one of the tutor's courses, or booked into a session the tutor runs
@@ -39,11 +40,8 @@ export function studentTutorWhere(studentId: string, centreId: string): Prisma.U
   };
 }
 
-// The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap), kept here because that module
+// The same maths as lib/supervisor-analytics.ts (levelGap), kept here because that module
 // imports the database helpers and this one is also used by client components.
-const YEAR_MS = 365.25 * 86_400_000;
-/** Age in years as a decimal. */
-export const chronoAge = (dob: Date, now: Date): number => (now.getTime() - dob.getTime()) / YEAR_MS;
 const levelGap = (age: number, ageYear: number, ageMonth: number) => Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
 
 /** "Foundation", "Year 5": the recorded school year, else from date of birth with the cut-off (R2-4: same all year). */
@@ -53,9 +51,9 @@ export function schoolYearLabel(dob: Date | null, foundationYear: number | null 
 }
 
 /** Mean of (level − age) in years across the student's subjects; null without a birthday or a placement. */
-export function averageGap(dob: Date | null, levels: { ageYear: number; ageMonth: number }[], now: Date): number | null {
-  if (!dob || levels.length === 0) return null;
-  const age = chronoAge(dob, now);
+export function averageGap(dob: Date | null, levels: { ageYear: number; ageMonth: number }[], now: Date, timeZone: string): number | null {
+  const age = decimalAge(dob, now, timeZone);
+  if (age === null || levels.length === 0) return null;
   return Math.round((levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / levels.length) * 10) / 10;
 }
 
@@ -130,6 +128,7 @@ export function levelCards(
   placements: { subject: string; lessonsCompleted: number; lessonsRequired: number; readyForPromotion: boolean; status: string; currentAge: { displayLabel: string; australianYear: string | null; ageYear: number; ageMonth: number } }[],
   dob: Date | null,
   now: Date,
+  timeZone: string,
 ): LevelCard[] {
   return [...placements]
     .sort((a, b) => a.subject.localeCompare(b.subject))
@@ -142,7 +141,7 @@ export function levelCards(
         levelYear: p.currentAge.australianYear,
         done: lp.mastered,
         total: lp.required,
-        gap: averageGap(dob, [p.currentAge], now),
+        gap: averageGap(dob, [p.currentAge], now, timeZone),
         ready: lp.ready,
         status: p.status,
       };

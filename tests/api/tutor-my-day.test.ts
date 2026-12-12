@@ -126,6 +126,7 @@ describe("charts", () => {
         { name: "No Dob", dateOfBirth: null, ageYear: 8, ageMonth: 1 },
       ],
       new Date("2026-12-02T00:00:00Z"),
+      TZ,
     );
     expect(rows).toEqual([
       { label: "Leo Martin", value: -1.3 },
@@ -134,7 +135,7 @@ describe("charts", () => {
   });
   it("limits to the requested number of rows", () => {
     const many = Array.from({ length: 14 }, (_, i) => ({ name: `S${i}`, dateOfBirth: new Date("2018-01-01"), ageYear: 7, ageMonth: i % 12 }));
-    expect(levelGapRows(many, now, 10)).toHaveLength(10);
+    expect(levelGapRows(many, now, TZ, 10)).toHaveLength(10);
   });
   it("weekly load: one bar per session in time order, labelled by weekday in the zone", () => {
     expect(

@@ -10,7 +10,7 @@ import { canCreateGoals, goalRows } from "@/lib/student-pages";
 import GoalsView from "@/components/student-pages/GoalsView";
 import NewGoalForm from "./NewGoalForm";
 import GoalActions from "./GoalActions";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 
 export default async function GoalsPage() {
   const session = await auth();
@@ -27,7 +27,7 @@ export default async function GoalsPage() {
     }),
   ]);
   const canCreate = canCreateGoals(ctx.tier);
-  const todayKey = dayKey(now, ctx.tz);
+  const todayKey = dayKeyInZone(now, ctx.tz);
 
   return (
     <GoalsView

@@ -14,6 +14,7 @@ import { FormPage, FormSection } from "@/components/templates";
 import { RoleChip } from "@/components/ui/RoleChip";
 import { Chip } from "@/components/ui/Chip";
 import ProfileForm from "./ProfileForm";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 const dateText = (d: Date | null | undefined) => (d ? formatInZone(d, "UTC", "date") : "Not set");
 const initials = (name: string) => name.split(" ").filter(Boolean).map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
@@ -42,7 +43,9 @@ export default async function ProfilePage() {
   if (!user) redirect("/login");
 
   const isStudent = user.role === "STUDENT";
-  const age = ageInYears(user.dateOfBirth);
+  const now = new Date();
+  const tz = await centreTimezone(user.centerId);
+  const age = ageInYears(user.dateOfBirth, now, tz);
   const tint = ROLE_TINTS[user.role];
   // Students get the initials placeholder, never an uploaded picture (and no avatar URL field).
   const photo = !isStudent && user.avatar ? user.avatar : null;
@@ -73,7 +76,7 @@ export default async function ProfilePage() {
         </div>
       </section>
 
-      {user.bio && studentMayWriteFreeText(user.role, user.dateOfBirth) && (
+      {user.bio && studentMayWriteFreeText(user.role, user.dateOfBirth, now, tz) && (
         <FormSection as="section" id="about" title="About me">
           <p className="whitespace-pre-line text-sm text-ink dark:text-gray-100">{user.bio}</p>
         </FormSection>
@@ -87,7 +90,7 @@ export default async function ProfilePage() {
           dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().slice(0, 10) : "",
           languagePreference: user.languagePreference,
         }}
-        freeText={studentMayWriteFreeText(user.role, user.dateOfBirth)}
+        freeText={studentMayWriteFreeText(user.role, user.dateOfBirth, now, tz)}
         ownAvatar={!isStudent}
         ownBirthDate={!isStudent}
         birthDateText={dateText(user.dateOfBirth)}

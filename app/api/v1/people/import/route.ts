@@ -14,12 +14,12 @@ import { familyRequest, unusablePassword } from "@/lib/people-db";
 import { planImport, readImport } from "@/lib/people-import";
 
 type Change = { kind: "create" | "update"; id: string; data: Record<string, unknown> };
-const tierOf = (dob: Date) => studentTier(dob).toUpperCase() as AgeTier;
+const tierOf = (dob: Date, timeZone: string) => studentTier(dob, new Date(), timeZone).toUpperCase() as AgeTier;
 
 export async function POST(request: Request) {
   const r = await familyRequest(request);
   if ("res" in r) return r.res;
-  const { user, body, todayKey } = r.ok;
+  const { user, body, todayKey, timeZone } = r.ok;
   const mode = body.mode;
   if (typeof body.csv !== "string" || (mode !== "dry-run" && mode !== "apply")) {
     return NextResponse.json({ error: "Send the CSV text and a mode (dry-run or apply)." }, { status: 400 });
@@ -57,11 +57,11 @@ export async function POST(request: Request) {
         const { name, dateOfBirth, foundationYear } = row.student;
         if (plan.student === "update" && plan.studentId) {
           // Name, birth date and school year only: the email is the match, the family link and the centre stay.
-          const data = { name, dateOfBirth, ageTier: tierOf(dateOfBirth), ...(foundationYear !== undefined && { foundationYear }) };
+          const data = { name, dateOfBirth, ageTier: tierOf(dateOfBirth, timeZone), ...(foundationYear !== undefined && { foundationYear }) };
           await tx.user.update({ where: { id: plan.studentId }, data, select: { id: true } });
           changes.push({ kind: "update", id: plan.studentId, data });
         } else {
-          const data = { name, email: row.student.email, dateOfBirth, foundationYear: foundationYear ?? null, ageTier: tierOf(dateOfBirth), role: "STUDENT" as const, parentId, centerId: user.centerId };
+          const data = { name, email: row.student.email, dateOfBirth, foundationYear: foundationYear ?? null, ageTier: tierOf(dateOfBirth, timeZone), role: "STUDENT" as const, parentId, centerId: user.centerId };
           const s = await tx.user.create({ data: { ...data, password }, select: { id: true } });
           changes.push({ kind: "create", id: s.id, data });
         }

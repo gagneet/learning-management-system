@@ -20,6 +20,6 @@ export async function studentContext(user: { id: string; centerId: string | null
     prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }),
     centreTimezone(user.centerId),
   ]);
-  const tier = studentTier(me?.dateOfBirth, now);
+  const tier = studentTier(me?.dateOfBirth, now, tz);
   return { tier, audience: audienceFor(tier), tz };
 }

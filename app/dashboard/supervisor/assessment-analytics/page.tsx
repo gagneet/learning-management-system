@@ -11,10 +11,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { chronoAge, levelGap, progressByYear, subjectWord, type ProgressStudent } from "@/lib/supervisor-analytics";
+import { levelGap, progressByYear, subjectWord, type ProgressStudent } from "@/lib/supervisor-analytics";
 import { subjectName } from "@/lib/parent-overview";
 import { progressByGroup } from "@/lib/supervisor/assessment-analytics";
 import { AssessmentAnalyticsView, type AnalyticsData } from "./AssessmentAnalyticsView";
+import { decimalAge } from "@/lib/profile-rules";
 
 const DAY = 24 * 60 * 60 * 1000;
 const CHANGE: Record<string, string> = {
@@ -68,10 +69,10 @@ export default async function AssessmentAnalyticsPage() {
   ]);
 
   // Per placement: the level gap (null without a date of birth).
-  const withGap = placements.map((p) => ({
-    ...p,
-    gap: p.student.dateOfBirth ? levelGap(chronoAge(p.student.dateOfBirth, now), p.currentAge.ageYear, p.currentAge.ageMonth) : null,
-  }));
+  const withGap = placements.map((p) => {
+    const age = decimalAge(p.student.dateOfBirth, now, tz);
+    return { ...p, gap: age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth) };
+  });
 
   // Per student (for the year-group chart): their placements' levels.
   const byStudent = new Map<string, ProgressStudent>();

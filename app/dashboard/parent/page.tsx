@@ -23,7 +23,7 @@ import { starsForStudent } from "@/lib/rewards/load";
 import { canJoinOnline, isAbsent, noticeLabel } from "@/lib/absences";
 import { recentAttendance } from "@/lib/parent-sessions";
 import { catchUpLine } from "@/lib/parent-session";
-import { chronoAge, levelGap, periodRanges } from "@/lib/supervisor-analytics";
+import { levelGap, periodRanges } from "@/lib/supervisor-analytics";
 import { expectedSchoolYear } from "@/lib/academic/school-terms";
 import { dayRangeInZone, formatInZone } from "@/lib/academic/timezone";
 import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
@@ -50,6 +50,7 @@ import { primaryButton } from "@/components/templates";
 import { childrenAwaitingConsent } from "@/lib/tutoring/consent";
 import GuidedTour from "@/components/guides/GuidedTour";
 import { PARENT_TOUR, tourSeen } from "@/lib/tours";
+import { ageInYears, decimalAge } from "@/lib/profile-rules";
 
 const AVATARS = ["#0E7C86", "#2F62B8", "#A23B7A", "#2E7D4F"]; // white initials at ≥ 4.5:1
 const PRESENT = ["PRESENT", "LATE"] as const;
@@ -97,7 +98,7 @@ export default async function ParentDashboardPage() {
   const now = new Date();
   const settings = centre?.settings ?? null;
   const term = periodRanges("term", now, tz, settings).current;
-  const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+  const age = decimalAge(child.dateOfBirth, now, tz);
   const calendarYear = zonedParts(now, tz).year;
   // R2-4: the school year (recorded, else from date of birth with the cut-off), the same all year
   const expectedYr = expectedSchoolYear(child.dateOfBirth, child.foundationYear, calendarYear);
@@ -311,13 +312,10 @@ export default async function ParentDashboardPage() {
 
   const view: ParentView = {
     child: { id: child.id, first: first(child.name) },
-    kids: children.map((c, i) => ({
-      id: c.id,
-      name: c.name,
-      sub: c.dateOfBirth ? `age ${Math.floor(chronoAge(c.dateOfBirth, now))}` : "",
-      initials: initials(c.name),
-      colour: AVATARS[i % AVATARS.length],
-    })),
+    kids: children.map((c, i) => {
+      const years = ageInYears(c.dateOfBirth, now, tz);
+      return { id: c.id, name: c.name, sub: years === null ? "" : `age ${years}`, initials: initials(c.name), colour: AVATARS[i % AVATARS.length] };
+    }),
     subjects,
     chart,
     sessions,

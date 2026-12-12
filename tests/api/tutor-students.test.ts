@@ -21,10 +21,10 @@ describe("tutor students", () => {
   it("averages level minus age across subjects; no birthday or no placement is null", () => {
     // Age 10.5 (born June 2016). Levels 9.6 and 11.6 → −1.0 and +1.0 → 0.
     const dob = born(2016, 6);
-    expect(averageGap(dob, [{ ageYear: 9, ageMonth: 6 }, { ageYear: 11, ageMonth: 6 }], NOW)).toBeCloseTo(0, 1);
-    expect(averageGap(dob, [{ ageYear: 8, ageMonth: 6 }], NOW)).toBeCloseTo(-2, 1);
-    expect(averageGap(null, [{ ageYear: 8, ageMonth: 6 }], NOW)).toBeNull();
-    expect(averageGap(dob, [], NOW)).toBeNull();
+    expect(averageGap(dob, [{ ageYear: 9, ageMonth: 6 }, { ageYear: 11, ageMonth: 6 }], NOW, "Australia/Sydney")).toBeCloseTo(0, 1);
+    expect(averageGap(dob, [{ ageYear: 8, ageMonth: 6 }], NOW, "Australia/Sydney")).toBeCloseTo(-2, 1);
+    expect(averageGap(null, [{ ageYear: 8, ageMonth: 6 }], NOW, "Australia/Sydney")).toBeNull();
+    expect(averageGap(dob, [], NOW, "Australia/Sydney")).toBeNull();
   });
 
   it("raises flags as words, most urgent first", () => {
@@ -56,6 +56,7 @@ describe("tutor students", () => {
       ],
       born(2016, 6),
       NOW,
+      "Australia/Sydney",
     );
     expect(cards.map((c) => c.subject)).toEqual(["English", "Maths"]);
     expect(cards[1]).toMatchObject({ level: "9.6", done: 6, total: 6, ready: true, levelYear: "Year 4" });

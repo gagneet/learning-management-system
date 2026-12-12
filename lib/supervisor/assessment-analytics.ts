@@ -4,8 +4,9 @@
 //          app/dashboard/supervisor/assessment-analytics/page.tsx
 // Tests: tests/api/assessment-analytics.test.ts
 import { gapBucket, type GapBucket } from "@/components/charts/scale";
-import { chronoAge, levelGap, type ProgressRow } from "@/lib/supervisor-analytics";
+import { levelGap, type ProgressRow } from "@/lib/supervisor-analytics";
 import { SUBJECT_LABEL } from "@/lib/subjects";
+import { decimalAge } from "@/lib/profile-rules";
 
 /** One row per group with each gap bucket counted; placements with no gap (no date of birth) are left out. Largest groups first. */
 export function progressByGroup(items: { group: string; gap: number | null }[], limit = 8): ProgressRow[] {
@@ -39,11 +40,12 @@ export function studentGap(
   dob: Date | null,
   placements: { subject: string; currentAge: { ageYear: number; ageMonth: number } }[],
   now: Date,
+  timeZone: string,
   subject?: string | null,
 ): number | null {
   const ps = subject ? placements.filter((p) => p.subject === subject) : placements;
-  if (!dob || ps.length === 0) return null;
-  const age = chronoAge(dob, now);
+  const age = decimalAge(dob, now, timeZone);
+  if (age === null || ps.length === 0) return null;
   return Math.round((ps.reduce((a, p) => a + levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth), 0) / ps.length) * 10) / 10;
 }
 
@@ -56,11 +58,12 @@ export function classSubjectGap(
   dob: Date | null,
   placements: { subject: string; currentAge: { ageYear: number; ageMonth: number } }[],
   now: Date,
+  timeZone: string,
 ): { levelled: boolean; gap: number | null } {
-  if (!classSubject) return { levelled: true, gap: studentGap(dob, placements, now) };
+  if (!classSubject) return { levelled: true, gap: studentGap(dob, placements, now, timeZone) };
   const key = classSubject.trim().toUpperCase() === "MATHS" ? "MATHEMATICS" : classSubject.trim().toUpperCase();
   if (!(key in SUBJECT_LABEL)) return { levelled: false, gap: null };
-  return { levelled: true, gap: studentGap(dob, placements, now, key) };
+  return { levelled: true, gap: studentGap(dob, placements, now, timeZone, key) };
 }
 
 /** Gap bucket counts (nulls skipped), for one class's distribution bar. */

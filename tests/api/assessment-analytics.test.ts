@@ -41,10 +41,10 @@ describe("studentGap / gapCounts", () => {
       { subject: "MATHEMATICS", currentAge: { ageYear: 8, ageMonth: 0 } },
       { subject: "READING", currentAge: { ageYear: 11, ageMonth: 0 } },
     ];
-    expect(studentGap(dob, placements, now)).toBeCloseTo(-0.5, 1);
-    expect(studentGap(dob, placements, now, "MATHEMATICS")).toBeCloseTo(-2, 1);
-    expect(studentGap(null, placements, now)).toBeNull();
-    expect(studentGap(dob, placements, now, "WRITING")).toBeNull();
+    expect(studentGap(dob, placements, now, "Australia/Sydney")).toBeCloseTo(-0.5, 1);
+    expect(studentGap(dob, placements, now, "Australia/Sydney", "MATHEMATICS")).toBeCloseTo(-2, 1);
+    expect(studentGap(null, placements, now, "Australia/Sydney")).toBeNull();
+    expect(studentGap(dob, placements, now, "Australia/Sydney", "WRITING")).toBeNull();
     expect(gapCounts([-2.5, -1.5, 0, 1.2, null])).toEqual({ behind2: 1, behind1: 1, within: 1, ahead: 1 });
   });
 });

@@ -60,7 +60,7 @@ export default async function StudentGamificationPage() {
   ]);
 
   const balance = masteryPoints(profile);
-  const levels = subjectLevels(await withLessonsRequired(placements), me?.dateOfBirth ?? null, now);
+  const levels = subjectLevels(await withLessonsRequired(placements), me?.dateOfBirth ?? null, now, tz);
   const pendingIds = new Set(pending.map((p) => p.awardId));
 
   return (
@@ -77,7 +77,7 @@ export default async function StudentGamificationPage() {
         })),
         prizeShop: settings.prizeShop,
         balance,
-        young: studentBand(me?.dateOfBirth ?? null, now) === "young",
+        young: studentBand(me?.dateOfBirth ?? null, now, tz) === "young",
         prizes: prizes.map((p) => ({ id: p.id, name: p.name, cost: p.xpCost, imageUrl: p.imageUrl, state: prizeState({ id: p.id, cost: p.xpCost }, balance, pendingIds) })),
       }}
     />

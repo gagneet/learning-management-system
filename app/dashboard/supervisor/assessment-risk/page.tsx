@@ -27,9 +27,9 @@ export default async function AssessmentRiskPage() {
   }
 
   const now = new Date();
-  const [{ signals, attendanceBy, latestTutor, dateOfBirth, foundationYear }, tz, home] = await Promise.all([
-    loadRisk(user.role !== "SUPER_ADMIN" ? user.centerId : undefined, now),
-    centreTimezone(user.centerId),
+  const tz = await centreTimezone(user.centerId);
+  const [{ signals, attendanceBy, latestTutor, dateOfBirth, foundationYear }, home] = await Promise.all([
+    loadRisk(user.role !== "SUPER_ADMIN" ? user.centerId : undefined, now, tz),
     // R2-4: school-holiday weeks in the attendance strip come from the centre's terms
     user.centerId ? prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }) : null,
   ]);

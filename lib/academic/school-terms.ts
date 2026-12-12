@@ -6,7 +6,7 @@
 // Related: lib/supervisor-analytics.ts (periodRanges, attendanceWeeks), lib/parent-overview.ts (termPoints),
 //          app/api/academic/centre-settings/terms/route.ts, components/SchoolTermsForm.tsx, lib/people.ts (schoolYearOf)
 // Tests: tests/api/school-terms.test.ts
-import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
+import { dayKeyInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
 
 export interface SchoolTerm {
   term: 1 | 2 | 3 | 4;
@@ -91,12 +91,6 @@ export function termOf(dateKey: string, terms: SchoolTerm[]): SchoolTerm | null 
   return terms.find((t) => t.start <= dateKey && dateKey <= t.end) ?? null;
 }
 
-/** "YYYY-MM-DD" of the instant in the centre's zone. */
-export function dateKeyInZone(instant: Date, tz: string): string {
-  const p = zonedParts(instant, tz);
-  return `${p.year}-${String(p.month + 1).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
-}
-
 const keyToUtc = (key: string, tz: string, plusDays = 0) => zonedTimeToUtc(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10) + plusDays, 0, 0, tz);
 /** Midnight starting the term's first day (centre zone). */
 export const termStart = (t: SchoolTerm, tz: string): Date => keyToUtc(t.start, tz);
@@ -107,8 +101,8 @@ export const termEnd = (t: SchoolTerm, tz: string): Date => keyToUtc(t.end, tz, 
 export function isHolidaySpan(centreSettings: unknown, tz: string, start: Date, end: Date): boolean {
   const byYear = new Map<number, SchoolTerm[]>();
   // Walk calendar days (not 24 h steps, which skip a day across a daylight-saving change).
-  const first = dateKeyInZone(start, tz);
-  const last = dateKeyInZone(new Date(end.getTime() - 1), tz);
+  const first = dayKeyInZone(start, tz);
+  const last = dayKeyInZone(new Date(end.getTime() - 1), tz);
   for (let d = new Date(`${first}T00:00:00Z`); ; d = new Date(d.getTime() + 86_400_000)) {
     const key = d.toISOString().slice(0, 10);
     if (key > last) break;

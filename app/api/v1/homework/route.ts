@@ -23,7 +23,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { tutorStudentWhere } from "@/lib/tutor-students";
 import { canReadStudent, studentReadWhere } from "@/lib/tutor-student-access";
-import { dayKey } from "@/lib/student-home";
+import { dayKeyInZone } from "@/lib/academic/timezone";
 import { homeworkDueAt, homeworkFields } from "@/lib/homework";
 import { createNotification } from "@/lib/notifications";
 import { notifyAll } from "@/lib/notifications-db";
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tz = await centreTimezone(centreId);
-  const f = homeworkFields(body, dayKey(new Date(), tz));
+  const f = homeworkFields(body, dayKeyInZone(new Date(), tz));
   if ("error" in f) return NextResponse.json({ error: f.error }, { status: 400 });
   const { studentIds, exerciseIds, dueKey, notes } = f.data;
 
