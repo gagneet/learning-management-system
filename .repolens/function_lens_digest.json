@@ -21,6 +21,7 @@
   "anonymous@101:26",
   "anonymous@104:30",
   "anonymous@105:27",
+  "anonymous@105:31",
   "anonymous@105:32",
   "anonymous@108:29",
   "anonymous@108:42",
@@ -95,7 +96,6 @@
   "anonymous@42:30",
   "anonymous@43:19",
   "anonymous@43:20",
-  "anonymous@43:26",
   "anonymous@43:43",
   "anonymous@44:30",
   "anonymous@44:31",
@@ -364,18 +364,18 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "f506e6487dcb2fb7285a7e803ca4f4871ebd8acf1d27412be2c27274ac4fb783",
+ "content_sha256": "7765e70b6ae435aab66897685ea80e6318ccb4087ab1ead6ce1cd5b816bc1982",
  "counts": {
   "ambiguous_edges": 1049,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 5016,
+  "javascript": 5018,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
   "tests_name_ambiguous": 1049,
-  "total": 5016,
-  "untested_upper_bound": 3582
+  "total": 5018,
+  "untested_upper_bound": 3584
  },
  "javascript_parser": "tree-sitter",
  "limits": [

@@ -16,6 +16,7 @@ const SITE_COLUMNS: { heading: string; links: { label: string; href: string }[] 
     links: [
       { label: "About us", href: "/about" },
       { label: "Features", href: "/features" },
+      { label: "For tutoring centres", href: "/for-centres" },
       { label: "Contact us", href: "/contact" },
     ],
   },
@@ -95,7 +96,7 @@ export function Footer({ variant = "site" }: { variant?: "app" | "student" | "te
             <Link href="/" prefetch={false} className="self-start rounded-[10px] bg-white px-2.5 py-1.5">
               <Image src="/aetherlearn-header-logo.png" alt="AetherLearn" width={120} height={30} className="block h-[30px] w-auto" />
             </Link>
-            <p className="text-sm leading-relaxed">Tutoring centres run their sessions, students, families and fees in one place.</p>
+            <p className="text-sm leading-relaxed">Small-group English and Maths tutoring at our centres, on software we built to run them.</p>
           </div>
           {SITE_COLUMNS.map((col) => (
             <nav key={col.heading} aria-label={col.heading}>

@@ -88,10 +88,11 @@ for (const width of WIDTHS) {
   test.describe(`WCAG 2.2 AA at ${width} px (Light, Gray, Dark)`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test("public pages", async ({ page }) => {
-      const found = [...(await audit(page, "/", width)), ...(await audit(page, "/login", width))];
-      expectClean(found);
-    });
+    for (const url of ["/", "/login", "/features", "/features/live-sessions", "/for-centres", "/about", "/contact", "/support", "/docs", "/docs/parent", "/privacy", "/terms"]) {
+      test(`public page ${url}`, async ({ page }) => {
+        expectClean(await audit(page, url, width));
+      });
+    }
 
     for (const [who, urls] of Object.entries(PAGES) as [keyof typeof USERS, string[]][]) {
       test(`${who} pages`, async ({ page }) => {

@@ -12,7 +12,7 @@ import { EnquiryForm } from "./EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Contact | AetherLearn",
-  description: "Book a demo of AetherLearn for your child or your tutoring centre, get support, or send a privacy request.",
+  description: "Book a demo of AetherLearn for your child or your own tutoring centre, get support, or send a privacy request.",
 };
 
 const SUPPORT = "support@lms.gagneet.com";
@@ -23,8 +23,8 @@ export default function ContactPage() {
       <DocPage eyebrow="Contact" title="Contact us" meta="Book a demo, or ask us anything. Signed-in users can also raise a support ticket.">
         <DocSection id="book" title="Book a demo">
           <p>
-            Parents: tell us your child&apos;s school year and what they find hard. Centres: tell us where you are and how you run your sessions.
-            We reply by email and show you the parts that matter to you.
+            Parents: tell us your child&apos;s school year and what they find hard. Other tutoring centres: tell us where you are and how you run
+            your sessions. We reply by email and show you the parts that matter to you.
           </p>
           <EnquiryForm />
         </DocSection>

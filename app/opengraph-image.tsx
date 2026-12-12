@@ -14,7 +14,7 @@ export default function OpengraphImage() {
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "72px 88px", background: "#E1F2F1", color: "#1C2430" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 28, maxWidth: 760 }}>
           <div style={{ fontSize: 40, fontWeight: 700, color: "#0E7C86" }}>AetherLearn</div>
-          <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Tutoring your child looks forward to</div>
+          <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>Tutoring that your child looks forward to</div>
           <div style={{ fontSize: 26, color: "#4A5260" }}>Small-group English and Maths, Foundation to Year 10</div>
         </div>
         <svg width="260" height="380" viewBox="-110 -110 220 345">

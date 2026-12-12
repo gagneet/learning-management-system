@@ -18,6 +18,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Loading screen announced (WCAG 4.1.3)**: the loading status no longer carries `aria-busy`, which held back the
   "Loading…" announcement.
 
+### Changed
+- **Public site speaks for our own centres** (owner, 2026-12-12): the home page, About, Features, Contact and the footer
+  present **AetherLearn centres** to families ("AetherLearn is how our tutoring centres run small-group English and
+  Maths…"); the FAQ now says AetherLearn runs its own centres. Headline: "Tutoring that your child looks forward to".
+
+### Added
+- **For tutoring centres** (`/for-centres`, in the header, footer and sitemap): the software our centres run on, offered to
+  other tutoring centres by arrangement under a written agreement; no prices or clauses on the site. A draft outline of the
+  agreement's topics for the owner's lawyer: `tasks/site/for-centres-agreement-outline.md` (not published).
+- The WCAG 2.2 AA E2E check now covers every public page, not only the home and sign-in pages.
+
+### Fixed
+- **Public copy**: Privacy and Terms no longer describe centre transfers (there is no such feature) or call the service
+  "Learning Management System (LMS)"; Terms say changes are audited, not every view; family pages say **Level Test**, not
+  "promotion test"; the finance page says supervisors see money only when the centre allows it.
+
 ## [2.12.0] - 2026-12-12
 
 The rest of the December audit (every slice but AUD-security-8, which waits for go-live), the supervisor All Courses card and the Skill Map note on All Courses. Deploy runs one migration (an index on notifications) and needs `npm ci` (a package was removed).

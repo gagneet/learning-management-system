@@ -14,9 +14,10 @@ import AccountMenu, { type ShellUser } from "./shell/AccountMenu";
 import { roleTintVars } from "./navigation/roleTint";
 import { roleHome } from "@/lib/navigation";
 
-/** Built pages only (no placeholder navigation). "For centres" / "For families" wait for content sign-off. */
+/** Built pages only (no placeholder navigation). The home page is for families; "For centres" is for other tutoring centres. */
 const SITE_NAV = [
   { label: "Features", href: "/features" },
+  { label: "For centres", href: "/for-centres" },
   { label: "About", href: "/about" },
   { label: "Support", href: "/support" },
   { label: "Contact", href: "/contact" },

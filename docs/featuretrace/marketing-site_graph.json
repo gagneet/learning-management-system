@@ -1,7 +1,7 @@
 {
   "tag": "marketing-site",
   "generated_by": "repolens featuretrace map",
-  "node_count": 48,
+  "node_count": 49,
   "nodes": [
     {
       "file": "app/about/page.tsx",
@@ -148,6 +148,23 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/for-centres/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/for-centres (template H): the AetherLearn software, which our own centres run on, offered to other tutoring centres by arrangement.",
+      "data_flow": "static copy + lib/marketing/features.ts → DocPage (global)",
+      "related": [
+        "components/marketing/HomeContent.tsx (links here), app/contact/page.tsx (#book), tasks/site/for-centres-agreement-outline.md (owner's lawyer; unpublished)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-routes.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -934,6 +951,18 @@
     {
       "from": "app/features/page.tsx",
       "to": "components/marketing/FeatureIndex.tsx, app/features/[slug]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/for-centres/page.tsx",
+      "to": "DocPage (global)",
+      "type": "data_flow",
+      "label": "static copy + lib/marketing/features.ts → DocPage (global)"
+    },
+    {
+      "from": "app/for-centres/page.tsx",
+      "to": "components/marketing/HomeContent.tsx (links here), app/contact/page.tsx (#book), tasks/site/for-centres-agreement-outline.md (owner's lawyer; unpublished)",
       "type": "related",
       "label": ""
     },

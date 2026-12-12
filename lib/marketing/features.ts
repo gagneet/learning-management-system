@@ -41,7 +41,7 @@ export const FEATURES: readonly Feature[] = [
       },
       {
         title: "Small groups by design",
-        body: "Each centre sets its usual group size. Above 6 students the platform warns the person planning the session, because small-group tuition loses most of its benefit above 6–7 students.",
+        body: "Each centre sets its usual group size. Above 6 students the software warns whoever plans the session, because small-group tuition loses most of its benefit above 6–7 students.",
       },
       {
         title: "Attendance and catch-ups",
@@ -65,7 +65,7 @@ export const FEATURES: readonly Feature[] = [
       },
       {
         title: "A level in each subject",
-        body: "Assessments place the student in each subject. When they are ready, a promotion test moves them up; skipping a level is allowed when they pass.",
+        body: "Assessments place the student in each subject. When they are ready, a Level Test moves them up; skipping a level is allowed when they pass.",
       },
       {
         title: "See who needs attention",
@@ -109,7 +109,7 @@ export const FEATURES: readonly Feature[] = [
     points: [
       {
         title: "Points for mastery",
-        body: "50 points for a lesson mastered, 150 for a goal reached and 200 for a promotion test passed. Speed and volume earn nothing extra.",
+        body: "50 points for a lesson mastered, 150 for a goal reached and 200 for a Level Test passed. Speed and volume earn nothing extra.",
       },
       {
         title: "Badges and stars from tutors",
@@ -137,7 +137,7 @@ export const FEATURES: readonly Feature[] = [
       },
       {
         title: "Refunds need approval",
-        body: "A refund is requested, then approved or rejected in the governance approvals queue before it counts. Supervisors without finance rights never see money figures.",
+        body: "A refund is requested, then approved or rejected in the governance approvals queue before it counts. Supervisors see money figures only if the centre allows it.",
       },
       {
         title: "Families see their own bills",
@@ -150,7 +150,7 @@ export const FEATURES: readonly Feature[] = [
   {
     slug: "multi-centre",
     title: "Multi-Centre Support",
-    summary: "Run several centres on one platform, with each centre's data kept apart.",
+    summary: "Run several centres on one system, with each centre's data kept apart.",
     intro:
       "Every student, session, invoice and record belongs to a centre. Staff see only their own centre; a super admin works across all of them.",
     screenshot: "Centre settings: group size, lesson length and rewards",
@@ -165,7 +165,7 @@ export const FEATURES: readonly Feature[] = [
       },
       {
         title: "Your curriculum or ours",
-        body: "A centre can write its own level lessons and promotion tests. They replace the platform versions for that centre only.",
+        body: "A centre can write its own level lessons and Level Tests. They replace the standard versions for that centre only.",
       },
     ],
     related: ["role-based-access", "financial-tracking", "academic-intelligence"],

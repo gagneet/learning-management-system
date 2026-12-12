@@ -40,9 +40,9 @@ export default function PrivacyPolicyPage() {
       <DocPage eyebrow="Legal" title="Privacy Policy" contents={CONTENTS}>
         <DocSection id="introduction" title="1. Introduction">
           <p>
-            Welcome to the Learning Management System (&quot;LMS&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). We are committed to protecting your personal
-            information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our
-            learning management platform.
+            Welcome to AetherLearn (&quot;AetherLearn&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;). We are committed to protecting your personal
+            information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use the
+            AetherLearn software, at our centres or at a centre that uses it.
           </p>
         </DocSection>
 
@@ -85,8 +85,6 @@ export default function PrivacyPolicyPage() {
               { term: "Timestamp", detail: "When the action occurred" },
               { term: "Resource Details", detail: "What was changed (before and after states)" },
               { term: "IP Address", detail: "Where the action originated from" },
-              { term: "Centre Changes", detail: "When users, students, or tutors change learning centres" },
-              { term: "Data Integrity", detail: "Ensures no data is lost or corrupted during centre transfers" },
             ]}
           />
           <SubHeading>Why We Log Actions</SubHeading>
@@ -96,7 +94,6 @@ export default function PrivacyPolicyPage() {
               { term: "Security", detail: "Detect and investigate unauthorized access or suspicious activity" },
               { term: "Privacy requests", detail: "Show what happened to your information when you ask" },
               { term: "Accountability", detail: "Track who made changes to sensitive information" },
-              { term: "Data Protection", detail: "Prevent data loss during centre transfers" },
               { term: "Dispute Resolution", detail: "Provide evidence for resolving conflicts" },
               { term: "System Integrity", detail: "Monitor system health and detect errors" },
             ]}

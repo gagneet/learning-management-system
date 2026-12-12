@@ -8,7 +8,10 @@ import { DashboardOr } from "./DashboardOr";
 const bandPill =
   "inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-[#E8E4DC]";
 
-export function DemoBand({ title = "See it with your own centre in mind" }: { title?: string }) {
+export function DemoBand({
+  title = "See it with your own centre in mind",
+  lead = "Tell us how your centre runs its sessions and we will walk you through the parts that matter to you.",
+}: { title?: string; lead?: string }) {
   return (
     <section aria-labelledby="demo-title" className="bg-ink text-white dark:bg-gray-800">
       <Column className="flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between">
@@ -16,9 +19,7 @@ export function DemoBand({ title = "See it with your own centre in mind" }: { ti
           <h2 id="demo-title" className="text-[28px] font-semibold tracking-[-0.02em]">
             {title}
           </h2>
-          <p className="text-[15px] leading-relaxed text-[#D5D9E0]">
-            Tell us how your centre runs its sessions and we will walk you through the parts that matter to you.
-          </p>
+          <p className="text-[15px] leading-relaxed text-[#D5D9E0]">{lead}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <DashboardOr className={bandPill}>
