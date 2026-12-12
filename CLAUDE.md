@@ -131,6 +131,7 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 - **Skill Map** (platform curriculum for English and Maths, F–10; global): strand → topic → step in `lib/curriculum/` (`maths.ts`, `english.ts`), names and code formats in `terms.ts` (use `TERMS`, never hard-code "Starting Point Check" etc.), ACARA v9.0 codes in `ac9.ts` (show `AC9_ATTRIBUTION` with any description). `prisma/seed-curriculum.ts` writes `SkillNode`/`SkillStep`/`StartingPointCheck`, the level lessons (`AgeAssessmentLesson.skillStepId`), Quick Checks and Level Tests. Papers and scoring: `lib/curriculum/papers.ts`. Question `hint`/`explanation` are answer-key fields (stripped by `publicQuestions()`); never put them on Level Test questions. Checks: `SkillCheckResult` via `POST /api/v1/skill-checks` (`lib/curriculum/check-results.ts`: `gradeCheck`, `placeFromCheck` places only a student with no level in the subject; Listen-in lists in `listen-in.ts`). Step edits: `PATCH /api/v1/skill-steps/[code]` (SUPER_ADMIN, `validateStepEdit`); read steps for display with `effectiveSteps()` from `step-store.ts`, not `ALL_STEPS`. Help after wrong tries (R2-8): `checkWithSupport` in `lib/exercises.ts`, stored in `ExerciseAttempt.itemSupport`. Design: `docs/curriculum/README.md`; slices: `tasks/curriculum/`
 - **People** (R2-5): families via `lib/people.ts` (`personFields`, `FAMILY_MANAGERS`), staff via `lib/staff.ts` (`canAssignRole`, `roleChange`: upward → `ROLE_CHANGE` approval, `roleChangeBlock`) and `lib/staff-db.ts` (`heldWork`, `handOver`, `isLastCentreAdmin`); routes `POST /api/v1/families`, `…/families/[id]/students`, `/api/v1/staff`, `PATCH /api/v1/people/[id]`, `…/handover`. Deactivate = `User.deactivatedAt` (never delete): `signInBlocked()` in `lib/auth.ts`, and pickers filter `deactivatedAt: null`. Staff never set or see passwords
 - **Centre timezone**: `Center.timezone` (IANA). Use `centreTimezone()` from `lib/academic/route-helpers.ts` for "today", schedules and date ranges — never hard-code a zone. **Showing** a date or time: `formatInZone(value, timeZone, format)` from `lib/academic/timezone.ts` (client-safe, en-AU, day-first); never `toLocaleString()` / `toLocaleDateString()` / `toLocaleTimeString()` without a `timeZone` (server = UTC, browser = the device's zone). A day as text ("YYYY-MM-DD", date inputs, same-day checks): `dayKeyInZone()` (same file). **Ages**: only `ageInYears` / `decimalAge` / `ageOneDecimal` from `lib/profile-rules.ts` (exact birthday, today in the centre's zone; 29 Feb → 1 Mar); never divide by 365.25
+- **Student reads**: who may read a student's data is decided only in `lib/tutor-student-access.ts`: `studentReadWhere(user)` for lists, `canReadStudent(user, studentId)` / `canReadStudentRecord(user, record)` for one student (self, own child, centre staff, a tutor's own students when the centre switch "Tutors see only their own students" is on); false answers 404. Never hand-write the check
 - **Notifications**: write rows only with `notify()` / `notifyAll()` from `lib/notifications-db.ts` (templates, with a required in-app link, in `lib/notifications.ts`); never `prisma.notification.create`. Pattern for alerts, banners and inline messages: `tasks/notifications/README.md`
 - **Money**: `Invoice`/`Payment`/`Refund` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
 - **SQL-only constraints** (Prisma can't express them; `migrate diff` ignores them): `NULLS NOT DISTINCT` on curriculum unique keys, and the partial unique index `HelpRequest_one_active_per_student_session`
@@ -170,25 +171,23 @@ app/
 ├── api/                          # API routes (Next.js route handlers)
 │   ├── auth/[...nextauth]/       # NextAuth authentication
 │   ├── users/                    # User management
-│   ├── courses/                  # Course management
-│   ├── academic-profile/         # Academic profiles
-│   ├── gamification/             # XP, badges, achievements
-│   ├── sessions/                 # Live session management
-│   ├── notifications/            # WebSocket/polling notifications
-│   ├── academic/tutor/my-day/    # Tutor Home data (60 s refresh)
-│   ├── attendance/               # Attendance tracking
+│   ├── sessions/[id]/            # Live session read/update
+│   ├── notifications/            # Notifications (polled; no WebSocket)
+│   ├── academic/                 # Tutoring core: sessions, attendance, classes, help, plan items, paper work, reports
+│   │   └── tutor/my-day/         # Tutor Home data (60 s refresh)
 │   ├── catchups/                 # Catch-up packages
-│   ├── classes/                  # Class cohort management
-│   ├── cohorts/                  # Cohort management
 │   ├── finance/                  # Finance management
 │   ├── governance/               # Audit logs and approvals
 │   ├── tickets/                  # Support ticket system
 │   ├── health/                   # Health check endpoint
-│   └── v1/                       # Phase 1 Individualized Tutoring APIs
-│       ├── awards/               # Award system and redemptions
+│   └── v1/                       # Tutoring, curriculum, people and rewards APIs
+│       ├── awards/, award-redemptions/  # Prize catalogue and redemptions
+│       ├── courses/              # Course management
 │       ├── exercises/            # Exercise management and submission
 │       ├── homework/             # Homework assignments (multi-exercise)
-│       ├── help-requests/        # Real-time help requests (with priority)
+│       ├── help-requests/        # Help requests (with priority)
+│       ├── families/, staff/, people/  # People (R2-5)
+│       ├── skill-checks/, skill-steps/  # Skill Map
 │       ├── student-goals/        # Student goal tracking
 │       └── tutor-notes/          # Session notes with visibility controls
 ├── dashboard/                    # Role-specific dashboards
@@ -196,7 +195,6 @@ app/
 │   ├── profile/                  # User profile page
 │   ├── settings/                 # User settings page
 │   ├── student/                  # Student dashboard
-│   │   ├── achievements/         # Student achievements
 │   │   ├── awards/               # Award redemptions
 │   │   ├── gamification/         # XP, badges, levels
 │   │   ├── goals/                # Student goals
@@ -204,7 +202,7 @@ app/
 │   │   └── sessions/             # Student sessions
 │   ├── tutor/                    # Teacher/Tutor dashboard
 │   │   ├── assessments/create/   # Assessment creation wizard
-│   │   ├── attendance/[id]/      # Attendance marking
+│   │   ├── attendance/[sessionId]/ # Attendance marking
 │   │   ├── content-library/      # Content library management
 │   │   ├── courses/              # Teacher's courses
 │   │   ├── history/              # Session history
@@ -215,7 +213,7 @@ app/
 │   │   ├── resources/            # Teaching resources
 │   │   ├── sessions/             # Sessions management
 │   │   ├── sessions/[id]/live/   # Live session dashboard
-│   │   └── students/[id]/        # Student profile view
+│   │   └── students/[studentId]/ # Student profile view
 │   ├── parent/                   # Parent dashboard
 │   └── supervisor/               # Supervisor/Admin dashboard
 ├── admin/                        # Admin pages
@@ -235,10 +233,9 @@ lib/
 ├── notifications.ts              # Notification types and helpers
 ├── prisma.ts                     # Prisma client singleton
 ├── rbac.ts                       # Role-based access control helpers
-├── sessionPlanning.ts            # Session planning utilities
+├── tutor-student-access.ts       # Who may read a student (studentReadWhere / canReadStudent / canReadStudentRecord)
 ├── tenancy.ts                    # Multi-tenancy helpers (centreId enforcement)
 ├── config/                       # Configuration files
-│   ├── constants.ts              # Application constants
 │   └── gamification.ts           # Gamification rules
 └── design/                       # Design system tokens
 
@@ -255,7 +252,6 @@ components/
 ├── Providers.tsx                 # Root context providers
 └── dashboard/
     ├── ActionCardsSection.tsx    # Quick action cards grid
-    ├── CollapsibleSection.tsx    # Collapsible dashboard section
     └── config/
         └── dashboardActions.ts   # Role-based action card config
 
@@ -343,15 +339,12 @@ await auditUpdate(
 
 **RBAC Permissions** (`lib/rbac.ts`):
 ```typescript
-import { hasPermission, requirePermission, Permissions } from "@/lib/rbac";
+import { hasPermission, Permissions } from "@/lib/rbac";
 
 // Check permissions
 if (!hasPermission(session, Permissions.FINANCE_REFUND_APPROVE)) {
   return new Response("Forbidden", { status: 403 });
 }
-
-// Or throw on missing permission
-requirePermission(session, Permissions.AUDIT_VIEW);
 ```
 
 **Multi-Tenancy** (`lib/tenancy.ts`):
@@ -481,10 +474,9 @@ If deployment fails or issues occur:
 ## Special Features
 
 ### Gamification System
-- XP points and levels
-- Badges (5 types: COMPLETION, STREAK, MASTERY, PARTICIPATION, SPECIAL)
-- Achievements (category-based milestones)
-- Activity streaks
+- Mastery points (no points-derived level shown; see "Badges and points" above)
+- Badges (`BadgeCategory`: COMPLETION, STREAK, MASTERY, SOCIAL, SPECIAL), earned only via `awardBadgesFor`
+- Activity streaks; prizes redeemed for points (`v1/awards`, `v1/award-redemptions`)
 - Config: `lib/config/gamification.ts`
 
 ### Finance
@@ -516,7 +508,7 @@ If deployment fails or issues occur:
 - **Version**: ESLint v9 with flat config (`eslint.config.mjs`)
 - Uses `eslint-config-next` for Next.js 16 rules
 - Stays on ESLint 9.x: eslint-plugin-react/import/jsx-a11y peer ranges stop at ESLint 9 (v10 would need `--legacy-peer-deps`)
-- `npm run lint` runs `eslint app/ components/ contexts/ lib/ types/`
+- `npm run lint` runs `eslint app/ components/ contexts/ lib/ types/ scripts/ proxy.ts prisma.config.ts`
 - `npm run lint:fix` auto-fixes issues
 - **Note**: Next.js 16 removed `next lint` command - use `eslint` directly
 - Old `.eslintrc.json` format is not used - flat config only
@@ -590,12 +582,12 @@ Test files are located in `tests/` directory:
 - `tests/tutor-pages.spec.ts` - Tutor dashboard feature pages tests
 - `tests/student-features.spec.ts` - Student feature pages tests
 - `tests/api-health.spec.ts` - API health and availability tests
-- `tests/navigation-redirects.spec.ts` - Role navigation link redirect verification
+- `tests/navigation-wayfinding.spec.ts` - Header, Home-first trail and back pill on every signed-in page
 - See `tests/README.md` for full setup and execution guide
 
 ## API Documentation
 
-Full API documentation is available in `docs/api.md` including:
+Full API documentation is available in `docs/api-reference/api.md` including:
 - All endpoints with request/response formats
 - Authorization requirements per role
 - Query parameters and filtering
@@ -604,23 +596,17 @@ Full API documentation is available in `docs/api.md` including:
 
 ## Additional Resources
 
-All documentation is organized under the `docs/` directory:
+All documentation is organized under the `docs/` directory; `docs/INDEX.md` lists every document by area.
 
-- **API Documentation**: See `docs/api.md` for endpoint details
-- **Feature List**: See `docs/features.md` for complete feature inventory
-- **Deployment Guide**: See `docs/deployment.md` for deployment options
-- **Production Deployment**: See `docs/deployment-production.md` for production setup
-- **Deployment Quick Start**: See `docs/deployment-quickstart.md` for quick setup
-- **Deployment Status**: See `docs/deployment-status.md` for current system state
-- **Deployment Notes**: See `docs/deployment-notes.md` for Tailwind/CSS notes
-- **CloudFlare Setup**: See `docs/deployment-operations/cloudflare-tunnel-setup.md`
-- **CloudFlare Dashboard**: See `docs/deployment-operations/cloudflare-dashboard-setup.md`
-- **Nginx Configuration**: Rate limits at `/config/nginx/lms` (login: 20/min, API: 100/min)
-- **Troubleshooting**: See `docs/troubleshooting.md` for common issues
-- **Implementation Summary**: See `docs/implementation-summary.md`
-- **Business Analysis**: See `docs/business-technical-analysis.md`
-- **Technical Implementation**: See `docs/technical-implementation.md`
-- **Quick Reference**: See `docs/quickstart.md` for common operations
+- **API Documentation**: `docs/api-reference/api.md`
+- **Role guides**: `docs/user-guides/roles/` (one per role; update when a screen they describe changes)
+- **Feature List**: `docs/architecture/features.md`; **Technical Implementation**: `docs/architecture/technical-implementation.md`
+- **Deployment**: `docs/deployment-operations/` (`deployment-production.md`, `deployment-quickstart.md`, `deployment-notes.md` for Tailwind/CSS, `deployment-status.md`)
+- **CloudFlare**: `docs/deployment-operations/cloudflare-tunnel-setup.md`, `docs/deployment-operations/cloudflare-dashboard-setup.md`
+- **Nginx Configuration**: rate limits at `config/nginx/lms` (login: 20/min, API: 100/min)
+- **Troubleshooting**: `docs/troubleshooting/troubleshooting.md`
+- **Business Analysis**: `docs/business/business-technical-analysis.md`
+- **Code rules**: `docs/repolens/canonical_owners.yaml` (one concept, one owner; `repolens owners --check` must pass)
 
 ## Demo accounts and demo data
 

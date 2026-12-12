@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-10 (docs drift, L3): CLAUDE.md names only paths that exist (project tree, docs links, lint and test
+  lists, badge categories; new line for the student-read owner), checked by `tests/api/claude-md-paths.test.ts`. The
+  video doc and the centre transfer guide describe what the app does. `repolens owners --check` passes again
+  (carry-over is an allowed plan writer). No migration.
+
 - AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
   of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
   ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops
