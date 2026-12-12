@@ -10,7 +10,7 @@ test.describe("Home Page", () => {
   });
 
   test("should display the main heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tutoring your child looks forward to");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tutoring that your child looks forward to");
   });
 
   test("should have a Sign In button in the navigation", async ({ page }) => {
@@ -25,7 +25,7 @@ test.describe("Home Page", () => {
   });
 
   test("should speak to parents, children and centres", async ({ page }) => {
-    for (const name of [/^For parents/, /^For kids/, "How a session works", "For tutoring centres", "Questions parents ask"]) {
+    for (const name of [/^For parents/, /^For kids/, "How a session works", "For other tutoring centres", "Questions parents ask"]) {
       await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
     }
   });

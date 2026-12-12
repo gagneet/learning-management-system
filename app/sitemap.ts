@@ -8,7 +8,7 @@ import { FEATURE_SLUGS } from "@/lib/marketing/features";
 import { GUIDES } from "@/lib/guides";
 import { siteUrl } from "@/lib/marketing/site";
 
-const PAGES = ["", "/contact", "/features", "/about", "/support", "/docs", "/privacy", "/terms"];
+const PAGES = ["", "/contact", "/features", "/for-centres", "/about", "/support", "/docs", "/privacy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();

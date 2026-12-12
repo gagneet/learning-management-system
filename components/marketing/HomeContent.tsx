@@ -41,7 +41,7 @@ const CHILD_POINTS: { title: string; body: string }[] = [
 const FAQ: { q: string; a: ReactNode }[] = [
   {
     q: "Is AetherLearn a tutoring centre?",
-    a: "No. AetherLearn is what a tutoring centre uses to plan and run its small-group lessons and keep families up to date. Your child's tutor works at the centre.",
+    a: "Yes. AetherLearn runs its own small-group tutoring centres. Our tutors use the AetherLearn software to plan and run each session and to keep you up to date.",
   },
   {
     q: "Which subjects and year levels?",
@@ -49,11 +49,11 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "How big are the groups?",
-    a: `Small. Each centre sets its usual group size, and AetherLearn warns the person planning a session when it goes above ${EFFECTIVE_GROUP_SIZE} students.`,
+    a: `Small. Our centres keep groups small, and the software warns whoever plans a session when a group goes above ${EFFECTIVE_GROUP_SIZE} students.`,
   },
   {
     q: "Can my child join online?",
-    a: "Yes, if the centre runs online or hybrid sessions. In a hybrid session some children are in the room and some join by video, with the same tutor.",
+    a: "Yes, if your centre runs online or hybrid sessions. In a hybrid session some children are in the room and some join by video, with the same tutor.",
   },
   {
     q: "How does my child start?",
@@ -61,11 +61,11 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Who can see my child's information?",
-    a: "You, and staff at your child's own centre, according to their role. Staff at other centres cannot. Privileged changes are recorded in an audit log.",
+    a: "You, and staff at your child's own centre, according to their role. Staff at our other centres cannot. Privileged changes are recorded in an audit log.",
   },
   {
     q: "What does it cost?",
-    a: "Fees are set by each tutoring centre. Book a demo and tell us what you are looking for.",
+    a: "Fees depend on the centre and the sessions you choose. Book a demo and we will send you the fees for your centre.",
   },
 ];
 
@@ -122,10 +122,10 @@ export function HomeContent() {
         <Column className="grid items-center gap-10 pb-16 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="flex flex-col gap-6">
             <h1 className="max-w-[16ch] text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[58px] dark:text-white">
-              Tutoring your child looks forward to
+              Tutoring that your child looks forward to
             </h1>
             <p className="max-w-[52ch] text-lg leading-relaxed text-ink-2 dark:text-gray-300">
-              AetherLearn is how tutoring centres run small-group English and Maths, Foundation to Year 10. Each child works on their own lesson at their
+              AetherLearn is how our tutoring centres run small-group English and Maths, Foundation to Year 10. Each child works on their own lesson at their
               own level, the tutor sees straight away when someone is stuck, and you can see how it is going.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -139,9 +139,9 @@ export function HomeContent() {
               </Link>
             </div>
             <p className="text-[15px] text-ink-2 dark:text-gray-300">
-              Run a tutoring centre?{" "}
-              <Link href="/features" className={textLink}>
-                See what it does for your team
+              Run a tutoring centre of your own?{" "}
+              <Link href="/for-centres" className={textLink}>
+                Our software is available to other centres
               </Link>
             </p>
           </div>
@@ -208,8 +208,8 @@ export function HomeContent() {
 
       <Section
         id="centres-title"
-        title="For tutoring centres"
-        lead="Plan each student's lesson, run hybrid groups, mark paper and online work in one queue, follow up absences, and send families reports and invoices."
+        title="For other tutoring centres"
+        lead="The software our centres run on is available to other tutoring centres by arrangement: plan each student's lesson, run hybrid groups, mark paper and online work in one queue, follow up absences, and send families reports and invoices."
         className="border-t border-line bg-white dark:border-gray-700 dark:bg-gray-800/40"
       >
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -218,9 +218,13 @@ export function HomeContent() {
               <LinkCard className="w-full" href={`/features/${f.slug}`} title={f.title} description={f.summary} icon={<FeatureIcon name={f.icon} />} />
             </li>
           ))}
-          <li className="flex items-center">
+          <li className="flex flex-col justify-center gap-1">
             <Link href="/features" className={`inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] ${textLink}`}>
               See all features
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link href="/for-centres" className={`inline-flex min-h-11 items-center gap-1.5 px-1 text-[15px] ${textLink}`}>
+              Use it at your centre
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </li>
@@ -243,7 +247,10 @@ export function HomeContent() {
         </div>
       </Section>
 
-      <DemoBand title="See it for your child or your centre" />
+      <DemoBand
+        title="See it for your child or your centre"
+        lead="Tell us about your child, or about your own centre, and we will show you the parts that matter to you."
+      />
     </MarketingMain>
   );
 }

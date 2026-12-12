@@ -88,7 +88,7 @@ describe("HomeContent (WEB-4)", () => {
     expect(html).toMatch(/href="#try"[^>]*>Try a question</);
   });
   it("speaks to parents, children and centres, and links every feature page", () => {
-    for (const heading of ["For parents:", "For kids:", "How a session works", "For tutoring centres", "Questions parents ask"]) {
+    for (const heading of ["For parents:", "For kids:", "How a session works", "For other tutoring centres", "Questions parents ask"]) {
       expect(html).toContain(heading);
     }
     for (const slug of FEATURE_SLUGS) expect(html).toContain(`href="/features/${slug}"`);

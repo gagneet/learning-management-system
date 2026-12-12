@@ -17,14 +17,15 @@ export function FeatureIndex() {
         <header className="flex max-w-[720px] flex-col gap-4">
           <Eyebrow>Features</Eyebrow>
           <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[44px] dark:text-white">
-            What AetherLearn does for a tutoring centre
+            What the AetherLearn software does
           </h1>
           <p className="text-lg leading-relaxed text-ink-2 dark:text-gray-300">
-            Hybrid sessions, levels by ability, rewards for mastery, fees and the controls around them. Each page says what the feature does today.
+            Our centres run on it: hybrid sessions, levels by ability, rewards for mastery, fees and the controls around them. Each page says what the
+            feature does today. Other tutoring centres can use it too, by arrangement.
           </p>
           <div>
-            <Link href="/contact#book" className={pillPrimary}>
-              Book a demo
+            <Link href="/for-centres" className={pillPrimary}>
+              Use it at your centre
             </Link>
           </div>
         </header>

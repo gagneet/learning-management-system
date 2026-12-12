@@ -9,25 +9,24 @@ import { Bullets, Callout, DocSection, SubHeading, Terms, proseLink } from "@/co
 
 export const metadata: Metadata = {
   title: "Terms of Service | AetherLearn",
-  description: "The terms for using AetherLearn: accounts and roles, the audit trail, centre transfers, acceptable use, payments and liability.",
+  description: "The terms for using AetherLearn: accounts and roles, the audit trail, acceptable use, payments and liability.",
 };
 
 const CONTENTS = [
   { id: "acceptance", label: "1. Acceptance of terms" },
   { id: "accounts", label: "2. Accounts and roles" },
   { id: "audit", label: "3. Audit trail" },
-  { id: "transfers", label: "4. Centre transfers" },
-  { id: "acceptable-use", label: "5. Acceptable use" },
-  { id: "ip", label: "6. Intellectual property" },
-  { id: "payment", label: "7. Payment terms" },
-  { id: "privacy", label: "8. Privacy" },
-  { id: "availability", label: "9. Service availability" },
-  { id: "termination", label: "10. Termination" },
-  { id: "liability", label: "11. Disclaimers and liability" },
-  { id: "indemnification", label: "12. Indemnification" },
-  { id: "law", label: "13. Governing law" },
-  { id: "changes", label: "14. Changes to terms" },
-  { id: "contact", label: "15. Contact" },
+  { id: "acceptable-use", label: "4. Acceptable use" },
+  { id: "ip", label: "5. Intellectual property" },
+  { id: "payment", label: "6. Payment terms" },
+  { id: "privacy", label: "7. Privacy" },
+  { id: "availability", label: "8. Service availability" },
+  { id: "termination", label: "9. Termination" },
+  { id: "liability", label: "10. Disclaimers and liability" },
+  { id: "indemnification", label: "11. Indemnification" },
+  { id: "law", label: "12. Governing law" },
+  { id: "changes", label: "13. Changes to terms" },
+  { id: "contact", label: "14. Contact" },
 ];
 
 const mail = (address: string) => (
@@ -42,11 +41,11 @@ export default function TermsOfServicePage() {
       <DocPage eyebrow="Legal" title="Terms of Service" contents={CONTENTS}>
         <DocSection id="acceptance" title="1. Acceptance of Terms">
           <p>
-            By accessing or using the Learning Management System (&quot;LMS&quot;, &quot;Platform&quot;, &quot;Service&quot;), you agree to be bound by these Terms of
+            By accessing or using AetherLearn (&quot;AetherLearn&quot;, &quot;Platform&quot;, &quot;Service&quot;), you agree to be bound by these Terms of
             Service (&quot;Terms&quot;). If you do not agree to these Terms, please do not use our Service.
           </p>
           <p>
-            These Terms constitute a legally binding agreement between you and LMS. We reserve the right to modify these Terms at any time, and your continued
+            These Terms constitute a legally binding agreement between you and AetherLearn. We reserve the right to modify these Terms at any time, and your continued
             use of the Service constitutes acceptance of any changes.
           </p>
         </DocSection>
@@ -86,9 +85,8 @@ export default function TermsOfServicePage() {
           <SubHeading>What This Means for You</SubHeading>
           <Bullets
             items={[
-              "Every action you perform (create, update, delete, view) is recorded with your user ID, timestamp, and IP address",
+              "Every change you make (create, update, delete, approve) is recorded with your user ID, timestamp, and IP address",
               "Changes to sensitive information (grades, financial records, user data) are tracked with before/after states",
-              "Centre transfers for students and tutors are fully audited to prevent data loss or corruption",
               "Administrators can view audit logs for their centre to ensure compliance and investigate issues",
               "You can request your own audit history at any time",
             ]}
@@ -107,35 +105,7 @@ export default function TermsOfServicePage() {
           />
         </DocSection>
 
-        <DocSection id="transfers" title="4. Centre Transfers and Data Integrity">
-          <Callout title="Important notice">
-            Tutors, students, and other users may change learning centres during their use of the Platform. All such transfers are fully audited and tracked.
-          </Callout>
-          <SubHeading>Data Protection During Transfers</SubHeading>
-          <p>When a user transfers between centres:</p>
-          <Bullets
-            items={[
-              "All historical data is preserved and remains accessible",
-              "A complete audit log records the transfer, including who authorized it and when",
-              "Academic records, progress, and achievements are maintained",
-              "Financial records and billing history are preserved",
-              "Previous centre administrators lose access to the user's current data",
-              "New centre administrators gain access according to role permissions",
-            ]}
-          />
-          <SubHeading>Your Responsibilities</SubHeading>
-          <p>When transferring centres, you agree to:</p>
-          <Bullets
-            items={[
-              "Notify your current centre in advance when possible",
-              "Complete any outstanding obligations before transferring",
-              "Update your profile information with the new centre",
-              "Understand that access permissions may change based on the new centre's policies",
-            ]}
-          />
-        </DocSection>
-
-        <DocSection id="acceptable-use" title="5. Acceptable Use Policy">
+        <DocSection id="acceptable-use" title="4. Acceptable Use Policy">
           <p>You agree NOT to:</p>
           <Bullets
             items={[
@@ -153,10 +123,10 @@ export default function TermsOfServicePage() {
           />
         </DocSection>
 
-        <DocSection id="ip" title="6. Intellectual Property">
+        <DocSection id="ip" title="5. Intellectual Property">
           <SubHeading>Our Content</SubHeading>
           <p>
-            The Platform, including its design, features, and functionality, is owned by LMS and protected by copyright, trademark, and other intellectual
+            The Platform, including its design, features, and functionality, is owned by AetherLearn and protected by copyright, trademark, and other intellectual
             property laws. You may not copy, modify, distribute, or create derivative works without our written permission.
           </p>
           <SubHeading>Your Content</SubHeading>
@@ -166,7 +136,7 @@ export default function TermsOfServicePage() {
           </p>
         </DocSection>
 
-        <DocSection id="payment" title="7. Payment Terms">
+        <DocSection id="payment" title="6. Payment Terms">
           <p>If you purchase services through the Platform:</p>
           <Bullets
             items={[
@@ -180,7 +150,7 @@ export default function TermsOfServicePage() {
           />
         </DocSection>
 
-        <DocSection id="privacy" title="8. Privacy and Data Protection">
+        <DocSection id="privacy" title="7. Privacy and Data Protection">
           <p>
             Your privacy is important to us. Our <Link href="/privacy" className={proseLink}>Privacy Policy</Link> explains how we collect, use, and protect
             your personal information, including details about our comprehensive audit trail system.
@@ -196,7 +166,7 @@ export default function TermsOfServicePage() {
           />
         </DocSection>
 
-        <DocSection id="availability" title="9. Service Availability">
+        <DocSection id="availability" title="8. Service Availability">
           <p>
             We strive to provide reliable service, but we do not guarantee uninterrupted access. The Service may be unavailable due to maintenance, updates, or
             circumstances beyond our control.
@@ -204,7 +174,7 @@ export default function TermsOfServicePage() {
           <p>We are not liable for any loss or damage resulting from Service downtime.</p>
         </DocSection>
 
-        <DocSection id="termination" title="10. Termination">
+        <DocSection id="termination" title="9. Termination">
           <SubHeading>By You</SubHeading>
           <p>
             You may terminate your account at any time by contacting us. Upon termination, your access to the Service will cease, but audit logs are kept for
@@ -216,7 +186,7 @@ export default function TermsOfServicePage() {
           </p>
         </DocSection>
 
-        <DocSection id="liability" title="11. Disclaimers and Limitations of Liability">
+        <DocSection id="liability" title="10. Disclaimers and Limitations of Liability">
           <Callout title="Disclaimer">
             THE SERVICE IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. WE DO NOT WARRANT THAT
             THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE, OR SECURE.
@@ -227,28 +197,28 @@ export default function TermsOfServicePage() {
           </p>
         </DocSection>
 
-        <DocSection id="indemnification" title="12. Indemnification">
+        <DocSection id="indemnification" title="11. Indemnification">
           <p>
-            You agree to indemnify and hold harmless LMS, its officers, directors, employees, and agents from any claims, damages, losses, liabilities, and
+            You agree to indemnify and hold harmless AetherLearn, its officers, directors, employees, and agents from any claims, damages, losses, liabilities, and
             expenses (including legal fees) arising from your use of the Service or violation of these Terms.
           </p>
         </DocSection>
 
-        <DocSection id="law" title="13. Governing Law">
+        <DocSection id="law" title="12. Governing Law">
           <p>
-            These Terms are governed by and construed in accordance with the laws of the jurisdiction in which LMS operates, without regard to conflict of law
+            These Terms are governed by and construed in accordance with the laws of the jurisdiction in which AetherLearn operates, without regard to conflict of law
             principles.
           </p>
         </DocSection>
 
-        <DocSection id="changes" title="14. Changes to Terms">
+        <DocSection id="changes" title="13. Changes to Terms">
           <p>
             We may update these Terms from time to time. Material changes will be communicated through the Platform or via email. Your continued use of the
             Service after changes indicates acceptance of the updated Terms.
           </p>
         </DocSection>
 
-        <DocSection id="contact" title="15. Contact Information">
+        <DocSection id="contact" title="14. Contact Information">
           <p>If you have questions about these Terms, please contact us:</p>
           <Terms
             items={[

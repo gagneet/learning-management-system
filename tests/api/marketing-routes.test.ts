@@ -21,6 +21,7 @@ const PAGES: Record<string, () => Promise<PageModule>> = {
   "/docs": () => import("@/app/docs/page"),
   "/privacy": () => import("@/app/privacy/page"),
   "/terms": () => import("@/app/terms/page"),
+  "/for-centres": () => import("@/app/for-centres/page"),
 };
 
 async function render(route: string): Promise<string> {
@@ -43,7 +44,7 @@ describe("public pages", () => {
     });
   }
 
-  for (const route of ["/about", "/support", "/docs", "/privacy", "/terms"]) {
+  for (const route of ["/about", "/support", "/docs", "/privacy", "/terms", "/for-centres"]) {
     it(`${route}: every contents link points at a section on the page`, async () => {
       const html = await render(route);
       const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
@@ -51,6 +52,33 @@ describe("public pages", () => {
       for (const id of anchors) expect(html).toContain(`id="${id}"`);
     });
   }
+
+  // Owner, 2026-12-12: the site speaks for our own AetherLearn centres; other centres have their own page.
+  it("positive: the home page speaks for our own centres and points other centres to /for-centres", async () => {
+    const html = await render("/");
+    expect(html).toContain("Tutoring that your child looks forward to");
+    expect(html).toContain("AetherLearn is how our tutoring centres run");
+    expect(html).toContain("AetherLearn runs its own small-group tutoring centres");
+    expect(html).toContain('href="/for-centres"');
+    expect(html).not.toContain("Fees are set by each tutoring centre");
+  });
+
+  it("negative: /for-centres offers the software by arrangement and publishes no agreement terms", async () => {
+    const text = (await render("/for-centres")).replace(/<[^>]+>/g, " ");
+    expect(text).toMatch(/by arrangement/);
+    expect(text).toMatch(/written agreement/);
+    expect(text).not.toMatch(/\$\s?\d|\d+\s?%|per (month|student)|royalt|exclusiv|territor/i); // no prices or clauses
+    expect(text).toContain("Book a demo");
+  });
+
+  it("negative: no public page names the old product or the centre transfers that don't exist", async () => {
+    for (const route of Object.keys(PAGES)) {
+      const html = await render(route);
+      expect(html, route).not.toMatch(/Learning Management System|&quot;LMS&quot;|\bLMS\b(?!\.gagneet)/);
+      expect(html, route).not.toMatch(/centre transfers?/i);
+      expect(html, route).not.toMatch(/promotion test/i);
+    }
+  });
 
   it("/features/[slug] renders each feature and 404s unknown slugs", async () => {
     const mod = await import("@/app/features/[slug]/page");

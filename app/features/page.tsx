@@ -7,7 +7,7 @@ import { FeatureIndex } from "@/components/marketing/FeatureIndex";
 
 export const metadata: Metadata = {
   title: "Features | AetherLearn",
-  description: "What AetherLearn does for a tutoring centre: hybrid sessions, levels by ability, rewards for mastery, fees and access control.",
+  description: "What the AetherLearn software does: hybrid sessions, levels by ability, rewards for mastery, fees and access control. Available to other tutoring centres by arrangement.",
 };
 
 export default function FeaturesPage() {
