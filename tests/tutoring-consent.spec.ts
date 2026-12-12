@@ -24,7 +24,7 @@ test.describe("TC-9 parent permissions", () => {
   });
 
   test("a parent switches recordings off and on again for a child", async ({ page }) => {
-    test.skip(!child, "parent1 has no children in the seed");
+    expect(child, "seed must give parent1@ a child").toBeTruthy();
     await login(page, "parent1");
     await page.goto("/dashboard/parent/permissions");
     const toggle = page.getByRole("switch", { name: `Session recordings for ${child!.name}` });

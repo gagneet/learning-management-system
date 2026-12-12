@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-simplify-9 (M8, M9): tests check the real code and the seed. `assessment-schema.test.ts` (it tested its own
+  literals) is gone; the Phase 3 test imports the age-band and Level Test rules. 41 E2E skips on seeded data, the
+  cross-centre and cross-tutor checks among them, now fail with "seed must …" instead of passing silently.
 - AUD-performance-6 (P-M9): the bell's poll (`GET /api/notifications`, every 30 s) reads one user's newest 50 notices
   on a new `Notification(userId, createdAt)` index and returns only the fields the bell shows (no `data`, `userId` or
   `updatedAt`). The student News card's unread read uses the same index. **Migration:**

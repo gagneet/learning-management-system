@@ -14,7 +14,7 @@ test.describe("Marking queue", () => {
     // Queue (template D): a lesson row selects it; the work shows in the middle pane, the mark panel on the right.
     await page.goto("/dashboard/tutor/marking?type=lesson");
     const mark = page.getByTestId("queue-row").first();
-    test.skip((await mark.count()) === 0, "no submitted lessons in the seed for teacher@lms.com");
+    expect(await mark.count(), "seed must give teacher@ a submitted lesson to mark").toBeGreaterThan(0);
     await mark.click();
     await expect(mark).toHaveAttribute("aria-current", "true");
     await expect(page.getByText("The lesson", { exact: true })).toBeVisible();
@@ -27,7 +27,7 @@ test.describe("Marking queue", () => {
     await login(page, "teacher");
     await page.goto("/dashboard/tutor/marking");
     const link = page.getByRole("link", { name: /View Student/i }).first();
-    test.skip((await link.count()) === 0, "no students needing attention in the seed");
+    expect(await link.count(), "seed must give teacher@ a student needing attention").toBeGreaterThan(0);
     expect(await link.getAttribute("href")).toMatch(/^\/dashboard\/tutor\/students\/[a-z0-9]+$/);
     const res = await Promise.all([page.waitForURL(/\/dashboard\/tutor\/students\/[a-z0-9]+$/), link.click()]);
     void res;
@@ -36,7 +36,7 @@ test.describe("Marking queue", () => {
 
   test("grading homework shows the student's answers section", async ({ page }) => {
     const hw = await prisma.homeworkAssignment.findFirst({ where: { status: "SUBMITTED", assignedBy: { email: "teacher@lms.com" } }, select: { id: true } });
-    test.skip(!hw, "no submitted homework for teacher@lms.com");
+    expect(hw, "seed must give teacher@ submitted homework").toBeTruthy();
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/homework/${hw!.id}`);
     await expect(page.getByRole("heading", { name: "What the student answered" })).toBeVisible();
@@ -49,7 +49,7 @@ test.describe("Marking queue", () => {
     await login(page, "teacher");
     await page.goto("/dashboard/tutor/marking");
     const rows = page.getByTestId("queue-row");
-    test.skip((await rows.count()) === 0, "nothing to mark for teacher@lms.com");
+    expect(await rows.count(), "seed must give teacher@ something to mark").toBeGreaterThan(0);
     await rows.first().click();
     const panel = page.getByRole("region", { name: "Actions" });
     await expect(panel.getByRole("heading", { name: "Mark" })).toBeVisible();

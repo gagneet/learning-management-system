@@ -121,7 +121,7 @@ test.describe("GET /api/v1/assessment-levels/:id", () => {
   });
 
   test("returns 200 with level detail for known id", async ({ page, request }) => {
-    if (levelId === "nonexistent") test.skip();
+    expect(levelId, "seed must provide an assessment level").not.toBe("nonexistent");
     const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
     const res = await request.get(`/api/v1/assessment-levels/${levelId}`, {
       headers: { Cookie: cookies },
@@ -140,7 +140,7 @@ test.describe("GET /api/v1/assessment-levels/:id", () => {
   });
 
   test("GET lessons sub-route returns lesson array", async ({ page, request }) => {
-    if (levelId === "nonexistent") test.skip();
+    expect(levelId, "seed must provide an assessment level").not.toBe("nonexistent");
     const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
     const res = await request.get(`/api/v1/assessment-levels/${levelId}/lessons`, {
       headers: { Cookie: cookies },
@@ -226,7 +226,7 @@ test.describe("GET /api/v1/student-placements/:id", () => {
   });
 
   test("returns 200 with placement detail for valid id", async ({ page, request }) => {
-    if (placementId === "nonexistent") test.skip();
+    expect(placementId, "seed must provide a student placement").not.toBe("nonexistent");
     const cookies = await loginAndGetCookies(page, "teacher@lms.com", "teacher123");
     const res = await request.get(`/api/v1/student-placements/${placementId}`, {
       headers: { Cookie: cookies },
@@ -260,7 +260,7 @@ test.describe("POST /api/v1/student-placements/:id/lesson-completions", () => {
     });
     const listBody = await listRes.json();
     const pid = listBody.data?.[0]?.id;
-    if (!pid) test.skip();
+    expect(pid, "seed must provide a student placement").toBeTruthy();
 
     const res = await request.post(
       `/api/v1/student-placements/${pid}/lesson-completions`,
@@ -285,7 +285,7 @@ test.describe("POST /api/v1/student-placements/:id/lesson-completions", () => {
     });
     const listBody = await listRes.json();
     const pid = listBody.data?.[0]?.id;
-    if (!pid) test.skip();
+    expect(pid, "seed must provide a student placement").toBeTruthy();
 
     const res = await request.post(
       `/api/v1/student-placements/${pid}/lesson-completions`,
@@ -311,7 +311,7 @@ test.describe("POST /api/v1/student-placements/:id/lesson-completions", () => {
     });
     const listBody = await listRes.json();
     const pid = listBody.data?.[0]?.id;
-    if (!pid) test.skip();
+    expect(pid, "seed must provide a student placement").toBeTruthy();
 
     const res = await request.get(
       `/api/v1/student-placements/${pid}/lesson-completions`,
