@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
   the student's session ended is no longer reopened by a late "Helping now". No migration.
 
+### Changed
+- All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).

@@ -1,9 +1,10 @@
 // @featuretrace:list-toolkit — Admin courses: search title, status filter, sort, pages (UX-7c; was uncapped).
 // @featuretrace:p7-admin — Template B: a table of courses with status in words, tutor, modules and students.
 // @featuretrace:admin-screens — R2-12: lessons per course, "No lessons" on an empty published course, Publish / Move to draft (admins).
+// @featuretrace:skill-map — AUD-ui-7: a note above the list says English and Maths F–10 are in the Skill Map, with a link.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
-// Related: lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx
+// Related: components/curriculum/SkillMapNote.tsx, lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx
 import { CourseStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
@@ -17,6 +18,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { CourseStatusButton } from "./CourseStatusButton";
+import { SkillMapNote } from "@/components/curriculum/SkillMapNote";
 
 const BASE = "/admin/courses";
 const STATUS_CHIP: Record<CourseStatus, { bg: string; ink: string; label: string }> = {
@@ -82,6 +84,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
       }
       pager={<Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />}
     >
+      <SkillMapNote role={user.role} />
       {courses.length === 0 ? (
         <EmptyState filtered={filtered} clearHref={BASE} none="No courses yet." />
       ) : (
