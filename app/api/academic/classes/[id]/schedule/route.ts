@@ -41,6 +41,11 @@ export async function GET(
 
   const { user } = session;
 
+  // Staff only, like GET /api/academic/classes (AUD-simplify-6 review)
+  if (user.role === "STUDENT" || user.role === "PARENT") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   try {
     // Verify class exists and check center access
     const classCohort = await prisma.classCohort.findUnique({

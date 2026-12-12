@@ -11,7 +11,7 @@ import { errorToResponse } from "@/app/api/finance/_lib/shared";
 import { POST as createClass } from "@/app/api/academic/classes/route";
 import { PATCH as updateClass } from "@/app/api/academic/classes/[id]/route";
 import { POST as addMember, DELETE as removeMember } from "@/app/api/academic/classes/[id]/members/route";
-import { POST as addScheduleRule } from "@/app/api/academic/classes/[id]/schedule/route";
+import { GET as listScheduleRules, POST as addScheduleRule } from "@/app/api/academic/classes/[id]/schedule/route";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -96,6 +96,19 @@ describe("class routes on rbac: same roles as the old local arrays, or stricter"
     it(`${c.name}: signed out → 401`, async () => {
       (auth as Mock).mockResolvedValue(null);
       expect((await c.call()).status).toBe(401);
+    });
+  }
+});
+
+describe("GET /api/academic/classes/[id]/schedule is staff only (review)", () => {
+  const params = { params: Promise.resolve({ id: "class-1" }) };
+  for (const role of ALL_ROLES) {
+    const blocked = role === "STUDENT" || role === "PARENT";
+    it(`${role} ${blocked ? "→ 403" : "passes the guard"}`, async () => {
+      (auth as Mock).mockResolvedValue({ user: { id: "u1", name: "U", role, centerId: "c1" } });
+      const res = await listScheduleRules(new NextRequest("http://localhost/api/academic/classes/class-1/schedule"), params);
+      if (blocked) expect(res.status).toBe(403);
+      else expect(res.status).toBe(404); // the fake class doesn't exist
     });
   }
 });

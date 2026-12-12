@@ -50,6 +50,7 @@ fewer than) the roles that route already allows. Never add a role to a permissio
 | `POST /api/academic/classes/[id]/members` | SUPER_ADMIN, CENTER_ADMIN | same | Same |
 | `DELETE /api/academic/classes/[id]/members` | SUPER_ADMIN, CENTER_ADMIN | same | Same |
 | `POST /api/academic/classes/[id]/schedule` | SUPER_ADMIN, CENTER_ADMIN | same | Same |
+| `GET /api/academic/classes/[id]/schedule` | any signed-in role in the centre | staff only (STUDENT, PARENT 403), like `GET /api/academic/classes` | **Stricter** (review); no caller |
 | `/admin/classes/create` | SUPER_ADMIN, CENTER_ADMIN | same (`CLASS_CREATE`) | Same |
 | `/admin/classes/[id]/edit` | SUPER_ADMIN, CENTER_ADMIN | same (`CLASS_UPDATE`) | Same |
 | `/admin/classes/[id]/schedule` | SUPER_ADMIN, CENTER_ADMIN | same (`CLASS_UPDATE`) | Same |
