@@ -691,7 +691,7 @@ function PromotionTestsTab({
   const [savedId, setSavedId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   // Subjects the user's owner (platform for the super admin, their centre otherwise) has no test for yet.
-  const openSubjects = TEST_SUBJECTS.filter((s) => !tests.some((t) => t.subject === s && t.centreOwned === !isSuperAdmin));
+  const openSubjects = TEST_SUBJECTS.filter((s) => !tests.some((t) => t.subject === s && (isSuperAdmin ? !t.centreOwned : t.centreOwned)));
 
   return (
     <div className="space-y-5">

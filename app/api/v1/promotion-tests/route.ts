@@ -155,7 +155,7 @@ export async function POST(request: NextRequest) {
     });
     if (existing) {
       return NextResponse.json(
-        { success: false, error: `A ${TERMS.levelTest} already exists for this level and subject (id: ${existing.id})` },
+        { success: false, error: `A ${TERMS.levelTest} already exists for this level and subject`  },
         { status: 409 }
       );
     }
