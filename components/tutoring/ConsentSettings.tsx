@@ -22,7 +22,7 @@ export interface ChildConsents {
   since?: Partial<Record<ConsentKind, string>>;
 }
 
-/** The plain facts next to each switch; they restate how the app enforces the choice (video/create, paper-work routes). */
+/** The plain facts next to each switch; they restate how the app enforces the choice (video page, paper-work route). */
 const PLAIN: Record<ConsentKind, { Icon: typeof Video; shares: string; seenBy: string; ifOff: string }> = {
   RECORDING: {
     Icon: Video,

@@ -76,13 +76,10 @@ npm run db:push
 
 ## API Endpoints
 
-```
-POST   /api/sessions/[id]/video/create    - Create video room
-GET    /api/sessions/[id]/video/token     - Get join token
-POST   /api/sessions/[id]/video/recording - Start recording
-DELETE /api/sessions/[id]/video/recording - Stop recording
-GET    /api/sessions/[id]/video/recording - List recordings
-```
+None. The video page (`app/dashboard/tutor/sessions/[id]/video/page.tsx`) creates the room and the join token on the
+server through `videoService`, and switches recording off unless every student has a parent's consent
+(`recordingBlockers` in `lib/tutoring/consent.ts`). The old `video/create` and `video/token` routes were removed
+(AUD-simplify-2); a recording API was never built.
 
 ## Security
 

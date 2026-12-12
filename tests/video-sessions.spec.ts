@@ -249,29 +249,6 @@ test.describe("Student Sessions Page - Video Join", () => {
 });
 
 // ============================================================================
-// API: Video Session Endpoints - Auth & Error Handling
-// ============================================================================
-
-test.describe("Video Session API Endpoints", () => {
-  test("POST /api/sessions/:id/video/create - requires authentication", async ({ request }) => {
-    const response = await request.post("/api/sessions/test-session-id/video/create");
-    expect(response.status()).toBe(401);
-  });
-
-  test("GET /api/sessions/:id/video/token - requires authentication", async ({ request }) => {
-    const response = await request.get("/api/sessions/test-session-id/video/token");
-    expect(response.status()).toBe(401);
-  });
-
-
-
-  test("DELETE /api/sessions/:id/video/create - requires authentication", async ({ request }) => {
-    const response = await request.delete("/api/sessions/test-session-id/video/create");
-    expect(response.status()).toBe(401);
-  });
-});
-
-// ============================================================================
 // RBAC: Role-Based Access Control for Video Sessions
 // ============================================================================
 
@@ -338,43 +315,3 @@ test.describe("Video Sessions Navigation Cards", () => {
 // Video Session Integration: Token & Room Creation
 // ============================================================================
 
-test.describe("Video Session Token & Room API (Authenticated)", () => {
-  test("authenticated teacher can get video token for their session", async ({
-    page,
-    request,
-  }) => {
-    await loginAsTeacher(page);
-    const cookies = await page.context().cookies();
-    const cookieStr = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
-
-    // First find a session
-    const sessionsRes = await request.get("/dashboard/tutor/sessions", {
-      headers: { Cookie: cookieStr },
-    });
-    // Response should be 200 (HTML page)
-    expect(sessionsRes.status()).toBe(200);
-
-    // Try getting token for nonexistent session - should be 404, not 500
-    const tokenRes = await request.get("/api/sessions/nonexistent-id/video/token", {
-      headers: { Cookie: cookieStr },
-    });
-    expect(tokenRes.status()).not.toBe(500);
-    expect([401, 403, 404]).toContain(tokenRes.status());
-  });
-
-  test("video create API returns 404 for nonexistent session", async ({ page, request }) => {
-    await loginAsTeacher(page);
-    const cookies = await page.context().cookies();
-    const cookieStr = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
-
-    const createRes = await request.post("/api/sessions/nonexistent-id/video/create", {
-      headers: {
-        Cookie: cookieStr,
-        "Content-Type": "application/json",
-      },
-      data: {},
-    });
-    expect(createRes.status()).not.toBe(500);
-    expect([403, 404]).toContain(createRes.status());
-  });
-});

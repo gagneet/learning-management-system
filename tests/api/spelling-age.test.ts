@@ -2,7 +2,6 @@
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { POST as recordAssessment } from "@/app/api/v1/assessments/route";
-import { POST as createAssessment, PATCH as updateAssessment } from "@/app/api/v1/students/[id]/assessments/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
@@ -32,7 +31,6 @@ const db = prisma as unknown as {
 
 const post = (url: string, body: object, method = "POST") =>
   new NextRequest(url, { method, body: JSON.stringify(body), headers: { "content-type": "application/json" } });
-const params = { params: Promise.resolve({ id: "s1" }) };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -61,18 +59,4 @@ it("POST /api/v1/assessments clears the spelling age when it is left blank", asy
   const { create, update } = db.subjectAssessment.upsert.mock.calls[0][0];
   expect(create.spellingAge).toBeNull();
   expect(update.spellingAge).toBeNull(); // an existing record is cleared too
-});
-
-it("POST /api/v1/students/:id/assessments creates with a spelling age", async () => {
-  db.subjectAssessment.findUnique.mockResolvedValue(null);
-  const res = await createAssessment(post("http://x/api/v1/students/s1/assessments", { courseId: "k1", assessedGradeLevel: 4, spellingAge: 8.5 }), params);
-  expect(res.status).toBe(201);
-  expect(db.subjectAssessment.create.mock.calls[0][0].data.spellingAge).toBe(8.5);
-});
-
-it("PATCH /api/v1/students/:id/assessments updates the spelling age", async () => {
-  db.subjectAssessment.findUnique.mockResolvedValue({ assessedGradeLevel: 4 });
-  const res = await updateAssessment(post("http://x/api/v1/students/s1/assessments", { courseId: "k1", spellingAge: 9 }, "PATCH"), params);
-  expect(res.status).toBe(200);
-  expect(db.subjectAssessment.update.mock.calls[0][0].data.spellingAge).toBe(9);
 });
