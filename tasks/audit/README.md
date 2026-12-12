@@ -66,6 +66,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | [AUD-ui-4](AUD-ui-4.md) | **Edit or delete a tutor note** (author edits; author or centre leader deletes; same centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Done (2.11.0, PR #239) |
 | P2 | [AUD-ui-5](AUD-ui-5.md) | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Done (2.11.0, PR #242) |
 | P3 | [AUD-ui-6](AUD-ui-6.md) | **Group goals** (tutor sets this week's shared goal for their class, from the session page; students told once) (`v1/group-goals`) | simplify M1 | Done (2.11.0, PR #240) |
+| P2 | [AUD-ui-7](AUD-ui-7.md) | **All Courses** notes that English and Maths F–10 are in the Skill Map, not courses, and links there (owner, 2026-12-12) | owner decision | In review: PR #245 |
 
 ## Owner decisions from the audit
 - AUD-simplify-3 (owner, 2026-12-11): **build a screen for every API-only feature**: "they are required and useful". So
