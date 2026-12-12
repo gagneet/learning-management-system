@@ -54,11 +54,11 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
 | P3 | [AUD-security-9](AUD-security-9.md) | Remaining validation and audit-log gaps (Lows): fee plans, Origin check, help reads, presence, catch-up moves, absence provenance, links, audit IP/centre | security | In review: PR #273 |
 | P3 | [AUD-wcag-6](AUD-wcag-6.md) | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | In review: PR #270 |
-| P3 | AUD-wcag-7 | Widen `tests/a11y.spec.ts` (widths, roles, themes) | wcag | Todo |
+| P3 | [AUD-wcag-7](AUD-wcag-7.md) | Widen `tests/a11y.spec.ts` (widths, roles, themes); young path list semantics (Low 2); invitation outcome announced | wcag | In review: PR #272 |
 | P3 | [AUD-performance-7](AUD-performance-7.md) | Per-render memoisation (P-L4) | performance | In review: PR #268 |
 | P3 | [AUD-simplify-1](AUD-simplify-1.md) | Delete dead files and exports (~23k lines, mostly docs) | simplify | In review: PR #271 (on AUD-simplify-10) |
 | P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
-| P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
+| P3 | [AUD-simplify-8](AUD-simplify-8.md) | One help queue (M6) | simplify | In review: PR #269 |
 | P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; one prefix: `v1/homework` (the `academic/homework` routes and `/batch` are gone) ([slice](AUD-ui-1.md)) | simplify M1 | Done (2.9.0, PR #230) |
 | P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Done (2.9.0, PR #231) |
 | P1 | [AUD-ui-2b](AUD-ui-2b.md) | Tutors hand out prizes too (owner, 2026-12-11): `/dashboard/tutor/rewards`, centre-wide; the student's own tutors get the notice | AUD-ui-2 | Done (2.10.0, PR #236) |

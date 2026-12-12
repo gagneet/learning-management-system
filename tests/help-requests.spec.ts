@@ -1,7 +1,7 @@
 // @featuretrace:help-request — E2E: a help request opens from My Day / the student's list; staff act on it, the student sees it.
 // Layer: test
 // Data flow: tutor/student browser → /dashboard/{tutor,student}/help/[id] → PATCH /api/academic/help-requests/[id]
-// Related: components/help/HelpRequestDetailPage.tsx, components/help/HelpRequestActions.tsx
+// Related: components/help/HelpQueue.tsx, components/help/HelpRequestActions.tsx
 import { test, expect } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";

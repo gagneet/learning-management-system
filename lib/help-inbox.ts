@@ -73,6 +73,12 @@ export function formatDuration(ms: number): string {
   return h % 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${Math.floor(h / 24)} d`;
 }
 
+/** "Acknowledged in 10 min · Resolved in 1 h", with — for a step not reached (the leaders' queue rows). */
+export function responseTimes(r: { createdAt: Date; acknowledgedAt: Date | null; resolvedAt: Date | null }): string {
+  const after = (d: Date | null) => (d ? `in ${formatDuration(d.getTime() - r.createdAt.getTime())}` : "—");
+  return `Acknowledged ${after(r.acknowledgedAt)} · Resolved ${after(r.resolvedAt)}`;
+}
+
 export function median(xs: number[]): number | null {
   if (xs.length === 0) return null;
   const s = [...xs].sort((a, b) => a - b);

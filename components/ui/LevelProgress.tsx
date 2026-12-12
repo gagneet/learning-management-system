@@ -2,6 +2,7 @@
 // Layer: frontend
 // Tests: tests/api/ui-primitives.test.ts
 // Review 3 (M-9): lessons to come take a dark-theme colour (they were a fixed light grey, brighter than lessons done).
+// AUD-wcag-7 (wcag Low 2): the path's meter sits on a wrapper; a role on the <ol> orphaned its <li>s.
 import { Check, Star } from "lucide-react";
 
 export function LevelProgress({
@@ -23,7 +24,8 @@ export function LevelProgress({
 
   if (variant === "path") {
     return (
-      <ol {...meter} className="flex flex-wrap items-center gap-3">
+      <div {...meter}>
+      <ol aria-hidden="true" className="flex flex-wrap items-center gap-3">
         {Array.from({ length: n }, (_, i) => {
           const state = i < d ? "done" : i === d ? "current" : "todo";
           return (
@@ -39,6 +41,7 @@ export function LevelProgress({
           );
         })}
       </ol>
+      </div>
     );
   }
 
