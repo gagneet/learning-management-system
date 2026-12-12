@@ -41,7 +41,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
 | P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
 | P2 | [AUD-wcag-5](AUD-wcag-5.md) | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | In review: PR #256 |
-| P2 | AUD-performance-2 | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | Todo |
+| P2 | [AUD-performance-2](AUD-performance-2.md) | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | In review: PR #254 |
 | P2 | AUD-performance-4 | Tutor Home query shape (P-M5, P-M6) | performance | Todo |
 | P2 | AUD-performance-5 | Supervisor overview counts with groupBy (P-M7) | performance | Todo |
 | P2 | [AUD-performance-6](AUD-performance-6.md) | Notifications `[userId, createdAt]` index and select (P-M9) | performance | In review: PR #257 |

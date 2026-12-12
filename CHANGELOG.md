@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
 
 ### Fixed
+- **Lighter pages** (AUD-performance-2, P-M2, P-M3, P-L6): Inter (never used) is gone and Atkinson is no longer
+  preloaded, so 2 fonts are preloaded instead of 5 (71 KB, was 152 KB). The header logo is 8 KB (was 157 KB), the small
+  mark 8 KB (was 45 KB), the favicon 4 KB (was 279 KB) and the home page screenshots 65 KB and 41 KB (were 195 KB and
+  116 KB). The logo, favicon and `/marketing/*` images are cached for a week instead of revalidated on every page.
+  Unused icons and logo copies deleted. No migration.
+
 - AUD-wcag-5 (M6, Low 10): "Skip to content" now lands on the page on every signed-in screen; 11 pages (student
   exercise and lesson players, help detail and list, level editing, tutor suggestions, catch-up detail) lacked the
   target and the assessor queue had no main landmark. Heading levels no longer skip on Parent Home and the assessor

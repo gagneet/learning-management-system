@@ -100,7 +100,6 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-lexend)', 'Arial', 'Helvetica', 'sans-serif'],
         lexend: ['var(--font-lexend)', 'sans-serif'],
-        inter: ['var(--font-inter)', 'sans-serif'],
         dyslexia: ['var(--font-atkinson)', 'sans-serif'],
         // Anything a student reads: questions, feedback, tutor notes, help messages.
         read: ['var(--font-atkinson)', 'sans-serif'],
