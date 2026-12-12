@@ -34,7 +34,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | AUD-logic-2 | Paper-marked Level Test can't promote: the tutor's score is ignored (attempt stays PENDING) and releasing the mark saves only feedback; with AUD-security-6 an unmarked paper attempt also blocks a new one. Marking a paper Level Test sets the outcome and promotes on a pass | AUD-security-6 report (PR #226) | Todo |
 | P1 | AUD-logic-4 | **Add Promotion Test** never works: the form (`/admin/assessments/[levelId]`, Promotion Tests tab) sends no questions, so `POST /api/v1/promotion-tests` always answers 400, and it reads the response wrongly. Reuse the AUD-ui-5 question editor (`LevelTestEditForm`, `lib/academic/level-test-edit.ts` validation) for create | AUD-ui-5 report (PR #242) | Todo |
 | P1 | [AUD-logic-3](AUD-logic-3-tutor-own-students.md) | Tutors read every student unless the centre switches on "own students only" (owner, 2026-12-11): one guard for every route; leaders and the assessor stay centre-wide | AUD-ui-1 review (PR #230) | Done (2.10.0, PR #237) |
-| P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
+| P1 | [AUD-security-4](AUD-security-4.md) | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | In review: PR #246 |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
 | P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
 | P1 | AUD-simplify-2 | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | Todo |

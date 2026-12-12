@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
+  and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed
+  meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
+  the student's session ended is no longer reopened by a late "Helping now". No migration.
+
 ### Changed
 - All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
 
