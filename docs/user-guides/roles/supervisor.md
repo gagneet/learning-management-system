@@ -34,7 +34,7 @@ When you sign in you land on **Centre overview**. It shows your centre for the p
 - **Students without a level placement**, when there are any.
 - **Export report** downloads the overview as a spreadsheet file (CSV).
 
-The sidebar lists **Home**, then **Today in the centre**, **Class Assessment**, **Approvals** and **Support Tickets**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Audit Log** and **Centre Settings**. When your centre lets you see money,
+The sidebar lists **Home**, then **Today in the centre**, **Class Assessment**, **Approvals** and **Support Tickets**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Audit Log**, **Centre Settings** and **All Courses**. When your centre lets you see money,
 **Fees & Invoices** and **Transactions** follow.
 
 ## How do I…
@@ -148,13 +148,21 @@ They can't sign in and they leave the pickers. Nothing is deleted and their hist
 2. **Reopen window (minutes)**: how long a tutor can reopen a session they ended. **Wrap-up open for (days)**: how long a tutor has to finish the wrap-up. Leave a box blank to use the platform value shown in it. Your centre can shorten these but not lengthen them. Choose **Save centre values**.
 3. Under **Advance or repeat**, set **Pass mark (%)** and **Time allowed (× planned)**. The wrap-up suggests Advance when a student scores at least the pass mark and finishes computer work within the time allowed. Choose **Save**.
 
+### See the centre's courses
+
+Open **All Courses** in your sidebar. It lists every course in your centre with its status. You can't publish a course
+or move it back to draft: a centre admin does that. English and Maths from Foundation to Year 10 are not courses: the
+note at the top links to the Skill Map (**Open the Skill Map**) and to **Assessment Levels**.
+
 ### Manage your centre's lessons and promotion tests
 
 1. Open **Assessment Levels** and open a level.
 2. Use the **Lessons**, **Promotion Tests** and **Students** tabs.
-3. To add a test, choose **Add Promotion Test**, fill it in and choose **Create Test**.
+3. To add a test, choose **Add Promotion Test**. Pick the **Subject** (only subjects your centre has no test of its own
+   for), fill in the test and its **Questions** as for an edit, and choose **Add Level Test**. Your centre's test
+   replaces the platform test for that subject, for your centre only.
 4. To change a test, choose **Edit** on it. Editing the platform test and choosing **Save as my centre's copy** makes
-   your centre's own copy; the platform test stays as it is. The centre admin guide, "Edit a Level Test for your
+   your centre's own copy; the platform test stays as it is. The centre admin guide, "Add or edit a Level Test for your
    centre", has the details.
 
 Platform lessons and tests apply to every centre and only a super admin can change them. You can change your own centre's lessons and tests. A centre's own lesson replaces the platform one for that centre.

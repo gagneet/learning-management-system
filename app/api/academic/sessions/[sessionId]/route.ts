@@ -5,12 +5,14 @@
 // @featuretrace:booking-conflicts — Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a
 //                                   student overlap needs allowOverlap. Status-only changes are not checked.
 // @featuretrace:session-ended-edits — AUD-security-5 (B-M4): a tutor can't change times or title once the session has ended; leaders can (audited).
+// @featuretrace:status-compare-and-set — AUD-security-4 (B-M1): the write is conditional on the status validated above; 409 if it changed meanwhile.
 // Layer: router
 // Data flow: PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)
 // Related: lib/tutoring/booking-conflicts.ts
 //          lib/notifications-db.ts (NOT-10: leaving Scheduled settles SESSION_UNRESOLVED)
 //          lib/tutoring/session-end.ts (AUD-security-5: endedSessionEditBlock)
-// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts
+// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts,
+//        tests/api/status-compare-and-set.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -19,7 +21,7 @@ import { auditCreate, auditUpdate } from "@/lib/audit";
 import { ensureCatchUpsForSessions } from "@/lib/catchups";
 import { endOpenEnrolments, endedSessionEditBlock } from "@/lib/tutoring/session-end";
 import { settleNotifications } from "@/lib/notifications-db";
-import { Role, SessionStatus } from "@prisma/client";
+import { Prisma, Role, SessionStatus } from "@prisma/client";
 import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
 import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
 import { sessionEnd } from "@/lib/tutoring/my-day";
@@ -277,9 +279,11 @@ export async function PUT(
     // Update session. WF-3a: "End session for all" ends every student still working in the same transaction; a student
     // ended earlier keeps their own time.
     const endingForAll = status === "COMPLETED" && existingSession.status !== "COMPLETED";
+    // AUD-security-4 (B-M1): compare-and-set on the status checked above, so a racing Start, End, Cancel or the expiry job
+    // can't overwrite a state it never saw (P2025 below → 409, the transaction rolls back).
     const updatedSession = await prisma.$transaction(async (tx) => {
       const updated = await tx.session.update({
-        where: { id: sessionId },
+        where: { id: sessionId, status: existingSession.status },
         data: {
           title,
           description,
@@ -366,6 +370,9 @@ export async function PUT(
 
     return NextResponse.json(overlapAccepted.length > 0 ? { ...updatedSession, warnings: overlapAccepted } : updatedSession);
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      return NextResponse.json({ error: "This session changed meanwhile. Reload and try again." }, { status: 409 });
+    }
     console.error("Error updating session:", error);
     return NextResponse.json(
       { error: "Failed to update session" },

@@ -12,8 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Prisma, Role } from "@prisma/client";
-import { BadRequestError, createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
+import { Prisma, RefundStatus, Role } from "@prisma/client";
+import { BadRequestError, createWithUniqueNumber, errorToResponse, optionalText } from "@/app/api/finance/_lib/shared";
 
 const { Decimal } = Prisma;
 
@@ -36,10 +36,13 @@ export async function GET(request: NextRequest) {
     const centreId = getCentreIdForQuery(session, searchParams.get("centreId") || undefined);
     const status = searchParams.get("status");
 
-    const where: any = { centreId };
+    const where: Prisma.RefundWhereInput = { centreId };
 
     if (status) {
-      where.status = status;
+      if (!(Object.values(RefundStatus) as string[]).includes(status)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
+      where.status = status as RefundStatus;
     }
 
     const refunds = await prisma.refund.findMany({
@@ -116,6 +119,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const reason = optionalText(body.reason, "the reason");
+    if (!reason) return NextResponse.json({ error: "Missing required fields: paymentId, amount, reason" }, { status: 400 });
+
     const payment = await prisma.payment.findUnique({
       where: { id: body.paymentId },
       include: {
@@ -163,7 +169,7 @@ export async function POST(request: NextRequest) {
               refundNumber,
               paymentId: payment.id,
               amount: refundAmount,
-              reason: body.reason,
+              reason,
               status: "PENDING",
               refundMethod: body.refundMethod,
               requestedById: session.user.id,

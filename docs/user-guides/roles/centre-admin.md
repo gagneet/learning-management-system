@@ -74,7 +74,7 @@ You can't decide a request you raised yourself. If you are the centre's only cen
 2. Choose a request to see who asked, when, and when it expires.
 3. Under **Decision**, add a **Comment** if you like. Choose **Approve**, or **Reject** (a reason is required to reject).
 
-The new role applies only if the person still holds the old role and is still active.
+The new role applies only if the person still holds the old role and is still active. A refund request decides the refund itself: approving it pays the refund, rejecting it turns the refund down, exactly as on **Transactions**, and a refund decided on **Transactions** settles its request. You can't decide a refund you asked for. A **Fee waiver**, **Tutor override** or **Payroll exception** has no **Approve** button: nothing in the app applies it, so it can only be rejected.
 
 ### Hand over a staff member's work and deactivate them
 
@@ -156,7 +156,12 @@ in the **Audit Log**.
 Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
 open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
 
-### Edit a Level Test for your centre
+### Add or edit a Level Test for your centre
+
+To add one, open the level's **Promotion Tests** tab and choose **Add Promotion Test**. Pick the **Subject** (only
+subjects your centre has no test of its own for), fill in the fields and **Questions** as in the steps below, and choose
+**Add Level Test**. Your centre's test replaces the platform test for that subject, for your centre only.
+
 
 1. Open **Assessment Levels**, open a level and go to the **Promotion Tests** tab.
 2. Choose **Edit** on a test. Change the **Title**, **Description**, **Pass mark (%)** (1 to 100), **Excellence mark
@@ -211,6 +216,10 @@ Open **All Courses** in your sidebar (`/admin/courses`).
 
 1. Find the course. Filter by status if it helps.
 2. Choose **Publish** or **Move to draft** on its row.
+
+English and Maths from Foundation to Year 10 are not courses, so they are not listed here. The note at the top of
+**All Courses** says so: choose **Open the Skill Map** to browse their steps, or **Assessment Levels** for level lessons
+and Level Tests.
 
 ### Check admin sign-ins
 

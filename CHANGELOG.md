@@ -17,6 +17,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   student (`ENDED_FOR_STUDENT`) or isn't running; **submit** still saves the attempt but no longer writes the session's
   work record or ticks its plan items; `answers` ≤ 500, `timeSpent` ≥ 0, `questionTimes` a list. No migration.
 
+### Added
+- **All Courses for supervisors**: a sidebar card to `/admin/courses` (view only; centre admins still publish).
+
+### Fixed
+- **Add Promotion Test** works (AUD-logic-4, Assessment Levels → a level → **Promotion Tests**): the form now uses the
+  Level Test editor, so it sends questions (it sent none, so every save was refused) and reads the saved test back
+  correctly. Pick a subject with no test of your own yet; a centre's new test supersedes the platform one for that centre.
+  Only staff who can change tests see the button. `POST /api/v1/promotion-tests` checks the body with the edit rules
+  (no `hint`/`explanation`, whole-number marks, total marks from the questions, no `centreId` in the body); defaults now
+  match the schema (pass 70, excellence 90). No migration.
+
+### Security
+- AUD-security-3 (A-M2, A-L6, A-L7): one path decides a refund. Approving or rejecting a refund request under **Approvals**
+  now goes through the same code as **Transactions**, and either one settles the other in the same transaction, so the
+  request and the refund can't disagree; the person who asked for a refund can't approve it through someone else's request.
+  Fee waivers, tutor overrides and payroll exceptions (nothing applies them) can only be declined. A payment can't land on an
+  invoice cancelled a moment earlier; payment reference and notes, refund reason and approval comments are capped at 500
+  characters. No migration.
+
+### Removed
+- **Uncalled API routes** (AUD-simplify-2): `POST /api/gamification/award-badge` and `award-xp` (any tutor could hand-award
+  a badge; badges now come only from `awardBadgesFor`, effort from tutor stars), `GET /api/v1/assessment-grid` (its search
+  was not escaped), `GET /api/v1/assessment-kpis`, `GET /api/academic/sessions/by-date`,
+  `GET /api/v1/students/[id]/next-content`, `/api/v1/students/[id]/assessments`, `/api/sessions/[id]/video/create` and
+  `/video/token` (the video page makes the room and token itself, with the same consent gate) and the
+  `GET /api/governance/approvals` list (approve and reject stay). Each now answers 404; the screens are unchanged.
+
+### Fixed
+- Opening Assessor Home or the tutor's Marking Queue no longer claims the first item; only clicking an item (or a link to it) claims it (AUD-logic-1).
+- Student Home's homework list shows all open work and work due in the last 14 days, open first, instead of the 30 oldest assignments (AUD-logic-1, P-L8).
+
+### Security
+- Session and help-request status changes are compare-and-set (AUD-security-4, B-M1, B-M3): `PUT /api/academic/sessions/[sessionId]`
+  and `PATCH /api/v1/help-requests/[id]` write only while the row still has the status they checked, else `409` "changed
+  meanwhile", nothing written. A cancelled session can no longer come back to life, and a help request cancelled when
+  the student's session ended is no longer reopened by a late "Helping now". No migration.
+
+### Changed
+- All Courses: a note says English and Maths from Foundation to Year 10 are in the Skill Map, not courses, with a link to the Skill Map and Assessment Levels (AUD-ui-7).
+
 ## [2.11.0] - 2026-12-11
 
 A screen for every feature that only had an API (owner: "they are required and useful"), each with its route brought up to the current rules first. Prize catalogue for centre admins and supervisors (AUD-ui-3); edit or delete a tutor note (AUD-ui-4); edit a Level Test, with centre copies of platform tests (AUD-ui-5); group goals on the session page (AUD-ui-6). Tutors no longer create or reprice prizes (they still hand them out). No migration. Re-seed: yes (fresh live rooms).

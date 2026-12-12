@@ -123,10 +123,10 @@ npx playwright test tests/assessment-api.spec.ts   # API integration tests
 |------|----------|
 | `api/classes.test.ts` | Classes API CRUD operations |
 | `api/presence.test.ts` | Session presence tracking (join/leave events) |
-| `api/next-content.test.ts` | Auto-sequenced next-content recommendation |
 | `api/verify-optimizations.test.ts` | Query optimisation verification |
 | `api/assessment-levels.test.ts` | **Phase 2** Assessment age levels: GET (public), POST RBAC, validation, duplicate check, 201 creation |
-| `api/assessment-grid.test.ts` | **Phase 2** Assessment grid: auth, RBAC, multi-tenancy, age-gap/band calculation, row shape, filters |
+| `api/assessment-grid.test.ts` | Assessment grid shaping (`lib/assessment-grid.ts`): age gap, band, heat colour, KPI counts |
+| `api/retired-routes.test.ts` | Uncalled API routes removed in AUD-simplify-2 stay gone |
 | `api/student-placements.test.ts` | **Phase 2** Student placements: auth, RBAC, multi-tenancy scoping, 409 duplicate, 201 creation via transaction |
 
 ### Database / Schema Tests (Vitest - `tests/db/`)
