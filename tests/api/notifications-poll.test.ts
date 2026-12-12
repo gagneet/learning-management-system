@@ -62,7 +62,7 @@ describe("edge", () => {
     const model = schema.slice(schema.indexOf("model Notification {"));
     expect(model.slice(0, model.indexOf("\n}"))).toContain("@@index([userId, createdAt])");
     const dir = "prisma/migrations";
-    const sql = readdirSync(dir).filter((d) => !d.endsWith(".toml")).map((d) => readFileSync(join(dir, d, "migration.sql"), "utf8")).join("\n");
+    const sql = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => readFileSync(join(dir, d.name, "migration.sql"), "utf8")).join("\n");
     expect(sql).toContain('CREATE INDEX "Notification_userId_createdAt_idx" ON "Notification"("userId", "createdAt")');
   });
 });
