@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Loading screen back, after the role checks**: each dashboard area (student, parent, tutor, supervisor, assessor) checks
+  sign-in and its roles in its own layout (`guardArea`, `lib/area-guard.ts`), and its loading screen sits below that layout.
+  A wrong role or a signed-out visit gets a real redirect before anything is sent; `/dashboard` itself still sends each role
+  Home with a real redirect. Pages keep their own, narrower checks. The tutor area is staff only: a parent no longer opens a
+  tutor's assessment report (parents have **Year levels & progress**).
+
+### Fixed
+- **Loading screen announced (WCAG 4.1.3)**: the loading status no longer carries `aria-busy`, which held back the
+  "Loading…" announcement.
+
 ## [2.12.0] - 2026-12-12
 
 The rest of the December audit (every slice but AUD-security-8, which waits for go-live), the supervisor All Courses card and the Skill Map note on All Courses. Deploy runs one migration (an index on notifications) and needs `npm ci` (a package was removed).

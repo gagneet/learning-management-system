@@ -2,7 +2,7 @@
 // Layer: test
 // Related: app/dashboard/assessor/page.tsx
 //          app/api/v1/marking-queue/route.ts
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { login } from "./helpers/login";
 
 test("positive: an assessor lands on the marking queue in the staff shell", async ({ page }) => {

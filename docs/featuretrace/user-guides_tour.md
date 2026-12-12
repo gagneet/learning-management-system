@@ -50,7 +50,7 @@
 
 > GD-3: mounts the first-visit tour (Home only, never while a session is LIVE).
 
-**Data flow:** auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
+**Data flow:** guardArea("student") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
 
 **Related files:**
 - `components/tutoring/PresenceReporter.tsx`

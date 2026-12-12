@@ -4,7 +4,7 @@
 // Related: components/shell/SideNav.tsx
 //          components/shell/TopBar.tsx
 //          tests/api/nav-drawer.test.ts
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { login } from "./helpers/login";
 
 const inDrawer = (page: Page) => page.evaluate(() => !!document.activeElement?.closest('dialog[aria-label="Menu"]'));

@@ -8,7 +8,7 @@
 //          app/dashboard/student/sessions/page.tsx
 //          tasks/archive/workflow/WF-1-centre-time-everywhere.md
 // Run with the server on UTC: TZ=UTC npx playwright test tests/centre-time.spec.ts (the browser zone is set below).
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { formatInZone } from "@/lib/academic/timezone";
 import { login, USERS } from "./helpers/login";

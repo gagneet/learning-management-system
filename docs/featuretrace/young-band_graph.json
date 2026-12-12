@@ -8,7 +8,7 @@
       "tag": "young-band",
       "layer": "frontend",
       "description": "sets data-band (D4, server-derived from date of birth) for every student page.",
-      "data_flow": "auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
+      "data_flow": "guardArea(\"student\") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
       "related": [
         "components/tutoring/PresenceReporter.tsx",
         "lib/tutoring/presence.ts"
@@ -86,7 +86,7 @@
       "from": "app/dashboard/student/layout.tsx",
       "to": "prisma.studentSessionEnrollment (own, LIVE)",
       "type": "data_flow",
-      "label": "auth() → prisma.studentSessionEnrollment (own, LIVE)"
+      "label": "guardArea(\"student\") → prisma.studentSessionEnrollment (own, LIVE)"
     },
     {
       "from": "app/dashboard/student/layout.tsx",

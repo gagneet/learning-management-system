@@ -64,7 +64,7 @@
       "tag": "user-guides",
       "layer": "frontend",
       "description": "GD-3: mounts the first-visit tour (Home only, never while a session is LIVE).",
-      "data_flow": "auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
+      "data_flow": "guardArea(\"student\") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
       "related": [
         "components/tutoring/PresenceReporter.tsx",
         "lib/tutoring/presence.ts"
@@ -353,7 +353,7 @@
       "from": "app/dashboard/student/layout.tsx",
       "to": "prisma.studentSessionEnrollment (own, LIVE)",
       "type": "data_flow",
-      "label": "auth() → prisma.studentSessionEnrollment (own, LIVE)"
+      "label": "guardArea(\"student\") → prisma.studentSessionEnrollment (own, LIVE)"
     },
     {
       "from": "app/dashboard/student/layout.tsx",

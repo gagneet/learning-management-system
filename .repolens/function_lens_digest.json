@@ -284,6 +284,7 @@
   "step",
   "steps",
   "stop",
+  "student",
   "studentBand",
   "studentIds",
   "students",
@@ -308,6 +309,7 @@
   "topic",
   "total",
   "totalLessons",
+  "tutor",
   "tzOf",
   "unknown",
   "useSubmit",
@@ -362,18 +364,18 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "ad4f9719321b4d6e2d793be001aedf8679fde83ea50be54a5367a3c5e6749927",
+ "content_sha256": "f506e6487dcb2fb7285a7e803ca4f4871ebd8acf1d27412be2c27274ac4fb783",
  "counts": {
-  "ambiguous_edges": 1045,
+  "ambiguous_edges": 1049,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 5004,
+  "javascript": 5016,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
-  "tests_name_ambiguous": 1045,
-  "total": 5004,
-  "untested_upper_bound": 3577
+  "tests_name_ambiguous": 1049,
+  "total": 5016,
+  "untested_upper_bound": 3582
  },
  "javascript_parser": "tree-sitter",
  "limits": [

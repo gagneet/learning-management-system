@@ -3,7 +3,7 @@
 // Data flow: tutor browser → /dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)
 // Related: app/dashboard/tutor/marking/page.tsx
 //          components/exercises/AttemptReview.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 

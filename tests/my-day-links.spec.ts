@@ -2,7 +2,7 @@
 // each help request opens its detail page (which links on to the live console).
 // Layer: test
 // Related: app/dashboard/tutor/_home/MyDayClient.tsx, components/help/HelpQueue.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
 

@@ -56,7 +56,7 @@ flowchart LR
     n_flow_n_app_dashboard_parent_page_tsx_3 --> n_flow_n_app_dashboard_parent_page_tsx_4
     n_flow_n_app_dashboard_parent_page_tsx_5["ParentDashboardView (centre-scoped)"]
     n_flow_n_app_dashboard_parent_page_tsx_4 --> n_flow_n_app_dashboard_parent_page_tsx_5
-    n_flow_n_app_dashboard_student_layout_tsx_0["auth()"]
+    n_flow_n_app_dashboard_student_layout_tsx_0["guardArea('student')"]
     n_flow_n_app_dashboard_student_layout_tsx_1["prisma.studentSessionEnrollment (own, LIVE)"]
     n_flow_n_app_dashboard_student_layout_tsx_0 --> n_flow_n_app_dashboard_student_layout_tsx_1
     n_flow_n_app_dashboard_student_layout_tsx_2["PresenceReporter (centre-scoped)"]

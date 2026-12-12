@@ -3,7 +3,7 @@
 // Data flow: Playwright → pages → Header/Wayfinding (lib/navigation.ts) (global)
 // Related: lib/navigation.ts
 //          components/shell/Breadcrumbs.tsx
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { login, USERS } from "./helpers/login";
 
 const PAGES: Record<keyof typeof USERS & string, { home: string; pages: string[] }> = {

@@ -3,7 +3,7 @@
 // Data flow: student browser → /dashboard/student/session/[sessionId] → plan-items PATCH, help-requests POST (centre-scoped)
 // Related: components/tutoring/StudentWorkspace.tsx
 //          app/dashboard/student/session/[sessionId]/page.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import type { PlanItemStatus, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
@@ -116,7 +116,8 @@ test.describe("TC-6 student workspace", () => {
     test.setTimeout(120_000);
     expect(otherSessionId, "seed must have a session this student is not in").toBeTruthy();
     await login(page, who);
-    const res = await page.goto(`/dashboard/student/session/${otherSessionId}`);
-    expect(res?.status()).toBe(404);
+    // Under the area's loading screen the 200 is sent before notFound() runs: check the screen, not the status.
+    await page.goto(`/dashboard/student/session/${otherSessionId}`);
+    await expect(page.getByRole("heading", { name: "We couldn't find that page." })).toBeVisible();
   });
 });

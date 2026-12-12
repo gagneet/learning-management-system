@@ -3,7 +3,7 @@
 // Data flow: tutor browser → planner → POST sessions/manage → session page PlanEditor → PATCH plan-items (centre-scoped)
 // Related: components/tutoring/PlanSessionForm.tsx
 //          components/tutoring/PlanEditor.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 

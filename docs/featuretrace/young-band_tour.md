@@ -21,7 +21,7 @@
 
 > sets data-band (D4, server-derived from date of birth) for every student page.
 
-**Data flow:** auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
+**Data flow:** guardArea("student") → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)
 
 **Related files:**
 - `components/tutoring/PresenceReporter.tsx`

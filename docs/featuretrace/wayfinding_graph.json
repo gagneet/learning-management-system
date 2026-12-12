@@ -1,7 +1,7 @@
 {
   "tag": "wayfinding",
   "generated_by": "repolens featuretrace map",
-  "node_count": 22,
+  "node_count": 21,
   "nodes": [
     {
       "file": "app/admin/layout.tsx",
@@ -263,21 +263,6 @@
       "data_flow": "auth() cookie → User row (deactivatedAt) → session | null (global)",
       "related": [
         "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "tests/api/dashboard-loading.test.ts",
-      "tag": "wayfinding",
-      "layer": "test",
-      "description": "2.12.0 release check: no loading shell above dashboard pages that redirect on the server.",
-      "data_flow": "app/dashboard/**/loading.tsx (filesystem) (global)",
-      "related": [
-        "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md"
       ],
       "toggle": null,
       "collections": [],
@@ -793,12 +778,6 @@
     {
       "from": "lib/visitor-session.ts",
       "to": "components/marketing/MarketingSession.tsx, app/login/page.tsx, lib/people.ts (signInBlocked)",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "tests/api/dashboard-loading.test.ts",
-      "to": "app/dashboard/page.tsx, tasks/audit/AUD-performance-8.md",
       "type": "related",
       "label": ""
     },

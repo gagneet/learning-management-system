@@ -1,4 +1,4 @@
-import { test, expect, Page } from "@playwright/test";
+import { test, expect, Page } from "./helpers/test";
 
 /**
  * Admin Classes Management Pages Tests

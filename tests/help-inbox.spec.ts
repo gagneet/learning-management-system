@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: browser → /dashboard/{tutor,supervisor}/help?… → HelpQueue → /help/[id]
 // Related: components/help/HelpQueue.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import type { HelpRequestStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";

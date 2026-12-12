@@ -22,7 +22,10 @@ export const USERS = {
 } as const satisfies Record<string, readonly [string, string]>;
 
 async function attempt(page: Page, email: string, password: string): Promise<boolean> {
-  await page.context().clearCookies(); // a signed-in /login has no form (WEB-9)
+  // Leave the old page first (its in-flight requests could put the session cookie back), then sign out: a signed-in
+  // /login has no form (WEB-9).
+  await page.goto("about:blank");
+  await page.context().clearCookies();
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 
 /**
  * Phase 1 v1 API Tests (Individualized Tutoring Platform)

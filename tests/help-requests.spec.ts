@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: tutor/student browser → /dashboard/{tutor,student}/help/[id] → PATCH /api/academic/help-requests/[id]
 // Related: components/help/HelpQueue.tsx, components/help/HelpRequestActions.tsx
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
 

@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: admin settings form → PUT /api/academic/centre-settings/gamification → student/parent pages
 // Related: components/GamificationSettingsForm.tsx, lib/gamification-settings.ts
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./helpers/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
 

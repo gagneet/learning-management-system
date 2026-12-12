@@ -42,7 +42,7 @@ flowchart LR
     n_flow_n_app_api_academic_sessions_presence_route_ts_1 --> n_flow_n_app_api_academic_sessions_presence_route_ts_2
     n_flow_n_app_api_academic_sessions_presence_route_ts_2 --> n_tbl_SessionPresenceLog
     n_flow_n_app_api_academic_sessions_presence_route_ts_2 --> n_tbl_StudentSessionEnrollment
-    n_flow_n_app_dashboard_student_layout_tsx_0["auth()"]
+    n_flow_n_app_dashboard_student_layout_tsx_0["guardArea('student')"]
     n_flow_n_app_dashboard_student_layout_tsx_1["prisma.studentSessionEnrollment (own, LIVE)"]
     n_flow_n_app_dashboard_student_layout_tsx_0 --> n_flow_n_app_dashboard_student_layout_tsx_1
     n_flow_n_app_dashboard_student_layout_tsx_2["PresenceReporter (centre-scoped)"]
