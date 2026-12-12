@@ -923,6 +923,15 @@ read the test). Rules: `lib/academic/level-test-edit.ts`.
 - Audited (`AgePromotionTest`, update or create of the copy) with the client IP; the questions and description are
   never logged.
 
+#### POST /api/v1/promotion-tests (AUD-logic-4)
+Same permission and ownership: `SUPER_ADMIN` creates a platform test (or a centre's with `?centreId=`); anyone else
+creates their own centre's test (centre from the session), which supersedes the platform test for that centre. Body:
+`assessmentAgeId`, `subject` (`ENGLISH`, `MATHEMATICS`, `SCIENCE`, `STEM`, `READING`, `WRITING`), `title`, `questions`
+(required), plus the PATCH fields above, under the same rules (`validateLevelTestCreate`); any other key, such as
+`centreId`, is 400. Defaults: pass 70, excellence 90, time 60 minutes, not marked automatically, active. `201
+{ success, data }`; 404 unknown level; 409 when the owner already has a test for the level and subject. Audited with the
+client IP; questions never logged.
+
 ---
 
 ## Level Test integrity (AUD-security-6, audit C-M1, C-L1, C-L2)

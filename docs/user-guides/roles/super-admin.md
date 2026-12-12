@@ -104,7 +104,9 @@ A step's questions, year and order can't be changed here.
 ### Change the platform lessons and promotion tests
 
 1. Open **Assessment Levels** and open a level.
-2. Use the **Lessons**, **Promotion Tests** and **Students** tabs. To add a test, choose **Add Promotion Test**, then **Create Test**.
+2. Use the **Lessons**, **Promotion Tests** and **Students** tabs. To add a test, choose **Add Promotion Test**, pick the
+   **Subject** (only subjects with no platform test at this level), fill in the test and its **Questions**, and choose
+   **Add Level Test**.
 
 Platform lessons and tests apply to every centre. A centre can add its own lesson, which replaces the platform one for that centre only.
 
