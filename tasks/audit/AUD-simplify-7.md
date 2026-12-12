@@ -1,6 +1,6 @@
 # AUD-simplify-7 One owner for "may this user read this student"
 
-**Status (2026-12-12):** In review: PR #265 (branch `aud-simplify-7`).
+**Status (2026-12-12):** In review: PR #266 (branch `aud-simplify-7`).
 
 ## Goal
 Finding M5 (`reports/simplify.md`): the STUDENT-self / PARENT-own-child / staff-same-centre check was written out by
