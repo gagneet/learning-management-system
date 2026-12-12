@@ -6,6 +6,7 @@
 //          tasks/notifications/README.md (which one for which situation)
 // Tests: tests/api/ui-primitives.test.ts
 //        tests/api/notice-tones.test.ts
+//        tests/api/wcag-media-motion.test.ts (done message stays mounted)
 import type { ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, OctagonAlert } from "lucide-react";
 
@@ -51,7 +52,9 @@ const SIZE = { sm: "text-sm", xs: "text-xs", inherit: "" } as const;
 
 /**
  * One line next to the button that caused it: an error ("Couldn't save. Try again.", role="alert") or a done message
- * ("Saved.", role="status"). Renders nothing when empty, so `<FormMessage>{error}</FormMessage>` needs no condition.
+ * ("Saved.", role="status"). An empty error renders nothing, so `<FormMessage>{error}</FormMessage>` needs no condition.
+ * An empty done message keeps its role="status" node mounted (zero-size, out of the layout), so screen readers announce
+ * the text when it arrives (AUD-wcag-6, WCAG 4.1.3): render it always, with the message as its child, never behind `&&`.
  */
 export function FormMessage({
   tone = "error", as: Tag = "p", size = "sm", className = "", children,
@@ -63,7 +66,8 @@ export function FormMessage({
   className?: string;
   children?: ReactNode;
 }) {
-  if (children === null || children === undefined || children === "" || children === false || children === 0) return null;
+  const empty = children === null || children === undefined || children === "" || children === false || children === 0;
+  if (empty) return tone === "done" ? <Tag role="status" className="absolute" /> : null;
   const colour = tone === "error" ? "text-notice-danger-ink dark:text-red-300" : "text-notice-success-ink dark:text-green-300";
   return (
     <Tag role={tone === "error" ? "alert" : "status"} className={`${SIZE[size]} ${colour} ${className}`.trim()}>

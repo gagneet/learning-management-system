@@ -3,7 +3,7 @@
 // Layer: frontend
 // Data flow: PlayerHeader(readText) → window.speechSynthesis (browser only; hidden where unsupported)
 // Related: lib/exercise-player.ts (speechText)
-// Tests: tests/api/lesson-player.test.ts
+// Tests: tests/api/lesson-player.test.ts, tests/api/wcag-media-motion.test.ts (no aria-pressed: the name already says Stop)
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Square, Volume2 } from "lucide-react";
 
@@ -42,7 +42,6 @@ export function ReadAloudButton({ text, label = "Read aloud" }: { text: string; 
     <button
       type="button"
       onClick={toggle}
-      aria-pressed={speaking}
       className="flex h-11 items-center gap-2 rounded-xl border border-[#E2E8E6] bg-white px-4 text-[15px] text-ink hover:border-[#D9D4CA] dark:border-gray-600 dark:bg-gray-800 dark:text-white"
     >
       {speaking ? <Square aria-hidden className="h-[18px] w-[18px]" /> : <Volume2 aria-hidden className="h-[18px] w-[18px]" />}
