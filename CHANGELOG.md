@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-wcag-6 (M9, Lows 7–9): each explainer film on the home page has **Read what the film shows**, a timed transcript
+  of what the picture shows and every word on screen. Pip flutters once and stops (under 5 s). A done message
+  ("Saved.") is announced by screen readers. The read-aloud buttons no longer say "pressed", and **Read to me** stops
+  when the student leaves the page.
+
 - AUD-performance-7 (P-L4): one server render reads the centre's row, the signed-in student's own row and the session
   once (React `cache()`, `lib/request-cache.ts`, `auth` in `lib/auth.ts`). Supervisor Today read the centre 5 times per
   refresh, Student Home the student 3 times. No visible change, no migration.
