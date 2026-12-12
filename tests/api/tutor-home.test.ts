@@ -10,7 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { roleHome } from "@/lib/navigation";
 import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
-import { needsAttention, studentFlags } from "@/lib/tutor-students";
+import { ABSENCE_WINDOW_DAYS, flagCountsSelect, flagsFor, needsAttention, studentFlags, tutorStudentWhere } from "@/lib/tutor-students";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 vi.mock("@/lib/academic/route-helpers", async () => ({
@@ -113,5 +113,64 @@ describe("Tutor Home tiles agree with the pages they open", () => {
     const d = await getTutorMyDayData("t1", "c1");
     expect(d.stats.totalStudents).toBe(4);
     expect(d.stats.studentsNeedingAttention).toBe(3);
+  });
+});
+
+describe("AUD-performance-4: Home reads only what it shows", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m(prisma.session.findMany).mockResolvedValue([]);
+    m(prisma.helpRequest.findMany).mockResolvedValue([]);
+    m(prisma.helpRequest.count).mockResolvedValue(0);
+    for (const fn of [prisma.ageLessonCompletion.count, prisma.paperWork.count, prisma.homeworkAssignment.count]) m(fn).mockResolvedValue(0);
+    m(prisma.studentAgeAssessment.findMany).mockResolvedValue([]);
+    m(prisma.user.findMany).mockResolvedValue([]);
+  });
+
+  it("today's sessions and help requests select no email, metadata or attendance rows", async () => {
+    await getTutorMyDayData("t1", "c1");
+    for (const q of [m(prisma.session.findMany).mock.calls[0][0], m(prisma.session.findMany).mock.calls[1][0], m(prisma.helpRequest.findMany).mock.calls[0][0]]) {
+      expect(q.include).toBeUndefined();
+      expect(JSON.stringify(q.select)).not.toMatch(/"(email|avatar|metadata|attendanceRecords)"/);
+    }
+  });
+
+  it("seat counts come from _count, today and this week", async () => {
+    m(prisma.session.findMany)
+      .mockResolvedValueOnce([{ id: "a", status: "SCHEDULED", _count: { studentEnrollments: 3 } }])
+      .mockResolvedValueOnce([{ startTime: new Date("2026-11-30T05:00:00Z"), _count: { studentEnrollments: 4 } }]);
+    const d = await getTutorMyDayData("t1", "c1");
+    expect(m(prisma.session.findMany).mock.calls[0][0].select._count).toEqual({ select: { studentEnrollments: true } });
+    expect(d.todaySessions[0]._count.studentEnrollments).toBe(3);
+    expect(d.weekLoad).toEqual([{ label: "Mon", value: 4 }]);
+  });
+
+  it("numeracy runs with the other queries, over the same students (tutorStudentWhere), in the centre", async () => {
+    await getTutorMyDayData("t1", "c1");
+    // Called even before the student list is known: one round trip, not two.
+    const q = m(prisma.studentAgeAssessment.findMany).mock.calls[0][0];
+    expect(q.where).toEqual({ centreId: "c1", subject: "MATHEMATICS", student: tutorStudentWhere("t1", "c1") });
+  });
+
+  it("a day with no sessions and no students works", async () => {
+    const d = await getTutorMyDayData("t1", "c1");
+    expect(d.todaySessions).toEqual([]);
+    expect(d.stats).toMatchObject({ sessionsToday: 0, totalStudents: 0, studentsNeedingAttention: 0 });
+    expect(d.weekLoad).toEqual([]);
+  });
+});
+
+describe("AUD-performance-4: absence looks back a bounded window", () => {
+  const now = new Date("2026-12-12T00:00:00Z");
+  it("reads only this tutor's sessions that started in the window, newest first", () => {
+    const a = flagCountsSelect("t1", now).attendanceRecords;
+    const from = new Date(now.getTime() - ABSENCE_WINDOW_DAYS * 86_400_000);
+    expect(a.where).toEqual({ session: { tutorId: "t1", startTime: { gte: from } } });
+    expect(a.take).toBe(1);
+    expect(a.orderBy).toEqual({ session: { startTime: "desc" } });
+  });
+  it("a student whose last session with the tutor is outside the window (no row) has no absence flag", () => {
+    const flags = flagsFor({ attendanceRecords: [], _count: { studentHelpRequests: 0, studentHomework: 0, catchUpPackages: 0 } }, false);
+    expect(flags.map((f) => f.key)).not.toContain("absent");
   });
 });

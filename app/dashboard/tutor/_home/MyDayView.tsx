@@ -52,7 +52,7 @@ export interface MyDayViewData {
     duration?: number | null;
     sessionMode: SessionMode;
     physicalLocation: string | null;
-    studentEnrollments: unknown[];
+    _count: { studentEnrollments: number };
   }[];
   helpRequests: {
     id: string;
@@ -120,7 +120,7 @@ function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["to
             const mode = sessionMode(raw.sessionMode, raw.physicalLocation);
             const ModeIcon = MODE_ICON[mode.kind];
             const cta = sessionCta(s);
-            const count = raw.studentEnrollments.length;
+            const count = raw._count.studentEnrollments;
             const live = phase === "live";
             return (
               <li

@@ -24,26 +24,32 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
   // The help inbox's scope for a tutor (lib/help-inbox.ts helpInboxWhere, status "open").
   const openHelp: Prisma.HelpRequestWhereInput = { centreId, session: { tutorId }, status: { in: [...OPEN_HELP_STATUSES] } };
 
-  const [todaySessions, helpRequests, helpTotal, marking, weekSessions, myStudents] = await Promise.all([
+  const [todaySessions, helpRequests, helpTotal, marking, weekSessions, myStudents, numeracy] = await Promise.all([
+    // Only what Home shows (AUD-performance-4, P-M5): the view counts seats, it lists no students.
     prisma.session.findMany({
       where: { tutorId, centreId, startTime: { gte: today, lt: tomorrow } },
-      include: {
-        studentEnrollments: {
-          include: {
-            student: { select: { id: true, name: true, email: true, avatar: true } },
-            course: { select: { title: true, slug: true } },
-          },
-        },
-        attendanceRecords: { select: { studentId: true, status: true } },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        startTime: true,
+        endTime: true,
+        duration: true,
+        sessionMode: true,
+        physicalLocation: true,
+        _count: { select: { studentEnrollments: true } },
       },
       orderBy: { startTime: 'asc' },
     }),
     prisma.helpRequest.findMany({
       where: openHelp,
-      include: {
-        student: { select: { id: true, name: true, avatar: true } },
-        exercise: { select: { title: true, exerciseType: true } },
-        session: { select: { title: true, startTime: true } },
+      select: {
+        id: true,
+        createdAt: true,
+        message: true,
+        student: { select: { name: true } },
+        exercise: { select: { title: true } },
+        session: { select: { title: true } },
       },
       // Longest wait first. Students don't choose a priority (UX decision D1).
       orderBy: { createdAt: 'asc' },
@@ -54,24 +60,21 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     // This week's sessions (students per session chart)
     prisma.session.findMany({
       where: { tutorId, centreId, startTime: { gte: week.start, lt: week.end }, status: { not: 'CANCELLED' } },
-      select: { startTime: true, studentEnrollments: { select: { studentId: true } } },
+      select: { startTime: true, _count: { select: { studentEnrollments: true } } },
       orderBy: { startTime: 'asc' },
     }),
     // The tutor's students and their flags: the same list and the same flags as My Students.
     prisma.user.findMany({ where: tutorStudentWhere(tutorId, centreId), select: { id: true, ...flagCountsSelect(tutorId, now) } }),
+    // Level vs age: numeracy placements of the same students, in the same round trip.
+    prisma.studentAgeAssessment.findMany({
+      where: { centreId, subject: 'MATHEMATICS', student: tutorStudentWhere(tutorId, centreId) },
+      select: {
+        student: { select: { name: true, dateOfBirth: true } },
+        currentAge: { select: { ageYear: true, ageMonth: true } },
+      },
+    }),
   ]);
 
-  // Level vs age: numeracy placements of the tutor's students.
-  const myStudentIds = myStudents.map((s) => s.id);
-  const numeracy = myStudentIds.length
-    ? await prisma.studentAgeAssessment.findMany({
-        where: { centreId, subject: 'MATHEMATICS', studentId: { in: myStudentIds } },
-        select: {
-          student: { select: { name: true, dateOfBirth: true } },
-          currentAge: { select: { ageYear: true, ageMonth: true } },
-        },
-      })
-    : [];
   const levelGaps = levelGapRows(
     numeracy.map((n) => ({ name: n.student.name, dateOfBirth: n.student.dateOfBirth, ageYear: n.currentAge.ageYear, ageMonth: n.currentAge.ageMonth })),
     now,
@@ -95,6 +98,6 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     stats,
     timeZone,
     levelGaps,
-    weekLoad: weekLoad(weekSessions.map((ws) => ({ startTime: ws.startTime, students: ws.studentEnrollments.length })), timeZone),
+    weekLoad: weekLoad(weekSessions.map((ws) => ({ startTime: ws.startTime, students: ws._count.studentEnrollments })), timeZone),
   };
 }

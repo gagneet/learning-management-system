@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- AUD-performance-4 (P-M5, P-M6): Tutor Home and its 60 s poll read only what they show: today's and this week's
+  sessions count seats with `_count` (no student emails, avatars or attendance rows), help requests carry only the
+  fields listed, and the numeracy chart is read in the same round trip. **Absent last session** (Home and My Students)
+  now looks at the tutor's sessions in the last 8 weeks, not the whole history.
+
 - AUD-performance-8 (P-M8): a dashboard page shows a light placeholder ("Loading…" for screen readers, no pulse under
   reduced motion) inside the sidebar and header while it renders. The public pages stay dynamic on purpose (signed-in
   header in the first HTML, deactivated cookies ignored); the reason is written on `MarketingSession`. No migration.

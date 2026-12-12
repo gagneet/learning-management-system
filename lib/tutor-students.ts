@@ -80,11 +80,20 @@ export function studentFlags(s: { openHelp: number; overdueHomework: number; ope
 /** Red or amber flags: what Home counts as "Need attention" (promotion and catch-ups are news, not worries). */
 export const needsAttention = (flags: StudentFlag[]): boolean => flags.some((f) => f.tone === "help" || f.tone === "warn");
 
+/** How far back "Absent last session" looks: older registers don't count (AUD-performance-4, P-M6). */
+export const ABSENCE_WINDOW_DAYS = 56;
+
 /** The counts behind studentFlags, as a User select, so My Students and Home read the same thing. */
 export const flagCountsSelect = (tutorId: string, now: Date) =>
   ({
-    // Absence is about this tutor's own sessions, not another tutor's.
-    attendanceRecords: { where: { session: { tutorId } }, orderBy: { session: { startTime: "desc" } }, take: 1, select: { status: true } },
+    // Absence is about this tutor's own sessions, not another tutor's. Prisma applies `take` per student in memory,
+    // so the window keeps the rows read to the last 8 weeks instead of the whole history.
+    attendanceRecords: {
+      where: { session: { tutorId, startTime: { gte: new Date(now.getTime() - ABSENCE_WINDOW_DAYS * 86_400_000) } } },
+      orderBy: { session: { startTime: "desc" } },
+      take: 1,
+      select: { status: true },
+    },
     _count: {
       select: {
         studentHelpRequests: { where: { status: { in: [...OPEN_HELP_STATUSES] } } },
