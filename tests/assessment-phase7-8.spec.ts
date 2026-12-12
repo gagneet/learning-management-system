@@ -10,7 +10,6 @@ import { test, expect, Page } from "@playwright/test";
  *   • My Day submitted lessons widget (teacher)
  *   • Lesson marking queue API auth + RBAC
  *   • Assessment CSV export API
- *   • Assessment KPI metrics API
  *   • Assessment KPI dashboard page
  *
  * Prerequisites: npm run db:seed
@@ -186,48 +185,6 @@ test.describe("Assessment Export — /api/v1/assessment-export", () => {
     expect(result.ok).toBe(true);
     expect(result.headers).toContain("Student Name");
     expect(result.headers).toContain("Subject");
-  });
-});
-
-// ─── Assessment KPI API ───────────────────────────────────────────────────────
-
-test.describe("Assessment KPIs API — /api/v1/assessment-kpis", () => {
-  test("unauthenticated returns 401", async ({ request }) => {
-    const res = await request.get("/api/v1/assessment-kpis");
-    expect(res.status()).toBe(401);
-  });
-
-  test("student cannot access KPI API", async ({ page }) => {
-    await loginAsStudent(page);
-    const status = await page.evaluate(async () => {
-      const res = await fetch("/api/v1/assessment-kpis");
-      return res.status;
-    });
-    expect(status).toBe(403);
-  });
-
-  test("supervisor gets KPI data with expected shape", async ({ page }) => {
-    await loginAsSupervisor(page);
-    const result = await page.evaluate(async () => {
-      const res = await fetch("/api/v1/assessment-kpis");
-      if (!res.ok) return null;
-      return await res.json();
-    });
-    expect(result).not.toBeNull();
-    const kpis = result.data;
-    expect(typeof kpis.totalPlacements).toBe("number");
-    expect(typeof kpis.avgLessonsCompleted).toBe("number");
-    expect(typeof kpis.readyForPromotion).toBe("number");
-    expect(Array.isArray(kpis.levelDistribution)).toBe(true);
-  });
-
-  test("admin gets KPI data", async ({ page }) => {
-    await loginAsAdmin(page);
-    const status = await page.evaluate(async () => {
-      const res = await fetch("/api/v1/assessment-kpis");
-      return res.status;
-    });
-    expect(status).toBe(200);
   });
 });
 

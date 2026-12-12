@@ -1,8 +1,9 @@
 "use client";
-// @featuretrace:level-test-edit — Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
+// @featuretrace:level-test-edit — Add or edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
 // Layer: frontend
-// Data flow: level page → Edit → PATCH /api/v1/promotion-tests/[id] → the test, or the centre's new copy (centre-scoped)
+// Data flow: level page → Add (POST /api/v1/promotion-tests) or Edit (PATCH /api/v1/promotion-tests/[id]) → the test, or the centre's new copy (centre-scoped)
 // Related: app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx
+//          app/api/v1/promotion-tests/route.ts
 //          app/api/v1/promotion-tests/[id]/route.ts
 // Tests: tests/api/level-test-edit.test.ts
 import { useState } from "react";
@@ -35,7 +36,13 @@ export type EditableTest = {
   questions: TestQuestion[];
 };
 
-type Saved = Omit<EditableTest, "questions"> & { questions: TestQuestion[]; totalMarks: number };
+type Saved = EditableTest & { subject: string; createdAt: string; totalMarks: number };
+
+/** A blank test for the Add form: one question to start, the schema's default marks and time. */
+export const NEW_TEST: EditableTest = {
+  id: "new", title: "", description: null, passingScore: 70, excellenceScore: 90, timeLimit: 60, isAutoGraded: false,
+  isActive: true, centreOwned: false, questions: [{ id: "q1", text: "", type: "NUMERICAL", correctAnswer: "", marks: 1 }],
+};
 
 const TYPES: Record<string, string> = { MULTIPLE_CHOICE: "Multiple choice", NUMERICAL: "Number", SHORT_ANSWER: "Written (marked by hand)" };
 const input =
@@ -59,10 +66,12 @@ function cleaned(q: TestQuestion): TestQuestion {
 }
 
 export function LevelTestEditForm({
-  test, isSuperAdmin, onSaved, onClose,
+  test, isSuperAdmin, create, onSaved, onClose,
 }: {
   test: EditableTest;
   isSuperAdmin: boolean;
+  /** Set to add a new test to this level (POST) instead of editing `test` (PATCH); `subjects` are the ones offered. */
+  create?: { levelId: string; subjects: readonly string[] };
   onSaved: (saved: Saved, replacedId: string) => void;
   onClose: () => void;
 }) {
@@ -75,10 +84,11 @@ export function LevelTestEditForm({
     isAutoGraded: test.isAutoGraded,
     isActive: test.isActive,
   });
+  const [subject, setSubject] = useState(create?.subjects[0] ?? "");
   const [questions, setQuestions] = useState<TestQuestion[]>(test.questions);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const copying = !isSuperAdmin && !test.centreOwned;
+  const copying = !create && !isSuperAdmin && !test.centreOwned;
   const totalMarks = questions.reduce((sum, q) => sum + (q.marks ?? 1), 0);
 
   const setQ = (i: number, change: Partial<TestQuestion>) =>
@@ -94,10 +104,11 @@ export function LevelTestEditForm({
     setError(null);
     setSaving(true);
     try {
-      const res = await fetch(`/api/v1/promotion-tests/${test.id}`, {
-        method: "PATCH",
+      const res = await fetch(create ? "/api/v1/promotion-tests" : `/api/v1/promotion-tests/${test.id}`, {
+        method: create ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          ...(create && { assessmentAgeId: create.levelId, subject }),
           title: form.title,
           description: form.description.trim() || null,
           passingScore: Number(form.passingScore),
@@ -116,6 +127,7 @@ export function LevelTestEditForm({
           id: d.id, title: d.title, description: d.description ?? null, passingScore: d.passingScore,
           excellenceScore: d.excellenceScore, timeLimit: d.timeLimit, isAutoGraded: d.isAutoGraded, isActive: d.isActive,
           centreOwned: d.centreId !== null, questions: d.questions, totalMarks: d.totalMarks,
+          subject: d.subject, createdAt: d.createdAt,
         },
         test.id,
       );
@@ -127,19 +139,35 @@ export function LevelTestEditForm({
   }
 
   return (
-    <form onSubmit={save} className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4" aria-label={`Edit ${TERMS.levelTest}`}>
+    <form onSubmit={save} className="mt-4 border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4" aria-label={create ? `New ${TERMS.levelTest}` : `Edit ${TERMS.levelTest}`}>
       {copying && (
         <Banner tone="info">
           This is the platform {TERMS.levelTest}. Saving makes your centre&apos;s own copy, which your centre uses from then on.
           The platform test stays as it is.
         </Banner>
       )}
+      {create ? (
+        <p className="text-xs text-ink-2 dark:text-gray-300">
+          {isSuperAdmin
+            ? `This is a platform ${TERMS.levelTest}: every centre uses it unless the centre has its own.`
+            : `This ${TERMS.levelTest} is your centre's own. Your centre uses it instead of the platform's.`}
+        </p>
+      ) : (
       <p className="text-xs text-ink-2 dark:text-gray-300">
         Attempts already recorded keep their answers, score and result. You can&apos;t change the questions or marks while an
         attempt is waiting to be marked.
       </p>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {create && (
+          <div className="sm:col-span-2">
+            <label htmlFor={`lt-subject-${test.id}`} className={label}>Subject</label>
+            <select id={`lt-subject-${test.id}`} required value={subject} onChange={(e) => setSubject(e.target.value)} className={input}>
+              {create.subjects.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}
+            </select>
+          </div>
+        )}
         <div className="sm:col-span-2">
           <label htmlFor={`lt-title-${test.id}`} className={label}>Title</label>
           <input id={`lt-title-${test.id}`} required maxLength={200} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} className={input} />
@@ -223,7 +251,7 @@ export function LevelTestEditForm({
 
       <div className="flex items-center gap-3">
         <button type="submit" disabled={saving} className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg">
-          {saving ? "Saving..." : copying ? "Save as my centre's copy" : `Save ${TERMS.levelTest}`}
+          {saving ? "Saving..." : create ? `Add ${TERMS.levelTest}` : copying ? "Save as my centre's copy" : `Save ${TERMS.levelTest}`}
         </button>
         <button type="button" onClick={onClose} className="px-5 py-2 text-sm font-medium text-gray-600 dark:text-gray-400">Cancel</button>
         {error && <FormMessage tone="error">{error}</FormMessage>}

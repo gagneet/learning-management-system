@@ -1,6 +1,6 @@
 // @featuretrace:gamification — The single XP write path (award, spend, refund).
 // Layer: service
-// Related: lib/config/gamification.ts, app/api/gamification/award-xp/route.ts
+// Related: lib/config/gamification.ts
 
 import { prisma } from "@/lib/prisma";
 import { Prisma, XPSource, BadgeCategory } from "@prisma/client";

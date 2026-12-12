@@ -1,7 +1,7 @@
 "use client";
 // @featuretrace:assessor-queue — Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.
 // Layer: frontend
-// Data flow: rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
+// Data flow: rows (server) → open (click, ?item=, Release & next; not the default first row) → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
 //            → router.refresh() → next item; held or other-owner items read-only
 // Related: app/dashboard/assessor/page.tsx
 //          app/api/v1/marking-queue/marks/route.ts
@@ -43,7 +43,8 @@ export default function AssessorQueue({
   canModerate: boolean;
 }) {
   const router = useRouter();
-  const [selectedId, setSelectedId] = useState<string | null>(initialId && rows.some((r) => r.id === initialId) ? initialId : rows[0]?.id ?? null);
+  // Only an item the user opened (clicked, linked to, or "Release & next") is selected; the first row shows by default but isn't claimed (WF-11).
+  const [selectedId, setSelectedId] = useState<string | null>(initialId && rows.some((r) => r.id === initialId) ? initialId : null);
   const current = rows.find((r) => r.id === selectedId) ?? rows[0] ?? null;
   const now = useMemo(() => new Date(), []);
 
@@ -139,6 +140,7 @@ export default function AssessorQueue({
           <MarkPanes
             key={`${current.kind}-${current.id}`}
             row={current}
+            opened={current.id === selectedId}
             canModerate={canModerate}
             timeZone={timeZone}
             onReleased={() => {
@@ -156,18 +158,18 @@ export default function AssessorQueue({
   );
 }
 
-function MarkPanes({ row, canModerate, timeZone, onReleased, onSaved }: { row: QueueRowView; canModerate: boolean; timeZone: string; onReleased: () => void; onSaved: () => void }) {
+function MarkPanes({ row, opened, canModerate, timeZone, onReleased, onSaved }: { row: QueueRowView; opened: boolean; canModerate: boolean; timeZone: string; onReleased: () => void; onSaved: () => void }) {
   const n = row.criteria.length;
   const [heldBy, setHeldBy] = useState<string | null>(row.heldBy);
-  // WF-11: opening the item claims it for the owner role, so the other queue shows "Being marked by …".
+  // WF-11: opening the item claims it for the owner role, so the other queue shows "Being marked by …". Merely showing it doesn't.
   useEffect(() => {
-    if (!row.claimOnOpen || row.heldBy) return;
+    if (!opened || !row.claimOnOpen || row.heldBy) return;
     fetch("/api/v1/marking-queue/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: row.kind, itemId: row.id }) })
       .then(async (res) => {
         if (res.status === 409) setHeldBy(((await res.json().catch(() => ({}))) as { markerName?: string }).markerName ?? "someone else");
       })
       .catch(() => undefined);
-  }, [row.kind, row.id, row.claimOnOpen, row.heldBy]);
+  }, [opened, row.kind, row.id, row.claimOnOpen, row.heldBy]);
   const readOnly = !row.canMark || heldBy !== null;
   const auto = row.autoScore ?? null;
   const [scores, setScores] = useState<(number | null)[]>(row.draft?.scores.length === n ? row.draft.scores : Array(n).fill(null));

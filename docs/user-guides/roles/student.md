@@ -216,7 +216,8 @@ This page only shows if your centre uses rewards.
 - **Times are your centre's time.** Lesson times and due dates always use your centre's time zone, even if your device is set to a different one.
 - **What your tutor sees.** During a live lesson your tutor can see whether you are on your lesson page, which step you are on, and when you ask for help. When you hand in practice, your tutor sees your answers and how many tries each question took.
 - **Hints and tries.** When an answer is not right, you get a hint or an idea to try. After three wrong tries (fewer on some multiple choice questions), AetherLearn shows the answer and how it works, under **Here is how it works**. After you hand in, a question like that says, for example, "3 tries · answer shown". This does not change your score; it tells your tutor which questions to go over with you.
-- **Your tutor can finish the lesson just for you.** If that happens, your lesson page says "Your tutor has finished this session for you. Here is what you did."
+- **Your tutor can finish the lesson just for you.** If that happens, your lesson page says "Your tutor has finished this session for you. Here is what you did." After that you can't start practice from that lesson.
+- **Handed-in work stays handed in.** Once you hand in a lesson, you can't change it until your tutor marks it or asks you to fix it.
 - **Marked absent by mistake?** If your lesson page says your tutor has marked you absent and you are there, tell your tutor.
 - **Reading help.** Open your account menu and choose **Reading & accessibility** to change the **Reading mode** and try the read aloud voice.
 

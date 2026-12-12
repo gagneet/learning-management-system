@@ -389,6 +389,13 @@ export function getActionCardsForRole(
                   icon: createElement(Settings, { className: "w-6 h-6" }),
                   href: "/admin/settings",
                 },
+                {
+                  // Supervisors see every course; publishing stays with centre admins (canPublish on the page)
+                  title: "All Courses",
+                  description: "See the centre's courses and their status",
+                  icon: createElement(BookOpen, { className: "w-6 h-6" }),
+                  href: "/admin/courses",
+                },
               ]
             : []),
       ];

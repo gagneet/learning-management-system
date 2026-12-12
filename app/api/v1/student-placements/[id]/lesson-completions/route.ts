@@ -2,10 +2,10 @@ import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { notify } from "@/lib/notifications-db";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
@@ -16,6 +16,7 @@ import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
 // Layer: router
 // Data flow: TutorMarkingQueue → POST lesson-completions → markBlock (existing completion) → upsert → releaseClaim (centre-scoped)
 // Related: lib/marking/ownership-db.ts
+// AUD-security-7: a student's write lands only on a row that is still open (never on submitted or marked work).
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -125,6 +126,9 @@ export async function GET(
 // POST /api/v1/student-placements/:id/lesson-completions - Record or update a lesson completion
 const STUDENT_STATUSES = ["IN_PROGRESS", "SUBMITTED"];
 const GRADER_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED", "MARKED", "COMPLETED", "NEEDS_REVISION"];
+/** The statuses a student's write may replace: handed-in and marked work is the marker's. */
+const STUDENT_OPEN_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "NEEDS_REVISION"];
+const LOCKED = "This lesson has been handed in or marked, so it can't be changed now.";
 
 export async function POST(
   request: NextRequest,
@@ -198,8 +202,8 @@ export async function POST(
         { status: 400 }
       );
     }
-    const score = isGrader ? body.score : undefined;
-    const feedback = isGrader ? body.feedback : undefined;
+    const score: unknown = isGrader ? body.score : undefined;
+    const feedback: unknown = isGrader ? body.feedback : undefined;
 
     // Validate required fields
     if (!lessonId || !status) {
@@ -254,10 +258,33 @@ export async function POST(
       );
     }
 
-    // WF-11: a grader's verdict on submitted work checks the owner and any other marker's draft first.
     const key = { studentId_placementId_lessonId: { studentId: placement.studentId, placementId, lessonId } };
-    const verdict = isGrader && (status === "MARKED" || status === "NEEDS_REVISION");
-    const prior = verdict ? await prisma.ageLessonCompletion.findUnique({ where: key, select: { id: true } }) : null;
+    const prior = await prisma.ageLessonCompletion.findUnique({ where: key, select: { id: true, status: true, maxScore: true } });
+
+    // C-M2: a student never overwrites handed-in or marked work (the update below is conditional too).
+    if (!isGrader && prior && !STUDENT_OPEN_STATUSES.includes(prior.status)) {
+      return NextResponse.json({ success: false, error: LOCKED }, { status: 409 });
+    }
+
+    // C-L6: grader fields are typed and in range before they are stored.
+    const maxScore = prior?.maxScore ?? 100;
+    if (score !== undefined && !(typeof score === "number" && Number.isFinite(score) && score >= 0 && score <= maxScore)) {
+      return NextResponse.json({ success: false, error: `score must be a number from 0 to ${maxScore}` }, { status: 400 });
+    }
+    if (feedback !== undefined && feedback !== null && typeof feedback !== "string") {
+      return NextResponse.json({ success: false, error: "feedback must be text" }, { status: 400 });
+    }
+    if (timeSpentMinutes !== undefined && timeSpentMinutes !== null && !(Number.isInteger(timeSpentMinutes) && timeSpentMinutes >= 0)) {
+      return NextResponse.json({ success: false, error: "timeSpentMinutes must be a whole number, 0 or more" }, { status: 400 });
+    }
+    // Only staff link a completion to a session, and only to one in the placement's centre.
+    const linkSession = isGrader && sessionId !== undefined && sessionId !== null;
+    if (linkSession && (typeof sessionId !== "string" || (await prisma.session.count({ where: { id: sessionId, centreId: placement.centreId } })) === 0)) {
+      return NextResponse.json({ success: false, error: "Session not found in this centre" }, { status: 400 });
+    }
+
+    // WF-11: a grader's verdict on submitted work checks the owner and any other marker's draft first.
+    const verdict = isGrader && (status === "MARKED" || status === "NEEDS_REVISION" || status === "COMPLETED");
     if (verdict) {
       // No completion row yet: still the owner check (no draft can exist for it).
       const block = await markBlock(user, "LESSON", prior?.id ?? null, placement.centreId);
@@ -265,11 +292,10 @@ export async function POST(
     }
 
     // Build upsert data
-    const completionData: Record<string, unknown> = {
-      status,
-      timeSpentMinutes: timeSpentMinutes ?? null,
-      sessionId: sessionId ?? null,
-    };
+    // Fields not sent stay as they were (marking keeps the student's time spent).
+    const completionData: Record<string, unknown> = { status };
+    if (timeSpentMinutes !== undefined) completionData.timeSpentMinutes = timeSpentMinutes;
+    if (linkSession) completionData.sessionId = sessionId;
 
     if (score !== undefined) {
       completionData.score = score;
@@ -297,45 +323,41 @@ export async function POST(
       completionData.startedAt = new Date();
     }
 
-    // Upsert the lesson completion
-    const completion = await prisma.ageLessonCompletion.upsert({
-      where: {
-        studentId_placementId_lessonId: {
-          studentId: placement.studentId,
-          placementId,
-          lessonId,
-        },
-      },
-      update: completionData,
-      create: {
-        studentId: placement.studentId,
-        placementId,
-        lessonId,
-        centreId: placement.centreId,
-        startedAt: new Date(),
-        ...completionData,
-      },
-      include: {
-        lesson: {
-          select: {
-            id: true,
-            subject: true,
-            lessonNumber: true,
-            title: true,
-            difficultyScore: true,
-          },
-        },
-        gradedBy: {
-          select: {
-            id: true,
-            name: true,
-            role: true,
-          },
-        },
-      },
-    });
+    const include = {
+      lesson: { select: { id: true, subject: true, lessonNumber: true, title: true, difficultyScore: true } },
+      gradedBy: { select: { id: true, name: true, role: true } },
+    } satisfies Prisma.AgeLessonCompletionInclude;
+    const create = {
+      studentId: placement.studentId,
+      placementId,
+      lessonId,
+      centreId: placement.centreId,
+      startedAt: new Date(),
+      ...completionData,
+    } as Prisma.AgeLessonCompletionUncheckedCreateInput;
 
-    if (prior) await releaseClaim("LESSON", prior.id);
+    let completion: Prisma.AgeLessonCompletionGetPayload<{ include: typeof include }>;
+    try {
+      completion = isGrader
+        ? await prisma.ageLessonCompletion.upsert({ where: key, update: completionData, create, include })
+        : prior
+          ? // Conditional: a mark that lands after the read above leaves the row alone (P2025 → 409).
+            await prisma.ageLessonCompletion.update({
+              where: { ...key, status: { in: STUDENT_OPEN_STATUSES } },
+              data: completionData,
+              include,
+            })
+          : await prisma.ageLessonCompletion.create({ data: create, include });
+    } catch (e) {
+      // P2025: the row was handed in or marked meanwhile; P2002: a first write raced another.
+      const code = (e as { code?: unknown } | null)?.code;
+      if (!isGrader && (code === "P2025" || code === "P2002")) {
+        return NextResponse.json({ success: false, error: LOCKED }, { status: 409 });
+      }
+      throw e;
+    }
+
+    if (verdict && prior) await releaseClaim("LESSON", prior.id);
 
     // Upsert: the before state isn't loaded; the after state says what was recorded.
     await auditUpdate(

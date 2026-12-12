@@ -1,10 +1,13 @@
 // @featuretrace:level-test-edit — Edit a Level Test: super admin for the platform test, centre leaders for their centre's copy.
 // Layer: domain
-// Data flow: PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)
+// Data flow: POST body → validateLevelTestCreate, PATCH body → validateLevelTestEdit (well-formed questions, no hint/explanation, pass mark, time limit) → route (centre-scoped)
 // Related: app/api/v1/promotion-tests/[id]/route.ts
 //          app/admin/assessments/[levelId]/LevelTestEditForm.tsx
 // Tests: tests/api/level-test-edit.test.ts
-import type { Prisma } from "@prisma/client";
+import type { Prisma, TuitionSubject } from "@prisma/client";
+
+/** Subjects a Level Test can be for (the `TuitionSubject` enum; listed here so the client form needs no Prisma runtime). */
+export const TEST_SUBJECTS = ["ENGLISH", "MATHEMATICS", "SCIENCE", "STEM", "READING", "WRITING"] as const satisfies readonly TuitionSubject[];
 
 /** The fields of a Level Test an edit may change. */
 export type LevelTestPatch = Partial<
@@ -121,3 +124,38 @@ export function validateLevelTestEdit(
 
 /** True when the edit changes something that decides a result. */
 export const changesResult = (patch: LevelTestPatch): boolean => RESULT_FIELDS.some((f) => patch[f] !== undefined);
+
+/** A new Level Test: the level and subject, plus every field an edit may set (defaults as the schema's). */
+export type LevelTestCreate = LevelTestPatch &
+  Pick<Prisma.AgePromotionTestUncheckedCreateInput, "assessmentAgeId" | "subject" | "title" | "questions" | "totalMarks">;
+
+const CREATE_DEFAULTS = { passingScore: 70, excellenceScore: 90, timeLimit: 60, isAutoGraded: false, isActive: true };
+
+/**
+ * Checks a POST body for a new Level Test with the same rules as an edit (AUD-logic-4): title and at least one
+ * well-formed question required, no hint or worked answer, total marks from the questions. Ownership is not in the
+ * body: the route takes it from the session.
+ */
+export function validateLevelTestCreate(body: unknown): { data: LevelTestCreate } | { error: string } {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { error: "Send the test as a JSON object." };
+  const { assessmentAgeId, subject, ...fields } = body as Record<string, unknown>;
+  if (!nonEmpty(assessmentAgeId)) return { error: "Choose the level the test is for." };
+  if (!TEST_SUBJECTS.includes(subject as TuitionSubject)) return { error: `Choose a subject: ${TEST_SUBJECTS.join(", ")}.` };
+  if (fields.title === undefined) return { error: "The title must be 1 to 200 characters." };
+  if (fields.questions === undefined) return { error: questionsError(undefined) as string };
+  const checked = validateLevelTestEdit(fields, { ...CREATE_DEFAULTS, questions: null });
+  if ("error" in checked) return checked;
+  const { title, questions, totalMarks } = checked.data;
+  return {
+    data: {
+      ...CREATE_DEFAULTS,
+      description: null,
+      ...checked.data,
+      assessmentAgeId,
+      subject: subject as TuitionSubject,
+      title: title as string,
+      questions: questions as Prisma.InputJsonValue,
+      totalMarks: totalMarks as number,
+    },
+  };
+}

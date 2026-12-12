@@ -1,18 +1,15 @@
 // @featuretrace:tutoring-consent — TC-9: parents' consent decides recording and paper-work photos; every change is audited.
 // Layer: test
-// Data flow: tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)
+// Data flow: tests → lib/tutoring/consent.ts, /api/v1/consents, video page gate, paper-work upload gate (centre-scoped)
 // Related: lib/tutoring/consent.ts
 //          app/api/v1/consents/route.ts
-//          app/api/sessions/[id]/video/create/route.ts
+//          app/dashboard/tutor/sessions/[id]/video/page.tsx
 //          app/api/academic/paper-work/route.ts
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(), auditCreate: vi.fn(), auditUpdate: vi.fn(), auditDelete: vi.fn() }));
-vi.mock("@/lib/video-service", () => ({
-  videoService: { createRoom: vi.fn(), generateToken: vi.fn() },
-}));
 vi.mock("@/lib/prisma", () => {
   const m = () => ({
     findUnique: vi.fn(),
@@ -31,10 +28,8 @@ vi.mock("@/lib/prisma", () => {
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
-import { videoService } from "@/lib/video-service";
 import { CONSENT_POLICY_VERSION, activeConsentWhere, studentsWithoutConsent, recordingBlockers } from "@/lib/tutoring/consent";
 import { GET as listConsents, POST as setConsent } from "@/app/api/v1/consents/route";
-import { POST as createRoom } from "@/app/api/sessions/[id]/video/create/route";
 
 type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "updateMany" | "createMany", Mock>;
 const db = prisma as unknown as Record<"guardianConsent" | "user" | "session" | "studentSessionEnrollment", M>;
@@ -143,43 +138,14 @@ describe("GET /api/v1/consents", () => {
   });
 });
 
-describe("recording gate on video rooms", () => {
-  const ctx = { params: Promise.resolve({ id: "sess1" }) };
-  const req = (body: object) => new NextRequest("http://x", { method: "POST", body: JSON.stringify(body) });
-  beforeEach(() => {
-    db.session.findUnique.mockResolvedValue({
-      id: "sess1",
-      tutorId: "t1",
-      videoRoomId: null,
-      endTime: null,
-      tutor: { id: "t1", name: "T" },
-      studentEnrollments: [{ student: { id: "s1", name: "Sam" } }, { student: { id: "s2", name: "Ana" } }],
-    });
-    db.session.update.mockResolvedValue({ id: "sess1", videoRoomId: "r", videoRoomUrl: "u" });
-    (videoService.createRoom as Mock).mockResolvedValue({ name: "r", url: "u" });
-    db.guardianConsent.findMany.mockResolvedValue([{ studentId: "s1" }]);
-  });
-
-  it("refuses to start a recorded room and names who lacks consent", async () => {
-    as("TEACHER", "t1");
-    const res = await createRoom(req({ enableRecording: true }), ctx);
-    expect(res.status).toBe(409);
-    expect(await res.json()).toMatchObject({ missingConsent: [{ id: "s2", name: "Ana" }] });
-    expect(videoService.createRoom).not.toHaveBeenCalled();
-  });
-
-  it("by default creates the room with recording switched off and says why", async () => {
-    as("TEACHER", "t1");
-    const res = await createRoom(req({}), ctx);
-    expect(res.status).toBe(200);
-    expect((videoService.createRoom as Mock).mock.calls[0][0]).toMatchObject({ enableRecording: false });
-    expect(await res.json()).toMatchObject({ recording: { enabled: false, missingConsent: [{ id: "s2", name: "Ana" }] } });
-  });
-
-  it("records when every student has consent", async () => {
-    as("TEACHER", "t1");
-    db.guardianConsent.findMany.mockResolvedValue([{ studentId: "s1" }, { studentId: "s2" }]);
-    expect((await createRoom(req({ enableRecording: true }), ctx)).status).toBe(200);
-    expect((videoService.createRoom as Mock).mock.calls[0][0]).toMatchObject({ enableRecording: true });
+describe("recording gate on the video page (the only place rooms and tokens are made)", () => {
+  it("every room and token takes its recording switch from recordingBlockers", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(`${__dirname}/../../app/dashboard/tutor/sessions/[id]/video/page.tsx`, "utf8");
+    expect(src).toMatch(/const canRecord = isTutor && missingConsent\.length === 0;/);
+    expect(src).toMatch(/missingConsent = isTutor \? await recordingBlockers\(/);
+    const switches = [...src.matchAll(/enableRecording:\s*([^,\n}]+)/g)].map((m) => m[1].trim());
+    expect(switches.length).toBeGreaterThan(0);
+    expect(new Set(switches)).toEqual(new Set(["canRecord"]));
   });
 });

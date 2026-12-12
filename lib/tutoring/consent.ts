@@ -1,8 +1,8 @@
 // @featuretrace:tutoring-consent — Whether a guardian's consent is in force, and who blocks a recording or a work photo.
 // Layer: domain
-// Data flow: video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)
+// Data flow: video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)
 // Related: app/api/v1/consents/route.ts
-//          app/api/sessions/[id]/video/create/route.ts
+//          app/dashboard/tutor/sessions/[id]/video/page.tsx
 //          app/api/academic/paper-work/route.ts
 //          app/dashboard/parent/page.tsx (R2-5c: childrenAwaitingConsent, the first-sign-in card)
 // Tests: tests/api/tutoring-consent.test.ts

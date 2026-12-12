@@ -1,10 +1,16 @@
+// @featuretrace:level-test-edit — Add a Level Test: super admin for the platform, centre leaders for their centre (AUD-logic-4).
+// Layer: router
+// Data flow: Add form → POST → validateLevelTestCreate → agePromotionTest.create, owner from the session (centre-scoped)
+// Related: lib/academic/level-test-edit.ts
+//          app/admin/assessments/[levelId]/LevelTestEditForm.tsx
+// Tests: tests/api/level-test-create.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
 import {
   canEditCurriculumRow,
@@ -12,16 +18,10 @@ import {
   resolvePromotionTests,
   visibleCurriculum,
 } from "@/lib/academic/curriculum";
+import { TEST_SUBJECTS, validateLevelTestCreate } from "@/lib/academic/level-test-edit";
+import { TERMS } from "@/lib/curriculum/terms";
 
-const VALID_SUBJECTS = [
-  "ENGLISH",
-  "MATHEMATICS",
-  "SCIENCE",
-  "STEM",
-  "READING",
-  "WRITING",
-] as const;
-
+const VALID_SUBJECTS = TEST_SUBJECTS;
 type TuitionSubject = (typeof VALID_SUBJECTS)[number];
 
 /**
@@ -60,14 +60,14 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const where: any = { ...visibleCurriculum(user.centerId) };
+    const where: Prisma.AgePromotionTestWhereInput = { ...visibleCurriculum(user.centerId) };
 
     if (assessmentAgeId) {
       where.assessmentAgeId = assessmentAgeId;
     }
 
     if (subjectFilter) {
-      where.subject = subjectFilter;
+      where.subject = subjectFilter as TuitionSubject;
     }
 
     if (isActiveParam !== null) {
@@ -114,22 +114,17 @@ export async function GET(request: NextRequest) {
 /**
  * POST /api/v1/promotion-tests
  *
- * Create a new promotion test.
- * Permission: PROMOTION_TEST_CREATE
+ * Create a Level Test (AUD-logic-4). Permission: PROMOTION_TEST_CREATE; platform tests (centre null) are SUPER_ADMIN
+ * only, everyone else writes their own centre's test. SUPER_ADMIN may target a centre with ?centreId=; nobody sets
+ * ownership from the body (a body naming `centreId` is 400).
  *
- * Body:
- *   assessmentAgeId  (required) - the AssessmentAge this test promotes FROM
- *   subject          (required) - TuitionSubject
- *   title            (required)
- *   description?
- *   questions        (required) - JSON array of question objects
- *   totalMarks?      - defaults to sum of question marks or questions.length
- *   passingScore?    - percentage (0-100), defaults to 60
- *   excellenceScore? - percentage (0-100), defaults to 85
- *   timeLimit?       - minutes
- *   isAutoGraded?    - boolean, defaults to false
+ * Body (checked by validateLevelTestCreate, the same rules as an edit):
+ *   assessmentAgeId, subject, title, questions (required; no hint/explanation on a question)
+ *   description?, passingScore? (1–100, default 70), excellenceScore? (≥ pass, default 90),
+ *   timeLimit? (1–300 minutes, default 60), isAutoGraded? (default false), isActive? (default true)
+ *   totalMarks? must equal the questions' marks (computed when left out)
  *
- * Returns 409 if the owner (platform or centre) already has a test for [assessmentAgeId, subject].
+ * Returns 201 { success, data }; 404 for an unknown level; 409 if the owner already has a test for [level, subject].
  */
 export async function POST(request: NextRequest) {
   const session = await auth();
@@ -137,160 +132,49 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Platform tests (centreId null) are SUPER_ADMIN-only; centre staff author their own centre's tests.
-  // SUPER_ADMIN may target a centre with ?centreId=; nobody sets ownership from the body.
   const owner = curriculumOwnerFor(session, new URL(request.url).searchParams.get("centreId"));
   if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || !canEditCurriculumRow(session, owner, "test")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  const checked = validateLevelTestCreate(await request.json().catch(() => null));
+  if ("error" in checked) {
+    return NextResponse.json({ success: false, error: checked.error }, { status: 400 });
+  }
+  const { data } = checked;
+
   try {
-    const body = await request.json();
-    const {
-      assessmentAgeId,
-      subject,
-      title,
-      description,
-      questions,
-      totalMarks,
-      passingScore,
-      excellenceScore,
-      timeLimit,
-      isAutoGraded,
-    } = body;
-
-    // Required field validation
-    if (!assessmentAgeId || !subject || !title || !questions) {
-      return NextResponse.json(
-        {
-          success: false,
-          error:
-            "assessmentAgeId, subject, title, and questions are required",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!VALID_SUBJECTS.includes(subject as TuitionSubject)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Invalid subject. Must be one of: ${VALID_SUBJECTS.join(", ")}`,
-        },
-        { status: 400 }
-      );
-    }
-
-    if (!Array.isArray(questions) || questions.length === 0) {
-      return NextResponse.json(
-        { success: false, error: "questions must be a non-empty array" },
-        { status: 400 }
-      );
-    }
-
-    // Validate score percentages
-    if (
-      passingScore !== undefined &&
-      (passingScore < 0 || passingScore > 100)
-    ) {
-      return NextResponse.json(
-        { success: false, error: "passingScore must be between 0 and 100" },
-        { status: 400 }
-      );
-    }
-    if (
-      excellenceScore !== undefined &&
-      (excellenceScore < 0 || excellenceScore > 100)
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "excellenceScore must be between 0 and 100",
-        },
-        { status: 400 }
-      );
-    }
-
-    // Verify the AssessmentAge exists
-    const assessmentAge = await prisma.assessmentAge.findUnique({
-      where: { id: assessmentAgeId },
-    });
-
+    const assessmentAge = await prisma.assessmentAge.findUnique({ where: { id: data.assessmentAgeId } });
     if (!assessmentAge) {
-      return NextResponse.json(
-        { success: false, error: "AssessmentAge not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "AssessmentAge not found" }, { status: 404 });
     }
 
-    // Check for duplicate: one test per [assessmentAgeId, subject, owner]
+    // One test per [assessmentAgeId, subject, owner]
     const existing = await prisma.agePromotionTest.findFirst({
-      where: { assessmentAgeId, subject, centreId: owner },
+      where: { assessmentAgeId: data.assessmentAgeId, subject: data.subject, centreId: owner },
     });
-
     if (existing) {
       return NextResponse.json(
-        {
-          success: false,
-          error: `A promotion test already exists for this assessment age and subject (id: ${existing.id})`,
-        },
+        { success: false, error: `A ${TERMS.levelTest} already exists for this level and subject`  },
         { status: 409 }
       );
     }
 
-    // Compute totalMarks if not provided (sum of question marks, fallback to count)
-    let resolvedTotalMarks = totalMarks;
-    if (resolvedTotalMarks === undefined || resolvedTotalMarks === null) {
-      resolvedTotalMarks = questions.reduce(
-        (sum: number, q: any) => sum + (q.marks ?? q.points ?? 1),
-        0
-      );
-    }
-
-    const test = await prisma.agePromotionTest.create({
-      data: {
-        centreId: owner,
-        assessmentAgeId,
-        subject,
-        title,
-        description: description ?? null,
-        questions,
-        totalMarks: resolvedTotalMarks,
-        passingScore: passingScore ?? 60,
-        excellenceScore: excellenceScore ?? 85,
-        timeLimit: timeLimit ?? undefined,
-        isAutoGraded: isAutoGraded ?? false,
-        isActive: true,
-      },
-      include: {
-        assessmentAge: {
-          select: {
-            id: true,
-            ageYear: true,
-            ageMonth: true,
-            displayLabel: true,
-            australianYear: true,
-          },
-        },
-      },
-    });
+    const test = await prisma.agePromotionTest.create({ data: { ...data, centreId: owner } });
 
     const u = session.user;
     await auditCreate(
       u.id, u.name ?? "", u.role as Role, "AgePromotionTest", test.id,
-      { assessmentAgeId, subject, title: test.title, totalMarks: test.totalMarks, passingScore: test.passingScore, centreId: owner },
+      { assessmentAgeId: data.assessmentAgeId, subject: data.subject, title: test.title, totalMarks: test.totalMarks, passingScore: test.passingScore, centreId: owner },
       owner ?? u.centerId ?? "PLATFORM",
       clientIp(request),
     );
 
-    return NextResponse.json(
-      { success: true, data: test },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, data: test }, { status: 201 });
   } catch (error) {
     if (isUniqueViolation(error)) {
       return NextResponse.json(
-        { success: false, error: "A promotion test already exists for this assessment age and subject" },
+        { success: false, error: `A ${TERMS.levelTest} already exists for this level and subject` },
         { status: 409 }
       );
     }

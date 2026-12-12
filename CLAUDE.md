@@ -190,10 +190,7 @@ app/
 │       ├── homework/             # Homework assignments (multi-exercise)
 │       ├── help-requests/        # Real-time help requests (with priority)
 │       ├── student-goals/        # Student goal tracking
-│       ├── tutor-notes/          # Session notes with visibility controls
-│       └── students/[id]/        # Student-specific endpoints
-│           ├── assessments/      # Subject-level assessments
-│           └── next-content/     # Auto-sequenced content recommendation
+│       └── tutor-notes/          # Session notes with visibility controls
 ├── dashboard/                    # Role-specific dashboards
 │   ├── page.tsx                  # Main dashboard (role-based routing)
 │   ├── profile/                  # User profile page

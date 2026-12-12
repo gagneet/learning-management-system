@@ -6,7 +6,8 @@ import { curriculumGap } from "@/lib/academic/promotion-readiness";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X, Plus, Save, Pencil } from "lucide-react";
 import { Banner } from "@/components/ui/Banner";
-import { LevelTestEditForm, type TestQuestion } from "./LevelTestEditForm";
+import { LevelTestEditForm, NEW_TEST, type TestQuestion } from "./LevelTestEditForm";
+import { TEST_SUBJECTS } from "@/lib/academic/level-test-edit";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -81,16 +82,6 @@ type LevelData = {
   placements: Placement[];
 };
 
-type NewPromotionTestForm = {
-  title: string;
-  subject: string;
-  description: string;
-  totalMarks: string;
-  passingScore: string;
-  excellenceScore: string;
-  isAutoGraded: boolean;
-};
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -129,16 +120,6 @@ const SUBJECT_BUTTON_ACTIVE: Record<string, string> = {
   STEM: "bg-cyan-600 text-white",
   READING: "bg-orange-500 text-white",
   WRITING: "bg-rose-600 text-white",
-};
-
-const DEFAULT_FORM: NewPromotionTestForm = {
-  title: "",
-  subject: "ENGLISH",
-  description: "",
-  totalMarks: "100",
-  passingScore: "70",
-  excellenceScore: "90",
-  isAutoGraded: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -689,7 +670,7 @@ function LessonsTab({
 }
 
 // ---------------------------------------------------------------------------
-// PromotionTestsTab (unchanged from original)
+// PromotionTestsTab
 // ---------------------------------------------------------------------------
 
 function PromotionTestsTab({
@@ -709,85 +690,8 @@ function PromotionTestsTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<NewPromotionTestForm>(DEFAULT_FORM);
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setFormError(null);
-
-    const totalMarks = parseInt(form.totalMarks, 10);
-    const passingScore = parseInt(form.passingScore, 10);
-    const excellenceScore = parseInt(form.excellenceScore, 10);
-
-    if (!form.title.trim()) {
-      setFormError("Title is required.");
-      return;
-    }
-    if (isNaN(totalMarks) || totalMarks < 1) {
-      setFormError("Total marks must be a positive number.");
-      return;
-    }
-    if (isNaN(passingScore) || passingScore < 0 || passingScore > 100) {
-      setFormError("Passing score must be between 0 and 100.");
-      return;
-    }
-    if (isNaN(excellenceScore) || excellenceScore < passingScore || excellenceScore > 100) {
-      setFormError("Excellence score must be between the passing score and 100.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await fetch("/api/v1/promotion-tests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          assessmentAgeId: levelId,
-          subject: form.subject,
-          title: form.title.trim(),
-          description: form.description.trim() || undefined,
-          totalMarks,
-          passingScore,
-          excellenceScore,
-          isAutoGraded: form.isAutoGraded,
-        }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? `Server error: ${res.statusText}`);
-      }
-
-      const created = await res.json();
-      setTests((prev) => [
-        ...prev,
-        {
-          id: created.id,
-          subject: created.subject,
-          title: created.title,
-          description: created.description ?? null,
-          totalMarks: created.totalMarks,
-          passingScore: created.passingScore,
-          excellenceScore: created.excellenceScore,
-          timeLimit: created.timeLimit ?? 60,
-          isAutoGraded: created.isAutoGraded ?? false,
-          isActive: created.isActive ?? true,
-          createdAt: created.createdAt,
-          attemptCount: 0,
-          centreOwned: created.centreId !== null,
-          questions: created.questions ?? [],
-        },
-      ]);
-      setForm(DEFAULT_FORM);
-      setShowForm(false);
-    } catch (err: unknown) {
-      setFormError(err instanceof Error ? err.message : "Failed to create promotion test.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  // Subjects the user's owner (platform for the super admin, their centre otherwise) has no test for yet.
+  const openSubjects = TEST_SUBJECTS.filter((s) => !tests.some((t) => t.subject === s && (isSuperAdmin ? !t.centreOwned : t.centreOwned)));
 
   return (
     <div className="space-y-5">
@@ -796,168 +700,34 @@ function PromotionTestsTab({
         <p className="text-sm text-gray-500 dark:text-gray-400">
           {tests.length} promotion test{tests.length !== 1 ? "s" : ""} for this level
         </p>
-        <button
-          onClick={() => {
-            setShowForm((v) => !v);
-            setFormError(null);
-          }}
-          className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-        >
-          {showForm ? "Cancel" : "Add Promotion Test"}
-        </button>
+        {canEditTests && openSubjects.length > 0 && (
+          <button
+            type="button"
+            onClick={() => { setShowForm((v) => !v); setSavedId(null); }}
+            aria-expanded={showForm}
+            className="px-4 py-2 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+          >
+            {showForm ? "Cancel" : "Add Promotion Test"}
+          </button>
+        )}
       </div>
 
-      {/* Add Promotion Test form */}
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white dark:bg-gray-800 rounded-xl border border-blue-200 dark:border-blue-800 p-5 space-y-4"
-        >
-          <h3 className="text-base font-semibold text-gray-900 dark:text-white">
-            New Promotion Test
-          </h3>
-
-          {formError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg px-4 py-2.5 text-sm">
-              {formError}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Title */}
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Title <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={form.title}
-                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                placeholder="e.g. Level 5.1 English Promotion Test"
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Subject */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Subject <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={form.subject}
-                onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                {SUBJECTS.map((s) => (
-                  <option key={s} value={s}>
-                    {s.charAt(0) + s.slice(1).toLowerCase()}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Total Marks */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Total Marks
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={form.totalMarks}
-                onChange={(e) => setForm((f) => ({ ...f, totalMarks: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Passing Score */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Passing Score (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={form.passingScore}
-                onChange={(e) => setForm((f) => ({ ...f, passingScore: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Excellence Score */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Excellence Score (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                value={form.excellenceScore}
-                onChange={(e) => setForm((f) => ({ ...f, excellenceScore: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            {/* Description */}
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                Description
-              </label>
-              <textarea
-                rows={2}
-                value={form.description}
-                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                placeholder="Optional description..."
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-              />
-            </div>
-
-            {/* Auto-graded toggle */}
-            <div className="sm:col-span-2 flex items-center gap-3">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={form.isAutoGraded}
-                onClick={() => setForm((f) => ({ ...f, isAutoGraded: !f.isAutoGraded }))}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  form.isAutoGraded ? "bg-blue-600" : "bg-gray-300 dark:bg-gray-600"
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    form.isAutoGraded ? "translate-x-6" : "translate-x-1"
-                  }`}
-                />
-              </button>
-              <span className="text-sm text-gray-700 dark:text-gray-300">
-                Auto-graded (multiple choice / objective questions)
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 pt-1">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              {submitting ? "Creating..." : "Create Test"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowForm(false);
-                setForm(DEFAULT_FORM);
-                setFormError(null);
-              }}
-              className="px-5 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-blue-200 dark:border-blue-800 p-5">
+          <h3 className="text-base font-semibold text-gray-900 dark:text-white">New Promotion Test</h3>
+          <LevelTestEditForm
+            test={NEW_TEST}
+            isSuperAdmin={isSuperAdmin}
+            create={{ levelId, subjects: openSubjects }}
+            onClose={() => setShowForm(false)}
+            onSaved={(saved) => {
+              // A centre's own test replaces the platform test for that subject in the centre's list.
+              setTests((prev) => [...prev.filter((t) => t.subject !== saved.subject), { ...saved, attemptCount: 0 }]);
+              setShowForm(false);
+              setSavedId(saved.id);
+            }}
+          />
+        </div>
       )}
 
       {/* Promotion test list */}
@@ -966,9 +736,11 @@ function PromotionTestsTab({
           <p className="text-sm text-ink-2 dark:text-gray-300">
             No promotion tests for this level yet.
           </p>
-          <p className="mt-1 text-xs text-ink-2 dark:text-gray-300">
-            Choose &ldquo;Add Promotion Test&rdquo; above to add one.
-          </p>
+          {canEditTests && (
+            <p className="mt-1 text-xs text-ink-2 dark:text-gray-300">
+              Choose &ldquo;Add Promotion Test&rdquo; above to add one.
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
